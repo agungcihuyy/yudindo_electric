@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" width="640" height="620" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7F0E5"/><stop offset="1" stop-color="#F4F2EF"/>
+    </linearGradient>
+    <filter id="sh3" x="60" y="120" width="540" height="460" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#006041" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="640" height="620" rx="28" fill="url(#sky)"/>
+  <circle cx="520" cy="120" r="86" fill="#F0B429" fill-opacity="0.45"/>
+  <g filter="url(#sh3)">
+    <rect x="110" y="250" width="120" height="250" rx="12" fill="#FFFFFF"/>
+    <rect x="250" y="160" width="150" height="340" rx="12" fill="#FFFFFF"/>
+    <rect x="420" y="220" width="110" height="280" rx="12" fill="#FFFFFF"/>
+  </g>
+  <g fill="#D0D784" fill-opacity="0.8">
+    <rect x="132" y="278" width="30" height="30" rx="4"/><rect x="178" y="278" width="30" height="30" rx="4"/>
+    <rect x="132" y="326" width="30" height="30" rx="4"/><rect x="178" y="326" width="30" height="30" rx="4"/>
+    <rect x="272" y="190" width="40" height="34" rx="4"/><rect x="338" y="190" width="40" height="34" rx="4"/>
+    <rect x="272" y="242" width="40" height="34" rx="4"/><rect x="338" y="242" width="40" height="34" rx="4"/>
+    <rect x="442" y="250" width="26" height="28" rx="4"/><rect x="482" y="250" width="26" height="28" rx="4"/>
+  </g>
+  <g stroke="#006041" stroke-width="6" stroke-linecap="round" opacity="0.7">
+    <path d="M240 140l40-56 40 56M380 120l40-56 40 56"/>
+    <path d="M280 84h80M420 64h80"/>
+  </g>
+  <path d="M320 366l-32 56h30l-24 62 64-84h-34l24-34z" fill="#F0B429"/>
+  <rect x="80" y="500" width="480" height="20" rx="10" fill="#006041" fill-opacity="0.1"/>
+</svg>
