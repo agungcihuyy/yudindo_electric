@@ -24,13 +24,12 @@ class ExampleTest extends TestCase
         $response->assertSee('stack-card-section');
     }
 
-    public function test_the_about_page_returns_a_successful_response(): void
+    public function test_the_about_page_redirects_to_the_homepage_anchor(): void
     {
         $response = $this->get('/about');
 
-        $response->assertStatus(200);
-        $response->assertSee('FOUNDED ON');
-        $response->assertSee('ISO 9001:2015');
+        $response->assertRedirect('/#about');
+        $this->get('/')->assertSee('id="about"', false);
     }
 
     public function test_the_catalog_and_search_page_returns_a_successful_response(): void
@@ -51,21 +50,19 @@ class ExampleTest extends TestCase
         $response->assertSee('product-search');
     }
 
-    public function test_the_services_page_returns_a_successful_response(): void
+    public function test_the_services_page_redirects_to_the_product_anchor(): void
     {
         $response = $this->get('/layanan');
 
-        $response->assertStatus(200);
-        $response->assertSee('ENGINEERED');
-        $response->assertSee('KONTRAKTOR INSTALASI LISTRIK');
+        $response->assertRedirect('/#produk');
+        $this->get('/')->assertSee('id="produk"', false);
     }
 
-    public function test_the_contact_page_returns_a_successful_response(): void
+    public function test_the_contact_page_redirects_to_the_homepage_anchor(): void
     {
         $response = $this->get('/kontak');
 
-        $response->assertStatus(200);
-        $response->assertSee('TALK TO');
-        $response->assertSee('Mangga Dua');
+        $response->assertRedirect('/#kontak');
+        $this->get('/')->assertSee('id="kontak"', false);
     }
 }

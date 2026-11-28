@@ -23,7 +23,7 @@ Route::get('/about', function () {
 })->name('about');
 
 Route::get('/layanan', function () {
-    return redirect('/#layanan');
+    return redirect('/#produk');
 })->name('services');
 
 Route::get('/kontak', function () {

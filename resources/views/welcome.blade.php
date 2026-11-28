@@ -3,9 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="PT Yudindo Elektrik Nusantara - Profil Perusahaan Distributor & Kontraktor Kelistrikan Resmi Berstandar SNI & K3 Sejak 2010.">
+        <meta name="description" content="PT Yudindo Elektrik Nusantara — distributor peralatan kelistrikan bersertifikat SNI untuk kebutuhan industri, gedung, dan residensial.">
 
-        <title>{{ config('app.name', 'PT Yudindo Elektrik Nusantara') }} — Without Limits</title>
+        <title>{{ config('app.name', 'PT Yudindo Elektrik') }} — Solusi Kelistrikan Anda</title>
+
+        <script>document.documentElement.classList.add('js');</script>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         @fonts
@@ -14,990 +16,785 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="w-full overflow-x-hidden bg-white text-[#2d3748] antialiased selection:bg-[#3cad51] selection:text-white">
+    <body class="w-full bg-white text-[#202020] antialiased selection:bg-[#0065c2] selection:text-white">
 
-        {{-- ===== FLOATING PILL NAVBAR DENGAN GLASS EFFECT ===== --}}
-        <header id="site-header" class="pointer-events-none fixed inset-x-0 top-3 sm:top-5 z-50 px-4 sm:px-6 transition-all duration-300">
-            <div class="pointer-events-auto mx-auto max-w-[1180px]">
-                <div id="header-inner" class="flex h-14 sm:h-16 items-center justify-between rounded-full border border-white/40 bg-white/70 px-5 sm:px-7 shadow-[0_12px_36px_rgba(0,0,0,0.12)] backdrop-blur-2xl transition-all duration-300">
-                    {{-- Logo / Brand Left --}}
-                    <a href="#home" class="group flex items-center gap-2 text-black">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#006041] shadow-md transition-transform duration-300 group-hover:scale-110">
-                            <svg viewBox="0 0 24 24" class="h-4 w-4 text-white" fill="currentColor" aria-hidden="true">
-                                <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>
-                            </svg>
-                        </span>
-                        <div class="flex flex-col">
-                            <span class="text-[16px] font-black tracking-tight text-black leading-none">Yudindo</span>
-                            <span class="text-[9px] font-bold uppercase tracking-[1.5px] text-[#006041]">Elektrik</span>
-                        </div>
-                    </a>
+        {{-- ===== HEADER ===== --}}
+        <header id="site-header" class="site-header is-transparent fixed inset-x-0 top-0 z-50 border-b border-transparent transition-all duration-300">
+            <div class="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
+                <a href="#home" class="flex shrink-0 items-center gap-3" aria-label="PT Yudindo Elektrik">
+                    <span class="brand-mark flex h-10 w-10 items-center justify-center rounded-xl bg-[#0065c2] text-white transition-colors duration-300">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+                    </span>
+                    <span class="flex flex-col leading-none">
+                        <span class="brand-title text-[18px] font-extrabold tracking-tight text-[#0c1b2e] transition-colors duration-300">Yudindo<span class="brand-accent text-[#0065c2]">.</span></span>
+                        <span class="brand-sub mt-1 text-[8.5px] font-bold uppercase tracking-[0.2em] text-[#5b6470] transition-colors duration-300">Elektrik Nusantara</span>
+                    </span>
+                </a>
 
-                    {{-- Center Nav Links --}}
-                    <nav class="hidden lg:flex items-center gap-6 text-[12px] font-bold tracking-wider text-black/85" id="desktop-nav">
-                        <a href="#home" class="nav-item is-active hover:text-[#006041] transition" data-nav="home">Home</a>
-                        <a href="#about" class="nav-item hover:text-[#006041] transition" data-nav="about">Our Story</a>
-                        <a href="{{ route('catalog') }}" class="nav-item flex items-center gap-1.5 rounded-full bg-black/5 hover:bg-black/10 px-3 py-1 text-[#006041] transition font-extrabold" data-nav="produk">
-                            <span>Katalog &amp; Cari</span>
-                            <span class="rounded-full bg-[#006041] px-1.5 py-0.2 text-[9px] text-white">8</span>
-                        </a>
-                        <a href="#keunggulan" class="nav-item hover:text-[#006041] transition" data-nav="keunggulan">Keunggulan</a>
-                        <a href="#testimoni" class="nav-item hover:text-[#006041] transition" data-nav="testimoni">Testimoni</a>
-                        <a href="#berita" class="nav-item hover:text-[#006041] transition" data-nav="berita">Berita</a>
-                        <a href="#faq" class="nav-item hover:text-[#006041] transition" data-nav="faq">FAQ</a>
-                        <a href="#kontak" class="nav-item hover:text-[#006041] transition" data-nav="kontak">Kontak</a>
-                    </nav>
-
-                    {{-- Right Action Button --}}
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('catalog') }}"
-                           class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-black hover:border-black transition">
-                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                            <span>Cari Produk</span>
-                        </a>
-
-                        <a href="#kontak"
-                           class="group inline-flex items-center gap-2 rounded-full bg-[#006041] hover:bg-[#3cad51] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm transition">
-                            <span>Hubungi Kami</span>
-                            <span>→</span>
-                        </a>
-
-                        <button id="menu-toggle" class="flex h-9 w-9 items-center justify-center rounded-full border border-black/20 text-black lg:hidden hover:bg-black hover:text-white transition" aria-label="Buka navigasi" aria-expanded="false">
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <path id="bar-1" d="M4 7h16"/><path id="bar-2" d="M4 12h16"/><path id="bar-3" d="M4 17h16"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Menu Mobile Dropdown dengan Glass Effect --}}
-                <nav id="mobile-menu" class="mobile-menu mx-auto mt-2 max-w-[560px] overflow-hidden rounded-2xl border border-white/40 bg-white/85 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.15)] backdrop-blur-2xl lg:hidden">
-                    <a href="#home" class="mobile-link">Home</a>
-                    <a href="#about" class="mobile-link">Our Story</a>
-                    <a href="{{ route('catalog') }}" class="mobile-link font-bold text-[#006041]">⚡ Katalog &amp; Pencarian Produk</a>
-                    <a href="#keunggulan" class="mobile-link">Keunggulan K3</a>
-                    <a href="#testimoni" class="mobile-link">Testimoni Klien</a>
-                    <a href="#berita" class="mobile-link">Berita &amp; Artikel</a>
-                    <a href="#faq" class="mobile-link">FAQ</a>
-                    <a href="#kontak" class="mobile-link font-bold text-[#006041]">Kontak &amp; Penawaran</a>
+                <nav class="hidden items-center gap-6 xl:flex" id="desktop-nav">
+                    <a href="#home" class="nav-link is-active" data-nav="home">Beranda</a>
+                    <a href="#about" class="nav-link" data-nav="about">Tentang Kami</a>
+                    <a href="{{ route('catalog') }}" class="nav-link">Katalog</a>
+                    <a href="#produk" class="nav-link" data-nav="produk">Produk</a>
+                    <a href="#berita" class="nav-link" data-nav="berita">Berita</a>
+                    <a href="#faq" class="nav-link" data-nav="faq">FAQ</a>
+                    <a href="#review" class="nav-link" data-nav="review">Review</a>
                 </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('catalog') }}" class="header-search hidden items-center gap-2 border-b border-[#0c1b2e]/30 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5b6470] transition hover:border-[#0065c2] hover:text-[#0065c2] sm:inline-flex">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        Cari Produk
+                    </a>
+                    <a href="#kontak" class="header-cta inline-flex items-center gap-2 rounded-full bg-[#0065c2] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_12px_28px_rgba(0,101,194,.28)] transition hover:bg-[#0049a0]">
+                        Pesan Grosir
+                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <button id="menu-toggle" class="menu-button flex h-10 w-10 items-center justify-center rounded-xl border border-[#0c1b2e]/15 text-[#0c1b2e] xl:hidden" aria-label="Buka navigasi" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+                    </button>
+                </div>
             </div>
+
+            <nav id="mobile-menu" class="mobile-menu mx-4 rounded-2xl border border-[#e6e9ee] bg-white px-6 shadow-lg xl:hidden">
+                <a href="#home" class="mobile-link">Beranda</a>
+                <a href="#about" class="mobile-link">Tentang Kami</a>
+                <a href="{{ route('catalog') }}" class="mobile-link">Katalog &amp; Pencarian</a>
+                <a href="#produk" class="mobile-link">Produk</a>
+                <a href="#berita" class="mobile-link">Berita</a>
+                <a href="#faq" class="mobile-link">FAQ</a>
+                <a href="#review" class="mobile-link">Review</a>
+                <a href="#kontak" class="mobile-link font-bold text-[#0065c2]">Kontak &amp; Penawaran</a>
+            </nav>
         </header>
 
-        {{-- ===== HERO SECTION (Mirip dengan gambar referensi Nepalonia) ===== --}}
-        <section id="home" class="hero-screen relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 pt-24 text-center sm:px-12 lg:px-16">
-            {{-- Background Cinematic Image & Gradient --}}
-            <div class="pointer-events-none absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(180deg, rgba(7, 24, 44, 0.45) 0%, rgba(13, 31, 51, 0.3) 35%, rgba(6, 17, 30, 0.82) 100%), url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2560&q=85');"></div>
+        {{-- ===== 01 · HERO SLIDER ===== --}}
+        @php
+            $heroSlides = [
+                [
+                    'tagline' => 'Distributor Peralatan Kelistrikan',
+                    'title' => 'Upgrade Proyek Kelistrikan Anda dengan Peralatan yang Tepat',
+                    'subtitle' => 'Dari kontraktor hingga gedung komersial, kami sediakan kabel, breaker, dan panel bersertifikat SNI untuk kebutuhan Anda.',
+                    'image' => 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=1800&q=85',
+                ],
+                [
+                    'tagline' => 'Prinsipal Resmi Sejak 2010',
+                    'title' => 'Distributor Peralatan Listrik Terpercaya di Indonesia',
+                    'subtitle' => 'Bekerja langsung dengan prinsipal resmi. Produk original, stok jelas, dan pengiriman ke seluruh Indonesia.',
+                    'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1800&q=85',
+                ],
+                [
+                    'tagline' => 'Satu Tempat untuk Semua Kebutuhan',
+                    'title' => 'Solusi Lengkap Kabel, Breaker, dan Panel Industri',
+                    'subtitle' => 'Lengkapi kebutuhan distribusi daya, proteksi, otomasi, dan pencahayaan industri dari satu distributor yang sama.',
+                    'image' => 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1800&q=85',
+                ],
+            ];
+        @endphp
 
-            {{-- Hero Content --}}
-            <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center justify-center">
-                <h1 class="hero-title tracking-tight text-white">
-                    <span class="block">Yudindo <span class="font-serif italic font-light text-white/95">Without Limits.</span></span>
-                    <span class="block mt-1 sm:mt-2">Power beyond the ordinary.</span>
-                </h1>
+        <section id="home" class="relative min-h-[660px] overflow-hidden">
+            <div class="absolute inset-0">
+                @foreach ($heroSlides as $slide)
+                    <div class="hero-slide {{ $loop->first ? 'is-active' : '' }}" style="background-image: url('{{ $slide['image'] }}')" aria-hidden="true"></div>
+                @endforeach
+            </div>
+            <div class="hero-scrim absolute inset-0"></div>
 
-                <p class="mt-6 max-w-2xl text-[14px] leading-relaxed text-white/85 sm:text-[16px] sm:leading-[28px]">
-                    Solusi kelistrikan berstandar SNI &amp; K3 yang dirancang untuk kebutuhan Anda — andal, presisi, dan aman setiap saat. Perlindungan menyeluruh untuk industri, gedung komersial, dan masa depan Anda.
-                </p>
-
-                {{-- White Pill Button --}}
-                <div class="mt-8 flex flex-col items-center sm:mt-10">
-                    <a href="#produk" class="rounded-full bg-white px-9 py-3.5 text-[14px] font-bold text-[#1a1a1a] shadow-2xl transition duration-200 hover:scale-105 hover:bg-white/95">
-                        Lihat 8 Produk Unggulan
-                    </a>
-
-                    {{-- Mouse Scroll Indicator --}}
-                    <a href="#about" class="mt-8 flex flex-col items-center text-white/70 transition hover:text-white" aria-label="Gulir ke bawah">
-                        <div class="flex h-9 w-5 items-start justify-center rounded-full border-[1.5px] border-white/60 p-1">
-                            <div class="h-2 w-1 rounded-full bg-white animate-scroll-pill"></div>
+            <div class="relative z-10 mx-auto grid min-h-[660px] max-w-[1320px] items-center px-5 pb-36 pt-32 sm:px-8">
+                @foreach ($heroSlides as $slide)
+                    <div class="hero-copy col-start-1 row-start-1 {{ $loop->first ? 'is-active' : '' }}">
+                        <p class="hero-tagline">{{ $slide['tagline'] }}</p>
+                        <h1 class="hero-headline mt-5 max-w-[900px] text-white">{{ $slide['title'] }}</h1>
+                        <p class="mt-6 max-w-xl text-[15px] leading-[1.8] text-white/85 sm:text-[17px]">{{ $slide['subtitle'] }}</p>
+                        <div class="mt-9 flex flex-wrap items-center gap-4">
+                            <a href="{{ route('catalog') }}" class="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#0065c2] to-[#0049a0] px-7 py-3.5 text-[13px] font-bold text-white shadow-[0_16px_34px_rgba(0,101,194,.45)] ring-1 ring-white/40 transition hover:-translate-y-0.5">
+                                Belanja Sekarang
+                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
+                            <a href="#about" class="inline-flex items-center gap-2 border-b border-white/50 pb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-white transition hover:border-white">Kenali Kami</a>
                         </div>
-                    </a>
-                </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="absolute bottom-28 right-5 z-20 flex items-center gap-2 sm:right-8">
+                @foreach ($heroSlides as $slide)
+                    <button type="button" class="hero-dot {{ $loop->first ? 'is-active' : '' }}" data-slide="{{ $loop->index }}" aria-label="Tampilkan slide {{ $loop->iteration }}"></button>
+                @endforeach
             </div>
         </section>
 
-        {{-- ===== SECTION OUR STORY (PERSIS SEPERTI GAMBAR REFERENSI FORE COFFEE) ===== --}}
-        <section id="about" class="scroll-mt-20 w-full overflow-hidden bg-white px-6 py-20 sm:px-12 lg:px-20 lg:py-28">
-            <div class="w-full">
-                {{-- Header "Our Story" dengan watermark outline hollow text di belakangnya --}}
-                <div class="relative mb-12 w-full select-none sm:mb-16">
-                    <div class="pointer-events-none absolute -top-8 left-0 whitespace-nowrap text-[64px] font-extrabold uppercase tracking-tight sm:-top-12 sm:text-[100px] lg:-top-16 lg:text-[130px] outline-watermark" aria-hidden="true">
-                        our storyour storyour storyour story
-                    </div>
-                    <h2 class="relative z-10 text-[42px] font-extrabold tracking-tight text-[#006041] sm:text-[56px] lg:text-[68px]">
-                        Our Story
-                    </h2>
-                </div>
+        {{-- ===== STATS ===== --}}
+        @php
+            $stats = [
+                ['value' => '500+', 'label' => 'Pelanggan Aktif', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>'],
+                ['value' => '15+', 'label' => 'Tahun Pengalaman', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'],
+                ['value' => '100%', 'label' => 'Produk Original', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4v5c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>'],
+                ['value' => '6', 'label' => 'Cabang Kota', 'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/><path d="M9 10h.01M15 10h.01"/></svg>'],
+            ];
+        @endphp
 
-                {{-- Grid 2 Kolom: Kiri Foto Berlekuk & Fade, Kanan Paragraf Cerita --}}
-                <div class="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                    {{-- Kolom Kiri: Foto Toko / Workshop dengan rounded-tl besar & soft right fade mask --}}
-                    <div class="relative w-full lg:col-span-6">
-                        <div class="relative overflow-hidden rounded-tl-[70px] sm:rounded-tl-[100px] bg-[#f8f9fa] shadow-none story-image-fade">
-                            <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80"
-                                 alt="Workshop & Pusat Operasional Yudindo Elektrik"
-                                 class="h-[360px] w-full object-cover sm:h-[440px] lg:h-[480px]">
-                            {{-- Fallback overlay decorative --}}
-                            <div class="absolute bottom-4 left-6 rounded-full bg-white/90 px-4 py-1.5 text-[11px] font-bold text-[#006041] shadow-sm backdrop-blur-sm">
-                                Sejak 2010 • Mangga Dua, Jakarta
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Kolom Kanan: Teks Cerita (Persis format Fore Coffee di gambar referensi) --}}
-                    <div class="space-y-6 text-[16px] leading-[32px] text-[#333333] sm:text-[17px] sm:leading-[34px] lg:col-span-6">
-                        <p>
-                            Didirikan pada tahun 2010, <strong>Yudindo Elektrik</strong> (PT Yudindo Elektrik Nusantara) adalah perusahaan distributor dan kontraktor kelistrikan yang bercita-cita membuat sistem dan instalasi listrik terbaik untuk pelanggan. Seperti nama kami yang diambil dari semangat ketangguhan dan keamanan, kami ingin tumbuh cepat, kuat, andal, dan menciptakan perlindungan di sekitar kita. Kami ingin kehadiran kami bisa meningkatkan kualitas dan keselamatan energi dalam komunitas kita.
-                        </p>
-                        <p>
-                            Dengan jaringan dan pengalaman lebih dari 15 tahun, kami menggunakan teknologi terkini untuk perakitan panel dan pengujian distribusi daya kami. Seluruh produk kami bersertifikat SNI resmi dan dikerjakan oleh teknisi bersertifikat K3 serta SKA, menjamin efisiensi daya maksimal, keandalan jangka panjang, serta jaminan zero-incident untuk kebutuhan industri, gedung komersial, maupun residensial Anda.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- =========================================================================
-             ===== STACKING SCROLLING SECTIONS (SETELAH SECTION ABOUT US) =====
-             - BORDER RADIUS: 0 (DIHILANGKAN SESUAI INSTRUKSI)
-             - SHADOW: NONE (DIHILANGKAN SESUAI INSTRUKSI)
-             - PRODUK: TAMPILAN FULL SCREEN (MIN-H-SCREEN) DENGAN 8 PRODUK
-             - SECTION 2 & SECTION 4 TETAP DIHILANGKAN
-             ========================================================================= --}}
-        <div id="company-stack-container" class="stacking-container relative w-full px-0">
-
-            {{-- ===== STACK CARD 1: 8 PRODUK KELISTRIKAN (TAMPILAN FULL SCREEN DI LAYAR) ===== --}}
-            <section id="produk" class="stack-card-section scroll-mt-0 w-full min-h-screen flex flex-col justify-between bg-[#022b1e] text-white px-6 py-12 sm:px-12 lg:px-20 lg:py-16" style="--stack-idx: 0; z-index: 10;">
-                <div class="w-full flex-1 flex flex-col justify-between">
-                    {{-- Header Section Produk --}}
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-[2.5px] text-[#d0d784]">Katalog Distribusi Resmi</span>
-                                <h3 class="text-[28px] font-black tracking-tight text-white sm:text-[38px] lg:text-[44px]">8 Produk Kelistrikan Unggulan</h3>
-                            </div>
-                            <span class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[12px] font-semibold text-white/90">
-                                100% Bersertifikat SNI &amp; Garansi Resmi
-                            </span>
-                        </div>
-                        <p class="mt-3 max-w-3xl text-[14px] leading-relaxed text-white/75 sm:text-[15px]">
-                            8 komponen dan peralatan listrik utama siap kirim untuk instalasi pabrik, gedung komersial, dan proyek infrastruktur:
-                        </p>
-                    </div>
-
-                    {{-- 8 PRODUK: 2 BARIS X 4 KESAMPING (FULL VIEWPORT GRID) --}}
-                    <div class="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 flex-1 items-stretch">
-                        {{-- Produk 1 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">01 • KABEL</span>
-                                    <span class="text-[10px] text-white/50">SNI / LMK</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Kabel Listrik NYM &amp; NYY</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Kabel tembaga murni isolasi ganda untuk instalasi tegangan rendah &amp; beban industri.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Supreme • Kabelindo • Jembo
-                            </div>
-                        </div>
-
-                        {{-- Produk 2 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">02 • PROTEKSI</span>
-                                    <span class="text-[10px] text-white/50">1P - 3P</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Miniature Circuit Breaker (MCB)</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Pengaman beban lebih &amp; hubung singkat berstandar IEC untuk gedung dan rumah.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Schneider Acti9 • ABB • Chint
-                            </div>
-                        </div>
-
-                        {{-- Produk 3 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">03 • DAYA MENENGAH</span>
-                                    <span class="text-[10px] text-white/50">s/d 1600A</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Moulded Case Breaker (MCCB)</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Pemutus arus daya menengah kapasitas breaking capacity tinggi untuk sub-panel.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Compact NSX • Formula ABB
-                            </div>
-                        </div>
-
-                        {{-- Produk 4 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">04 • DAYA UTAMA</span>
-                                    <span class="text-[10px] text-white/50">s/d 6300A</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Air Circuit Breaker (ACB)</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Proteksi gardu trafo utama pabrik dengan kontrol trip unit mikroprosesor digital.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Masterpact NW/MTZ • Emax 2
-                            </div>
-                        </div>
-
-                        {{-- Baris 2: Produk 5 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">05 • PANEL UTAMA</span>
-                                    <span class="text-[10px] text-white/50">IP55/IP65</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Panel LVMDP Custom</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Perakitan panel tegangan rendah kustom berbusbar tembaga murni 99.9% anti-korosi.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Desain Kustom • Standar PUIL 2020
-                            </div>
-                        </div>
-
-                        {{-- Baris 2: Produk 6 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">06 • OTOMASI</span>
-                                    <span class="text-[10px] text-white/50">Auto Transfer</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Panel ATS - AMF Genset</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Pengalihan otomatis sumber listrik PLN ke genset darurat saat pemadaman tiba-tiba.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                DeepSea Controller • Motorized
-                            </div>
-                        </div>
-
-                        {{-- Baris 2: Produk 7 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">07 • EFISIENSI</span>
-                                    <span class="text-[10px] text-white/50">Cos Phi &gt; 0.95</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Panel Kapasitor Bank</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Memperbaiki faktor daya listrik pabrik untuk mengeliminasi tagihan denda kVARh PLN.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Epcos • Schneider VarPlus
-                            </div>
-                        </div>
-
-                        {{-- Baris 2: Produk 8 --}}
-                        <div class="product-item flex flex-col justify-between border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition duration-200 hover:border-[#3cad51] hover:bg-white/10">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="bg-[#3cad51]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#3cad51]">08 • LIGHTING</span>
-                                    <span class="text-[10px] text-white/50">Hemat 60%</span>
-                                </div>
-                                <h4 class="mt-3 text-[17px] font-bold text-white">Lampu LED High-Bay Industri</h4>
-                                <p class="mt-2 text-[12.5px] leading-[20px] text-white/70">
-                                    Penerangan plafon tinggi hemat energi untuk pergudangan dan area perakitan pabrik.
-                                </p>
-                            </div>
-                            <div class="mt-4 border-t border-white/10 pt-2.5 text-[11px] font-semibold text-[#d0d784]">
-                                Philips • Osram • Garansi 3 Thn
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Bottom Action Row --}}
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
-                        <p class="text-[13px] text-white/75">
-                            Ketersediaan stok siap kirim (ready stock) di 6 cabang dengan garansi orisinalitas 100%.
-                        </p>
-                        <a href="#kontak" class="inline-flex items-center gap-2 rounded-full bg-[#3cad51] px-6 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white transition hover:bg-[#349d43]">
-                            Minta Penawaran Harga Proyek →
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            {{-- ===== STACK CARD 2: KEUNGGULAN KOMPETITIF & STANDAR K3 (NO BORDER RADIUS, NO SHADOW) ===== --}}
-            <section id="keunggulan" class="stack-card-section scroll-mt-0 w-full min-h-screen flex flex-col justify-center border-t border-black/10 bg-[#f4f2ef] text-[#1e4a3c] px-6 py-16 sm:px-12 lg:px-20 lg:py-20" style="--stack-idx: 1; z-index: 11;">
-                <div class="w-full">
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#006041]/15 pb-6">
-                        <div>
-                            <span class="text-[11px] font-bold uppercase tracking-[2.5px] text-[#006041]">Komitmen Mutu &amp; Keselamatan</span>
-                            <h3 class="text-[28px] font-black tracking-tight text-[#006041] sm:text-[38px] lg:text-[44px]">Mengapa Memilih Yudindo Elektrik?</h3>
-                        </div>
-                        <span class="rounded-full bg-[#006041] px-4 py-1.5 text-[12px] font-bold text-white">
-                            Zero Incident Commitment
+        <section class="relative z-20 -mt-16 px-5 sm:px-8" aria-label="Statistik Yudindo Elektrik">
+            <div class="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+                @foreach ($stats as $stat)
+                    <div class="stat-card flex items-center gap-4 rounded-2xl border border-[#e6e9ee] bg-white p-4 shadow-[0_18px_40px_rgba(16,24,40,.08)] sm:p-5">
+                        <span class="stat-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf3fc] text-[#0065c2] sm:h-12 sm:w-12">{!! $stat['icon'] !!}</span>
+                        <span class="min-w-0">
+                            <span class="block text-[22px] font-extrabold leading-none tracking-tight text-[#0c1b2e] sm:text-[28px]">{{ $stat['value'] }}</span>
+                            <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5b6470] sm:text-[11px]">{{ $stat['label'] }}</span>
                         </span>
                     </div>
-
-                    <div class="mt-10 grid gap-10 lg:grid-cols-2">
-                        <div>
-                            <p class="text-[16px] leading-[32px] text-[#444] sm:text-[18px]">
-                                Kami membangun reputasi selama lebih dari 15 tahun berdasarkan 4 pilar utama yang menjamin ketepatan mutu, kepatuhan K3, dan efisiensi biaya proyek Anda.
-                            </p>
-                            <div class="mt-8 grid gap-4 sm:grid-cols-2">
-                                <div class="border border-black/10 bg-white p-6">
-                                    <p class="text-[36px] font-black text-[#006041]">0%</p>
-                                    <p class="text-[14px] font-bold text-[#222]">Toleransi Barang Palsu</p>
-                                    <p class="mt-1 text-[12px] text-[#777]">Hanya mendistribusikan produk resmi bersertifikat SNI.</p>
-                                </div>
-                                <div class="border border-black/10 bg-white p-6">
-                                    <p class="text-[36px] font-black text-[#006041]">12 Bln</p>
-                                    <p class="text-[14px] font-bold text-[#222]">Garansi Pemasangan</p>
-                                    <p class="mt-1 text-[12px] text-[#777]">Dukungan pemeliharaan purna jual dan suku cadang terjamin.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-4">
-                            <div class="flex gap-4 border border-black/10 bg-white p-5">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center bg-[#006041] text-[15px] font-bold text-white">1</span>
-                                <div>
-                                    <h4 class="text-[16px] font-bold text-[#222]">Teknisi Bersertifikasi BNSP &amp; K3</h4>
-                                    <p class="mt-1 text-[13px] leading-[22px] text-[#666]">
-                                        Tenaga ahli kami memegang Surat Izin Operator (SIO) dan Sertifikat Keahlian (SKA) resmi PUIL 2020.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex gap-4 border border-black/10 bg-white p-5">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center bg-[#006041] text-[15px] font-bold text-white">2</span>
-                                <div>
-                                    <h4 class="text-[16px] font-bold text-[#222]">Transparansi BoQ &amp; Gambar As-Built</h4>
-                                    <p class="mt-1 text-[13px] leading-[22px] text-[#666]">
-                                        Rincian biaya jelas tanpa biaya tersembunyi, lengkap dengan cetak biru diagram satu garis (SLD).
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex gap-4 border border-black/10 bg-white p-5">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center bg-[#006041] text-[15px] font-bold text-white">3</span>
-                                <div>
-                                    <h4 class="text-[16px] font-bold text-[#222]">Armada Logistik Sendiri di 6 Cabang</h4>
-                                    <p class="mt-1 text-[13px] leading-[22px] text-[#666]">
-                                        Pengiriman cepat langsung ke lokasi proyek untuk menjaga ketepatan jadwal konstruksi Anda.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {{-- ===== STACK CARD 3: TESTIMONI & REPUTASI KLIEN (NO BORDER RADIUS, NO SHADOW) ===== --}}
-            <section id="testimoni" class="stack-card-section scroll-mt-0 w-full min-h-screen flex flex-col justify-center border-t border-black/10 bg-white text-[#222126] px-6 py-16 sm:px-12 lg:px-20 lg:py-20" style="--stack-idx: 2; z-index: 12;">
-                <div class="w-full">
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-6">
-                        <div>
-                            <span class="text-[11px] font-bold uppercase tracking-[2.5px] text-[#006041]">Reputasi &amp; Kepercayaan</span>
-                            <h3 class="text-[28px] font-black tracking-tight text-[#006041] sm:text-[38px] lg:text-[44px]">Apa Kata Klien &amp; Mitra Kami?</h3>
-                        </div>
-                        <div class="flex items-center gap-1 text-[#f59e0b]">
-                            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-                            <span class="ml-2 text-[12px] font-bold text-[#444]">4.9 / 5.0 (500+ Mitra Puas)</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-10 grid gap-6 lg:grid-cols-3">
-                        <article class="flex flex-col justify-between border border-black/10 bg-[#fafafa] p-6">
-                            <div>
-                                <div class="flex items-center gap-1 text-[#f59e0b]">★★★★★</div>
-                                <p class="mt-4 text-[14px] italic leading-[26px] text-[#555]">
-                                    "Pemasangan trafo dan perakitan panel LVMDP di pabrik Cikarang kami dikerjakan sangat rapi dan tepat jadwal. Laporan pengujian serta sertifikat laik operasi (SLO) dibantu tuntas tanpa kendala."
-                                </p>
-                            </div>
-                            <div class="mt-6 flex items-center gap-3 border-t border-black/5 pt-4">
-                                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#006041] text-[14px] font-bold text-white">AP</span>
-                                <div>
-                                    <h4 class="text-[15px] font-bold text-[#222]">Ir. Andi Prasetyo</h4>
-                                    <p class="text-[12px] text-[#777]">Project Director • Kawasan Industri Cikarang</p>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="flex flex-col justify-between border border-black/10 bg-[#fafafa] p-6">
-                            <div>
-                                <div class="flex items-center gap-1 text-[#f59e0b]">★★★★★</div>
-                                <p class="mt-4 text-[14px] italic leading-[26px] text-[#555]">
-                                    "Sebagai pengelola gedung 24 lantai, kami sangat terbantu dengan respon tim teknis Yudindo Elektrik. Saat terjadi kendala di gardu distribusi, tim tiba dalam waktu kurang dari 45 menit."
-                                </p>
-                            </div>
-                            <div class="mt-6 flex items-center gap-3 border-t border-black/5 pt-4">
-                                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#006041] text-[14px] font-bold text-white">SW</span>
-                                <div>
-                                    <h4 class="text-[15px] font-bold text-[#222]">Sari Wulandari, S.T.</h4>
-                                    <p class="text-[12px] text-[#777]">Building Manager • Menara Sudirman Jakarta</p>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="flex flex-col justify-between border border-black/10 bg-[#fafafa] p-6">
-                            <div>
-                                <div class="flex items-center gap-1 text-[#f59e0b]">★★★★★</div>
-                                <p class="mt-4 text-[14px] italic leading-[26px] text-[#555]">
-                                    "Ketersediaan stok kabel NYY dan MCB Schneider berstandar SNI di Yudindo selalu ready saat kami butuh pengiriman cepat ke lokasi proyek di Surabaya. Harga kompetitif dan garansi jelas."
-                                </p>
-                            </div>
-                            <div class="mt-6 flex items-center gap-3 border-t border-black/5 pt-4">
-                                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#006041] text-[14px] font-bold text-white">BH</span>
-                                <div>
-                                    <h4 class="text-[15px] font-bold text-[#222]">Budi Hartono</h4>
-                                    <p class="text-[12px] text-[#777]">Procurement Head • Kontraktor Rekacipta Utama</p>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 bg-[#006041] p-6 text-white sm:p-8">
-                        <div>
-                            <h4 class="text-[18px] font-bold">Siap Mengembangkan Proyek Anda Bersama Kami?</h4>
-                            <p class="mt-1 text-[13px] text-white/80">Dapatkan penawaran harga khusus untuk pengadaan barang proyek skala besar.</p>
-                        </div>
-                        <a href="#kontak" class="inline-flex h-11 items-center justify-center rounded-full bg-[#3cad51] px-6 text-[13px] font-bold uppercase tracking-wider text-white transition hover:bg-[#349d43]">
-                            Hubungi Tim Kami Sekarang
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-
-        {{-- ===== SECTION BERITA & PUBLIKASI ===== --}}
-        <section id="berita" class="scroll-mt-20 w-full border-t border-black/10 bg-white px-6 py-20 sm:px-12 lg:px-20 lg:py-24">
-            <div class="w-full">
-                <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-                    <div>
-                        <span class="inline-block rounded-full bg-[#006041]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#006041]">
-                            Publikasi &amp; Wawasan
-                        </span>
-                        <h2 class="mt-3 text-[32px] font-black text-[#006041] sm:text-[42px]">YudindoNews &amp; Artikel Terkini</h2>
-                    </div>
-                    <p class="max-w-md text-[14px] text-[#666]">
-                        Kabar terbaru seputar industri kelistrikan, pembaruan standar SNI, dan aktivitas cabang di Indonesia.
-                    </p>
-                </div>
-
-                <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    @foreach ([
-                        ['26 November 2026', 'Ekspansi Cabang ke-6 di Surabaya', 'Mempercepat jangkauan logistik dan respon darurat teknisi di kawasan industri Jawa Timur.', 'Ekspansi'],
-                        ['28 Oktober 2026', 'Sertifikasi Ulang K3 untuk 150 Teknisi', 'Komitmen zero accident kami diperkuat melalui pelatihan intensif penanganan tegangan tinggi.', 'Keselamatan K3'],
-                        ['22 Oktober 2026', 'Pembaruan Sertifikasi SNI & ISO 9001', 'Seluruh lini produk distribusi resmi dinyatakan lolos uji standar mutu ketat.', 'Standar Mutu'],
-                        ['14 Oktober 2026', 'Peluncuran Armada Respon Cepat 24 Jam', 'Layanan penanganan gangguan darurat panel dan instalasi kini aktif 24/7 di seluruh cabang.', 'Layanan 24/7'],
-                    ] as [$date, $title, $excerpt, $tag])
-                        <article class="flex flex-col justify-between border border-black/10 bg-white">
-                            <div>
-                                <div class="relative overflow-hidden bg-[#eef4f0]">
-                                    <img src="{{ asset('images/news-banner.svg') }}" alt="" class="h-[180px] w-full object-cover transition-transform duration-500 hover:scale-105" loading="lazy">
-                                    <span class="absolute left-3 top-3 bg-[#006041] px-3 py-1 text-[10px] font-bold text-white">
-                                        {{ $tag }}
-                                    </span>
-                                </div>
-                                <div class="p-5">
-                                    <p class="text-[12px] font-semibold text-[#828282]">{{ $date }}</p>
-                                    <h3 class="mt-2 text-[16px] font-bold leading-snug text-[#222126]">{{ $title }}</h3>
-                                    <p class="mt-3 text-[13px] leading-[22px] text-[#777]">{{ $excerpt }}</p>
-                                </div>
-                            </div>
-                            <div class="border-t border-black/10 px-5 py-3">
-                                <a href="#berita" class="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#006041] hover:text-[#3cad51]">
-                                    Baca Selengkapnya →
-                                </a>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
+                @endforeach
             </div>
         </section>
 
-        {{-- ===== SECTION FAQ ===== --}}
-        <section id="faq" class="scroll-mt-20 w-full border-t border-black/10 bg-[#f4f2ef] px-6 py-20 sm:px-12 lg:px-20 lg:py-24">
-            <div class="mx-auto max-w-4xl">
-                <div class="text-center">
-                    <span class="inline-block rounded-full bg-[#006041]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#006041]">
-                        Pertanyaan Umum
-                    </span>
-                    <h2 class="mt-3 text-[32px] font-black text-[#006041] sm:text-[42px]">Frequently Asked Questions</h2>
-                    <p class="mt-3 text-[15px] text-[#666]">
-                        Pertanyaan umum seputar keaslian produk SNI, garansi instalasi, dan prosedur pemesanan.
-                    </p>
-                </div>
-
-                <div class="mt-12 space-y-4">
-                    @foreach ([
-                        ['Apakah 8 produk kelistrikan tersebut memiliki sertifikat resmi SNI?', 'Ya, seluruh 8 produk yang kami distribusikan (kabel, MCB, MCCB, ACB, panel kustom, hingga lampu LED industri) 100% orisinal dan bersertifikasi SNI serta lulus uji LMK/PLN. Sertifikat keaslian akan disertakan saat pengiriman barang.'],
-                        ['Bagaimana proses pemesanan dan pengiriman barang?', 'Anda dapat menghubungi kontak tim marketing atau mengisi formulir di bawah. Kami melayani pengiriman kilat ke seluruh Jabodetabek dan 6 cabang kota di Indonesia dengan armada logistik mandiri.'],
-                        ['Apakah ada garansi untuk perakitan panel dan komponen?', 'Setiap panel LVMDP, Capacitor Bank, dan ATS yang kami rakit dilengkapi garansi pengerjaan 12 bulan serta garansi suku cadang resmi dari prinsipal masing-masing.'],
-                        ['Bagaimana jika membutuhkan layanan darurat di luar jam kerja?', 'Kami menyiagakan teknisi piket darurat selama 24 jam sehari di nomor hotline WhatsApp 0812-3456-7890 untuk menangani trip panel atau gangguan instalasi darurat.'],
-                    ] as [$question, $answer])
-                        <div class="faq-item border border-black/10 bg-white transition">
-                            <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 p-5 text-left" aria-expanded="false" aria-controls="faq-ans-{{ $loop->index }}" id="faq-trig-{{ $loop->index }}">
-                                <span class="flex items-center gap-3">
-                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#006041] text-[12px] font-bold text-white">0{{ $loop->iteration }}</span>
-                                    <span class="text-[15px] font-bold text-[#222] sm:text-[16px]">{{ $question }}</span>
-                                </span>
-                                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/15 text-[#006041]">
-                                    +
-                                </span>
-                            </button>
-                            <div id="faq-ans-{{ $loop->index }}" class="faq-answer max-h-0 overflow-hidden transition-all duration-300" role="region" aria-labelledby="faq-trig-{{ $loop->index }}">
-                                <p class="px-5 pb-5 pt-1 text-[14px] leading-[26px] text-[#666] sm:pl-[58px] sm:pr-8">{{ $answer }}</p>
-                            </div>
+        {{-- ===== PRINCIPALS / CLIENTS ===== --}}
+        @php
+            $clients = ['Schneider Electric', 'ABB', 'Philips', 'Kabelindo', 'Supreme', 'Chint', 'Jembo', 'Epcos'];
+        @endphp
+        <section class="mt-14 border-y border-[#e6e9ee] bg-white py-10">
+            <p class="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#5b6470]">Dipercaya oleh kontraktor, gedung, dan industri</p>
+            <div class="clients-marquee mt-7 overflow-hidden">
+                <div class="clients-track">
+                    @foreach (range(1, 2) as $copy)
+                        <div class="flex shrink-0 items-center gap-12 pr-12" aria-hidden="{{ $copy === 2 ? 'true' : 'false' }}">
+                            @foreach ($clients as $client)
+                                <span class="whitespace-nowrap text-[15px] font-extrabold uppercase tracking-[0.08em] text-[#9aa3ad]">{{ $client }}</span>
+                            @endforeach
                         </div>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        {{-- ===== SECTION KONTAK & FORM PERMINTAAN PENAWARAN ===== --}}
-        <section id="kontak" class="scroll-mt-20 w-full border-t border-black/10 bg-white px-6 py-20 sm:px-12 lg:px-20 lg:py-24">
-            <div class="w-full">
-                <div class="text-center">
-                    <span class="inline-block rounded-full bg-[#006041]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[3px] text-[#006041]">
-                        Hubungi Kami
-                    </span>
-                    <h2 class="mt-3 text-[32px] font-black text-[#006041] sm:text-[42px]">Konsultasi &amp; Permintaan Penawaran</h2>
-                    <p class="mx-auto mt-3 max-w-xl text-[15px] text-[#666]">
-                        Dapatkan pricelist resmi untuk 8 produk kelistrikan kami atau diskusikan kebutuhan proyek Anda.
-                    </p>
-                </div>
+        {{-- ===== STACKING SECTIONS: ABOUT → PRODUK → KEUNGGULAN → REVIEW ===== --}}
+        <div id="company-stack-container" class="stacking-container relative w-full">
 
-                <div class="mt-14 grid gap-10 lg:grid-cols-12">
-                    {{-- Contact Info Cards --}}
-                    <div class="space-y-6 lg:col-span-5">
-                        <div class="border border-black/10 bg-[#f8faf8] p-7">
-                            <h3 class="text-[20px] font-black text-[#006041]">Kantor Pusat &amp; Gudang Distribusi</h3>
-                            <p class="mt-3 text-[14px] leading-[26px] text-[#666]">
-                                Kompleks Ruko Mangga Dua Raya Blok C-12, Jl. Mangga Dua Raya, Jakarta Pusat 10730 — Indonesia.
-                            </p>
-                            <div class="mt-6 space-y-3 border-t border-black/10 pt-5 text-[14px]">
-                                <div class="flex items-center gap-3 text-[#333]">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#006041]/10 text-[#006041]">📞</span>
-                                    <span>(021) 6123-4567 • (021) 6123-4568</span>
-                                </div>
-                                <div class="flex items-center gap-3 text-[#333]">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#006041]/10 text-[#006041]">💬</span>
-                                    <span class="font-bold text-[#006041]">WhatsApp 24 Jam: 0812-3456-7890</span>
-                                </div>
-                                <div class="flex items-center gap-3 text-[#333]">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#006041]/10 text-[#006041]">✉️</span>
-                                    <span>halo@yudindoelektrik.co.id</span>
-                                </div>
+            {{-- 02 · ABOUT --}}
+            <section id="about" class="stack-card-section" style="--stack-idx: 0; z-index: 10;">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-white px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
+                    <div class="mx-auto w-full max-w-[1320px]">
+                    <div class="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+                        <div class="reveal order-2 lg:order-1">
+                            <div class="relative rounded-3xl bg-[#eaf3fc] p-3">
+                                <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=85"
+                                     alt="Tim Yudindo Elektrik di workshop"
+                                     class="aspect-[4/5] w-full rounded-2xl object-cover sm:aspect-square" loading="lazy">
+                                <span class="absolute bottom-6 left-6 rounded-full bg-white px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#0065c2]">Sejak 2010 • Mangga Dua</span>
                             </div>
                         </div>
 
-                        <div class="border border-[#006041]/20 bg-[#006041] p-7 text-white">
-                            <span class="bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#d0d784]">Emergency Support</span>
-                            <h4 class="mt-3 text-[18px] font-black">Layanan Siaga Gangguan Listrik</h4>
-                            <p class="mt-2 text-[13px] leading-[22px] text-white/80">
-                                Butuh penanganan trip panel pabrik atau pasokan kabel mendesak di luar jam kantor? Teknisi piket kami aktif 24 jam penuh.
+                        <div class="reveal order-1 lg:order-2" style="--reveal-delay: 90ms">
+                            <p class="section-label">Tentang Kami</p>
+                            <h2 class="section-title mt-4">Our Story</h2>
+                            <p class="section-intro mt-6 max-w-2xl">
+                                Didirikan pada tahun 2010, <strong class="font-bold text-[#0c1b2e]">PT Yudindo Elektrik Nusantara</strong> tumbuh dari satu toko kecil menjadi distributor peralatan kelistrikan yang melayani kebutuhan industri, gedung komersial, dan residensial di seluruh Indonesia.
                             </p>
-                            <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20membutuhkan%20informasi%20produk%20kelistrikan" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#3cad51] px-5 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white transition hover:bg-[#349d43]">
-                                Chat WhatsApp Sekarang →
+                            <p class="section-intro mt-4 max-w-2xl">
+                                Kami bekerja langsung dengan prinsipal dan distributor resmi. Setiap produk original, bersegel, dan disertai sertifikat SNI/IEC — dengan stok yang jelas serta pengiriman yang bisa diandalkan.
+                            </p>
+
+                            <div class="mt-8 grid gap-3 sm:grid-cols-3">
+                                @foreach (['Prinsipal resmi & segel pabrik', 'Sertifikat SNI/IEC per produk', 'Stok siap dari 6 cabang'] as $point)
+                                    <div class="flex items-start gap-2.5 rounded-2xl border border-[#e6e9ee] bg-[#f5f8fc] p-4">
+                                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0065c2] text-white">
+                                            <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                                        </span>
+                                        <span class="text-[12px] font-semibold leading-[1.6] text-[#3a3f47]">{{ $point }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <a href="{{ route('catalog') }}" class="mt-8 inline-flex items-center gap-3 rounded-full bg-[#0c1b2e] px-6 py-3 text-[12px] font-bold text-white transition hover:bg-[#0065c2]">
+                                Lihat Kami Menjual Apa
+                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                             </a>
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    {{-- Form RFQ --}}
-                    <div class="border border-black/10 bg-white p-8 lg:col-span-7">
-                        <h3 class="text-[20px] font-black text-[#006041]">Formulir Permintaan Penawaran</h3>
-                        <p class="mt-1 text-[13px] text-[#777]">Isi formulir dan tim kami akan segera menghubungi Anda dengan penawaran harga terbaik.</p>
+            {{-- 03 · PRODUK --}}
+            @php
+                $products = [
+                    ['KABEL & WIRING', 'KABEL LISTRIK NYM & NYY', 'Kabelindo / Supreme', 'SNI • 0.6/1 kV', 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=700&q=80'],
+                    ['PROTEKSI', 'MINIATURE CIRCUIT BREAKER', 'Schneider / ABB', 'IEC 60898', 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80'],
+                    ['DAYA MENENGAH', 'MOULDED CASE BREAKER', 'Compact NSX / ABB', '16–1600A', 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=700&q=80'],
+                    ['DAYA UTAMA', 'AIR CIRCUIT BREAKER', 'Masterpact / Emax', '800–6300A', 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80'],
+                    ['PANEL UTAMA', 'PANEL LVMDP CUSTOM', 'Fabrikasi Yudindo', 'PUIL 2020', 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=700&q=80'],
+                    ['OTOMASI', 'PANEL ATS – AMF GENSET', 'DeepSea / SmartGen', '20–2000 kVA', 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=700&q=80'],
+                    ['EFISIENSI', 'PANEL KAPASITOR BANK', 'Epcos / Schneider', '50–800 kVAR', 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80'],
+                    ['LIGHTING', 'LAMPU LED HIGH-BAY', 'Philips / Osram', 'IP65 • 100–200W', 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80'],
+                ];
+            @endphp
+            <section id="produk" class="stack-card-section" style="--stack-idx: 1; z-index: 11;">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#f5f8fc] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
+                    <div class="mx-auto max-w-[1320px]">
+                    <div class="product-stack-head flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <p class="section-label">Katalog Produk</p>
+                            <h2 class="section-title mt-4">Pilihan Peralatan Kelistrikan Berkualitas</h2>
+                            <p class="section-intro mt-3 max-w-xl">Berbagai lini produk kelistrikan untuk kebutuhan proyek, gedung, dan operasional harian Anda.</p>
+                        </div>
+                        <a href="{{ route('catalog') }}" class="inline-flex items-center gap-2 rounded-full border border-[#0065c2] px-5 py-2.5 text-[12px] font-bold text-[#0065c2] transition hover:bg-[#0065c2] hover:text-white">
+                            Lihat Selengkapnya
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                    </div>
 
-                        <form id="contact-form" class="mt-6 space-y-4">
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label class="block text-[12px] font-bold text-[#333]" for="nama">Nama Lengkap *</label>
-                                    <input type="text" id="nama" required placeholder="Budi Santoso" class="mt-1.5 w-full border border-black/15 px-4 py-2.5 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none">
+                    <div class="product-stack-filters mt-8 flex flex-wrap gap-2">
+                        @foreach (['Semua', 'Kabel', 'Breaker', 'Panel', 'Lighting'] as $filter)
+                            <a href="{{ route('catalog') }}" class="rounded-full border border-[#e6e9ee] bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#5b6470] transition hover:border-[#0065c2] hover:text-[#0065c2] {{ $loop->first ? '!border-[#0065c2] !bg-[#0065c2] !text-white' : '' }}">{{ $filter }}</a>
+                        @endforeach
+                    </div>
+
+                    <div class="product-stack-grid mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ($products as $product)
+                            <article class="product-item group overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white" style="--reveal-delay: {{ $loop->index * 40 }}ms">
+                                <div class="product-stack-media relative h-[190px] overflow-hidden bg-[#0c1b2e]">
+                                    <img src="{{ $product[4] }}" alt="{{ $product[1] }}" class="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100" loading="lazy">
+                                    <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0065c2] backdrop-blur-sm">{{ $product[0] }}</span>
                                 </div>
-                                <div>
-                                    <label class="block text-[12px] font-bold text-[#333]" for="perusahaan">Nama Perusahaan / Proyek</label>
-                                    <input type="text" id="perusahaan" placeholder="PT Maju Bangun Sejahtera" class="mt-1.5 w-full border border-black/15 px-4 py-2.5 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none">
+                                <div class="product-stack-body p-5">
+                                    <div class="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a828c]">
+                                        <span>{{ $product[3] }}</span>
+                                        <span class="text-[#0065c2]">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                    </div>
+                                    <h3 class="product-stack-title mt-3 text-[15px] font-extrabold leading-snug tracking-tight text-[#0c1b2e]">{{ $product[1] }}</h3>
+                                    <p class="product-stack-brand mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7a828c]">{{ $product[2] }}</p>
+                                    <a href="{{ route('catalog') }}" class="product-stack-btn mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#eaf3fc] px-4 py-2.5 text-[11px] font-bold text-[#0065c2] transition group-hover:bg-[#0065c2] group-hover:text-white">
+                                        Belanja Sekarang
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                    </a>
                                 </div>
-                            </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
 
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label class="block text-[12px] font-bold text-[#333]" for="email">Alamat Email *</label>
-                                    <input type="email" id="email" required placeholder="budi@perusahaan.com" class="mt-1.5 w-full border border-black/15 px-4 py-2.5 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none">
+            {{-- 04 · KEUNGGULAN --}}
+            <section id="keunggulan" class="stack-card-section" style="--stack-idx: 2; z-index: 12;">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-white px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
+                    <div class="mx-auto max-w-[1320px]">
+                    <div class="text-center">
+                        <p class="section-label">Kenapa Yudindo</p>
+                        <h2 class="section-title mt-4">Keunggulan Bermitra dengan Kami</h2>
+                        <p class="section-intro mx-auto mt-3 max-w-2xl">Lebih dari sekadar distributor, kami partner untuk kebutuhan kelistrikan bisnis Anda.</p>
+                    </div>
+
+                    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                        @foreach ([
+                            ['Langsung Prinsipal', 'Distributor tangan pertama dengan harga lebih kompetitif.'],
+                            ['SNI & Bersertifikat', 'Produk original, bersegel, dan lengkap dengan sertifikat SNI/IEC.'],
+                            ['Ready Stock', 'Stok terlengkap di enam cabang untuk kebutuhan mendesak.'],
+                            ['Pengiriman Cepat', 'Armada mandiri dan mitra ekspedisi ke seluruh Indonesia.'],
+                            ['Harga Distributor', 'Cocok untuk ritel, kontraktor, hingga pengadaan proyek besar.'],
+                        ] as $feature)
+                            <article class="reveal rounded-2xl border border-[#e6e9ee] bg-[#f5f8fc] p-6" style="--reveal-delay: {{ $loop->index * 50 }}ms">
+                                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0065c2] text-white">
+                                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                                </span>
+                                <h3 class="mt-5 text-[15px] font-extrabold tracking-tight text-[#0c1b2e]">{{ $feature[0] }}</h3>
+                                <p class="mt-2 text-[12.5px] leading-[1.8] text-[#5b6470]">{{ $feature[1] }}</p>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            {{-- 05 · REVIEW --}}
+            <section id="review" class="stack-card-section" style="--stack-idx: 3; z-index: 13;">
+                <span id="testimoni" aria-hidden="true"></span>
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#d4e7f8] bg-[#eaf3fc] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
+                    <div class="mx-auto max-w-[1320px]">
+                    <div class="review-stack-head flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <p class="section-label">Testimoni</p>
+                            <h2 class="section-title mt-4">Apa Kata Pelanggan Kami</h2>
+                            <p class="section-intro mt-3 max-w-xl">Cerita nyata dari pelanggan yang sudah berbelanja dan bekerja bersama Yudindo Elektrik.</p>
+                        </div>
+                        <div class="review-stack-rating flex items-center gap-3 rounded-full bg-white px-5 py-2.5">
+                            <span class="text-[22px] font-extrabold text-[#0c1b2e]">4.9</span>
+                            <span class="text-[13px] tracking-[0.15em] text-[#0065c2]">★★★★★</span>
+                        </div>
+                    </div>
+
+                    <div class="review-stack-grid mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        @foreach ([
+                            ['Kabel NYY yang dikirim sesuai spesifikasi dan sampai dalam dua hari. Sertifikatnya lengkap.', 'A*** P***', 'Kontraktor • Cikarang'],
+                            ['Harga distributor, stok lengkap, dan tim cepat merespons saat kami butuh MCB tambahan.', 'R*** S***', 'Procurement • Jakarta'],
+                            ['Sudah langganan untuk breaker dan lampu industri. Semua bergaransi resmi dan tepat waktu.', 'D*** W***', 'Facility Manager • Surabaya'],
+                            ['Panel LVMDP yang dibuat sesuai gambar kerja kami. Rapi, sesuai PUIL, dan commissioning-nya lancar.', 'B*** T***', 'Gedung Komersial • Tangerang'],
+                            ['Admin responsif saat kami minta penawaran grosir. Barang datang habis dan packing aman.', 'M*** A***', 'Distributor • Semarang'],
+                            ['Produk selalu original dan harganya jelas. Sangat membantu pengadaan rutin kami.', 'S*** H***', 'Pabrik • Bekasi'],
+                        ] as $review)
+                            <article class="review-stack-card reveal rounded-2xl border border-[#d4e7f8] bg-white p-6" style="--reveal-delay: {{ $loop->index * 40 }}ms">
+                                <p class="text-[12px] tracking-[0.2em] text-[#0065c2]">★★★★★</p>
+                                <p class="mt-5 text-[13.5px] leading-[1.9] text-[#3a3f47]">“{{ $review[0] }}”</p>
+                                <div class="mt-6 flex items-center gap-3 border-t border-[#e6e9ee] pt-4">
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf3fc] text-[11px] font-extrabold text-[#0065c2]">{{ substr($review[1], 0, 1) }}</span>
+                                    <div>
+                                        <p class="text-[12px] font-bold text-[#0c1b2e]">{{ $review[1] }}</p>
+                                        <p class="mt-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a828c]">{{ $review[2] }}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[12px] font-bold text-[#333]" for="telepon">Nomor WhatsApp / HP *</label>
-                                    <input type="tel" id="telepon" required placeholder="0812-xxxx-xxxx" class="mt-1.5 w-full border border-black/15 px-4 py-2.5 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none">
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- ===== 06 · BERITA ===== --}}
+        <section id="berita" class="scroll-mt-[76px] border-t border-[#e6e9ee] bg-white px-5 py-20 sm:px-8 lg:py-24">
+            <div class="mx-auto max-w-[1320px]">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div>
+                        <p class="section-label">Blog &amp; Insight</p>
+                        <h2 class="section-title mt-4">Artikel Terbaru</h2>
+                        <p class="section-intro mt-3 max-w-xl">Tips, tren, dan informasi seputar peralatan kelistrikan untuk bisnis Anda.</p>
+                    </div>
+                    <a href="{{ route('catalog') }}" class="inline-flex items-center gap-2 rounded-full border border-[#e6e9ee] px-5 py-2.5 text-[12px] font-bold text-[#5b6470] transition hover:border-[#0065c2] hover:text-[#0065c2]">Semua Artikel</a>
+                </div>
+
+                <div class="mt-10 grid gap-6 md:grid-cols-3">
+                    @foreach ([
+                        ['26 Nov 2026', 'Produk', 'Stok Baru Kabel NYY', 'Kabel tembaga 0.6/1 kV siap kirim untuk kebutuhan proyek akhir tahun.'],
+                        ['28 Okt 2026', 'Edukasi', 'Panduan Memilih MCB', 'Memahami kurva trip dan kapasitas pemutusan sebelum membeli breaker.'],
+                        ['22 Okt 2026', 'Mutu', 'Sertifikasi SNI Diperbarui', 'Seluruh lini distribusi kami telah melalui pengujian ulang standar mutu.'],
+                    ] as $article)
+                        <article class="group overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white shadow-sm">
+                            <div class="h-[190px] overflow-hidden bg-[#eaf3fc]">
+                                <img src="{{ asset('images/news-banner.svg') }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7a828c]">
+                                    <span>{{ $article[0] }}</span>
+                                    <span class="text-[#0065c2]">{{ $article[1] }}</span>
                                 </div>
+                                <h3 class="mt-3 text-[17px] font-extrabold leading-snug tracking-tight text-[#0c1b2e]">{{ $article[2] }}</h3>
+                                <p class="mt-2 text-[12.5px] leading-[1.8] text-[#5b6470]">{{ $article[3] }}</p>
+                                <a href="{{ route('catalog') }}" class="mt-5 inline-flex items-center gap-2 text-[12px] font-bold text-[#0065c2] transition hover:gap-3">Baca Selengkapnya <span>→</span></a>
                             </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
 
-                            <div>
-                                <label class="block text-[12px] font-bold text-[#333]" for="kebutuhan">Produk yang Diminati *</label>
-                                <select id="kebutuhan" required class="mt-1.5 w-full border border-black/15 px-4 py-2.5 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none">
-                                    <option value="Kabel NYM & NYY">01. Kabel Listrik NYM &amp; NYY SNI</option>
-                                    <option value="MCB Schneider">02. Miniature Circuit Breaker (MCB)</option>
-                                    <option value="MCCB Daya Menengah">03. Moulded Case Circuit Breaker (MCCB)</option>
-                                    <option value="ACB Daya Besar">04. Air Circuit Breaker (ACB)</option>
-                                    <option value="Panel LVMDP Custom">05. Panel Distribusi LVMDP Custom</option>
-                                    <option value="Panel ATS-AMF">06. Panel Otomatis ATS - AMF Genset</option>
-                                    <option value="Kapasitor Bank">07. Panel Kapasitor Bank</option>
-                                    <option value="Lampu High-Bay LED">08. Lampu Industri LED High-Bay</option>
-                                    <option value="Paket Lengkap Proyek">Paket Lengkap Pengadaan Proyek</option>
-                                </select>
-                            </div>
+        {{-- ===== FAQ ===== --}}
+        <section id="faq" class="scroll-mt-[76px] bg-[#f5f8fc] px-5 py-20 sm:px-8 lg:py-24">
+            <div class="mx-auto max-w-[900px]">
+                <div class="text-center">
+                    <p class="section-label">FAQ</p>
+                    <h2 class="section-title mt-4">Pertanyaan yang Sering Diajukan</h2>
+                    <p class="section-intro mx-auto mt-3 max-w-xl">Masih ragu? Cek dulu jawaban untuk pertanyaan yang paling sering kami terima.</p>
+                </div>
 
-                            <div>
-                                <label class="block text-[12px] font-bold text-[#333]" for="pesan">Rincian Jumlah &amp; Lokasi Pengiriman *</label>
-                                <textarea id="pesan" rows="3" required placeholder="Tuliskan estimasi kuantitas yang dibutuhkan dan lokasi pengiriman..." class="mt-1.5 w-full border border-black/15 p-4 text-[14px] text-[#222] transition focus:border-[#006041] focus:outline-none"></textarea>
-                            </div>
-
-                            <button type="submit" class="flex h-12 w-full items-center justify-center gap-2 bg-[#006041] text-[14px] font-bold uppercase tracking-wider text-white transition hover:bg-[#007a52]">
-                                Kirim Permintaan Penawaran
-                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <div class="mt-10 space-y-3">
+                    @foreach ([
+                        ['Apakah produk yang dijual original dan bersertifikat SNI?', 'Ya. Seluruh produk berasal dari prinsipal atau distributor resmi, original, bersegel, dan disertai sertifikat SNI/IEC sesuai jenis barang.'],
+                        ['Bagaimana cara memesan produk?', 'Pilih produk di katalog, lalu kirim daftar kebutuhan melalui WhatsApp. Tim kami akan membalas dengan ketersediaan stok dan penawaran harga.'],
+                        ['Apakah bisa membeli dalam jumlah besar?', 'Bisa. Kami melayani pembelian ritel maupun pengadaan proyek dengan harga distributor dan jadwal pengiriman yang disesuaikan.'],
+                        ['Bagaimana pengiriman ke luar kota?', 'Kami mengirim ke seluruh Indonesia melalui armada mandiri dan mitra ekspedisi. Estimasi serta biaya kirim dikonfirmasi sebelum pemesanan.'],
+                        ['Apakah ada garansi produk?', 'Setiap produk bergaransi resmi sesuai prinsipal, mulai dari 12 bulan hingga 3 tahun tergantung jenis barang.'],
+                    ] as $faq)
+                        <div class="faq-item rounded-2xl border border-[#e6e9ee] bg-white px-5 sm:px-6" style="--reveal-delay: {{ $loop->index * 40 }}ms">
+                            <button type="button" class="faq-trigger flex w-full items-center justify-between gap-5 py-5 text-left" aria-expanded="false" aria-controls="faq-ans-{{ $loop->index }}" id="faq-trig-{{ $loop->index }}">
+                                <span class="text-[13px] font-bold leading-snug text-[#0c1b2e] sm:text-[14px]">{{ $faq[0] }}</span>
+                                <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d4e7f8] text-[17px] leading-none text-[#0065c2]">+</span>
                             </button>
-
-                            <div id="form-alert" class="hidden bg-emerald-50 border border-emerald-300 p-4 text-[13px] text-emerald-800">
-                                <strong>Terima kasih!</strong> Permintaan penawaran Anda telah kami terima. Tim marketing Yudindo Elektrik akan segera menghubungi WhatsApp Anda.
+                            <div id="faq-ans-{{ $loop->index }}" class="faq-answer" role="region" aria-labelledby="faq-trig-{{ $loop->index }}">
+                                <p class="pb-5 text-[13px] leading-[1.9] text-[#5b6470]">{{ $faq[1] }}</p>
                             </div>
-                        </form>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        {{-- ===== KONTAK / CTA ===== --}}
+        <section id="kontak" class="scroll-mt-[76px] bg-[#0c1b2e] px-5 py-20 text-white sm:px-8 lg:py-24">
+            <div class="mx-auto grid max-w-[1320px] items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+                <div class="reveal">
+                    <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8cc0f0]">Konsultasi Gratis</p>
+                    <h2 class="mt-4 text-[38px] font-extrabold leading-[1.08] tracking-tight sm:text-[56px]">Siap upgrade kebutuhan kelistrikan bisnis Anda?</h2>
+                    <p class="mt-6 max-w-xl text-[14px] leading-[1.9] text-[#e8eef6]/75">Konsultasikan kebutuhan kabel, breaker, panel, dan pencahayaan Anda. Tim kami siap membantu dari pemilihan produk hingga pengiriman.</p>
+                    <div class="mt-9 flex flex-wrap items-center gap-4">
+                        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20konsultasi%20kebutuhan%20kelistrikan." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-[13px] font-bold text-[#0065c2] shadow-[0_16px_34px_rgba(0,0,0,.2)] transition hover:-translate-y-0.5">
+                            Hubungi Marketing
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                        <a href="{{ route('catalog') }}" class="rounded-full border border-white/30 px-7 py-3.5 text-[13px] font-bold text-white transition hover:bg-white/10">Lihat Katalog</a>
+                    </div>
+                </div>
+
+                <div class="reveal rounded-3xl border border-white/10 bg-white/[0.05] p-7 sm:p-9" style="--reveal-delay: 100ms">
+                    <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8cc0f0]">Kantor &amp; Gudang</p>
+                    <p class="mt-5 text-[14px] leading-[1.9] text-[#e8eef6]/85">Ruko Mangga Dua Raya Blok C-12<br>Jakarta Pusat 10730, Indonesia</p>
+                    <div class="mt-6 space-y-3 border-t border-white/10 pt-5 text-[13px] text-[#e8eef6]/75">
+                        <p><span class="font-bold text-white">Telepon</span> &nbsp; (021) 6123-4567</p>
+                        <p><span class="font-bold text-white">WhatsApp</span> &nbsp; 0812-3456-7890</p>
+                        <p><span class="font-bold text-white">Email</span> &nbsp; halo@yudindoelektrik.co.id</p>
+                        <p><span class="font-bold text-white">Jam Kerja</span> &nbsp; Senin–Jumat, 08.00–17.00</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        {{-- ===== FOOTER PERUSAHAAN (NO BORDER RADIUS, NO SHADOW) ===== --}}
-        <footer class="w-full border-t border-white/10 bg-[#0c1a16] text-white px-6 py-14 sm:px-12 lg:px-20">
-            <div class="w-full">
-                <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {{-- ===== FOOTER ===== --}}
+        <footer class="bg-[#081324] px-5 py-14 text-white sm:px-8">
+            <div class="mx-auto max-w-[1320px]">
+                <div class="grid gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#3cad51]">
-                                <svg viewBox="0 0 24 24" class="h-4 w-4 text-white" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
-                            </span>
-                            <span class="text-[17px] font-extrabold tracking-tight">PT Yudindo Elektrik</span>
-                        </div>
-                        <p class="mt-4 text-[13px] leading-[24px] text-white/70">
-                            Distributor resmi peralatan kelistrikan bersertifikasi SNI dan perakitan panel berkualitas tinggi sejak 2010.
-                        </p>
+                        <p class="text-[18px] font-extrabold tracking-tight">PT Yudindo Elektrik Nusantara<span class="text-[#0065c2]">.</span></p>
+                        <p class="mt-4 max-w-xs text-[12.5px] leading-[1.9] text-white/55">Distributor peralatan kelistrikan bersertifikat SNI untuk kebutuhan industri, gedung, dan residensial di seluruh Indonesia.</p>
                     </div>
-
                     <div>
-                        <h4 class="text-[14px] font-bold uppercase tracking-wider text-[#d0d784]">Navigasi Cepat</h4>
-                        <ul class="mt-4 space-y-2 text-[13px] text-white/75">
-                            <li><a href="#home" class="hover:text-white transition">Home</a></li>
-                            <li><a href="#about" class="hover:text-white transition">Our Story</a></li>
-                            <li><a href="#produk" class="hover:text-white transition">8 Produk Kelistrikan</a></li>
-                            <li><a href="#keunggulan" class="hover:text-white transition">Keunggulan K3</a></li>
-                            <li><a href="#testimoni" class="hover:text-white transition">Testimoni Klien</a></li>
+                        <p class="footer-title">Navigasi</p>
+                        <ul class="mt-4 space-y-3 text-[12.5px] text-white/70">
+                            <li><a href="#about" class="transition hover:text-white">Tentang Kami</a></li>
+                            <li><a href="{{ route('catalog') }}" class="transition hover:text-white">Katalog</a></li>
+                            <li><a href="#produk" class="transition hover:text-white">Produk</a></li>
+                            <li><a href="#berita" class="transition hover:text-white">Berita</a></li>
+                            <li><a href="#faq" class="transition hover:text-white">FAQ</a></li>
                         </ul>
                     </div>
-
                     <div>
-                        <h4 class="text-[14px] font-bold uppercase tracking-wider text-[#d0d784]">Cabang Operasional</h4>
-                        <ul class="mt-4 space-y-2 text-[13px] text-white/75">
-                            <li><strong>Jakarta (Pusat):</strong> Mangga Dua Raya Blok C-12</li>
-                            <li><strong>Surabaya:</strong> Rungkut Industri Raya</li>
-                            <li><strong>Bandung:</strong> Soekarno Hatta Technopark</li>
-                            <li><strong>Medan:</strong> Kawasan Industri KIM II</li>
-                            <li><strong>Semarang:</strong> Kawasan Candi Pratama</li>
+                        <p class="footer-title">Kategori</p>
+                        <ul class="mt-4 space-y-3 text-[12.5px] text-white/70">
+                            <li><a href="{{ route('catalog') }}" class="transition hover:text-white">Kabel &amp; Wiring</a></li>
+                            <li><a href="{{ route('catalog') }}" class="transition hover:text-white">Circuit Breaker</a></li>
+                            <li><a href="{{ route('catalog') }}" class="transition hover:text-white">Panel &amp; Otomasi</a></li>
+                            <li><a href="{{ route('catalog') }}" class="transition hover:text-white">Lighting</a></li>
                         </ul>
                     </div>
-
                     <div>
-                        <h4 class="text-[14px] font-bold uppercase tracking-wider text-[#d0d784]">Kontak Langsung</h4>
-                        <p class="mt-4 text-[13px] text-white/75">Hotline: (021) 6123-4567</p>
-                        <p class="mt-1 text-[13px] font-bold text-[#3cad51]">WhatsApp 24/7: 0812-3456-7890</p>
-                        <p class="mt-1 text-[13px] text-white/75">halo@yudindoelektrik.co.id</p>
+                        <p class="footer-title">Hubungi Kami</p>
+                        <p class="mt-4 text-[12.5px] leading-[1.9] text-white/70">Mangga Dua, Jakarta Pusat<br><a href="tel:+6281234567890" class="transition hover:text-white">0812-3456-7890</a><br>Senin–Jumat, 08.00–17.00</p>
                     </div>
                 </div>
-
-                <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-[12px] text-white/50 sm:flex-row">
-                    <p>© {{ date('Y') }} PT Yudindo Elektrik Nusantara. All rights reserved.</p>
-                    <a href="#home" class="hover:text-white">Kembali ke Atas ↑</a>
+                <div class="flex flex-col items-center justify-between gap-4 pt-7 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40 sm:flex-row">
+                    <p>© {{ date('Y') }} PT Yudindo Elektrik Nusantara. Hak cipta dilindungi.</p>
+                    <a href="#home" class="transition hover:text-white">Kembali ke Atas ↑</a>
                 </div>
             </div>
         </footer>
+        </div>
 
-        {{-- ===== STYLING KHUSUS (NO BORDER RADIUS, NO SHADOW ON SECTIONS) ===== --}}
         <style>
             html { scroll-behavior: smooth; }
+            body { font-family: 'Lato', ui-sans-serif, system-ui, sans-serif; }
+            h1, h2, h3, h4, .font-heading { font-family: 'Montserrat', 'Lato', sans-serif; }
 
-            /* Hero Title Typography matching the Nepalonia reference */
-            .hero-title {
-                font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-                font-size: clamp(38px, 6.5vw, 84px);
-                font-weight: 500;
-                line-height: 1.05;
-                letter-spacing: -0.03em;
-            }
+            .site-header { background: rgba(255, 255, 255, .96); border-bottom-color: #e6e9ee; backdrop-filter: blur(16px); }
+            .site-header.is-transparent { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+            .site-header.is-transparent .brand-mark { background: #fff; color: #0065c2; }
+            .site-header.is-transparent .brand-title { color: #fff; }
+            .site-header.is-transparent .brand-accent { color: #d4e7f8; }
+            .site-header.is-transparent .brand-sub { color: rgba(255, 255, 255, .72); }
+            .site-header.is-transparent .nav-link { color: rgba(255, 255, 255, .92); }
+            .site-header.is-transparent .nav-link::after { background: #fff; }
+            .site-header.is-transparent .header-search { color: #fff; border-color: rgba(255, 255, 255, .5); }
+            .site-header.is-transparent .header-cta { background: #fff; color: #0065c2; }
+            .site-header.is-scrolled { box-shadow: 0 12px 34px rgba(11, 36, 29, .08); }
+            .site-header.is-transparent.is-scrolled { box-shadow: none; }
 
-            .hero-title span.italic {
-                font-family: Georgia, 'Times New Roman', Cambria, serif;
-                font-style: italic;
-                font-weight: 300;
-            }
-
-            /* Nav Link indicator */
-            .nav-item {
+            .nav-link {
                 position: relative;
-                padding-bottom: 4px;
-                transition: color 0.2s ease;
+                display: inline-block;
+                padding-bottom: 5px;
+                font-size: 12px;
+                font-weight: 700;
+                color: #3a3f47;
+                transition: color .2s ease;
             }
-            .nav-item::after {
+            .nav-link::after {
                 content: '';
                 position: absolute;
                 bottom: 0;
-                left: 50%;
-                width: 0;
-                height: 2px;
-                background: #ffffff;
-                transition: width 0.25s ease, left 0.25s ease;
-            }
-            .nav-item:hover::after, .nav-item.is-active::after {
-                width: 100%;
                 left: 0;
+                height: 2px;
+                width: 0;
+                border-radius: 2px;
+                background: #0065c2;
+                transition: width .25s ease;
             }
+            .nav-link:hover, .nav-link.is-active { color: #0065c2; }
+            .site-header.is-transparent .nav-link:hover, .site-header.is-transparent .nav-link.is-active { color: #fff; }
+            .nav-link:hover::after, .nav-link.is-active::after { width: 100%; }
 
-            /* Scrolled header state */
-            .is-scrolled #header-inner {
-                background: rgba(12, 26, 22, 0.95);
-                backdrop-filter: blur(16px);
-                padding-top: 14px;
-                padding-bottom: 14px;
-            }
-
-            /* Scroll pill animation */
-            @keyframes pillScroll {
-                0% { transform: translateY(0); opacity: 1; }
-                50% { transform: translateY(8px); opacity: 0.3; }
-                100% { transform: translateY(0); opacity: 1; }
-            }
-            .animate-scroll-pill {
-                animation: pillScroll 1.8s infinite ease-in-out;
-            }
-
-            /* Mobile Menu */
+            .menu-button svg { width: 20px; height: 20px; }
             .mobile-link {
                 display: block;
                 padding: 12px 0;
-                font-size: 14px;
-                font-weight: 600;
-                color: #ffffff;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                font-size: 12px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .1em;
+                color: #3a3f47;
+                border-bottom: 1px solid #e6e9ee;
+                transition: color .2s ease, padding-left .2s ease;
             }
-            .mobile-menu {
-                max-height: 0;
-                margin-top: 0;
+            .mobile-link:last-child { border-bottom: 0; }
+            .mobile-link:hover { color: #0065c2; padding-left: 5px; }
+            .mobile-menu { max-height: 0; margin-top: 0; opacity: 0; overflow: hidden; border-width: 0; transition: max-height .35s ease, opacity .25s ease, margin-top .25s ease, border-width .2s ease; }
+            .mobile-menu.is-open { max-height: 620px; margin-top: 8px; opacity: 1; border-width: 1px; }
+
+            .hero-slide {
                 opacity: 0;
-                transition: max-height .35s ease, opacity .25s ease, margin-top .25s ease;
+                background-size: cover;
+                background-position: center;
+                transform: scale(1.02);
+                transition: opacity .9s ease, transform 6.5s linear;
             }
-            .mobile-menu.is-open {
-                max-height: 500px;
-                margin-top: 10px;
-                opacity: 1;
+            .hero-slide.is-active { opacity: 1; transform: scale(1); }
+            .hero-scrim { background: linear-gradient(100deg, rgba(4, 40, 86, .94) 0%, rgba(0, 73, 160, .76) 48%, rgba(0, 101, 194, .22) 100%); }
+            .hero-tagline {
+                display: inline-flex;
+                align-items: center;
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .18em;
+                color: rgba(255, 255, 255, .9);
             }
+            .hero-headline { font-size: clamp(38px, 5vw, 68px); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; }
+            .hero-copy { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .6s ease, transform .6s ease; }
+            .hero-copy.is-active { opacity: 1; transform: none; pointer-events: auto; }
+            .hero-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .45); transition: width .25s ease, background .25s ease; }
+            .hero-dot.is-active { width: 28px; background: #fff; }
 
-            /* Watermark outline hollow text persis gambar Our Story */
-            .outline-watermark {
-                color: transparent;
-                -webkit-text-stroke: 1.5px #dcdfe4;
-                opacity: 0.65;
-            }
+            .stat-icon svg, .section-label + * svg { width: 22px; height: 22px; }
+            .clients-track { display: flex; width: max-content; animation: clients-scroll 34s linear infinite; }
+            .clients-marquee:hover .clients-track { animation-play-state: paused; }
+            @keyframes clients-scroll { to { transform: translateX(-50%); } }
 
-            /* Mask image gradient fade to white persis gambar Fore Coffee */
-            .story-image-fade {
-                -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
-                mask-image: linear-gradient(to right, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
-            }
+            .section-label { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .18em; color: #0065c2; }
+            .section-label::before { content: ''; width: 28px; height: 2px; background: #0065c2; }
+            .section-title { font-size: clamp(30px, 4vw, 46px); font-weight: 800; line-height: 1.14; letter-spacing: -.025em; color: #0c1b2e; }
+            .section-intro { font-size: 14px; line-height: 1.85; color: #5b6470; }
+            .footer-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .18em; color: #8cc0f0; }
 
-            /* =========================================================================
-               ===== STACKING SCROLL DYNAMICS (NO BORDER RADIUS, NO SHADOW) =====
-               ========================================================================= */
-            .stacking-container {
-                position: relative;
-                width: 100%;
-                margin: 0;
-                padding: 0;
-            }
+            .faq-answer { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+            .faq-icon { transition: transform .25s ease, background-color .2s ease, color .2s ease; }
+            .faq-item.is-open .faq-icon { transform: rotate(45deg); background: #0065c2; border-color: #0065c2; color: #fff; }
 
+            .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--reveal-delay, 0ms); }
+            .reveal.is-visible { opacity: 1; transform: none; }
+            .product-item { transition: transform .25s ease, border-color .25s ease; }
+            .product-item:hover { transform: translateY(-5px); border-color: #d4e7f8; }
+
+            .stacking-container { position: relative; width: 100%; margin: 0; padding: 0; background: #eaf3fc; }
             .stack-card-section {
-                position: relative;
+                position: sticky;
+                top: calc(76px + var(--stack-idx, 0) * 18px);
                 width: 100%;
                 margin: 0;
-                border-radius: 0 !important;
-                box-shadow: none !important;
-                transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+                min-height: calc(100svh - 76px);
+                padding-top: 14px;
+                scroll-margin-top: calc(76px + var(--stack-idx, 0) * 18px);
+            }
+            .stack-face {
+                position: relative;
+                min-height: calc(100svh - 160px);
+                transform-origin: 50% 0;
                 will-change: transform;
             }
-
-            @media (min-width: 768px) {
-                .stack-card-section {
-                    position: sticky;
-                    top: 0;
-                }
-
-                .stack-card-section.is-scaled-down {
-                    transform: scale(0.98);
-                    filter: brightness(0.92);
-                }
+            .js .stack-face > div {
+                opacity: 0;
+                transform: translateY(28px);
+                transition: opacity .65s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
             }
+            .js .stack-card-section.is-in-view .stack-face > div { opacity: 1; transform: none; }
 
-            .product-item {
-                border-radius: 0 !important;
-            }
-            .product-item:hover {
-                transform: translateY(-4px);
-            }
+            #berita, #faq, #kontak, footer { position: relative; z-index: 20; }
 
-            /* FAQ Accordion */
-            .faq-item.is-open .faq-icon {
-                transform: rotate(45deg);
-                background-color: #006041;
-                color: white;
+            #about.stack-card-section { padding-top: 0; }
+            #about .stack-face { padding-top: 0; }
+
+            #produk .stack-face { max-width: none; padding-top: 24px; padding-bottom: 32px; }
+            #produk .stack-face > div { max-width: none; }
+            #produk .product-stack-head { margin-bottom: 0; }
+            #produk .product-stack-head h2 { margin-top: 8px; font-size: clamp(24px, 2.4vw, 30px); }
+            #produk .product-stack-head .section-intro { margin-top: 6px; font-size: 11px; line-height: 1.5; }
+            #produk .product-stack-filters { margin-top: 10px; gap: 6px; }
+            #produk .product-stack-filters a { padding: 4px 10px; font-size: 10px; }
+            #produk .product-stack-grid { margin-top: 10px; gap: 8px; }
+            #produk .product-stack-media { height: 70px; }
+            #produk .product-stack-body { padding: 8px; }
+            #produk .product-stack-body > div:first-child { font-size: 10px; }
+            #produk .product-stack-title {
+                margin-top: 5px;
+                min-height: 26px;
+                font-size: 12px;
+                line-height: 1.25;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
             }
-            .faq-icon {
-                transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+            #produk .product-stack-brand { margin-top: 3px; font-size: 10px; }
+            #produk .product-stack-btn { margin-top: 6px; padding: 4px 7px; font-size: 10px; }
+
+            #review .stack-face { padding-top: 24px; padding-bottom: 32px; }
+            #review .review-stack-head h2 { margin-top: 8px; font-size: clamp(24px, 2.4vw, 30px); }
+            #review .review-stack-head .section-intro { margin-top: 6px; font-size: 11px; line-height: 1.5; }
+            #review .review-stack-rating { padding: 4px 10px; }
+            #review .review-stack-rating span:first-child { font-size: 20px; }
+            #review .review-stack-grid { margin-top: 12px; gap: 10px; }
+            #review .review-stack-card { padding: 14px; }
+            #review .review-stack-card > p:first-child { font-size: 10px; letter-spacing: .12em; }
+            #review .review-stack-card > p:nth-child(2) {
+                margin-top: 8px;
+                min-height: 55px;
+                font-size: 12px;
+                line-height: 1.55;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            #review .review-stack-card > div { margin-top: 10px; padding-top: 8px; }
+            #review .review-stack-card > div > span { height: 34px; width: 34px; font-size: 10px; }
+            #review .review-stack-card > div > div > p:first-child { font-size: 11px; }
+            #review .review-stack-card > div > div > p:last-child { font-size: 9px; }
+
+            @media (prefers-reduced-motion: reduce) {
+                html { scroll-behavior: auto; }
+                .hero-slide, .hero-copy, .clients-track, .reveal, .mobile-menu, .faq-answer, .faq-icon, .product-item, .nav-link::after { transition: none !important; animation: none !important; }
+                .hero-copy { opacity: 1; transform: none; }
+                .reveal { opacity: 1 !important; transform: none !important; }
+                .stack-face { transform: none !important; }
+                .js .stack-face > div { opacity: 1 !important; transform: none !important; }
             }
         </style>
 
-        {{-- ===== JAVASCRIPT LOGIC ===== --}}
         <script>
             (function () {
                 var header = document.getElementById('site-header');
                 var toggle = document.getElementById('menu-toggle');
                 var menu = document.getElementById('mobile-menu');
-                var links = document.querySelectorAll('.nav-item');
+                var links = document.querySelectorAll('.nav-link[data-nav]');
 
-                // Header scroll effect
                 function onScroll() {
-                    header.classList.toggle('is-scrolled', window.scrollY > 40);
+                    if (!header) { return; }
+                    header.classList.toggle('is-scrolled', window.scrollY > 24);
+                    header.classList.toggle('is-transparent', window.scrollY <= 40);
                 }
                 window.addEventListener('scroll', onScroll, { passive: true });
                 onScroll();
 
-                // Mobile Menu
                 function closeMenu() {
-                    if (menu) {
-                        menu.classList.remove('is-open');
-                        toggle.setAttribute('aria-expanded', 'false');
-                    }
+                    if (!menu || !toggle) { return; }
+                    menu.classList.remove('is-open');
+                    toggle.setAttribute('aria-expanded', 'false');
                 }
-                if (toggle) {
+                if (toggle && menu) {
                     toggle.addEventListener('click', function () {
                         var open = menu.classList.toggle('is-open');
                         toggle.setAttribute('aria-expanded', String(open));
                     });
-                }
-                if (menu) {
                     menu.addEventListener('click', function (e) {
                         if (e.target.tagName === 'A') { closeMenu(); }
                     });
-                }
-
-                // Stacking scroll effect (Flat sheets sticking smoothly)
-                var stackCards = document.querySelectorAll('.stack-card-section');
-                function updateStacking() {
-                    if (!window.matchMedia('(min-width: 768px)').matches) {
-                        stackCards.forEach(function (card) { card.classList.remove('is-scaled-down'); });
-                        return;
-                    }
-                    stackCards.forEach(function (card, i) {
-                        var next = stackCards[i + 1];
-                        if (next) {
-                            var nextRect = next.getBoundingClientRect();
-                            var currentRect = card.getBoundingClientRect();
-                            if (nextRect.top <= currentRect.top + 50) {
-                                card.classList.add('is-scaled-down');
-                            } else {
-                                card.classList.remove('is-scaled-down');
-                            }
-                        }
+                    document.addEventListener('click', function (e) {
+                        if (menu.classList.contains('is-open') && !header.contains(e.target)) { closeMenu(); }
                     });
                 }
-                window.addEventListener('scroll', updateStacking, { passive: true });
-                window.addEventListener('resize', updateStacking);
-                updateStacking();
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') { closeMenu(); }
+                });
 
-                // Active nav item indicator
-                var sections = document.querySelectorAll('section[id]');
+                var slides = document.querySelectorAll('.hero-slide');
+                var copies = document.querySelectorAll('.hero-copy');
+                var dots = document.querySelectorAll('.hero-dot');
+                var currentSlide = 0;
+                var slideTimer;
+
+                function showSlide(index) {
+                    if (!slides.length) { return; }
+                    currentSlide = (index + slides.length) % slides.length;
+                    slides.forEach(function (slide, i) { slide.classList.toggle('is-active', i === currentSlide); });
+                    copies.forEach(function (copy, i) { copy.classList.toggle('is-active', i === currentSlide); });
+                    dots.forEach(function (dot, i) { dot.classList.toggle('is-active', i === currentSlide); });
+                }
+                function startSlider() {
+                    window.clearInterval(slideTimer);
+                    slideTimer = window.setInterval(function () { showSlide(currentSlide + 1); }, 6500);
+                }
+                dots.forEach(function (dot) {
+                    dot.addEventListener('click', function () {
+                        showSlide(parseInt(dot.dataset.slide, 10));
+                        startSlider();
+                    });
+                });
+                startSlider();
+
+                var reveals = document.querySelectorAll('.reveal');
                 if ('IntersectionObserver' in window) {
-                    var navObs = new IntersectionObserver(function (entries) {
+                    var revealObserver = new IntersectionObserver(function (entries) {
                         entries.forEach(function (entry) {
                             if (entry.isIntersecting) {
-                                links.forEach(function (link) {
-                                    link.classList.toggle('is-active', link.dataset.nav === entry.target.id);
-                                });
+                                entry.target.classList.add('is-visible');
+                                revealObserver.unobserve(entry.target);
                             }
                         });
-                    }, { rootMargin: '-25% 0px -50% 0px' });
-                    sections.forEach(function (sec) { navObs.observe(sec); });
+                    }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+                    reveals.forEach(function (item) { revealObserver.observe(item); });
+                } else {
+                    reveals.forEach(function (item) { item.classList.add('is-visible'); });
                 }
 
-                // FAQ Accordion
+                var stackCards = document.querySelectorAll('.stack-card-section');
+
+                if ('IntersectionObserver' in window) {
+                    var stackObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-in-view');
+                                stackObserver.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: .08 });
+                    stackCards.forEach(function (card) { stackObserver.observe(card); });
+                } else {
+                    stackCards.forEach(function (card) { card.classList.add('is-in-view'); });
+                }
+
+                if ('IntersectionObserver' in window) {
+                    var navObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (!entry.isIntersecting) { return; }
+                            links.forEach(function (link) {
+                                link.classList.toggle('is-active', link.dataset.nav === entry.target.id);
+                            });
+                        });
+                    }, { rootMargin: '-25% 0px -55% 0px' });
+                    document.querySelectorAll('section[id]').forEach(function (section) { navObserver.observe(section); });
+                }
+
                 var triggers = document.querySelectorAll('.faq-trigger');
-                triggers.forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        var item = btn.closest('.faq-item');
-                        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+                triggers.forEach(function (trigger) {
+                    trigger.addEventListener('click', function () {
+                        var item = trigger.closest('.faq-item');
+                        var panel = document.getElementById(trigger.getAttribute('aria-controls'));
                         var isOpen = item.classList.contains('is-open');
 
                         triggers.forEach(function (other) {
+                            if (other === trigger) { return; }
                             var otherItem = other.closest('.faq-item');
                             var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
-                            if (otherItem !== item) {
-                                otherItem.classList.remove('is-open');
-                                other.setAttribute('aria-expanded', 'false');
-                                if (otherPanel) { otherPanel.style.maxHeight = '0px'; }
-                            }
+                            otherItem.classList.remove('is-open');
+                            other.setAttribute('aria-expanded', 'false');
+                            if (otherPanel) { otherPanel.style.maxHeight = '0px'; }
                         });
 
-                        if (isOpen) {
-                            item.classList.remove('is-open');
-                            btn.setAttribute('aria-expanded', 'false');
-                            panel.style.maxHeight = '0px';
-                        } else {
-                            item.classList.add('is-open');
-                            btn.setAttribute('aria-expanded', 'true');
-                            panel.style.maxHeight = panel.scrollHeight + 'px';
-                        }
+                        item.classList.toggle('is-open', !isOpen);
+                        trigger.setAttribute('aria-expanded', String(!isOpen));
+                        if (panel) { panel.style.maxHeight = isOpen ? '0px' : panel.scrollHeight + 'px'; }
                     });
                 });
-
-                // Form submit handler
-                var form = document.getElementById('contact-form');
-                var alertBox = document.getElementById('form-alert');
-                if (form) {
-                    form.addEventListener('submit', function (e) {
-                        e.preventDefault();
-                        var nama = document.getElementById('nama').value;
-                        var perusahaan = document.getElementById('perusahaan').value;
-                        var kebutuhan = document.getElementById('kebutuhan').value;
-                        var pesan = document.getElementById('pesan').value;
-
-                        if (alertBox) { alertBox.classList.remove('hidden'); }
-
-                        setTimeout(function () {
-                            var waMsg = "Halo Yudindo Elektrik,%0A%0ASaya " + encodeURIComponent(nama) +
-                                (perusahaan ? " dari " + encodeURIComponent(perusahaan) : "") +
-                                " ingin berkonsultasi mengenai produk " + encodeURIComponent(kebutuhan) +
-                                ".%0A%0APesan:%0A" + encodeURIComponent(pesan);
-                            window.open("https://wa.me/6281234567890?text=" + waMsg, "_blank");
-                        }, 1200);
-                    });
-                }
             })();
         </script>
     </body>

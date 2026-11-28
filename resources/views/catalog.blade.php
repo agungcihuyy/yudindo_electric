@@ -3,74 +3,72 @@
 @section('title', 'Katalog & Pencarian Produk — PT Yudindo Elektrik')
 
 @section('content')
-<section class="w-full border-b border-black/20 px-6 py-12 sm:px-10 lg:px-14">
+<section class="w-full border-b border-[#e6e9ee] bg-white px-5 py-14 sm:px-8 lg:px-14 lg:py-16">
     {{-- Section Tag --}}
-    <div class="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[2px] text-black/60 mb-6">
-        <span class="font-bold text-black">02 / 04</span>
-        <span class="font-bold text-black">KATALOG &amp; PENCARIAN PRODUK KELISTRIKAN</span>
-        <span class="h-[1px] w-14 bg-black/40"></span>
+    <div class="mb-6 flex items-center gap-4 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#5b6470]">
+        <span class="text-[#0065c2]">02 / 06</span>
+        <span class="h-0.5 w-8 bg-[#0065c2]"></span>
+        <span>Katalog &amp; Pencarian Produk</span>
     </div>
 
     {{-- Main Header --}}
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-black/15">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#e6e9ee]">
         <div>
-            <h1 class="display-giant text-black uppercase leading-[0.88] tracking-[-0.04em]">
+            <h1 class="display-giant text-[#0c1b2e] uppercase leading-[0.88] tracking-[-0.03em]">
                 PRODUCT<br>CATALOG
             </h1>
-            <p class="mt-6 max-w-2xl text-[14px] sm:text-[16px] font-medium leading-[28px] text-black/75">
-                Pencarian interaktif untuk 8 lini produk distribusi resmi SNI &amp; perakitan panel berdaya tinggi. Cek spesifikasi teknis, merek prinsipal, dan ketersediaan stok secara langsung.
+            <p class="mt-5 max-w-xl text-[13px] leading-[1.9] text-[#5b6470] sm:text-[14px]">
+                Pencarian interaktif untuk delapan lini produk kelistrikan bersertifikat SNI. Cek spesifikasi teknis, merek prinsipal, dan ketersediaan stok secara langsung.
             </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-            <a href="{{ route('contact') }}" class="inline-flex items-center justify-center gap-3 bg-[#e62e2d] px-7 py-3.5 text-[11px] font-bold uppercase tracking-[2px] text-white hover:bg-black transition">
-                <span>MINTA PRICELIST TOTAL</span>
-                <span>→</span>
-            </a>
-        </div>
+        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20pricelist%20lengkap." target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center justify-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[12px] font-bold text-white shadow-[0_12px_28px_rgba(0,101,194,.25)] transition hover:bg-[#0049a0]">
+            <span>Minta Pricelist</span>
+            <span>→</span>
+        </a>
     </div>
 
     {{-- ===== SEARCH & FILTER CONTROLS (INTERAKTIF) ===== --}}
-    <div class="mt-8 bg-white border border-black/20 p-5 sm:p-7">
+    <div class="mt-8 rounded-3xl border border-[#e6e9ee] bg-white p-5 shadow-sm sm:p-7">
         <div class="grid gap-4 lg:grid-cols-12 items-center">
             {{-- Search Input with Glass / Clean Styling --}}
             <div class="lg:col-span-7 relative">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-black/40">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#202020]/40">
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                 </div>
                 <input type="text"
                        id="product-search"
                        placeholder="Cari produk (misal: Kabel, MCB, ACB, LVMDP, Schneider, ABB, 001)..."
-                       class="w-full border border-black/20 bg-[#fbfbfa] pl-11 pr-10 py-3 text-[13px] text-black focus:border-black focus:bg-white focus:outline-none transition font-sans">
-                <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-black/40 hover:text-black">
+                       class="w-full rounded-full border border-[#e6e9ee] bg-[#f5f8fc] pl-11 pr-10 py-3 text-[13px] text-[#202020] focus:border-[#0065c2] focus:bg-white focus:outline-none transition font-sans">
+                <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#202020]/40 hover:text-[#202020]">
                     ✕
                 </button>
             </div>
 
             {{-- Category Filter Pills --}}
             <div class="lg:col-span-5 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-wider">
-                <button type="button" class="category-btn is-active px-3.5 py-2 border border-black bg-black text-white transition" data-category="all">
+                <button type="button" class="category-btn is-active rounded-full border border-[#0065c2] bg-[#0065c2] px-4 py-2 text-white transition" data-category="all">
                     Semua (8)
                 </button>
-                <button type="button" class="category-btn px-3.5 py-2 border border-black/20 bg-[#fbfbfa] text-black hover:border-black transition" data-category="kabel">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="kabel">
                     Kabel
                 </button>
-                <button type="button" class="category-btn px-3.5 py-2 border border-black/20 bg-[#fbfbfa] text-black hover:border-black transition" data-category="breaker">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="breaker">
                     Breakers
                 </button>
-                <button type="button" class="category-btn px-3.5 py-2 border border-black/20 bg-[#fbfbfa] text-black hover:border-black transition" data-category="panel">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="panel">
                     Panel
                 </button>
-                <button type="button" class="category-btn px-3.5 py-2 border border-black/20 bg-[#fbfbfa] text-black hover:border-black transition" data-category="lighting">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="lighting">
                     Lighting
                 </button>
             </div>
         </div>
 
         {{-- Live Counter Bar --}}
-        <div class="mt-4 pt-4 border-t border-black/10 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-black/60">
+        <div class="mt-5 pt-4 border-t border-[#e6e9ee] flex items-center justify-between text-[11px] font-sans uppercase tracking-wider text-[#5b6470]">
             <span id="results-count">Menampilkan 8 dari 8 produk</span>
-            <span class="text-black/80 font-bold">100% Produk Original Berstandar SNI / IEC</span>
+            <span class="text-[#0065c2] font-bold">100% Produk Original Berstandar SNI / IEC</span>
         </div>
     </div>
 
@@ -94,7 +92,7 @@
                     ],
                     'warranty' => 'Garansi Pabrik Resmi 1 Tahun',
                     'stock' => 'Ready Stock 50+ Drum',
-                    'img' => 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+                    'img' => 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80',
                 ],
                 [
                     'id' => '002',
@@ -112,7 +110,7 @@
                     ],
                     'warranty' => 'Garansi Resmi Prinsipal 18 Bulan',
                     'stock' => 'Ready Stock 2000+ Unit',
-                    'img' => 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',
+                    'img' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80',
                 ],
                 [
                     'id' => '003',
@@ -130,7 +128,7 @@
                     ],
                     'warranty' => 'Garansi Resmi 24 Bulan',
                     'stock' => 'Ready Stock 150+ Unit',
-                    'img' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80',
+                    'img' => 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
                 ],
                 [
                     'id' => '004',
@@ -226,7 +224,7 @@
         @endphp
 
         @foreach ($catalogItems as $item)
-            <div class="product-card border border-black/20 bg-white p-5 flex flex-col justify-between hover:border-black transition duration-200"
+            <div class="product-card flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#d4e7f8] hover:shadow-lg"
                  data-id="{{ $item['id'] }}"
                  data-category="{{ $item['category'] }}"
                  data-name="{{ strtolower($item['name']) }}"
@@ -234,46 +232,46 @@
                  data-standard="{{ strtolower($item['standard']) }}"
                  data-json="{{ json_encode($item) }}">
 
-                <div>
+                <div class="p-5">
                     {{-- Product Image --}}
-                    <div class="overflow-hidden bg-[#111] h-[210px] relative">
-                        <img src="{{ $item['img'] }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover filter contrast-125 hover:scale-105 transition duration-500">
-                        <span class="absolute top-2.5 left-2.5 bg-black/80 px-2 py-0.5 text-[9.5px] font-mono font-bold text-white uppercase backdrop-blur-sm">
+                    <div class="relative -mx-5 -mt-5 mb-4 h-[210px] overflow-hidden bg-[#0c1b2e]">
+                        <img src="{{ $item['img'] }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover transition duration-500 hover:scale-105">
+                        <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#0065c2] backdrop-blur-sm">
                             {{ $item['category_label'] }}
                         </span>
                     </div>
 
                     {{-- Code & Standard --}}
-                    <div class="mt-4 flex items-center justify-between text-[11px] font-mono">
-                        <span class="font-bold text-[#e62e2d]">{{ $item['id'] }}</span>
-                        <span class="text-black/50">{{ $item['standard'] }}</span>
+                    <div class="mt-4 flex items-center justify-between text-[11px] font-sans">
+                        <span class="font-bold text-[#0065c2]">{{ $item['id'] }}</span>
+                        <span class="text-[#202020]/50">{{ $item['standard'] }}</span>
                     </div>
 
                     {{-- Title & Brand --}}
-                    <h3 class="mt-2 font-black text-[15px] sm:text-[16px] uppercase tracking-tight text-black leading-snug">
+                    <h3 class="mt-2 font-semibold text-[15px] sm:text-[16px] uppercase tracking-tight text-[#202020] leading-snug">
                         {{ $item['name'] }}
                     </h3>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-black/50 mt-1">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#202020]/50 mt-1">
                         {{ $item['brand'] }}
                     </p>
 
-                    <p class="mt-3 text-[12.5px] leading-[20px] text-black/75">
+                    <p class="mt-3 text-[12.5px] leading-[20px] text-[#202020]/75">
                         {{ $item['short_desc'] }}
                     </p>
                 </div>
 
                 {{-- Action Buttons --}}
-                <div class="mt-6 pt-4 border-t border-black/10 flex items-center justify-between gap-2">
-                    <button type="button" class="view-spec-btn text-[11px] font-mono font-bold uppercase tracking-wider text-black hover:text-[#e62e2d] underline transition">
+                <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#e6e9ee] px-5 pb-5 pt-4">
+                    <button type="button" class="view-spec-btn text-[11px] font-sans font-bold uppercase tracking-wider text-[#202020] hover:text-[#0065c2] underline transition">
                         SPESIFIKASI →
                     </button>
 
                     <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20tertarik%20dengan%20produk%20{{ urlencode($item['id'] . ' - ' . $item['name']) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1.5 rounded-full bg-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-[#e62e2d] transition">
+                       class="inline-flex items-center gap-1.5 rounded-full bg-[#0065c2] px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-[#0049a0]">
                         <span>RFQ</span>
-                        <span>💬</span>
+                        <span>→</span>
                     </a>
                 </div>
             </div>
@@ -281,23 +279,23 @@
     </div>
 
     {{-- Empty State (Jika Pencarian Tidak Menemukan Hasil) --}}
-    <div id="no-results" class="hidden mt-12 border border-black/20 bg-white p-12 text-center">
+    <div id="no-results" class="mt-12 hidden rounded-3xl border border-[#e6e9ee] bg-white p-12 text-center">
         <span class="text-4xl block mb-3">🔍</span>
-        <h3 class="font-black text-[20px] uppercase tracking-tight text-black">Produk Tidak Ditemukan</h3>
-        <p class="mt-2 text-[14px] text-black/60 max-w-md mx-auto">
+        <h3 class="font-semibold text-[20px] uppercase tracking-tight text-[#202020]">Produk Tidak Ditemukan</h3>
+        <p class="mt-2 text-[14px] text-[#202020]/60 max-w-md mx-auto">
             Tidak ada produk yang cocok dengan kata kunci pencarian Anda. Coba kata kunci lain atau hubungi tim sales kami.
         </p>
-        <button id="reset-filter-btn" class="mt-6 inline-flex items-center gap-2 bg-black px-6 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#e62e2d] transition">
+        <button id="reset-filter-btn" class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0065c2] px-6 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#0049a0]">
             Reset Pencarian
         </button>
     </div>
 </section>
 
 {{-- ===== INTERACTIVE TECHNICAL SPECIFICATION MODAL (GLASS EFFECT) ===== --}}
-<div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md transition-all duration-300">
-    <div class="relative w-full max-w-2xl border border-black/20 bg-[#f3f2ec] p-6 sm:p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+<div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-[#0c1b2e]/60 p-4 backdrop-blur-md transition-all duration-300 sm:p-6">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e6e9ee] bg-white p-6 shadow-2xl sm:p-8">
         {{-- Close button --}}
-        <button id="close-modal-btn" class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-black/20 text-black hover:bg-black hover:text-white transition">
+        <button id="close-modal-btn" class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-[#0c1b2e]/20 text-[#202020] hover:bg-[#0c1b2e] hover:text-white transition">
             ✕
         </button>
 
@@ -383,11 +381,11 @@
         categoryBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 categoryBtns.forEach(function (b) {
-                    b.classList.remove('is-active', 'bg-black', 'text-white');
-                    b.classList.add('bg-[#fbfbfa]', 'text-black');
+                    b.classList.remove('is-active', 'bg-[#0065c2]', 'text-white');
+                    b.classList.add('bg-[#f5f8fc]', 'text-[#202020]');
                 });
-                btn.classList.add('is-active', 'bg-black', 'text-white');
-                btn.classList.remove('bg-[#fbfbfa]', 'text-black');
+                btn.classList.add('is-active', 'bg-[#0065c2]', 'text-white');
+                btn.classList.remove('bg-[#f5f8fc]', 'text-[#202020]');
 
                 currentCategory = btn.dataset.category;
                 filterProducts();
@@ -401,10 +399,10 @@
                 currentQuery = '';
                 currentCategory = 'all';
                 categoryBtns.forEach(function (b, idx) {
-                    b.classList.toggle('bg-black', idx === 0);
+                    b.classList.toggle('bg-[#0065c2]', idx === 0);
                     b.classList.toggle('text-white', idx === 0);
-                    b.classList.toggle('bg-[#fbfbfa]', idx !== 0);
-                    b.classList.toggle('text-black', idx !== 0);
+                    b.classList.toggle('bg-[#f5f8fc]', idx !== 0);
+                    b.classList.toggle('text-[#202020]', idx !== 0);
                 });
                 filterProducts();
             });
@@ -418,28 +416,28 @@
         function openModal(data) {
             var specsHtml = '';
             for (var key in data.specs) {
-                specsHtml += '<div class="flex items-center justify-between border-b border-black/10 py-2.5">' +
-                    '<span class="text-black/50">' + key + '</span>' +
-                    '<span class="font-bold text-black text-right">' + data.specs[key] + '</span>' +
+                specsHtml += '<div class="flex items-center justify-between border-b border-[#e6e9ee] py-2.5">' +
+                    '<span class="text-[#202020]/50">' + key + '</span>' +
+                    '<span class="font-bold text-[#202020] text-right">' + data.specs[key] + '</span>' +
                     '</div>';
             }
 
             modalContent.innerHTML =
-                '<div class="flex items-center gap-3 font-mono text-[11px] text-[#e62e2d] font-bold mb-2">' +
+                '<div class="flex items-center gap-3 font-sans text-[11px] text-[#0065c2] font-bold mb-2">' +
                 '<span>KODE ' + data.id + '</span> • <span>' + data.standard + '</span>' +
                 '</div>' +
-                '<h2 class="display-sub text-[24px] sm:text-[30px] font-black text-black uppercase tracking-tight">' + data.name + '</h2>' +
-                '<p class="text-[12px] font-mono font-bold uppercase tracking-wider text-black/60 mt-1">' + data.brand + '</p>' +
-                '<p class="mt-4 text-[13.5px] leading-[24px] text-black/80">' + data.short_desc + '</p>' +
+                '<h2 class="display-sub text-[24px] sm:text-[30px] font-semibold text-[#202020] uppercase tracking-tight">' + data.name + '</h2>' +
+                '<p class="text-[12px] font-sans font-bold uppercase tracking-wider text-[#202020]/60 mt-1">' + data.brand + '</p>' +
+                '<p class="mt-4 text-[13.5px] leading-[24px] text-[#202020]/80">' + data.short_desc + '</p>' +
 
-                '<div class="mt-6 border-t border-black/15 pt-4">' +
-                '<h4 class="font-mono text-[11px] font-bold uppercase tracking-[2px] text-black mb-3">DATA SHEET SPESIFIKASI</h4>' +
-                '<div class="space-y-1 font-mono text-[11.5px] uppercase">' + specsHtml + '</div>' +
+                '<div class="mt-6 border-t border-[#0c1b2e]/15 pt-4">' +
+                '<h4 class="font-sans text-[11px] font-bold uppercase tracking-[2px] text-[#202020] mb-3">DATA SHEET SPESIFIKASI</h4>' +
+                '<div class="space-y-1 font-sans text-[11.5px] uppercase">' + specsHtml + '</div>' +
                 '</div>' +
 
-                '<div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/15 pt-4">' +
-                '<span class="text-[11px] font-mono text-[#e62e2d] font-bold">✓ ' + data.warranty + '</span>' +
-                '<a href="https://wa.me/6281234567890?text=Halo%20PT%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20penawaran%20harga%20resmi%20untuk%20' + encodeURIComponent(data.id + ' ' + data.name) + '" target="_blank" class="inline-flex items-center gap-2 bg-[#e62e2d] px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-black transition">' +
+                '<div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#0c1b2e]/15 pt-4">' +
+                '<span class="text-[11px] font-sans text-[#0065c2] font-bold">✓ ' + data.warranty + '</span>' +
+                '<a href="https://wa.me/6281234567890?text=Halo%20PT%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20penawaran%20harga%20resmi%20untuk%20' + encodeURIComponent(data.id + ' ' + data.name) + '" target="_blank" class="inline-flex items-center gap-2 rounded-full bg-[#0065c2] px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#0049a0]">' +
                 '<span>PESAN LEWAT WHATSAPP</span> <span>→</span>' +
                 '</a>' +
                 '</div>';
