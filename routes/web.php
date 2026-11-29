@@ -11,7 +11,7 @@ Route::get('/company-profile', [HomeController::class, 'index'])->name('company.
 Route::redirect('/katalog', '/#produk')->name('catalog');
 Route::redirect('/produk', '/#produk')->name('products');
 Route::redirect('/about', '/#tentang')->name('about');
-Route::redirect('/layanan', '/#produk')->name('services');
+Route::redirect('/layanan', '/#nilai')->name('services');
 Route::redirect('/kontak', '/#kontak')->name('contact');
 
 Route::post('/advisor/ask', [AdvisorController::class, 'ask'])

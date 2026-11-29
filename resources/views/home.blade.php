@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'AETHER Electronics — Curated Technology')
-@section('meta_description', 'AETHER Electronics — toko elektronik kurasi untuk audio, komputasi, smart home, dan aksesori premium di Indonesia.')
+@section('title', 'Yudindo Elektrik — Solusi Elektronik Hunian & Kerja')
+@section('meta_description', 'Yudindo Elektrik menyediakan AC, Smart TV, perangkat audio, dan perangkat kerja dengan garansi resmi, instalasi rapi, serta konsultasi AI.')
 
 @section('content')
     @include('sections.hero')

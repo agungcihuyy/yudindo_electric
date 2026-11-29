@@ -16,6 +16,6 @@ class InquiryController extends Controller
     {
         $request->validated();
 
-        return back()->with('inquiry_status', 'Terima kasih. Tim B2B AETHER akan menghubungi Anda dalam 1×24 jam kerja.');
+        return back()->with('inquiry_status', 'Terima kasih. Tim B2B Yudindo Elektrik akan menghubungi Anda dalam 1×24 jam kerja.');
     }
 }

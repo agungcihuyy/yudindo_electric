@@ -14,9 +14,12 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('High-Fidelity Audio');
-        $response->assertSee('Workspace & Computing');
-        $response->assertSee('AETHER Aura ANC Headphones');
+        $response->assertSee('Home Appliances &amp; Pendingin Ruangan', false);
+        $response->assertSee('Smart Entertainment &amp; Audio', false);
+        $response->assertSee('Daikin Inverter 1 PK FTKQ25');
+        $response->assertSee('Smart TV 4K');
+        $response->assertSee('AC Inverter 1 PK');
+        $response->assertSee('id="hero-search"', false);
         $response->assertSee('id="product-search"', false);
     }
 
@@ -28,6 +31,7 @@ class HomePageTest extends TestCase
         $response->assertSee('product-drawer-title', false);
         $response->assertSee('Tanyakan via WhatsApp');
         $response->assertSee('Konsultasi produk');
+        $response->assertSee('Yudindo AI Tech Advisor');
     }
 
     public function test_home_renders_stores_and_b2b_inquiry_form(): void
@@ -35,9 +39,9 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('AETHER Flagship Jakarta');
+        $response->assertSee('Yudindo Elektrik Jakarta Pusat');
         $response->assertSee('Buka di Google Maps');
-        $response->assertSee('Kemitraan & B2B', false);
+        $response->assertSee('Kemitraan &amp; B2B', false);
         $response->assertSee('name="message"', false);
         $response->assertSee('name="_token"', false);
     }
@@ -59,6 +63,6 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Empat pilar pengalaman AETHER.');
+        $response->assertSee('Empat pilar elektronik untuk setiap ruang.');
     }
 }

@@ -22,13 +22,13 @@ class AdvisorTest extends TestCase
         config(['services.gemini.key' => null]);
 
         $response = $this->postJson('/advisor/ask', [
-            'message' => 'Saya butuh headphone noise cancelling untuk terbang jauh.',
+            'message' => 'Saya butuh AC 1 PK yang hemat listrik untuk kamar 4x4 meter.',
         ]);
 
         $response->assertOk();
         $response->assertJsonPath('source', 'fallback');
-        $response->assertJsonPath('products.0.sku', 'AET-AUD-001');
-        $response->assertSee('AETHER Aura ANC Headphones');
+        $response->assertJsonPath('products.0.sku', 'YUD-APP-001');
+        $response->assertSee('Daikin Inverter 1 PK FTKQ25');
     }
 
     public function test_advisor_returns_gemini_answer_when_api_key_is_configured(): void
@@ -41,7 +41,7 @@ class AdvisorTest extends TestCase
                 'candidates' => [[
                     'content' => [
                         'parts' => [[
-                            'text' => 'AETHER Aura ANC adalah pilihan terbaik untuk penerbangan jauh.',
+                            'text' => 'Daikin Inverter 1 PK adalah pilihan tepat untuk kamar 4x4 meter.',
                         ]],
                     ],
                 ]],
@@ -49,12 +49,12 @@ class AdvisorTest extends TestCase
         ]);
 
         $response = $this->postJson('/advisor/ask', [
-            'message' => 'Rekomendasikan headphone untuk penerbangan jauh.',
+            'message' => 'Rekomendasikan AC hemat listrik untuk kamar 4x4 meter.',
         ]);
 
         $response->assertOk();
         $response->assertJsonPath('source', 'gemini');
-        $response->assertSee('AETHER Aura ANC adalah pilihan terbaik untuk penerbangan jauh.');
+        $response->assertSee('Daikin Inverter 1 PK adalah pilihan tepat untuk kamar 4x4 meter.');
 
         Http::assertSent(fn ($request): bool => str_contains($request->url(), 'gemini-2.5-flash')
             && $request->hasHeader('x-goog-api-key', 'test-key'));

@@ -3,6 +3,42 @@ import './stackingScroll';
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
+Alpine.data('heroSearch', (prompts = []) => ({
+    query: '',
+    promptIndex: 0,
+
+    get placeholder() {
+        return prompts[this.promptIndex % prompts.length] ?? 'Cari perangkat elektronik';
+    },
+
+    init() {
+        if (prompts.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        window.setInterval(() => {
+            this.promptIndex = (this.promptIndex + 1) % prompts.length;
+        }, 2600);
+    },
+
+    submit(mode) {
+        const query = this.query.trim();
+
+        if (mode === 'ai') {
+            window.dispatchEvent(new CustomEvent('advisor:ask', {
+                detail: {
+                    message: query || 'Rekomendasikan perangkat elektronik untuk rumah dan kerja saya.',
+                },
+            }));
+
+            return;
+        }
+
+        window.dispatchEvent(new CustomEvent('catalog:search', { detail: { query } }));
+        document.getElementById('produk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+}));
+
 Alpine.data('productCatalog', (products = []) => ({
     products,
     activeCategory: 'all',
@@ -33,6 +69,11 @@ Alpine.data('productCatalog', (products = []) => ({
 
             return matchesCategory && (query === '' || haystack.includes(query));
         });
+    },
+
+    applyHeroSearch(query) {
+        this.query = query ?? '';
+        this.activeCategory = 'all';
     },
 
     open(product) {
@@ -69,7 +110,7 @@ Alpine.data('advisorChat', () => ({
     messages: [
         {
             role: 'assistant',
-            text: 'Selamat datang di AETHER. Ceritakan kebutuhan Anda — misalnya budget, ruangan, atau perangkat yang ingin dipadukan.',
+            text: 'Selamat datang di Yudindo Elektrik. Ceritakan kebutuhan Anda — misalnya ukuran ruangan, anggaran, atau perangkat yang ingin dipadukan.',
             products: [],
         },
     ],
@@ -84,6 +125,20 @@ Alpine.data('advisorChat', () => ({
         if (this.open) {
             this.$nextTick(() => this.scrollToLatest());
         }
+    },
+
+    askFromHero(message) {
+        this.open = true;
+        this.message = message;
+        this.$nextTick(() => this.send());
+    },
+
+    formatPrice(value) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+        }).format(value);
     },
 
     async send() {
@@ -121,7 +176,7 @@ Alpine.data('advisorChat', () => ({
         } catch {
             this.messages.push({
                 role: 'assistant',
-                text: 'Koneksi ke advisor sedang sibuk. Silakan coba lagi atau hubungi tim kami melalui WhatsApp.',
+                text: 'Koneksi ke advisor sedang sibuk. Silakan coba lagi atau hubungi tim Yudindo Elektrik melalui WhatsApp.',
                 products: [],
             });
         } finally {

@@ -10,9 +10,16 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Plus Jakarta Sans', {
+                    alias: 'sans',
                     weights: [400, 500, 600, 700, 800],
                 }),
+                bunny('Instrument Serif', {
+                    alias: 'serif',
+                    weights: [400],
+                    styles: ['normal', 'italic'],
+                }),
                 bunny('JetBrains Mono', {
+                    alias: 'mono',
                     weights: [400, 500],
                 }),
             ],

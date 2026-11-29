@@ -29,6 +29,6 @@ class InquiryTest extends TestCase
         ]);
 
         $response->assertRedirect('/');
-        $response->assertSessionHas('inquiry_status', 'Terima kasih. Tim B2B AETHER akan menghubungi Anda dalam 1×24 jam kerja.');
+        $response->assertSessionHas('inquiry_status', 'Terima kasih. Tim B2B Yudindo Elektrik akan menghubungi Anda dalam 1×24 jam kerja.');
     }
 }

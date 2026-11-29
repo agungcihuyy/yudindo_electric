@@ -7,7 +7,7 @@ use Illuminate\Contracts\View\View;
 class HomeController extends Controller
 {
     /**
-     * Render the AETHER company profile and curated catalog.
+     * Render the Yudindo Elektrik company profile and curated catalog.
      *
      * The catalog is static configuration, so it is resolved per request instead
      * of being cached as objects that database cache stores cannot unserialize safely.
@@ -15,10 +15,12 @@ class HomeController extends Controller
     public function index(): View
     {
         return view('home', [
-            'pillars' => $this->orderedContent('aether.pillars'),
-            'products' => $this->orderedContent('aether.products'),
-            'locations' => $this->orderedContent('aether.locations'),
-            'brands' => config('aether.brands', []),
+            'brand' => config('yudindo.brand', []),
+            'hero' => config('yudindo.hero', []),
+            'pillars' => $this->orderedContent('yudindo.pillars'),
+            'products' => $this->orderedContent('yudindo.products'),
+            'locations' => $this->orderedContent('yudindo.locations'),
+            'brands' => config('yudindo.brands', []),
         ]);
     }
 

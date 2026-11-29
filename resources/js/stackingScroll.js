@@ -40,8 +40,8 @@ if (cards.length > 0) {
             const nextTop = nextCard ? nextCard.getBoundingClientRect().top : viewport;
             const progress = clamp(1 - (nextTop - pin) / (viewport * 0.75), 0, 1);
 
-            face.style.transform = `scale(${(1 - progress * 0.025).toFixed(4)})`;
-            face.style.opacity = (1 - progress * 0.18).toFixed(4);
+            face.style.transform = `scale(${(1 - progress * 0.05).toFixed(4)})`;
+            face.style.opacity = (1 - progress * 0.3).toFixed(4);
         });
     };
 

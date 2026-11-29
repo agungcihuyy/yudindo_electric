@@ -10,8 +10,8 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
-        $response->assertSee('AETHER');
+        $response->assertOk();
+        $response->assertSee('Yudindo Elektrik');
         $response->assertSee('data-stack-card', false);
     }
 
@@ -19,9 +19,9 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/company-profile');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertSee('Koleksi terkurasi');
-        $response->assertSee('High-Fidelity Audio');
+        $response->assertSee('Home Appliances &amp; Pendingin Ruangan', false);
     }
 
     public function test_the_about_page_redirects_to_the_homepage_anchor(): void
@@ -47,11 +47,11 @@ class ExampleTest extends TestCase
         $response->assertRedirect('/#produk');
     }
 
-    public function test_the_services_page_redirects_to_the_product_anchor(): void
+    public function test_the_services_page_redirects_to_the_service_anchor(): void
     {
         $response = $this->get('/layanan');
 
-        $response->assertRedirect('/#produk');
+        $response->assertRedirect('/#nilai');
     }
 
     public function test_the_contact_page_redirects_to_the_contact_anchor(): void

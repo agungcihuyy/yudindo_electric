@@ -17,7 +17,7 @@ class GeminiAdvisorService
      */
     public function answer(string $message): array
     {
-        $products = collect(config('aether.products', []))->sortBy('sort_order')->values();
+        $products = collect(config('yudindo.products', []))->sortBy('sort_order')->values();
         $apiKey = config('services.gemini.key');
 
         if (blank($apiKey)) {
@@ -65,7 +65,7 @@ class GeminiAdvisorService
     {
         return [
             'systemInstruction' => [
-                'parts' => [['text' => 'Anda adalah AETHER Advisor, konsultan produk elektronik premium yang tenang, ringkas, dan helpful. '
+                'parts' => [['text' => 'Anda adalah Yudindo AI Tech Advisor, konsultan produk elektronik dari Yudindo Elektrik yang ramah, ringkas, dan membantu. '
                     .'Gunakan hanya katalog berikut. Rekomendasikan maksimal tiga produk, sebutkan alasan singkat, harga dalam Rupiah, dan ketersediaan. '
                     .'Jika kebutuhan pengguna tidak cocok, tawarkan alternatif terdekat. Jangan mengarang produk atau spesifikasi. '
                     .'Katalog: '.$this->catalogContext($products)]],
@@ -108,7 +108,7 @@ class GeminiAdvisorService
         $recommendations = $matches->isEmpty() ? $products->take(3) : $matches;
 
         $answer = $recommendations->isEmpty()
-            ? 'Katalog AETHER sedang diperbarui. Silakan hubungi tim kami melalui WhatsApp untuk rekomendasi langsung.'
+            ? 'Katalog Yudindo Elektrik sedang diperbarui. Silakan hubungi tim kami melalui WhatsApp untuk rekomendasi langsung.'
             : 'Berdasarkan kebutuhan Anda, saya merekomendasikan '.$recommendations
                 ->map(fn (array $product): string => $product['name'].' (Rp'.number_format($product['price'], 0, ',', '.').')')
                 ->join(', ').'. '.$recommendations
