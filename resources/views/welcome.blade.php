@@ -46,7 +46,7 @@
                         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                         Cari Produk
                     </a>
-                    <a href="#kontak" class="header-cta inline-flex items-center gap-2 rounded-full bg-[#0065c2] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_12px_28px_rgba(0,101,194,.28)] transition hover:bg-[#0049a0]">
+                    <a href="#kontak" class="header-cta inline-flex items-center gap-2 rounded-full bg-[#0065c2] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#0049a0]">
                         Pesan Grosir
                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
@@ -56,7 +56,7 @@
                 </div>
             </div>
 
-            <nav id="mobile-menu" class="mobile-menu mx-4 rounded-2xl border border-[#e6e9ee] bg-white px-6 shadow-lg xl:hidden">
+            <nav id="mobile-menu" class="mobile-menu mx-4 rounded-2xl border border-[#e6e9ee] bg-white px-6 xl:hidden">
                 <a href="#home" class="mobile-link">Beranda</a>
                 <a href="#about" class="mobile-link">Tentang Kami</a>
                 <a href="{{ route('catalog') }}" class="mobile-link">Katalog &amp; Pencarian</a>
@@ -107,7 +107,7 @@
                         <h1 class="hero-headline mt-5 max-w-[900px] text-white">{{ $slide['title'] }}</h1>
                         <p class="mt-6 max-w-xl text-[15px] leading-[1.8] text-white/85 sm:text-[17px]">{{ $slide['subtitle'] }}</p>
                         <div class="mt-9 flex flex-wrap items-center gap-4">
-                            <a href="{{ route('catalog') }}" class="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#0065c2] to-[#0049a0] px-7 py-3.5 text-[13px] font-bold text-white shadow-[0_16px_34px_rgba(0,101,194,.45)] ring-1 ring-white/40 transition hover:-translate-y-0.5">
+                            <a href="{{ route('catalog') }}" class="inline-flex items-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[13px] font-bold text-white transition hover:bg-[#0049a0]">
                                 Belanja Sekarang
                                 <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                             </a>
@@ -137,8 +137,8 @@
         <section class="relative z-20 -mt-16 px-5 sm:px-8" aria-label="Statistik Yudindo Elektrik">
             <div class="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
                 @foreach ($stats as $stat)
-                    <div class="stat-card flex items-center gap-4 rounded-2xl border border-[#e6e9ee] bg-white p-4 shadow-[0_18px_40px_rgba(16,24,40,.08)] sm:p-5">
-                        <span class="stat-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf3fc] text-[#0065c2] sm:h-12 sm:w-12">{!! $stat['icon'] !!}</span>
+                    <div class="stat-card flex items-center gap-4 rounded-2xl border border-[#e6e9ee] bg-white p-4 sm:p-5">
+                        <span class="stat-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d4e7f8] bg-white text-[#0065c2] sm:h-12 sm:w-12">{!! $stat['icon'] !!}</span>
                         <span class="min-w-0">
                             <span class="block text-[22px] font-extrabold leading-none tracking-tight text-[#0c1b2e] sm:text-[28px]">{{ $stat['value'] }}</span>
                             <span class="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5b6470] sm:text-[11px]">{{ $stat['label'] }}</span>
@@ -152,7 +152,7 @@
         @php
             $clients = ['Schneider Electric', 'ABB', 'Philips', 'Kabelindo', 'Supreme', 'Chint', 'Jembo', 'Epcos'];
         @endphp
-        <section class="mt-14 border-y border-[#e6e9ee] bg-white py-10">
+        <section class="mt-14 border-y border-[#e6e9ee] bg-[#faf7f0] py-10">
             <p class="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#5b6470]">Dipercaya oleh kontraktor, gedung, dan industri</p>
             <div class="clients-marquee mt-7 overflow-hidden">
                 <div class="clients-track">
@@ -172,15 +172,15 @@
 
             {{-- 02 · ABOUT --}}
             <section id="about" class="stack-card-section" style="--stack-idx: 0; z-index: 10;">
-                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-white px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#faf7f0] px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
                     <div class="mx-auto w-full max-w-[1320px]">
                     <div class="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
                         <div class="reveal order-2 lg:order-1">
-                            <div class="relative rounded-3xl bg-[#eaf3fc] p-3">
+                            <div class="relative rounded-3xl border border-[#e6e9ee] bg-white p-3">
                                 <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=85"
                                      alt="Tim Yudindo Elektrik di workshop"
                                      class="aspect-[4/5] w-full rounded-2xl object-cover sm:aspect-square" loading="lazy">
-                                <span class="absolute bottom-6 left-6 rounded-full bg-white px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#0065c2]">Sejak 2010 • Mangga Dua</span>
+                                <span class="absolute bottom-6 left-6 rounded-full border border-[#e6e9ee] bg-white px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#0065c2]">Sejak 2010 • Mangga Dua</span>
                             </div>
                         </div>
 
@@ -196,8 +196,8 @@
 
                             <div class="mt-8 grid gap-3 sm:grid-cols-3">
                                 @foreach (['Prinsipal resmi & segel pabrik', 'Sertifikat SNI/IEC per produk', 'Stok siap dari 6 cabang'] as $point)
-                                    <div class="flex items-start gap-2.5 rounded-2xl border border-[#e6e9ee] bg-[#f5f8fc] p-4">
-                                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0065c2] text-white">
+                                    <div class="flex items-start gap-2.5 rounded-2xl border border-[#e6e9ee] bg-white p-4">
+                                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d4e7f8] bg-white text-[#0065c2]">
                                             <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
                                         </span>
                                         <span class="text-[12px] font-semibold leading-[1.6] text-[#3a3f47]">{{ $point }}</span>
@@ -205,7 +205,7 @@
                                 @endforeach
                             </div>
 
-                            <a href="{{ route('catalog') }}" class="mt-8 inline-flex items-center gap-3 rounded-full bg-[#0c1b2e] px-6 py-3 text-[12px] font-bold text-white transition hover:bg-[#0065c2]">
+                            <a href="{{ route('catalog') }}" class="mt-8 inline-flex items-center gap-3 rounded-full border border-[#0065c2] bg-white px-6 py-3 text-[12px] font-bold text-[#0065c2] transition hover:bg-[#0065c2] hover:text-white">
                                 Lihat Kami Menjual Apa
                                 <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                             </a>
@@ -228,7 +228,7 @@
                 ];
             @endphp
             <section id="produk" class="stack-card-section" style="--stack-idx: 1; z-index: 11;">
-                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#f5f8fc] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#eef5fb] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
                     <div class="mx-auto max-w-[1320px]">
                     <div class="product-stack-head flex flex-wrap items-end justify-between gap-6">
                         <div>
@@ -253,7 +253,7 @@
                             <article class="product-item group overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white" style="--reveal-delay: {{ $loop->index * 40 }}ms">
                                 <div class="product-stack-media relative h-[190px] overflow-hidden bg-[#0c1b2e]">
                                     <img src="{{ $product[4] }}" alt="{{ $product[1] }}" class="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100" loading="lazy">
-                                    <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0065c2] backdrop-blur-sm">{{ $product[0] }}</span>
+                                    <span class="absolute left-3 top-3 rounded-full border border-[#e6e9ee] bg-white px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0065c2]">{{ $product[0] }}</span>
                                 </div>
                                 <div class="product-stack-body p-5">
                                     <div class="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a828c]">
@@ -262,7 +262,7 @@
                                     </div>
                                     <h3 class="product-stack-title mt-3 text-[15px] font-extrabold leading-snug tracking-tight text-[#0c1b2e]">{{ $product[1] }}</h3>
                                     <p class="product-stack-brand mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7a828c]">{{ $product[2] }}</p>
-                                    <a href="{{ route('catalog') }}" class="product-stack-btn mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#eaf3fc] px-4 py-2.5 text-[11px] font-bold text-[#0065c2] transition group-hover:bg-[#0065c2] group-hover:text-white">
+                                    <a href="{{ route('catalog') }}" class="product-stack-btn mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d4e7f8] bg-white px-4 py-2.5 text-[11px] font-bold text-[#0065c2] transition group-hover:bg-[#0065c2] group-hover:text-white">
                                         Belanja Sekarang
                                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                                     </a>
@@ -275,7 +275,7 @@
 
             {{-- 04 · KEUNGGULAN --}}
             <section id="keunggulan" class="stack-card-section" style="--stack-idx: 2; z-index: 12;">
-                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-white px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#faf7f0] px-5 py-16 sm:px-8 lg:flex lg:min-h-[calc(100vh-150px)] lg:items-center lg:py-20">
                     <div class="mx-auto max-w-[1320px]">
                     <div class="text-center">
                         <p class="section-label">Kenapa Yudindo</p>
@@ -291,8 +291,8 @@
                             ['Pengiriman Cepat', 'Armada mandiri dan mitra ekspedisi ke seluruh Indonesia.'],
                             ['Harga Distributor', 'Cocok untuk ritel, kontraktor, hingga pengadaan proyek besar.'],
                         ] as $feature)
-                            <article class="reveal rounded-2xl border border-[#e6e9ee] bg-[#f5f8fc] p-6" style="--reveal-delay: {{ $loop->index * 50 }}ms">
-                                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0065c2] text-white">
+                            <article class="reveal rounded-2xl border border-[#e6e9ee] bg-white p-6" style="--reveal-delay: {{ $loop->index * 50 }}ms">
+                                <span class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d4e7f8] bg-white text-[#0065c2]">
                                     <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
                                 </span>
                                 <h3 class="mt-5 text-[15px] font-extrabold tracking-tight text-[#0c1b2e]">{{ $feature[0] }}</h3>
@@ -306,7 +306,7 @@
             {{-- 05 · REVIEW --}}
             <section id="review" class="stack-card-section" style="--stack-idx: 3; z-index: 13;">
                 <span id="testimoni" aria-hidden="true"></span>
-                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#d4e7f8] bg-[#eaf3fc] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
+                <div class="stack-face w-full overflow-hidden rounded-none border-x-0 border-y border-[#e6e9ee] bg-[#eef5fb] px-5 py-16 sm:px-8 lg:min-h-[calc(100vh-150px)] lg:py-20">
                     <div class="mx-auto max-w-[1320px]">
                     <div class="review-stack-head flex flex-wrap items-end justify-between gap-6">
                         <div>
@@ -314,7 +314,7 @@
                             <h2 class="section-title mt-4">Apa Kata Pelanggan Kami</h2>
                             <p class="section-intro mt-3 max-w-xl">Cerita nyata dari pelanggan yang sudah berbelanja dan bekerja bersama Yudindo Elektrik.</p>
                         </div>
-                        <div class="review-stack-rating flex items-center gap-3 rounded-full bg-white px-5 py-2.5">
+                        <div class="review-stack-rating flex items-center gap-3 rounded-full border border-[#e6e9ee] bg-white px-5 py-2.5">
                             <span class="text-[22px] font-extrabold text-[#0c1b2e]">4.9</span>
                             <span class="text-[13px] tracking-[0.15em] text-[#0065c2]">★★★★★</span>
                         </div>
@@ -329,11 +329,11 @@
                             ['Admin responsif saat kami minta penawaran grosir. Barang datang habis dan packing aman.', 'M*** A***', 'Distributor • Semarang'],
                             ['Produk selalu original dan harganya jelas. Sangat membantu pengadaan rutin kami.', 'S*** H***', 'Pabrik • Bekasi'],
                         ] as $review)
-                            <article class="review-stack-card reveal rounded-2xl border border-[#d4e7f8] bg-white p-6" style="--reveal-delay: {{ $loop->index * 40 }}ms">
+                            <article class="review-stack-card reveal rounded-2xl border border-[#e6e9ee] bg-white p-6" style="--reveal-delay: {{ $loop->index * 40 }}ms">
                                 <p class="text-[12px] tracking-[0.2em] text-[#0065c2]">★★★★★</p>
                                 <p class="mt-5 text-[13.5px] leading-[1.9] text-[#3a3f47]">“{{ $review[0] }}”</p>
                                 <div class="mt-6 flex items-center gap-3 border-t border-[#e6e9ee] pt-4">
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf3fc] text-[11px] font-extrabold text-[#0065c2]">{{ substr($review[1], 0, 1) }}</span>
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-full border border-[#d4e7f8] bg-white text-[11px] font-extrabold text-[#0065c2]">{{ substr($review[1], 0, 1) }}</span>
                                     <div>
                                         <p class="text-[12px] font-bold text-[#0c1b2e]">{{ $review[1] }}</p>
                                         <p class="mt-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a828c]">{{ $review[2] }}</p>
@@ -363,8 +363,8 @@
                         ['28 Okt 2026', 'Edukasi', 'Panduan Memilih MCB', 'Memahami kurva trip dan kapasitas pemutusan sebelum membeli breaker.'],
                         ['22 Okt 2026', 'Mutu', 'Sertifikasi SNI Diperbarui', 'Seluruh lini distribusi kami telah melalui pengujian ulang standar mutu.'],
                     ] as $article)
-                        <article class="group overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white shadow-sm">
-                            <div class="h-[190px] overflow-hidden bg-[#eaf3fc]">
+                        <article class="group overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white">
+                            <div class="h-[190px] overflow-hidden bg-[#f5f8fc]">
                                 <img src="{{ asset('images/news-banner.svg') }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
                             </div>
                             <div class="p-6">
@@ -383,7 +383,7 @@
         </section>
 
         {{-- ===== FAQ ===== --}}
-        <section id="faq" class="scroll-mt-[76px] bg-[#f5f8fc] px-5 py-20 sm:px-8 lg:py-24">
+        <section id="faq" class="scroll-mt-[76px] border-t border-[#e6e9ee] bg-[#faf7f0] px-5 py-20 sm:px-8 lg:py-24">
             <div class="mx-auto max-w-[900px]">
                 <div class="text-center">
                     <p class="section-label">FAQ</p>
@@ -421,7 +421,7 @@
                     <h2 class="mt-4 text-[38px] font-extrabold leading-[1.08] tracking-tight sm:text-[56px]">Siap upgrade kebutuhan kelistrikan bisnis Anda?</h2>
                     <p class="mt-6 max-w-xl text-[14px] leading-[1.9] text-[#e8eef6]/75">Konsultasikan kebutuhan kabel, breaker, panel, dan pencahayaan Anda. Tim kami siap membantu dari pemilihan produk hingga pengiriman.</p>
                     <div class="mt-9 flex flex-wrap items-center gap-4">
-                        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20konsultasi%20kebutuhan%20kelistrikan." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-[13px] font-bold text-[#0065c2] shadow-[0_16px_34px_rgba(0,0,0,.2)] transition hover:-translate-y-0.5">
+                        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20konsultasi%20kebutuhan%20kelistrikan." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-[13px] font-bold text-[#0065c2] transition hover:bg-[#eaf3fc]">
                             Hubungi Marketing
                             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>
@@ -429,7 +429,7 @@
                     </div>
                 </div>
 
-                <div class="reveal rounded-3xl border border-white/10 bg-white/[0.05] p-7 sm:p-9" style="--reveal-delay: 100ms">
+                <div class="reveal rounded-3xl border border-white/15 bg-transparent p-7 sm:p-9" style="--reveal-delay: 100ms">
                     <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8cc0f0]">Kantor &amp; Gudang</p>
                     <p class="mt-5 text-[14px] leading-[1.9] text-[#e8eef6]/85">Ruko Mangga Dua Raya Blok C-12<br>Jakarta Pusat 10730, Indonesia</p>
                     <div class="mt-6 space-y-3 border-t border-white/10 pt-5 text-[13px] text-[#e8eef6]/75">
@@ -487,8 +487,8 @@
             body { font-family: 'Lato', ui-sans-serif, system-ui, sans-serif; }
             h1, h2, h3, h4, .font-heading { font-family: 'Montserrat', 'Lato', sans-serif; }
 
-            .site-header { background: rgba(255, 255, 255, .96); border-bottom-color: #e6e9ee; backdrop-filter: blur(16px); }
-            .site-header.is-transparent { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+            .site-header { background: #fff; border-bottom-color: #e6e9ee; }
+            .site-header.is-transparent { background: transparent; border-bottom-color: transparent; }
             .site-header.is-transparent .brand-mark { background: #fff; color: #0065c2; }
             .site-header.is-transparent .brand-title { color: #fff; }
             .site-header.is-transparent .brand-accent { color: #d4e7f8; }
@@ -497,9 +497,6 @@
             .site-header.is-transparent .nav-link::after { background: #fff; }
             .site-header.is-transparent .header-search { color: #fff; border-color: rgba(255, 255, 255, .5); }
             .site-header.is-transparent .header-cta { background: #fff; color: #0065c2; }
-            .site-header.is-scrolled { box-shadow: 0 12px 34px rgba(11, 36, 29, .08); }
-            .site-header.is-transparent.is-scrolled { box-shadow: none; }
-
             .nav-link {
                 position: relative;
                 display: inline-block;
@@ -549,7 +546,7 @@
                 transition: opacity .9s ease, transform 6.5s linear;
             }
             .hero-slide.is-active { opacity: 1; transform: scale(1); }
-            .hero-scrim { background: linear-gradient(100deg, rgba(4, 40, 86, .94) 0%, rgba(0, 73, 160, .76) 48%, rgba(0, 101, 194, .22) 100%); }
+            .hero-scrim { background: rgba(7, 26, 48, .78); }
             .hero-tagline {
                 display: inline-flex;
                 align-items: center;
@@ -559,7 +556,7 @@
                 letter-spacing: .18em;
                 color: rgba(255, 255, 255, .9);
             }
-            .hero-headline { font-size: clamp(38px, 5vw, 68px); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; }
+            .hero-headline { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 5vw, 68px); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
             .hero-copy { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .6s ease, transform .6s ease; }
             .hero-copy.is-active { opacity: 1; transform: none; pointer-events: auto; }
             .hero-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .45); transition: width .25s ease, background .25s ease; }
@@ -571,8 +568,18 @@
             @keyframes clients-scroll { to { transform: translateX(-50%); } }
 
             .section-label { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .18em; color: #0065c2; }
-            .section-label::before { content: ''; width: 28px; height: 2px; background: #0065c2; }
-            .section-title { font-size: clamp(30px, 4vw, 46px); font-weight: 800; line-height: 1.14; letter-spacing: -.025em; color: #0c1b2e; }
+            .section-label::before { content: ''; width: 30px; height: 1px; background: #0065c2; }
+            .section-label::after { content: ''; width: 6px; height: 6px; border: 1px solid #0065c2; transform: rotate(45deg); }
+            .section-title {
+                position: relative;
+                font-family: Georgia, 'Times New Roman', serif;
+                font-size: clamp(30px, 4vw, 46px);
+                font-weight: 700;
+                line-height: 1.14;
+                letter-spacing: -.015em;
+                color: #0c1b2e;
+            }
+            .section-title::after { content: ''; position: absolute; left: 0; bottom: -9px; width: 54px; height: 2px; background: #0065c2; opacity: .55; }
             .section-intro { font-size: 14px; line-height: 1.85; color: #5b6470; }
             .footer-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .18em; color: #8cc0f0; }
 
@@ -582,10 +589,10 @@
 
             .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--reveal-delay, 0ms); }
             .reveal.is-visible { opacity: 1; transform: none; }
-            .product-item { transition: transform .25s ease, border-color .25s ease; }
-            .product-item:hover { transform: translateY(-5px); border-color: #d4e7f8; }
+            .product-item { transition: border-color .25s ease; }
+            .product-item:hover { border-color: #0065c2; }
 
-            .stacking-container { position: relative; width: 100%; margin: 0; padding: 0; background: #eaf3fc; }
+            .stacking-container { position: relative; width: 100%; margin: 0; padding: 0; background: #fff; }
             .stack-card-section {
                 position: sticky;
                 top: calc(76px + var(--stack-idx, 0) * 18px);
@@ -601,7 +608,17 @@
                 transform-origin: 50% 0;
                 will-change: transform;
             }
+            .stack-face::before {
+                content: '';
+                position: absolute;
+                inset: 8px;
+                border: 1px solid rgba(0, 101, 194, .14);
+                pointer-events: none;
+                z-index: 0;
+            }
             .js .stack-face > div {
+                position: relative;
+                z-index: 1;
                 opacity: 0;
                 transform: translateY(28px);
                 transition: opacity .65s ease, transform .65s cubic-bezier(.22, 1, .36, 1);

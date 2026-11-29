@@ -22,14 +22,14 @@
             </p>
         </div>
 
-        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20pricelist%20lengkap." target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center justify-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[12px] font-bold text-white shadow-[0_12px_28px_rgba(0,101,194,.25)] transition hover:bg-[#0049a0]">
+        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20pricelist%20lengkap." target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center justify-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[12px] font-bold text-white transition hover:bg-[#0049a0]">
             <span>Minta Pricelist</span>
             <span>→</span>
         </a>
     </div>
 
     {{-- ===== SEARCH & FILTER CONTROLS (INTERAKTIF) ===== --}}
-    <div class="mt-8 rounded-3xl border border-[#e6e9ee] bg-white p-5 shadow-sm sm:p-7">
+    <div class="mt-8 rounded-3xl border border-[#dfe4ea] bg-[#faf7f0] p-5 sm:p-7">
         <div class="grid gap-4 lg:grid-cols-12 items-center">
             {{-- Search Input with Glass / Clean Styling --}}
             <div class="lg:col-span-7 relative">
@@ -39,7 +39,7 @@
                 <input type="text"
                        id="product-search"
                        placeholder="Cari produk (misal: Kabel, MCB, ACB, LVMDP, Schneider, ABB, 001)..."
-                       class="w-full rounded-full border border-[#e6e9ee] bg-[#f5f8fc] pl-11 pr-10 py-3 text-[13px] text-[#202020] focus:border-[#0065c2] focus:bg-white focus:outline-none transition font-sans">
+                       class="w-full rounded-full border border-[#e6e9ee] bg-white pl-11 pr-10 py-3 text-[13px] text-[#202020] focus:border-[#0065c2] focus:bg-white focus:outline-none transition font-sans">
                 <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#202020]/40 hover:text-[#202020]">
                     ✕
                 </button>
@@ -50,16 +50,16 @@
                 <button type="button" class="category-btn is-active rounded-full border border-[#0065c2] bg-[#0065c2] px-4 py-2 text-white transition" data-category="all">
                     Semua (8)
                 </button>
-                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="kabel">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-white text-[#202020] hover:border-[#0065c2] transition" data-category="kabel">
                     Kabel
                 </button>
-                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="breaker">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-white text-[#202020] hover:border-[#0065c2] transition" data-category="breaker">
                     Breakers
                 </button>
-                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="panel">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-white text-[#202020] hover:border-[#0065c2] transition" data-category="panel">
                     Panel
                 </button>
-                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-[#f5f8fc] text-[#202020] hover:border-[#0c1b2e] transition" data-category="lighting">
+                <button type="button" class="category-btn rounded-full px-4 py-2 border border-[#e6e9ee] bg-white text-[#202020] hover:border-[#0065c2] transition" data-category="lighting">
                     Lighting
                 </button>
             </div>
@@ -224,7 +224,7 @@
         @endphp
 
         @foreach ($catalogItems as $item)
-            <div class="product-card flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#d4e7f8] hover:shadow-lg"
+            <div class="product-card flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white transition duration-200 hover:border-[#0065c2]"
                  data-id="{{ $item['id'] }}"
                  data-category="{{ $item['category'] }}"
                  data-name="{{ strtolower($item['name']) }}"
@@ -236,7 +236,7 @@
                     {{-- Product Image --}}
                     <div class="relative -mx-5 -mt-5 mb-4 h-[210px] overflow-hidden bg-[#0c1b2e]">
                         <img src="{{ $item['img'] }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover transition duration-500 hover:scale-105">
-                        <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#0065c2] backdrop-blur-sm">
+                        <span class="absolute left-3 top-3 rounded-full border border-[#e6e9ee] bg-white px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-[#0065c2]">
                             {{ $item['category_label'] }}
                         </span>
                     </div>
@@ -291,9 +291,9 @@
     </div>
 </section>
 
-{{-- ===== INTERACTIVE TECHNICAL SPECIFICATION MODAL (GLASS EFFECT) ===== --}}
-<div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-[#0c1b2e]/60 p-4 backdrop-blur-md transition-all duration-300 sm:p-6">
-    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e6e9ee] bg-white p-6 shadow-2xl sm:p-8">
+{{-- ===== INTERACTIVE TECHNICAL SPECIFICATION MODAL ===== --}}
+<div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-[#0c1b2e]/60 p-4 transition-all duration-300 sm:p-6">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e6e9ee] bg-white p-6 sm:p-8">
         {{-- Close button --}}
         <button id="close-modal-btn" class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-[#0c1b2e]/20 text-[#202020] hover:bg-[#0c1b2e] hover:text-white transition">
             ✕
@@ -382,10 +382,10 @@
             btn.addEventListener('click', function () {
                 categoryBtns.forEach(function (b) {
                     b.classList.remove('is-active', 'bg-[#0065c2]', 'text-white');
-                    b.classList.add('bg-[#f5f8fc]', 'text-[#202020]');
+                    b.classList.add('bg-white', 'text-[#202020]');
                 });
                 btn.classList.add('is-active', 'bg-[#0065c2]', 'text-white');
-                btn.classList.remove('bg-[#f5f8fc]', 'text-[#202020]');
+                btn.classList.remove('bg-white', 'text-[#202020]');
 
                 currentCategory = btn.dataset.category;
                 filterProducts();
@@ -401,7 +401,7 @@
                 categoryBtns.forEach(function (b, idx) {
                     b.classList.toggle('bg-[#0065c2]', idx === 0);
                     b.classList.toggle('text-white', idx === 0);
-                    b.classList.toggle('bg-[#f5f8fc]', idx !== 0);
+                    b.classList.toggle('bg-white', idx !== 0);
                     b.classList.toggle('text-[#202020]', idx !== 0);
                 });
                 filterProducts();
