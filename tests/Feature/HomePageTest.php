@@ -19,8 +19,29 @@ class HomePageTest extends TestCase
         $response->assertSee('Daikin Inverter 1 PK FTKQ25');
         $response->assertSee('Smart TV 4K');
         $response->assertSee('AC Inverter 1 PK');
-        $response->assertSee('id="hero-search"', false);
+        $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
+    }
+
+    public function test_home_renders_our_story_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="cerita"', false);
+        $response->assertSee('Our Story');
+        $response->assertSee('x-data="yudindoStoryTyping', false);
+        $response->assertSee('spesifikasi tidak boleh terasa seperti teka-teki');
+    }
+
+    public function test_home_renders_hero_canvas_grid(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('x-data="gridCanvas()"', false);
+        $response->assertSee('x-ref="canvas"', false);
+        $response->assertSee('mask-image: radial-gradient(ellipse 80% 75% at 50% 45%', false);
     }
 
     public function test_home_renders_product_drawer_and_advisor_widget(): void

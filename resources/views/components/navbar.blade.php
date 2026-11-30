@@ -8,10 +8,10 @@
             Yudindo<span class="font-normal text-[#64748B]"> Elektrik</span>
         </a>
 
-        <a href="#tentang" class="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-[10px] font-medium text-[#64748B] transition hover:border-[#CBD5E1] hover:text-[#0F172A] lg:inline-flex">
+        <!-- <a href="#tentang" class="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-[10px] font-medium text-[#64748B] transition hover:border-[#CBD5E1] hover:text-[#0F172A] lg:inline-flex">
             <span class="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true"></span>
             {{ $brand['announcement'] ?? 'Tanya Rekomendasi Produk via AI' }}
-        </a>
+        </a> -->
 
         <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
             <a href="#tentang" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Tentang</a>
