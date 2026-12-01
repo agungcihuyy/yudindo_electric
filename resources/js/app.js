@@ -1,1 +1,467 @@
-//
+import Alpine from 'alpinejs';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import './stackingScroll';
+
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const prefersReducedMotion = () => reducedMotionQuery.matches;
+
+const navbarOffset = () => {
+    const bar = document.querySelector('header .container-editorial');
+
+    return (bar?.getBoundingClientRect().height ?? 72) + 12;
+};
+
+let lenis = null;
+
+if (!prefersReducedMotion()) {
+    lenis = new Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+    });
+
+    const raf = (time) => {
+        lenis?.raf(time);
+        window.requestAnimationFrame(raf);
+    };
+
+    window.requestAnimationFrame(raf);
+}
+
+window.lenis = lenis;
+
+reducedMotionQuery.addEventListener?.('change', (event) => {
+    if (! event.matches || ! lenis) {
+        return;
+    }
+
+    lenis.destroy();
+    lenis = null;
+    window.lenis = null;
+});
+
+const scrollToTarget = (target, options = {}) => {
+    const element = typeof target === 'string' ? document.querySelector(target) : target;
+
+    if (! element) {
+        return;
+    }
+
+    const offset = options.offset ?? -navbarOffset();
+
+    if (lenis) {
+        lenis.scrollTo(element, {
+            offset,
+            duration: options.duration ?? 1.15,
+        });
+
+        return;
+    }
+
+    const top = element.getBoundingClientRect().top + window.scrollY + offset;
+
+    window.scrollTo({
+        top,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+};
+
+window.yudindoScrollTo = scrollToTarget;
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+
+    if (! link) {
+        return;
+    }
+
+    const href = link.getAttribute('href');
+
+    if (! href || ! href.startsWith('#') || href === '#') {
+        return;
+    }
+
+    let target = null;
+
+    try {
+        target = document.querySelector(href);
+    } catch {
+        return;
+    }
+
+    if (! target) {
+        return;
+    }
+
+    event.preventDefault();
+    scrollToTarget(target);
+
+    if (href === '#main') {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+    }
+
+    window.history.pushState(null, '', href);
+});
+
+const progressBar = document.getElementById('scroll-progress');
+
+const updateScrollProgress = () => {
+    if (! progressBar) {
+        return;
+    }
+
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const percentage = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+
+    progressBar.style.width = `${percentage.toFixed(2)}%`;
+    progressBar.setAttribute('aria-valuenow', Math.round(percentage).toString());
+};
+
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('resize', updateScrollProgress);
+updateScrollProgress();
+
+lenis?.on('scroll', updateScrollProgress);
+
+const parallaxItems = new Set();
+let parallaxFrame = 0;
+
+const paintParallax = () => {
+    parallaxFrame = 0;
+    const viewport = window.innerHeight;
+
+    parallaxItems.forEach((item) => {
+        const rect = item.root.getBoundingClientRect();
+
+        if (rect.bottom < -viewport * 0.25 || rect.top > viewport * 1.25) {
+            return;
+        }
+
+        const progress = Math.min(1, Math.max(0, (viewport - rect.top) / (viewport + rect.height)));
+        const offset = (0.5 - progress) * item.range;
+
+        item.root.style.setProperty('--parallax-y', `${offset.toFixed(2)}px`);
+    });
+};
+
+const requestParallax = () => {
+    if (! parallaxFrame) {
+        parallaxFrame = window.requestAnimationFrame(paintParallax);
+    }
+};
+
+window.addEventListener('scroll', requestParallax, { passive: true });
+window.addEventListener('resize', requestParallax);
+
+Alpine.data('heroSearch', (prompts = []) => ({
+    query: '',
+    promptIndex: 0,
+
+    get placeholder() {
+        return prompts[this.promptIndex % prompts.length] ?? 'Cari perangkat elektronik';
+    },
+
+    init() {
+        if (prompts.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        window.setInterval(() => {
+            this.promptIndex = (this.promptIndex + 1) % prompts.length;
+        }, 2600);
+    },
+
+    submit(mode) {
+        const query = this.query.trim();
+
+        if (mode === 'ai') {
+            window.dispatchEvent(new CustomEvent('advisor:ask', {
+                detail: {
+                    message: query || 'Rekomendasikan perangkat elektronik untuk rumah dan kerja saya.',
+                },
+            }));
+
+            return;
+        }
+
+        window.dispatchEvent(new CustomEvent('catalog:search', { detail: { query } }));
+        window.yudindoScrollTo?.('#produk');
+    },
+}));
+
+Alpine.data('productCatalog', (products = []) => ({
+    products,
+    activeCategory: 'all',
+    query: '',
+    selected: null,
+
+    get categories() {
+        const categories = new Map();
+
+        this.products.forEach((product) => {
+            categories.set(product.category, product.category_label);
+        });
+
+        return [
+            { value: 'all', label: 'Semua' },
+            ...Array.from(categories, ([value, label]) => ({ value, label })),
+        ];
+    },
+
+    get filteredProducts() {
+        const query = this.query.trim().toLowerCase();
+
+        return this.products.filter((product) => {
+            const matchesCategory = this.activeCategory === 'all' || product.category === this.activeCategory;
+            const haystack = [product.name, product.brand, product.category_label, product.description]
+                .join(' ')
+                .toLowerCase();
+
+            return matchesCategory && (query === '' || haystack.includes(query));
+        });
+    },
+
+    applyHeroSearch(query) {
+        this.query = query ?? '';
+        this.activeCategory = 'all';
+    },
+
+    open(product) {
+        this.selected = product;
+        document.documentElement.classList.add('overflow-hidden');
+    },
+
+    close() {
+        this.selected = null;
+        document.documentElement.classList.remove('overflow-hidden');
+    },
+
+    formatPrice(value) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+        }).format(value);
+    },
+
+    stockLabel(status) {
+        return {
+            in_stock: 'Tersedia',
+            low_stock: 'Stok terbatas',
+            preorder: 'Pre-order',
+        }[status] ?? 'Hubungi kami';
+    },
+}));
+
+Alpine.data('advisorChat', () => ({
+    open: false,
+    message: '',
+    loading: false,
+    messages: [
+        {
+            role: 'assistant',
+            text: 'Selamat datang di Yudindo Elektrik. Ceritakan kebutuhan Anda — misalnya ukuran ruangan, anggaran, atau perangkat yang ingin dipadukan.',
+            products: [],
+        },
+    ],
+
+    get canSend() {
+        return this.message.trim().length > 2 && !this.loading;
+    },
+
+    toggle() {
+        this.open = !this.open;
+
+        if (this.open) {
+            this.$nextTick(() => this.scrollToLatest());
+        }
+    },
+
+    askFromHero(message) {
+        this.open = true;
+        this.message = message;
+        this.$nextTick(() => this.send());
+    },
+
+    formatPrice(value) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+        }).format(value);
+    },
+
+    async send() {
+        if (!this.canSend) {
+            return;
+        }
+
+        const message = this.message.trim();
+        this.messages.push({ role: 'user', text: message, products: [] });
+        this.message = '';
+        this.loading = true;
+        this.$nextTick(() => this.scrollToLatest());
+
+        try {
+            const response = await fetch('/advisor/ask', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ message }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Advisor request failed');
+            }
+
+            const data = await response.json();
+            this.messages.push({
+                role: 'assistant',
+                text: data.answer,
+                products: data.products ?? [],
+            });
+        } catch {
+            this.messages.push({
+                role: 'assistant',
+                text: 'Koneksi ke advisor sedang sibuk. Silakan coba lagi atau hubungi tim Yudindo Elektrik melalui WhatsApp.',
+                products: [],
+            });
+        } finally {
+            this.loading = false;
+            this.$nextTick(() => this.scrollToLatest());
+        }
+    },
+
+    scrollToLatest() {
+        const container = this.$refs.messages;
+
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
+    },
+}));
+
+Alpine.data('scrollReveal', () => ({
+    observer: null,
+    mutation: null,
+    reduce: false,
+
+    init() {
+        this.reduce = prefersReducedMotion();
+
+        if (this.reduce) {
+            this.$el.querySelectorAll('[data-reveal], [data-reveal-mask]').forEach((element) => {
+                element.classList.add('is-revealed');
+            });
+
+            return;
+        }
+
+        this.observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (! entry.isIntersecting) {
+                    return;
+                }
+
+                entry.target.classList.add('is-revealed');
+                this.observer.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.14,
+            rootMargin: '0px 0px -8% 0px',
+        });
+
+        this.observeTargets();
+
+        this.mutation = new MutationObserver(() => this.observeTargets());
+        this.mutation.observe(this.$el, { childList: true, subtree: true });
+    },
+
+    observeTargets() {
+        const groups = this.$el.matches('[data-reveal-group]')
+            ? [this.$el, ...this.$el.querySelectorAll('[data-reveal-group]')]
+            : [...this.$el.querySelectorAll('[data-reveal-group]')];
+
+        groups.forEach((group) => {
+            group.querySelectorAll('[data-reveal]').forEach((element, index) => {
+                if (! element.style.getPropertyValue('--reveal-delay')) {
+                    element.style.setProperty('--reveal-delay', `${index * 90}ms`);
+                }
+            });
+        });
+
+        this.$el.querySelectorAll('[data-reveal], [data-reveal-mask]').forEach((element) => {
+            if (! element.classList.contains('is-revealed')) {
+                this.observer?.observe(element);
+            }
+        });
+    },
+
+    destroy() {
+        this.observer?.disconnect();
+        this.mutation?.disconnect();
+    },
+}));
+
+Alpine.data('scrollParallax', () => ({
+    observer: null,
+    item: null,
+    image: null,
+    reduce: false,
+
+    init() {
+        this.image = this.$el.querySelector('[data-parallax-image]');
+
+        if (! this.image) {
+            return;
+        }
+
+        this.reduce = prefersReducedMotion();
+
+        if (this.reduce) {
+            this.image.classList.add('is-parallax-ready');
+
+            return;
+        }
+
+        this.$el.dataset.parallaxRoot = '';
+        this.item = {
+            root: this.$el,
+            range: Number(this.$el.dataset.parallaxRange ?? 24),
+        };
+
+        parallaxItems.add(this.item);
+
+        this.observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (! entry.isIntersecting) {
+                    return;
+                }
+
+                this.image.classList.add('is-parallax-ready');
+                this.observer.disconnect();
+            });
+        }, { threshold: 0.16 });
+
+        this.observer.observe(this.$el);
+        requestParallax();
+    },
+
+    destroy() {
+        this.observer?.disconnect();
+
+        if (this.item) {
+            parallaxItems.delete(this.item);
+        }
+    },
+}));
+
+window.Alpine = Alpine;
+
+Alpine.start();

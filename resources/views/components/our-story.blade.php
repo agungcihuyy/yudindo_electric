@@ -1,0 +1,427 @@
+@props([
+    'timeline' => [
+        [
+            'id' => 'riset-konsep',
+            'card_phase' => 'JAN 2025 • RISET',
+            'card_title' => 'Riset & Konsep Kurasi',
+            'phase' => 'Awal 2025 • Fase Perintisan',
+            'title' => 'LAHIRNYA YUDINDO ELEKTRIK',
+            'description' => 'Ide Yudindo Elektrik dimulai dari satu pertanyaan sederhana: bagaimana memilih perangkat kerja yang benar-benar sesuai kebutuhan? Kami meriset ruang kerja, memetakan merek yang punya dukungan resmi, lalu menyusun prinsip kurasi yang jujur dan mudah dipahami.',
+            'detail' => 'Catatan awal kurasi: daftar merek, standar garansi, dan kriteria uji durabilitas yang menjadi fondasi Yudindo Elektrik.',
+            'image' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=80',
+            'alt' => 'Suasana showroom perangkat elektronik saat fase riset Yudindo Elektrik',
+        ],
+        [
+            'id' => 'gerai-perdana',
+            'card_phase' => 'MAR 2025 • PEMBUKAAN',
+            'card_title' => 'Pembukaan Gerai Perdana',
+            'phase' => 'Maret 2025 • Fase Pembukaan',
+            'title' => 'GERAI PERTAMA DIBUKA',
+            'description' => 'Setelah bulanan riset, gerai pertama Yudindo Elektrik membuka pintu dengan satu komitmen: setiap rekomendasi harus bisa dipertanggungjawabkan. Pelanggan datang bukan hanya untuk melihat harga, tetapi untuk berdiskusi dan membandingkan pilihan dengan tenang.',
+            'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambu pelanggan.',
+            'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=80',
+            'alt' => 'Suasana gerai elektronik saat pembukaan pertama Yudindo Elektrik',
+        ],
+        [
+            'id' => 'standar-instalasi',
+            'card_phase' => 'JUN 2025 • OPERASIONAL',
+            'card_title' => 'Standar Instalasi Presisi',
+            'phase' => 'Juni 2025 • Fase Operasional',
+            'title' => 'INSTALASI JADI STANDAR',
+            'description' => 'Kami menyadari bahwa pengalaman pelanggan tidak berhenti di kasir. Karena itu, setiap pemasangan mengikuti checklist yang sama: kerapian kabel, uji fungsi, dan penjelasan singkat agar perangkat bisa langsung digunakan dengan aman sejak hari pertama.',
+            'detail' => 'Checklist instalasi Yudindo Elektrik: penempatan perangkat, kerapian kabel, uji fungsi, dan edukasi pelanggan.',
+            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1800&q=80',
+            'alt' => 'Teknisi Yudindo Elektrik melakukan instalasi perangkat di ruang kerja',
+        ],
+    ],
+])
+
+<section
+    x-cloak
+    x-data="timelineStory(@js($timeline))"
+    {{ $attributes->merge([
+        'id' => 'cerita',
+        'class' => 'relative isolate flex min-h-[680px] overflow-hidden bg-[#09191F] text-[#F8F8F6] lg:min-h-[760px]',
+    ]) }}
+    @keydown.escape.window="closeLightbox()"
+    @mouseup.window="endDrag()"
+>
+    <span id="our-story" class="sr-only" aria-hidden="true"></span>
+
+    {{-- Full-bleed background follows the active milestone. --}}
+    <div x-cloak class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <template x-for="(item, index) in items" :key="item.id">
+            <img
+                data-timeline-image
+                class="absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out"
+                :class="index === activeIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'"
+                :src="item.image"
+                :alt="item.alt"
+                :loading="index === 0 ? 'eager' : 'lazy'"
+            >
+        </template>
+
+        <div class="absolute inset-0 bg-linear-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/35"></div>
+        <div class="absolute inset-0 bg-linear-to-t from-[#09191F] via-transparent to-[#09191F]/60"></div>
+    </div>
+
+    <div
+        x-data="scrollReveal()"
+        data-reveal-group
+        class="container-editorial relative z-10 flex flex-1 flex-col justify-center py-16 sm:py-20 lg:py-24"
+    >
+        <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12">
+            01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK
+        </div>
+
+        <div class="grid flex-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+            {{-- Active milestone detail. --}}
+            <div class="lg:col-span-5">
+                <div data-reveal class="relative min-h-[300px] sm:min-h-[330px] lg:min-h-[380px]">
+                    <template x-for="(item, index) in items" :key="item.id">
+                        <div
+                            data-timeline-detail
+                            x-show="index === activeIndex"
+                            x-transition.opacity.duration.500ms
+                            class="absolute inset-0 flex flex-col justify-center"
+                        >
+                            <div class="mb-4 h-1 w-10 rounded-full bg-[#2DD4BF]" aria-hidden="true"></div>
+
+                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#CBD5E1]" x-text="item.phase"></p>
+
+                            <h2
+                                class="mt-4 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-[#F8F8F6] sm:text-5xl lg:text-6xl"
+                                x-text="item.title"
+                            ></h2>
+
+                            <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base" x-text="item.description"></p>
+
+                            <div class="mt-7 flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    class="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E8A80] text-white transition hover:bg-[#0F766E]"
+                                    :aria-label="`Lihat foto penuh: ${item.title}`"
+                                    @click="openLightbox()"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                        <circle cx="8.5" cy="9" r="1.5"></circle>
+                                        <path d="m5 17 4.5-4.5 3 3L16 12l3 3"></path>
+                                    </svg>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="rounded-full border border-white/30 px-5 py-2.5 text-xs uppercase tracking-widest text-[#F8F8F6] transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
+                                    @click="openLightbox()"
+                                >
+                                    Lihat Foto Penuh
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            {{-- Draggable timeline cards. --}}
+            <div class="flex flex-col justify-end lg:col-span-7">
+                <div data-reveal>
+                    <div
+                        x-ref="track"
+                        data-lenis-prevent
+                        @mousedown="startDrag($event)"
+                        @mousemove="drag($event)"
+                        @mouseup="endDrag()"
+                        @mouseleave="endDrag()"
+                        @dragstart.prevent
+                        class="scrollbar-none relative flex cursor-grab select-none gap-4 overflow-x-auto pb-6 scroll-smooth md:gap-3 md:overflow-x-visible"
+                        :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
+                    >
+                        <template x-for="(item, index) in items" :key="item.id">
+                            <button
+                                type="button"
+                                data-timeline-card
+                                class="group relative h-[330px] w-[230px] shrink-0 overflow-hidden rounded-2xl text-left transition-all duration-500 ease-out"
+                                :class="index === activeIndex ? '-translate-y-2 ring-2 ring-[#2DD4BF]' : 'ring-1 ring-white/10 hover:ring-white/30'"
+                                :aria-label="`Milestone ${formatIndex(index)}: ${item.cardTitle}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
+                                @click="handleCardClick(index)"
+                            >
+                                <img
+                                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    :src="item.image"
+                                    :alt="item.alt"
+                                    loading="lazy"
+                                >
+
+                                <div class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/85 via-black/30 to-transparent"></div>
+
+                                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                                    <div
+                                        class="h-px w-10 rounded-full transition-colors duration-500"
+                                        :class="index === activeIndex ? 'bg-[#2DD4BF]' : 'bg-white/70'"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.cardPhase"></p>
+                                    <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.cardTitle"></p>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-3 sm:gap-5">
+                        <button
+                            type="button"
+                            class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-[#F8F8F6] transition-all hover:border-[#0E8A80] hover:bg-[#0E8A80]"
+                            aria-label="Milestone sebelumnya"
+                            @click="go(-1)"
+                        >
+                            <span aria-hidden="true">&lt;</span>
+                        </button>
+
+                        <div
+                            class="relative h-[2px] flex-1 bg-white/20"
+                            role="progressbar"
+                            aria-label="Progres timeline Our Story"
+                            aria-valuemin="1"
+                            :aria-valuemax="items.length"
+                            :aria-valuenow="activeIndex + 1"
+                        >
+                            <div
+                                data-timeline-progress
+                                class="absolute inset-y-0 left-0 bg-[#2DD4BF] transition-[width] duration-500 ease-out"
+                                :style="`width: ${progress}%`"
+                            ></div>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-[#F8F8F6] transition-all hover:border-[#0E8A80] hover:bg-[#0E8A80]"
+                            aria-label="Milestone berikutnya"
+                            @click="go(1)"
+                        >
+                            <span aria-hidden="true">&gt;</span>
+                        </button>
+
+                        <span class="text-4xl font-extrabold tabular-nums text-[#F8F8F6] sm:text-5xl" x-text="formatIndex(activeIndex)"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Photo lightbox. --}}
+    <div
+        x-cloak
+        x-show="lightboxOpen"
+        x-transition.opacity.duration.250ms
+        class="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="timeline-lightbox-title"
+        @keydown.escape.window="closeLightbox()"
+    >
+        <div class="absolute inset-0 bg-[#020A0D]/85 backdrop-blur-sm" @click="closeLightbox()" aria-hidden="true"></div>
+
+        <template x-if="lightboxOpen">
+            <div
+                data-lenis-prevent
+                x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
+                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
+                class="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-white/15 bg-[#09191F] pt-48 p-3 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] sm:p-5 z-50"
+            >
+                <button
+                    x-ref="lightboxClose"
+                    type="button"
+                    class="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#09191F]/80 text-white ring-1 ring-white/25 transition hover:bg-[#0E8A80]"
+                    aria-label="Tutup foto penuh"
+                    @click="closeLightbox()"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+
+                <img
+                    class="max-h-[68vh] w-full rounded-2xl bg-black/40 object-contain"
+                    :src="activeItem.image"
+                    :alt="activeItem.alt"
+                >
+
+                <div class="px-1 pb-1 pt-5 sm:px-2 sm:pt-6">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="activeItem.card_phase"></p>
+                    <h3 id="timeline-lightbox-title" class="mt-2 text-2xl font-extrabold uppercase leading-tight text-[#F8F8F6] sm:text-3xl" x-text="activeItem.title"></h3>
+                    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base" x-text="activeItem.detail"></p>
+                </div>
+            </div>
+        </template>
+    </div>
+</section>
+
+@pushOnce('scripts')
+    <script>
+        const registerTimelineStory = () => {
+            Alpine.data('timelineStory', (items = []) => ({
+                items,
+                activeIndex: 0,
+                isDragging: false,
+                hasDragged: false,
+                dragStartX: 0,
+                dragStartScrollLeft: 0,
+                lightboxOpen: false,
+                reduceMotion: false,
+                lastActiveElement: null,
+
+                get activeItem() {
+                    return this.items[this.activeIndex] ?? {};
+                },
+
+                get progress() {
+                    return this.items.length ? ((this.activeIndex + 1) / this.items.length) * 100 : 0;
+                },
+
+                init() {
+                    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                    this.$watch('activeIndex', (index) => this.centerCard(index));
+                    this.$nextTick(() => this.centerCard(this.activeIndex, false));
+                },
+
+                destroy() {
+                    if (this.lightboxOpen) {
+                        document.documentElement.classList.remove('overflow-hidden');
+                        window.lenis?.start();
+                    }
+                },
+
+                formatIndex(index) {
+                    return String(index + 1).padStart(2, '0');
+                },
+
+                select(index) {
+                    if (index < 0 || index >= this.items.length || index === this.activeIndex) {
+                        return;
+                    }
+
+                    this.activeIndex = index;
+                },
+
+                go(direction) {
+                    if (! this.items.length) {
+                        return;
+                    }
+
+                    this.select((this.activeIndex + direction + this.items.length) % this.items.length);
+                },
+
+                handleCardClick(index) {
+                    if (this.hasDragged) {
+                        this.hasDragged = false;
+
+                        return;
+                    }
+
+                    if (index === this.activeIndex) {
+                        this.openLightbox();
+
+                        return;
+                    }
+
+                    this.select(index);
+                },
+
+                startDrag(event) {
+                    if (event.button !== 0 || ! this.$refs.track || this.items.length < 2) {
+                        return;
+                    }
+
+                    this.isDragging = true;
+                    this.hasDragged = false;
+                    this.dragStartX = event.clientX;
+                    this.dragStartScrollLeft = this.$refs.track.scrollLeft;
+                    this.$refs.track.style.scrollBehavior = 'auto';
+                },
+
+                drag(event) {
+                    if (! this.isDragging || ! this.$refs.track) {
+                        return;
+                    }
+
+                    const distance = event.clientX - this.dragStartX;
+
+                    if (Math.abs(distance) > 6) {
+                        this.hasDragged = true;
+                    }
+
+                    this.$refs.track.scrollLeft = this.dragStartScrollLeft - distance;
+                },
+
+                endDrag() {
+                    if (! this.isDragging) {
+                        return;
+                    }
+
+                    this.isDragging = false;
+
+                    if (this.$refs.track) {
+                        this.$refs.track.style.scrollBehavior = '';
+                    }
+
+                    window.setTimeout(() => {
+                        this.hasDragged = false;
+                    }, 0);
+                },
+
+                centerCard(index, smooth = true) {
+                    this.$nextTick(() => {
+                        const track = this.$refs.track;
+                        const cards = track?.querySelectorAll('[data-timeline-card]') ?? [];
+                        const card = cards[index];
+
+                        if (! track || ! card) {
+                            return;
+                        }
+
+                        const target = card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
+
+                        track.scrollTo({
+                            left: Math.max(0, target),
+                            behavior: smooth && ! this.reduceMotion ? 'smooth' : 'auto',
+                        });
+                    });
+                },
+
+                openLightbox() {
+                    this.lastActiveElement = document.activeElement;
+                    this.lightboxOpen = true;
+                    document.documentElement.classList.add('overflow-hidden');
+                    window.lenis?.stop();
+
+                    this.$nextTick(() => this.$refs.lightboxClose?.focus());
+                },
+
+                closeLightbox() {
+                    if (! this.lightboxOpen) {
+                        return;
+                    }
+
+                    this.lightboxOpen = false;
+                    document.documentElement.classList.remove('overflow-hidden');
+                    window.lenis?.start();
+
+                    this.$nextTick(() => this.lastActiveElement?.focus?.());
+                },
+            }));
+        };
+
+        if (window.Alpine && typeof window.Alpine.data === 'function') {
+            registerTimelineStory();
+        } else {
+            document.addEventListener('alpine:init', registerTimelineStory);
+        }
+    </script>
+@endPushOnce

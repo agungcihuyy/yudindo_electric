@@ -1,0 +1,660 @@
+@props([
+    'prompts' => ['Smart TV 4K', 'AC Inverter 1 PK', 'Speaker Home Audio'],
+    'cards' => [
+        [
+            'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=700&q=80',
+            'alt' => 'Smart TV di ruang keluarga modern',
+            'caption' => 'Smart Entertainment',
+            'rotate' => -6,
+            'depth' => 0.9,
+        ],
+        [
+            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80',
+            'alt' => 'Teknisi memasang perangkat elektronik rumah',
+            'caption' => 'Instalasi Rapi',
+            'rotate' => 5,
+            'depth' => 0.7,
+        ],
+        [
+            'image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80',
+            'alt' => 'Laptop untuk kerja produktif',
+            'caption' => 'Workspace & Productivity',
+            'rotate' => 6,
+            'depth' => 0.8,
+        ],
+        [
+            'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80',
+            'alt' => 'Headphone audio high fidelity',
+            'caption' => 'Audio Hi-Fi',
+            'rotate' => -5,
+            'depth' => 0.6,
+        ],
+    ],
+    'curveFill' => '#09191F',
+])
+
+<section
+    x-data="yudindoHero(@js($prompts), @js($cards))"
+    x-ref="root"
+    @mousemove="trackPointer($event)"
+    @mouseleave="releasePointer()"
+    @resize.window="placeIdle(true)"
+    {{ $attributes->merge([
+        'id' => 'tentang',
+        'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D]',
+    ]) }}
+>
+    {{-- Interactive architectural grid: canvas hover trail + ambient blue spotlight. --}}
+    <div x-data="gridCanvas()" class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <canvas
+            x-ref="canvas"
+            class="absolute inset-0 z-0 h-full w-full pointer-events-none"
+            style="mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 50%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 50%, transparent 100%);"
+        ></canvas>
+
+        <div
+            x-cloak
+            x-show="! staticGrid"
+            x-ref="spotlight"
+            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full blur-3xl mix-blend-multiply will-change-transform"
+            style="background-color: rgba(56, 189, 248, 0.18);"
+        ></div>
+    </div>
+
+    {{-- Multi-color cursor aura. Three independently eased orbs create a soft prism glow. --}}
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <template x-for="(orb, index) in orbs" :key="index">
+            <div
+                class="absolute left-0 top-0 rounded-full mix-blend-multiply will-change-transform"
+                :class="{
+                    'h-[420px] w-[420px]': index === 0,
+                    'h-[380px] w-[380px]': index === 1,
+                    'h-[460px] w-[460px]': index === 2,
+                }"
+                :style="{
+                    transform: `translate3d(${orb.x - orb.size / 2}px, ${orb.y - orb.size / 2}px, 0)`,
+                    filter: `blur(85px) hue-rotate(${hue.toFixed(1)}deg)`,
+                    backgroundColor: orb.color,
+                }"
+            ></div>
+        </template>
+    </div>
+
+    {{-- Floating product cards with subtle pointer parallax, kept above the aura. --}}
+    <template x-for="(card, index) in cards" :key="card.caption">
+        <figure
+            class="pointer-events-none absolute z-10 hidden w-[124px] rounded-2xl border border-white/80 bg-white/80 p-2 shadow-[0_24px_60px_-34px_rgba(13,38,45,0.45)] backdrop-blur-sm transition-shadow duration-500 md:block lg:w-[150px]"
+            :class="{
+                'left-[2%] top-[18%]': index === 0,
+                'left-[5%] bottom-[15%]': index === 1,
+                'right-[3%] top-[16%]': index === 2,
+                'right-[6%] bottom-[14%]': index === 3,
+                'lg:block': index > 1,
+            }"
+            :style="`transform: translate3d(${parallax[index]?.x ?? 0}px, ${parallax[index]?.y ?? 0}px, 0) rotate(${card.rotate}deg)`"
+            aria-hidden="true"
+        >
+            <div x-data="scrollParallax()" class="overflow-hidden rounded-xl">
+                <img
+                    :src="card.image"
+                    :alt="card.alt"
+                    width="600"
+                    height="450"
+                    data-parallax-image
+                    class="aspect-[4/3] w-full object-cover"
+                    loading="eager"
+                >
+            </div>
+            <figcaption class="pt-2 text-center font-mono text-[7px] uppercase tracking-[0.14em] text-[#0D262D]/55" x-text="card.caption"></figcaption>
+        </figure>
+    </template>
+
+    <div
+        x-data="scrollReveal()"
+        data-reveal-group
+        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-40 pt-20 text-center sm:px-10 lg:px-16"
+    >
+        <a
+            href="#tentang"
+            data-reveal
+            class="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/20 bg-[#0D9488]/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0D9488] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0D9488]/15"
+        >
+            <span class="h-1.5 w-1.5 rounded-full bg-[#0D9488]" aria-hidden="true"></span>
+            Yudindo Elektrik hadir sejak 2025
+        </a>
+
+        <div data-reveal-mask class="mt-8 w-full pb-2">
+            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.04] tracking-[-0.055em] text-[#0D262D]">
+                Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> josjis untuk dunia yang modern.
+            </h1>
+        </div>
+
+        <p data-reveal class="mt-6 max-w-xl text-[14px] leading-7 text-[#0D262D]/70 sm:text-[15px]">
+            Dari AC inverter hingga perangkat kerja, kami bantu memilih yang tepat — dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
+        </p>
+
+        <div data-reveal class="mt-10 w-full max-w-2xl">
+            <form
+                @submit.prevent="submit('catalog')"
+                class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
+            >
+                <label for="yudindo-hero-search" class="sr-only">Cari perangkat elektronik</label>
+
+                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40 lg:inline">
+                    cari-produk
+                </span>
+
+                <span class="pointer-events-none shrink-0 pl-3 text-[#0D9488] lg:pl-1" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                </span>
+
+                <input
+                    id="yudindo-hero-search"
+                    type="search"
+                    x-model="query"
+                    :placeholder="placeholder"
+                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0D262D] outline-none placeholder:text-[#0D262D]/45"
+                >
+
+                <button
+                    type="button"
+                    @click="submit('ai')"
+                    class="hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 text-[11px] font-semibold text-[#0D9488] transition duration-300 hover:bg-[#0D9488]/10 sm:inline-flex"
+                    aria-label="Tanya Yudindo AI"
+                >
+                    Tanya AI
+                    <span aria-hidden="true">✦</span>
+                </button>
+
+                <button
+                    type="submit"
+                    class="group relative shrink-0 rounded-full bg-gradient-to-r from-[#5EEAD4] via-[#0D9488] to-[#0F766E] p-[1px] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(13,148,136,0.8)] active:translate-y-0"
+                >
+                    <span class="flex items-center gap-2 rounded-full bg-[#0D9488] px-5 py-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:bg-[#0F766E]">
+                        Cari
+                        <span aria-hidden="true">↗</span>
+                    </span>
+                </button>
+            </form>
+
+            <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40">
+                Coba: <span x-text="prompts.join(' · ')"></span>
+            </p>
+        </div>
+    </div>
+
+    {{-- Upward arch that hands off visually to the dark stacking section. --}}
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-12 w-full leading-none md:h-16 lg:h-24" aria-hidden="true">
+        <svg viewBox="0 0 1440 96" preserveAspectRatio="none" class="block h-full w-full" fill="{{ $curveFill }}">
+            <path d="M0,96 Q720,0 1440,96 L1440,96 L0,96 Z"></path>
+        </svg>
+    </div>
+</section>
+
+@pushOnce('scripts')
+    <script>
+        const registerYudindoHero = () => {
+            Alpine.data('yudindoHero', (prompts = [], cards = []) => ({
+                prompts,
+                cards,
+                query: '',
+                placeholderIndex: 0,
+                placeholderTimer: 0,
+                frame: 0,
+
+                // Staggered lerp: teal is fastest, amber lags, lavender/cyan lags most.
+                orbs: [
+                    {
+                        size: 420,
+                        color: 'rgba(45, 212, 191, 0.28)',
+                        ease: 0.12,
+                        offsetX: 0,
+                        offsetY: 0,
+                        x: 0,
+                        y: 0,
+                        targetX: 0,
+                        targetY: 0,
+                    },
+                    {
+                        size: 380,
+                        color: 'rgba(251, 191, 36, 0.24)',
+                        ease: 0.07,
+                        offsetX: 40,
+                        offsetY: -30,
+                        x: 0,
+                        y: 0,
+                        targetX: 0,
+                        targetY: 0,
+                    },
+                    {
+                        size: 460,
+                        color: 'rgba(165, 180, 252, 0.26)',
+                        ease: 0.04,
+                        offsetX: -50,
+                        offsetY: 35,
+                        x: 0,
+                        y: 0,
+                        targetX: 0,
+                        targetY: 0,
+                    },
+                ],
+
+                pointerX: 0,
+                pointerY: 0,
+                pointerTargetX: 0,
+                pointerTargetY: 0,
+                hue: 0,
+                targetHue: 0,
+                parallax: [],
+                reduceMotion: false,
+                staticAura: false,
+
+                get placeholder() {
+                    return this.prompts[this.placeholderIndex % this.prompts.length] ?? 'Cari perangkat elektronik';
+                },
+
+                init() {
+                    this.parallax = this.cards.map(() => ({ x: 0, y: 0 }));
+                    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    this.staticAura = this.reduceMotion || window.matchMedia('(pointer: coarse)').matches;
+
+                    this.placeIdle(true);
+
+                    if (! this.reduceMotion && this.prompts.length > 1) {
+                        this.placeholderTimer = window.setInterval(() => {
+                            this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
+                        }, 2600);
+                    }
+                },
+
+                destroy() {
+                    if (this.frame) {
+                        window.cancelAnimationFrame(this.frame);
+                    }
+
+                    if (this.placeholderTimer) {
+                        window.clearInterval(this.placeholderTimer);
+                    }
+                },
+
+                clamp(value, min, max) {
+                    return Math.min(max, Math.max(min, value));
+                },
+
+                placeIdle(immediate = false) {
+                    const root = this.$refs.root;
+
+                    if (! root) {
+                        return;
+                    }
+
+                    const rect = root.getBoundingClientRect();
+                    const idleX = rect.width / 2;
+                    const idleY = rect.height * 0.38;
+
+                    this.pointerTargetX = idleX;
+                    this.pointerTargetY = idleY;
+
+                    if (immediate) {
+                        this.pointerX = idleX;
+                        this.pointerY = idleY;
+                    }
+
+                    this.orbs.forEach((orb) => {
+                        orb.targetX = idleX + orb.offsetX;
+                        orb.targetY = idleY + orb.offsetY;
+
+                        if (immediate) {
+                            orb.x = orb.targetX;
+                            orb.y = orb.targetY;
+                        }
+                    });
+
+                    this.targetHue = 0;
+
+                    if (immediate) {
+                        this.hue = 0;
+                        this.paint();
+                    }
+                },
+
+                trackPointer(event) {
+                    if (this.staticAura || ! this.$refs.root) {
+                        return;
+                    }
+
+                    const rect = this.$refs.root.getBoundingClientRect();
+                    this.pointerTargetX = event.clientX - rect.left;
+                    this.pointerTargetY = event.clientY - rect.top;
+
+                    const ratioX = this.clamp(this.pointerTargetX / rect.width, 0, 1);
+                    const ratioY = this.clamp(this.pointerTargetY / rect.height, 0, 1);
+                    this.targetHue = Number(((ratioX * 0.7 + ratioY * 0.3) * 35).toFixed(1));
+
+                    this.orbs.forEach((orb) => {
+                        orb.targetX = this.pointerTargetX + orb.offsetX;
+                        orb.targetY = this.pointerTargetY + orb.offsetY;
+                    });
+
+                    this.ensureFrame();
+                },
+
+                releasePointer() {
+                    if (this.staticAura) {
+                        return;
+                    }
+
+                    this.placeIdle(false);
+                    this.ensureFrame();
+                },
+
+                ensureFrame() {
+                    if (! this.frame) {
+                        this.frame = window.requestAnimationFrame(() => this.tick());
+                    }
+                },
+
+                tick() {
+                    this.frame = 0;
+
+                    this.pointerX += (this.pointerTargetX - this.pointerX) * 0.12;
+                    this.pointerY += (this.pointerTargetY - this.pointerY) * 0.12;
+                    this.hue += (this.targetHue - this.hue) * 0.08;
+
+                    this.orbs.forEach((orb) => {
+                        orb.x += (orb.targetX - orb.x) * orb.ease;
+                        orb.y += (orb.targetY - orb.y) * orb.ease;
+                    });
+
+                    this.paint();
+
+                    const orbsSettled = this.orbs.every((orb) => {
+                        return Math.hypot(orb.targetX - orb.x, orb.targetY - orb.y) < 0.6;
+                    });
+                    const pointerSettled = Math.hypot(
+                        this.pointerTargetX - this.pointerX,
+                        this.pointerTargetY - this.pointerY,
+                    ) < 0.6;
+                    const hueSettled = Math.abs(this.targetHue - this.hue) < 0.15;
+
+                    if (! orbsSettled || ! pointerSettled || ! hueSettled) {
+                        this.ensureFrame();
+                    }
+                },
+
+                paint() {
+                    const root = this.$refs.root;
+
+                    if (! root) {
+                        return;
+                    }
+
+                    const rect = root.getBoundingClientRect();
+                    const offsetX = this.pointerX - rect.width / 2;
+                    const offsetY = this.pointerY - rect.height * 0.38;
+
+                    this.parallax = this.cards.map((card) => {
+                        const depth = Number(card.depth ?? 0.4);
+
+                        return {
+                            x: Number((offsetX * depth * -0.035).toFixed(2)),
+                            y: Number((offsetY * depth * -0.035).toFixed(2)),
+                        };
+                    });
+                },
+
+                submit(mode) {
+                    const query = this.query.trim();
+
+                    if (mode === 'ai') {
+                        window.dispatchEvent(new CustomEvent('advisor:ask', {
+                            detail: {
+                                message: query || 'Rekomendasikan perangkat elektronik untuk ruang kerja modern saya.',
+                            },
+                        }));
+
+                        return;
+                    }
+
+                    window.dispatchEvent(new CustomEvent('catalog:search', { detail: { query } }));
+                    window.yudindoScrollTo?.('#produk');
+                },
+            }));
+        };
+
+        const registerYudindoGridCanvas = () => {
+            Alpine.data('gridCanvas', () => ({
+                cellSize: 44,
+                decay: 0.02,
+                ease: 0.1,
+                frame: 0,
+                context: null,
+                width: 0,
+                height: 0,
+                cells: new Map(),
+                lastX: 0,
+                lastY: 0,
+                hasPointer: false,
+                staticGrid: false,
+                spotlightX: 0,
+                spotlightY: 0,
+                spotlightTargetX: 0,
+                spotlightTargetY: 0,
+                onMove: null,
+                onResize: null,
+
+                init() {
+                    const canvas = this.$refs.canvas;
+
+                    if (! canvas) {
+                        return;
+                    }
+
+                    this.context = canvas.getContext('2d');
+
+                    if (! this.context) {
+                        return;
+                    }
+
+                    this.staticGrid = window.matchMedia('(pointer: coarse)').matches
+                        || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                    this.resize();
+
+                    this.onResize = () => this.resize();
+                    window.addEventListener('resize', this.onResize);
+
+                    if (! this.staticGrid) {
+                        this.onMove = (event) => this.handleMove(event);
+                        window.addEventListener('mousemove', this.onMove, { passive: true });
+                        this.ensureFrame();
+                    }
+                },
+
+                destroy() {
+                    if (this.frame) {
+                        window.cancelAnimationFrame(this.frame);
+                    }
+
+                    if (this.onMove) {
+                        window.removeEventListener('mousemove', this.onMove);
+                    }
+
+                    if (this.onResize) {
+                        window.removeEventListener('resize', this.onResize);
+                    }
+                },
+
+                resize() {
+                    const canvas = this.$refs.canvas;
+
+                    if (! canvas) {
+                        return;
+                    }
+
+                    const rect = canvas.getBoundingClientRect();
+                    const ratio = window.devicePixelRatio || 1;
+
+                    canvas.width = Math.round(rect.width * ratio);
+                    canvas.height = Math.round(rect.height * ratio);
+                    this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+                    this.width = rect.width;
+                    this.height = rect.height;
+                    this.spotlightX = rect.width / 2;
+                    this.spotlightY = rect.height / 2;
+                    this.spotlightTargetX = rect.width / 2;
+                    this.spotlightTargetY = rect.height / 2;
+
+                    this.draw();
+                },
+
+                handleMove(event) {
+                    const canvas = this.$refs.canvas;
+
+                    if (! canvas) {
+                        return;
+                    }
+
+                    const rect = canvas.getBoundingClientRect();
+                    const x = event.clientX - rect.left;
+                    const y = event.clientY - rect.top;
+
+                    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+                        this.hasPointer = false;
+                        this.spotlightTargetX = rect.width / 2;
+                        this.spotlightTargetY = rect.height / 2;
+                        return;
+                    }
+
+                    this.spotlightTargetX = x;
+                    this.spotlightTargetY = y;
+
+                    if (this.hasPointer) {
+                        // Bridge fast pointer jumps so the trail stays continuous.
+                        const distance = Math.hypot(x - this.lastX, y - this.lastY);
+                        const steps = Math.max(1, Math.ceil(distance / 22));
+
+                        for (let step = 1; step <= steps; step += 1) {
+                            this.ignite(
+                                this.lastX + (x - this.lastX) * (step / steps),
+                                this.lastY + (y - this.lastY) * (step / steps),
+                            );
+                        }
+                    } else {
+                        this.ignite(x, y);
+                    }
+
+                    this.lastX = x;
+                    this.lastY = y;
+                    this.hasPointer = true;
+                    this.ensureFrame();
+                },
+
+                ignite(x, y) {
+                    const col = Math.floor(x / this.cellSize);
+                    const row = Math.floor(y / this.cellSize);
+
+                    this.cells.set(`${col}:${row}`, { col, row, alpha: 1 });
+
+                    // A few dimmer neighbours soften the leading edge of the trail.
+                    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+                        const key = `${col + dx}:${row + dy}`;
+                        const existing = this.cells.get(key);
+
+                        if (! existing || existing.alpha < 0.45) {
+                            this.cells.set(key, { col: col + dx, row: row + dy, alpha: 0.45 });
+                        }
+                    });
+                },
+
+                ensureFrame() {
+                    if (! this.frame) {
+                        this.frame = window.requestAnimationFrame(() => this.tick());
+                    }
+                },
+
+                tick() {
+                    this.frame = 0;
+
+                    this.spotlightX += (this.spotlightTargetX - this.spotlightX) * this.ease;
+                    this.spotlightY += (this.spotlightTargetY - this.spotlightY) * this.ease;
+
+                    if (this.$refs.spotlight) {
+                        this.$refs.spotlight.style.transform = `translate3d(${this.spotlightX - 180}px, ${this.spotlightY - 180}px, 0)`;
+                    }
+
+                    this.cells.forEach((cell, key) => {
+                        cell.alpha -= this.decay;
+
+                        if (cell.alpha <= 0) {
+                            this.cells.delete(key);
+                        }
+                    });
+
+                    this.draw();
+
+                    const spotlightSettled = Math.hypot(
+                        this.spotlightTargetX - this.spotlightX,
+                        this.spotlightTargetY - this.spotlightY,
+                    ) < 0.5;
+
+                    if (this.cells.size > 0 || ! spotlightSettled) {
+                        this.ensureFrame();
+                    }
+                },
+
+                draw() {
+                    if (! this.context) {
+                        return;
+                    }
+
+                    const context = this.context;
+                    context.clearRect(0, 0, this.width, this.height);
+
+                    context.lineWidth = 1;
+                    context.strokeStyle = 'rgba(13, 38, 45, 0.045)';
+                    context.beginPath();
+
+                    for (let x = 0; x <= this.width; x += this.cellSize) {
+                        const position = Math.round(x) + 0.5;
+                        context.moveTo(position, 0);
+                        context.lineTo(position, this.height);
+                    }
+
+                    for (let y = 0; y <= this.height; y += this.cellSize) {
+                        const position = Math.round(y) + 0.5;
+                        context.moveTo(0, position);
+                        context.lineTo(this.width, position);
+                    }
+
+                    context.stroke();
+
+                    this.cells.forEach((cell) => {
+                        const left = cell.col * this.cellSize;
+                        const top = cell.row * this.cellSize;
+
+                        context.fillStyle = `rgba(14, 165, 233, ${(0.14 * cell.alpha).toFixed(3)})`;
+                        context.strokeStyle = `rgba(37, 99, 235, ${(0.32 * cell.alpha).toFixed(3)})`;
+                        context.fillRect(left, top, this.cellSize, this.cellSize);
+                        context.strokeRect(left + 0.5, top + 0.5, this.cellSize - 1, this.cellSize - 1);
+                    });
+                },
+            }));
+        };
+
+        const registerHeroComponents = () => {
+            registerYudindoHero();
+            registerYudindoGridCanvas();
+        };
+
+        if (window.Alpine && typeof window.Alpine.data === 'function') {
+            registerHeroComponents();
+        } else {
+            document.addEventListener('alpine:init', registerHeroComponents);
+        }
+    </script>
+@endPushOnce

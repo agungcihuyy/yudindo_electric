@@ -9,8 +9,18 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Plus Jakarta Sans', {
+                    alias: 'sans',
+                    weights: [400, 500, 600, 700, 800],
+                }),
+                bunny('Instrument Serif', {
+                    alias: 'serif',
+                    weights: [400],
+                    styles: ['normal', 'italic'],
+                }),
+                bunny('JetBrains Mono', {
+                    alias: 'mono',
+                    weights: [400, 500],
                 }),
             ],
         }),
