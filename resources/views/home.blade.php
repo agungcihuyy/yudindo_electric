@@ -4,7 +4,7 @@
 @section('meta_description', 'Yudindo Elektrik menyediakan AC, Smart TV, perangkat audio, dan perangkat kerja dengan garansi resmi, instalasi rapi, serta konsultasi AI.')
 
 @section('content')
-    <x-hero />
+    <x-hero curve-fill="#112428" />
     <x-our-story />
     @include('sections.stacking-showcase')
     @include('sections.product-grid')

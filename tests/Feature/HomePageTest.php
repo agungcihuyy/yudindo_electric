@@ -21,6 +21,11 @@ class HomePageTest extends TestCase
         $response->assertSee('AC Inverter 1 PK');
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
+        $response->assertSee('id="scroll-progress"', false);
+        $response->assertSee('data-reveal', false);
+        $response->assertSee('id="our-story"', false);
+        $response->assertSee('id="katalog"', false);
+        $response->assertSee('id="layanan"', false);
     }
 
     public function test_home_renders_our_story_section(): void
@@ -29,9 +34,19 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="cerita"', false);
-        $response->assertSee('Our Story');
-        $response->assertSee('x-data="yudindoStoryTyping', false);
-        $response->assertSee('spesifikasi tidak boleh terasa seperti teka-teki');
+        $response->assertSee('id="our-story"', false);
+        $response->assertSee('01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK');
+        $response->assertSee('LAHIRNYA YUDINDO ELEKTRIK');
+        $response->assertSee('Riset');
+        $response->assertSee('Konsep Kurasi');
+        $response->assertSee('Pembukaan Gerai Perdana');
+        $response->assertSee('Standar Instalasi Presisi');
+        $response->assertSee('Lihat Foto Penuh');
+        $response->assertSee('x-data="timelineStory(', false);
+        $response->assertSee('x-data="scrollReveal()"', false);
+        $response->assertSee('data-timeline-image', false);
+        $response->assertSee('data-timeline-card', false);
+        $response->assertSee('data-lenis-prevent', false);
     }
 
     public function test_home_renders_hero_canvas_grid(): void

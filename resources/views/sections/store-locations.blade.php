@@ -2,21 +2,23 @@
     $contact = config('yudindo.brand', []);
 @endphp
 
-<section id="gerai" class="bg-[#FAFAFA] py-24 lg:py-28">
+<section id="gerai" x-data="scrollReveal()" data-reveal-group class="bg-[#FAFAFA] py-24 lg:py-28">
     <div class="container-editorial">
         <div class="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-end">
             <div>
-                <p class="eyebrow">Kunjungi kami</p>
-                <h2 class="display-section mt-5 max-w-2xl text-[#0F172A]">Tiga gerai, satu standar pelayanan.</h2>
+                <p data-reveal class="eyebrow">Kunjungi kami</p>
+                <div data-reveal-mask class="mt-5 pb-2">
+                    <h2 class="display-section max-w-2xl text-[#0F172A]">Tiga gerai, satu standar pelayanan.</h2>
+                </div>
             </div>
-            <p class="max-w-md text-[14px] leading-7 text-[#64748B] lg:justify-self-end">
+            <p data-reveal class="max-w-md text-[14px] leading-7 text-[#64748B] lg:justify-self-end">
                 Yudindo Elektrik berawal dari sebuah toko perangkat rumah tangga di Jakarta pada {{ $contact['founded'] ?? '1996' }}. Kami tumbuh perlahan, membuka gerai di kota lain agar lebih banyak keluarga bisa berkonsultasi langsung sebelum membeli.
             </p>
         </div>
 
         <div id="kontak" class="mt-14 grid gap-x-10 gap-y-12 border-t border-[#E2E8F0] pt-10 md:grid-cols-3">
             @foreach ($locations as $location)
-                <article class="md:border-l md:border-[#E2E8F0] md:pl-9 md:first:border-l-0 md:first:pl-0">
+                <article data-reveal class="md:border-l md:border-[#E2E8F0] md:pl-9 md:first:border-l-0 md:first:pl-0">
                     <div>
                         <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-[#64748B]">{{ $loop->iteration }} / Gerai</p>
                         <h3 class="mt-4 text-[19px] font-semibold tracking-[-0.04em] text-[#0F172A]">{{ $location->name }}</h3>
@@ -42,7 +44,7 @@
         </div>
 
         <div id="b2b" class="mt-24 grid gap-14 border-t border-[#E2E8F0] pt-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24">
-            <div>
+            <div data-reveal>
                 <p class="eyebrow">Kemitraan &amp; B2B</p>
                 <h2 class="display-section mt-5 max-w-lg text-[#0F172A]">Membangun ruang kerja bersama.</h2>
                 <p class="mt-6 max-w-md text-[14px] leading-7 text-[#64748B]">
@@ -58,7 +60,7 @@
                 </div>
             </div>
 
-            <div>
+            <div data-reveal>
                 @if (session('inquiry_status'))
                     <div role="status" class="mb-8 border-l-2 border-[#2563EB] pl-4 text-[13px] font-semibold text-[#0F172A]">
                         {{ session('inquiry_status') }}

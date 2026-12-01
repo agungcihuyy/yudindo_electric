@@ -94,36 +94,46 @@
             :style="`transform: translate3d(${parallax[index]?.x ?? 0}px, ${parallax[index]?.y ?? 0}px, 0) rotate(${card.rotate}deg)`"
             aria-hidden="true"
         >
-            <img
-                :src="card.image"
-                :alt="card.alt"
-                width="600"
-                height="450"
-                class="aspect-[4/3] w-full rounded-xl object-cover"
-                loading="eager"
-            >
+            <div x-data="scrollParallax()" class="overflow-hidden rounded-xl">
+                <img
+                    :src="card.image"
+                    :alt="card.alt"
+                    width="600"
+                    height="450"
+                    data-parallax-image
+                    class="aspect-[4/3] w-full object-cover"
+                    loading="eager"
+                >
+            </div>
             <figcaption class="pt-2 text-center font-mono text-[7px] uppercase tracking-[0.14em] text-[#0D262D]/55" x-text="card.caption"></figcaption>
         </figure>
     </template>
 
-    <div class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-40 pt-20 text-center sm:px-10 lg:px-16">
+    <div
+        x-data="scrollReveal()"
+        data-reveal-group
+        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-40 pt-20 text-center sm:px-10 lg:px-16"
+    >
         <a
             href="#tentang"
+            data-reveal
             class="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/20 bg-[#0D9488]/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0D9488] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0D9488]/15"
         >
             <span class="h-1.5 w-1.5 rounded-full bg-[#0D9488]" aria-hidden="true"></span>
             Yudindo Elektrik hadir sejak 2025
         </a>
 
-        <h1 class="mt-8 max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.04] tracking-[-0.055em] text-[#0D262D]">
-            Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> presisi untuk ruang kerja modern.
-        </h1>
+        <div data-reveal-mask class="mt-8 w-full pb-2">
+            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.04] tracking-[-0.055em] text-[#0D262D]">
+                Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> josjis untuk dunia yang modern.
+            </h1>
+        </div>
 
-        <p class="mt-6 max-w-xl text-[14px] leading-7 text-[#0D262D]/70 sm:text-[15px]">
+        <p data-reveal class="mt-6 max-w-xl text-[14px] leading-7 text-[#0D262D]/70 sm:text-[15px]">
             Dari AC inverter hingga perangkat kerja, kami bantu memilih yang tepat — dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
-        <div class="mt-10 w-full max-w-2xl">
+        <div data-reveal class="mt-10 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
                 class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
@@ -410,10 +420,7 @@
                     }
 
                     window.dispatchEvent(new CustomEvent('catalog:search', { detail: { query } }));
-                    document.getElementById('produk')?.scrollIntoView({
-                        behavior: this.reduceMotion ? 'auto' : 'smooth',
-                        block: 'start',
-                    });
+                    window.yudindoScrollTo?.('#produk');
                 },
             }));
         };

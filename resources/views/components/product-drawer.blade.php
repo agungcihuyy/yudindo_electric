@@ -24,6 +24,7 @@
         x-transition:leave="transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-300"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="translate-x-full"
+        data-lenis-prevent
         class="drawer-panel relative flex h-full w-full max-w-[480px] flex-col overflow-y-auto border-l border-[#E2E8F0] bg-white"
     >
         <div class="flex items-center justify-between border-b border-[#E2E8F0] px-7 py-5">

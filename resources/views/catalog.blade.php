@@ -3,9 +3,9 @@
 @section('title', 'Katalog & Pencarian Produk — PT Yudindo Elektrik')
 
 @section('content')
-<section class="w-full border-b border-[#e6e9ee] bg-white px-5 py-14 sm:px-8 lg:px-14 lg:py-16">
+<section x-data="scrollReveal()" data-reveal-group class="w-full border-b border-[#e6e9ee] bg-white px-5 py-14 sm:px-8 lg:px-14 lg:py-16">
     {{-- Section Tag --}}
-    <div class="mb-6 flex items-center gap-4 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#5b6470]">
+    <div data-reveal class="mb-6 flex items-center gap-4 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#5b6470]">
         <span class="text-[#0065c2]">02 / 06</span>
         <span class="h-0.5 w-8 bg-[#0065c2]"></span>
         <span>Katalog &amp; Pencarian Produk</span>
@@ -14,22 +14,24 @@
     {{-- Main Header --}}
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#e6e9ee]">
         <div>
-            <h1 class="display-giant text-[#0c1b2e] uppercase leading-[0.88] tracking-[-0.03em]">
-                PRODUCT<br>CATALOG
-            </h1>
-            <p class="mt-5 max-w-xl text-[13px] leading-[1.9] text-[#5b6470] sm:text-[14px]">
+            <div data-reveal-mask class="pb-2">
+                <h1 class="display-giant text-[#0c1b2e] uppercase leading-[0.88] tracking-[-0.03em]">
+                    PRODUCT<br>CATALOG
+                </h1>
+            </div>
+            <p data-reveal class="mt-5 max-w-xl text-[13px] leading-[1.9] text-[#5b6470] sm:text-[14px]">
                 Pencarian interaktif untuk delapan lini produk kelistrikan bersertifikat SNI. Cek spesifikasi teknis, merek prinsipal, dan ketersediaan stok secara langsung.
             </p>
         </div>
 
-        <a href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20pricelist%20lengkap." target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center justify-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[12px] font-bold text-white transition hover:bg-[#0049a0]">
+        <a data-reveal href="https://wa.me/6281234567890?text=Halo%20Yudindo%20Elektrik%2C%20saya%20ingin%20meminta%20pricelist%20lengkap." target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center justify-center gap-3 rounded-full bg-[#0065c2] px-7 py-3.5 text-[12px] font-bold text-white transition hover:bg-[#0049a0]">
             <span>Minta Pricelist</span>
             <span>→</span>
         </a>
     </div>
 
     {{-- ===== SEARCH & FILTER CONTROLS (INTERAKTIF) ===== --}}
-    <div class="mt-8 rounded-3xl border border-[#dfe4ea] bg-[#faf7f0] p-5 sm:p-7">
+    <div data-reveal class="mt-8 rounded-3xl border border-[#dfe4ea] bg-[#faf7f0] p-5 sm:p-7">
         <div class="grid gap-4 lg:grid-cols-12 items-center">
             {{-- Search Input with Glass / Clean Styling --}}
             <div class="lg:col-span-7 relative">
@@ -224,7 +226,8 @@
         @endphp
 
         @foreach ($catalogItems as $item)
-            <div class="product-card flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white transition duration-200 hover:border-[#0065c2]"
+            <div data-reveal style="--reveal-delay: {{ ($loop->index % 4) * 90 }}ms">
+                <div class="product-card flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#e6e9ee] bg-white transition duration-200 hover:border-[#0065c2]"
                  data-id="{{ $item['id'] }}"
                  data-category="{{ $item['category'] }}"
                  data-name="{{ strtolower($item['name']) }}"
@@ -275,6 +278,7 @@
                     </a>
                 </div>
             </div>
+            </div>
         @endforeach
     </div>
 
@@ -293,7 +297,7 @@
 
 {{-- ===== INTERACTIVE TECHNICAL SPECIFICATION MODAL ===== --}}
 <div id="spec-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-[#0c1b2e]/60 p-4 transition-all duration-300 sm:p-6">
-    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e6e9ee] bg-white p-6 sm:p-8">
+    <div data-lenis-prevent class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e6e9ee] bg-white p-6 sm:p-8">
         {{-- Close button --}}
         <button id="close-modal-btn" class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full border border-[#0c1b2e]/20 text-[#202020] hover:bg-[#0c1b2e] hover:text-white transition">
             ✕
@@ -338,11 +342,15 @@
                     id.indexOf(currentQuery) !== -1 ||
                     standard.indexOf(currentQuery) !== -1);
 
+                var wrapper = card.closest('[data-reveal]');
+
                 if (matchesCat && matchesQuery) {
                     card.classList.remove('hidden');
+                    wrapper?.classList.remove('hidden');
                     visibleCount++;
                 } else {
                     card.classList.add('hidden');
+                    wrapper?.classList.add('hidden');
                 }
             });
 

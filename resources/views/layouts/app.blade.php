@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,17 @@
         </a>
 
         <x-navbar />
+
+        <div
+            id="scroll-progress"
+            class="fixed left-0 top-0 z-50 h-[2px] w-0 bg-[#0E8A80] transition-[width] duration-150 ease-out will-change-[width]"
+            style="width: 0%"
+            role="progressbar"
+            aria-label="Kemajuan gulir halaman"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+        ></div>
 
         <main id="main">
             @yield('content')

@@ -21,18 +21,22 @@
     @catalog:search.window="applyHeroSearch($event.detail.query)"
     class="relative bg-white py-24 lg:py-28"
 >
-    <div class="container-editorial">
+    <span id="katalog" class="sr-only" aria-hidden="true"></span>
+
+    <div x-data="scrollReveal()" data-reveal-group class="container-editorial">
         <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div>
-                <p class="eyebrow">Katalog terkurasi</p>
-                <h2 class="display-section mt-5 max-w-xl text-[#0F172A]">Pilihan yang siap Anda bawa pulang.</h2>
+                <p data-reveal class="eyebrow">Katalog terkurasi</p>
+                <div data-reveal-mask class="mt-5 pb-2">
+                    <h2 class="display-section max-w-xl text-[#0F172A]">Pilihan yang siap Anda bawa pulang.</h2>
+                </div>
             </div>
-            <div class="lg:justify-self-end">
+            <div data-reveal class="lg:justify-self-end">
                 <p class="max-w-md text-[14px] leading-7 text-[#64748B]">Saring berdasarkan kebutuhan, lalu buka detail untuk melihat spesifikasi, ketersediaan, dan cara menghubungi tim sales kami.</p>
             </div>
         </div>
 
-        <div class="mt-12 flex flex-col gap-6 border-y border-[#E2E8F0] py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div data-reveal class="mt-12 flex flex-col gap-6 border-y border-[#E2E8F0] py-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-wrap gap-x-7 gap-y-3" aria-label="Filter kategori produk">
                 <template x-for="category in categories" :key="category.value">
                     <button
@@ -66,31 +70,33 @@
         </div>
 
         <div class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            <template x-for="product in filteredProducts" :key="product.sku">
-                <article
-                    class="group cursor-pointer rounded-2xl border border-[#E2E8F0] bg-white p-3 transition hover:border-[#CBD5E1] hover:shadow-[0_20px_50px_-35px_rgba(15,23,42,0.4)]"
-                    tabindex="0"
-                    role="button"
-                    @click="open(product)"
-                    @keydown.enter="open(product)"
-                >
-                    <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F1F5F9]">
-                        <img :src="product.image" :alt="product.name" width="900" height="675" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy">
-                    </div>
-                    <div class="px-1 pb-1 pt-5">
-                        <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748B]">
-                            <span x-text="product.category_label"></span> <span aria-hidden="true">/</span> <span x-text="product.brand"></span>
-                        </p>
-                        <h3 class="mt-2 text-[14px] font-semibold leading-6 tracking-[-0.03em] text-[#0F172A]" x-text="product.name"></h3>
-                        <div class="mt-4 flex items-end justify-between gap-3">
-                            <div>
-                                <p class="text-[13px] font-semibold tracking-[-0.03em] text-[#0F172A]" x-text="formatPrice(product.price)"></p>
-                                <p class="mt-1 text-[10px] text-[#64748B]" x-text="stockLabel(product.stock_status)"></p>
-                            </div>
-                            <span class="text-[11px] text-[#64748B] transition group-hover:text-[#2563EB]" aria-hidden="true">↗</span>
+            <template x-for="(product, index) in filteredProducts" :key="product.sku">
+                <div data-reveal :style="`--reveal-delay: ${(index % 4) * 90}ms`">
+                    <article
+                        class="group h-full cursor-pointer rounded-2xl border border-[#E2E8F0] bg-white p-3 transition hover:border-[#CBD5E1] hover:shadow-[0_20px_50px_-35px_rgba(15,23,42,0.4)]"
+                        tabindex="0"
+                        role="button"
+                        @click="open(product)"
+                        @keydown.enter="open(product)"
+                    >
+                        <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F1F5F9]">
+                            <img :src="product.image" :alt="product.name" width="900" height="675" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" loading="lazy">
                         </div>
-                    </div>
-                </article>
+                        <div class="px-1 pb-1 pt-5">
+                            <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748B]">
+                                <span x-text="product.category_label"></span> <span aria-hidden="true">/</span> <span x-text="product.brand"></span>
+                            </p>
+                            <h3 class="mt-2 text-[14px] font-semibold leading-6 tracking-[-0.03em] text-[#0F172A]" x-text="product.name"></h3>
+                            <div class="mt-4 flex items-end justify-between gap-3">
+                                <div>
+                                    <p class="text-[13px] font-semibold tracking-[-0.03em] text-[#0F172A]" x-text="formatPrice(product.price)"></p>
+                                    <p class="mt-1 text-[10px] text-[#64748B]" x-text="stockLabel(product.stock_status)"></p>
+                                </div>
+                                <span class="text-[11px] text-[#64748B] transition group-hover:text-[#2563EB]" aria-hidden="true">↗</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
             </template>
         </div>
 

@@ -21,7 +21,7 @@
             </span>
         </div>
 
-        <div x-ref="messages" class="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
+        <div x-ref="messages" data-lenis-prevent class="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
             <template x-for="(entry, index) in messages" :key="index">
                 <div :class="entry.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                     <div class="max-w-[85%]">
