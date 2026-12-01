@@ -6,8 +6,8 @@
 @section('content')
     <x-hero curve-fill="#112428" />
     <x-our-story />
+    <x-catalog :products="$products" />
     @include('sections.stacking-showcase')
-    @include('sections.product-grid')
     @include('sections.brand-values')
     @include('sections.store-locations')
 @endsection
