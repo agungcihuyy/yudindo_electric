@@ -16,7 +16,8 @@ class HomePageTest extends TestCase
         $response->assertOk();
         $response->assertSee('Home Appliances &amp; Pendingin Ruangan', false);
         $response->assertSee('Smart Entertainment &amp; Audio', false);
-        $response->assertSee('Daikin Inverter 1 PK FTKQ25');
+        $response->assertSee('Koleksi Terbaik');
+        $response->assertSee('Air Purifier H13');
         $response->assertSee('Smart TV 4K');
         $response->assertSee('AC Inverter 1 PK');
         $response->assertSee('id="yudindo-hero-search"', false);

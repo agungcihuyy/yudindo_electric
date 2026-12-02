@@ -36,17 +36,27 @@
     ],
 ])
 
+{{-- Shallow upward arch shared by the whole section, including the background photo. --}}
+<svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+        <clipPath id="our-story-curve" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.08 Q 0.5,0 1,0.08 L 1,1 L 0,1 Z" />
+        </clipPath>
+    </defs>
+</svg>
+
 <section
     x-cloak
     x-data="timelineStory(@js($timeline))"
+    x-effect="document.body.style.overflow = lightboxOpen ? 'hidden' : ''"
     {{ $attributes->merge([
-        'id' => 'cerita',
-        'class' => 'relative isolate flex min-h-[680px] overflow-hidden bg-[#09191F] text-[#F8F8F6] lg:min-h-[760px]',
+        'id' => 'our-story',
+        'class' => 'relative z-20 isolate -mt-14 flex min-h-[680px] overflow-hidden bg-[#09191F] pb-28 text-[#F8F8F6] sm:-mt-24 sm:pb-36 lg:min-h-[760px]',
     ]) }}
-    @keydown.escape.window="closeLightbox()"
+    style="clip-path: url(#our-story-curve); -webkit-clip-path: url(#our-story-curve);"
     @mouseup.window="endDrag()"
 >
-    <span id="our-story" class="sr-only" aria-hidden="true"></span>
+    <span id="cerita" class="sr-only" aria-hidden="true"></span>
 
     {{-- Full-bleed background follows the active milestone. --}}
     <div x-cloak class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -61,14 +71,27 @@
             >
         </template>
 
-        <div class="absolute inset-0 bg-linear-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/35"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/40"></div>
         <div class="absolute inset-0 bg-linear-to-t from-[#09191F] via-transparent to-[#09191F]/60"></div>
     </div>
+
+    {{-- Progressive frosted blur: gradually softens the photo toward the catalog. --}}
+    <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 backdrop-blur-xl sm:h-56"
+        style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 75%); mask-image: linear-gradient(to bottom, transparent 0%, black 75%);"
+        aria-hidden="true"
+    ></div>
+
+    {{-- Colour dissolve: carries the dark story palette into the light catalog canvas. --}}
+    <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-b from-transparent via-[#09191F]/65 to-[#F8F8F6]"
+        aria-hidden="true"
+    ></div>
 
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="container-editorial relative z-10 flex flex-1 flex-col justify-center py-16 sm:py-20 lg:py-24"
+        class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 pt-24 sm:pb-20 sm:pt-32 lg:pb-24"
     >
         <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12">
             01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK
@@ -169,7 +192,7 @@
                         </template>
                     </div>
 
-                    <div class="mt-6 flex items-center gap-3 sm:gap-5">
+                    <div class="relative z-20 mt-6 flex items-center gap-3 sm:gap-5">
                         <button
                             type="button"
                             class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-[#F8F8F6] transition-all hover:border-[#0E8A80] hover:bg-[#0E8A80]"
@@ -210,56 +233,57 @@
         </div>
     </div>
 
-    {{-- Photo lightbox. --}}
-    <div
-        x-cloak
-        x-show="lightboxOpen"
-        x-transition.opacity.duration.250ms
-        class="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="timeline-lightbox-title"
-        @keydown.escape.window="closeLightbox()"
-    >
-        <div class="absolute inset-0 bg-[#020A0D]/85 backdrop-blur-sm" @click="closeLightbox()" aria-hidden="true"></div>
-
-        <template x-if="lightboxOpen">
-            <div
-                data-lenis-prevent
-                x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
-                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
-                x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
-                x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
-                class="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-white/15 bg-[#09191F] pt-48 p-3 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] sm:p-5 z-50"
-            >
-                <button
-                    x-ref="lightboxClose"
-                    type="button"
-                    class="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#09191F]/80 text-white ring-1 ring-white/25 transition hover:bg-[#0E8A80]"
-                    aria-label="Tutup foto penuh"
-                    @click="closeLightbox()"
+    {{-- Photo lightbox: teleported to body so clipping, overflow, and navbar stacking cannot crop it. --}}
+    <template x-teleport="body">
+        <div
+            x-cloak
+            x-show="lightboxOpen"
+            x-transition.opacity.duration.200ms
+            class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#09191F]/90 p-4 backdrop-blur-md sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="timeline-lightbox-title"
+            @keydown.escape.window="closeLightbox()"
+            @click.self="closeLightbox()"
+        >
+            <template x-if="lightboxOpen">
+                <div
+                    data-lenis-prevent
+                    x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
+                    x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                    x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                    x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
+                    class="relative flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0D262D] shadow-2xl"
                 >
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6L6 18"></path>
-                    </svg>
-                </button>
+                    <button
+                        x-ref="lightboxClose"
+                        type="button"
+                        class="absolute right-3 top-3 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#09191F]/90 text-white shadow-lg transition-colors hover:bg-[#0E8A80]"
+                        aria-label="Tutup foto penuh"
+                        @click="closeLightbox()"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                        </svg>
+                    </button>
 
-                <img
-                    class="max-h-[68vh] w-full rounded-2xl bg-black/40 object-contain"
-                    :src="activeItem.image"
-                    :alt="activeItem.alt"
-                >
+                    <img
+                        class="max-h-[58vh] w-full bg-black/50 object-contain sm:max-h-[64vh]"
+                        :src="activeItem.image"
+                        :alt="activeItem.alt"
+                    >
 
-                <div class="px-1 pb-1 pt-5 sm:px-2 sm:pt-6">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="activeItem.card_phase"></p>
-                    <h3 id="timeline-lightbox-title" class="mt-2 text-2xl font-extrabold uppercase leading-tight text-[#F8F8F6] sm:text-3xl" x-text="activeItem.title"></h3>
-                    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base" x-text="activeItem.detail"></p>
+                    <div class="shrink-0 p-5 sm:p-6">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="activeItem.card_phase"></p>
+                        <h3 id="timeline-lightbox-title" class="mt-2 text-2xl font-extrabold uppercase leading-tight text-[#F8F8F6] sm:text-3xl" x-text="activeItem.title"></h3>
+                        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base" x-text="activeItem.detail"></p>
+                    </div>
                 </div>
-            </div>
-        </template>
-    </div>
+            </template>
+        </div>
+    </template>
 </section>
 
 @pushOnce('scripts')
@@ -294,6 +318,7 @@
                 destroy() {
                     if (this.lightboxOpen) {
                         document.documentElement.classList.remove('overflow-hidden');
+                        document.body.style.overflow = '';
                         window.lenis?.start();
                     }
                 },

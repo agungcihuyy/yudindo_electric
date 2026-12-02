@@ -30,7 +30,6 @@
             'depth' => 0.6,
         ],
     ],
-    'curveFill' => '#09191F',
 ])
 
 <section
@@ -186,12 +185,6 @@
         </div>
     </div>
 
-    {{-- Upward arch that hands off visually to the dark stacking section. --}}
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-12 w-full leading-none md:h-16 lg:h-24" aria-hidden="true">
-        <svg viewBox="0 0 1440 96" preserveAspectRatio="none" class="block h-full w-full" fill="{{ $curveFill }}">
-            <path d="M0,96 Q720,0 1440,96 L1440,96 L0,96 Z"></path>
-        </svg>
-    </div>
 </section>
 
 @pushOnce('scripts')
