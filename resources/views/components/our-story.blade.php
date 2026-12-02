@@ -8,7 +8,8 @@
             'title' => 'LAHIRNYA YUDINDO ELEKTRIK',
             'description' => 'Ide Yudindo Elektrik dimulai dari satu pertanyaan sederhana: bagaimana memilih perangkat kerja yang benar-benar sesuai kebutuhan? Kami meriset ruang kerja, memetakan merek yang punya dukungan resmi, lalu menyusun prinsip kurasi yang jujur dan mudah dipahami.',
             'detail' => 'Catatan awal kurasi: daftar merek, standar garansi, dan kriteria uji durabilitas yang menjadi fondasi Yudindo Elektrik.',
-            'image' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=80',
+            'image' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1280&q=75',
+            'card_image' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=500&q=75',
             'alt' => 'Suasana showroom perangkat elektronik saat fase riset Yudindo Elektrik',
         ],
         [
@@ -19,7 +20,8 @@
             'title' => 'GERAI PERTAMA DIBUKA',
             'description' => 'Setelah bulanan riset, gerai pertama Yudindo Elektrik membuka pintu dengan satu komitmen: setiap rekomendasi harus bisa dipertanggungjawabkan. Pelanggan datang bukan hanya untuk melihat harga, tetapi untuk berdiskusi dan membandingkan pilihan dengan tenang.',
             'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambu pelanggan.',
-            'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=80',
+            'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1280&q=75',
+            'card_image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=500&q=75',
             'alt' => 'Suasana gerai elektronik saat pembukaan pertama Yudindo Elektrik',
         ],
         [
@@ -30,20 +32,12 @@
             'title' => 'INSTALASI JADI STANDAR',
             'description' => 'Kami menyadari bahwa pengalaman pelanggan tidak berhenti di kasir. Karena itu, setiap pemasangan mengikuti checklist yang sama: kerapian kabel, uji fungsi, dan penjelasan singkat agar perangkat bisa langsung digunakan dengan aman sejak hari pertama.',
             'detail' => 'Checklist instalasi Yudindo Elektrik: penempatan perangkat, kerapian kabel, uji fungsi, dan edukasi pelanggan.',
-            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1800&q=80',
+            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1280&q=75',
+            'card_image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=75',
             'alt' => 'Teknisi Yudindo Elektrik melakukan instalasi perangkat di ruang kerja',
         ],
     ],
 ])
-
-{{-- Shallow upward arch shared by the whole section, including the background photo. --}}
-<svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
-    <defs>
-        <clipPath id="our-story-curve" clipPathUnits="objectBoundingBox">
-            <path d="M 0,0.08 Q 0.5,0 1,0.08 L 1,1 L 0,1 Z" />
-        </clipPath>
-    </defs>
-</svg>
 
 <section
     x-cloak
@@ -51,47 +45,37 @@
     x-effect="document.body.style.overflow = lightboxOpen ? 'hidden' : ''"
     {{ $attributes->merge([
         'id' => 'our-story',
-        'class' => 'relative z-20 isolate -mt-14 flex min-h-[680px] overflow-hidden bg-[#09191F] pb-28 text-[#F8F8F6] sm:-mt-24 sm:pb-36 lg:min-h-[760px]',
+        'class' => 'relative z-20 isolate transform-gpu -mt-16 flex min-h-[680px] overflow-hidden bg-[#09191F] pb-28 pt-28 text-[#F8F8F6] sm:-mt-28 sm:pb-36 sm:pt-36 lg:min-h-[760px]',
     ]) }}
-    style="clip-path: url(#our-story-curve); -webkit-clip-path: url(#our-story-curve);"
+    style="clip-path: ellipse(118% 100% at 50% 100%); -webkit-clip-path: ellipse(118% 100% at 50% 100%);"
+    @scroll.window.passive="handlePageScroll()"
+    @resize.window.passive="centerCard(activeIndex)"
     @mouseup.window="endDrag()"
 >
     <span id="cerita" class="sr-only" aria-hidden="true"></span>
 
-    {{-- Full-bleed background follows the active milestone. --}}
-    <div x-cloak class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <template x-for="(item, index) in items" :key="item.id">
-            <img
-                data-timeline-image
-                class="absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out"
-                :class="index === activeIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'"
-                :src="item.image"
-                :alt="item.alt"
-                :loading="index === 0 ? 'eager' : 'lazy'"
-            >
-        </template>
+    {{-- Single full-bleed background: only the active milestone is decoded and painted. --}}
+    <div x-cloak class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <img
+            data-timeline-image
+            :src="items[activeIndex].image"
+            :alt="items[activeIndex].alt"
+            decoding="async"
+            draggable="false"
+            class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        >
 
-        <div class="absolute inset-0 bg-gradient-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/40"></div>
-        <div class="absolute inset-0 bg-linear-to-t from-[#09191F] via-transparent to-[#09191F]/60"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/40"></div>
+        <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-[#09191F] via-transparent to-[#09191F]/60"></div>
     </div>
 
-    {{-- Progressive frosted blur: gradually softens the photo toward the catalog. --}}
-    <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 backdrop-blur-xl sm:h-56"
-        style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 75%); mask-image: linear-gradient(to bottom, transparent 0%, black 75%);"
-        aria-hidden="true"
-    ></div>
-
-    {{-- Colour dissolve: carries the dark story palette into the light catalog canvas. --}}
-    <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-b from-transparent via-[#09191F]/65 to-[#F8F8F6]"
-        aria-hidden="true"
-    ></div>
+    {{-- Colour dissolve: carries the dark story palette into the light catalog canvas without GPU blur. --}}
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent via-[#09191F]/85 to-[#F8F8F6] z-10"></div>
 
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 pt-24 sm:pb-20 sm:pt-32 lg:pb-24"
+        class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 sm:pb-20 lg:pb-24"
     >
         <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12">
             01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK
@@ -151,45 +135,53 @@
                 <div data-reveal>
                     <div
                         x-ref="track"
-                        data-lenis-prevent
                         @mousedown="startDrag($event)"
                         @mousemove="drag($event)"
                         @mouseup="endDrag()"
                         @mouseleave="endDrag()"
                         @dragstart.prevent
-                        class="scrollbar-none relative flex cursor-grab select-none gap-4 overflow-x-auto pb-6 scroll-smooth md:gap-3 md:overflow-x-visible"
-                        :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
+                        class="relative overflow-hidden pb-6 pt-3"
+                        :class="{ 'pointer-events-none': isPageScrolling, 'cursor-grabbing': isDragging, 'cursor-grab': ! isDragging }"
                     >
-                        <template x-for="(item, index) in items" :key="item.id">
-                            <button
-                                type="button"
-                                data-timeline-card
-                                class="group relative h-[330px] w-[230px] shrink-0 overflow-hidden rounded-2xl text-left transition-all duration-500 ease-out"
-                                :class="index === activeIndex ? '-translate-y-2 ring-2 ring-[#2DD4BF]' : 'ring-1 ring-white/10 hover:ring-white/30'"
-                                :aria-label="`Milestone ${formatIndex(index)}: ${item.cardTitle}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
-                                @click="handleCardClick(index)"
-                            >
-                                <img
-                                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    :src="item.image"
-                                    :alt="item.alt"
-                                    loading="lazy"
+                        <div
+                            x-ref="row"
+                            class="flex w-max select-none gap-4 will-change-transform transform-gpu md:gap-3"
+                            :class="! isDragging && ! reduceMotion ? 'transition-transform duration-500 ease-out' : ''"
+                            :style="`transform: translate3d(${translateX}px, 0, 0)`"
+                        >
+                            <template x-for="(item, index) in items" :key="item.id">
+                                <button
+                                    type="button"
+                                    data-timeline-card
+                                    class="group relative h-[330px] w-[230px] shrink-0 overflow-hidden rounded-2xl border border-white/10 text-left transition-[transform,border-color] duration-300 ease-out will-change-transform transform-gpu hover:border-[#2DD4BF]"
+                                    :class="index === activeIndex ? '-translate-y-2 border-[#2DD4BF]' : ''"
+                                    :aria-label="`Milestone ${formatIndex(index)}: ${item.cardTitle}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
+                                    @click="handleCardClick(index)"
                                 >
+                                    <img
+                                        draggable="false"
+                                        decoding="async"
+                                        class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                                        :src="item.card_image || item.image"
+                                        :alt="item.alt"
+                                        loading="lazy"
+                                    >
 
-                                <div class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/85 via-black/30 to-transparent"></div>
+                                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/85 via-black/30 to-transparent"></div>
 
-                                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                                    <div
-                                        class="h-px w-10 rounded-full transition-colors duration-500"
-                                        :class="index === activeIndex ? 'bg-[#2DD4BF]' : 'bg-white/70'"
-                                        aria-hidden="true"
-                                    ></div>
+                                    <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                                        <div
+                                            class="h-px w-10 rounded-full transition-colors duration-500"
+                                            :class="index === activeIndex ? 'bg-[#2DD4BF]' : 'bg-white/70'"
+                                            aria-hidden="true"
+                                        ></div>
 
-                                    <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.cardPhase"></p>
-                                    <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.cardTitle"></p>
-                                </div>
-                            </button>
-                        </template>
+                                        <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.cardPhase"></p>
+                                        <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.cardTitle"></p>
+                                    </div>
+                                </button>
+                            </template>
+                        </div>
                     </div>
 
                     <div class="relative z-20 mt-6 flex items-center gap-3 sm:gap-5">
@@ -270,7 +262,8 @@
                     </button>
 
                     <img
-                        class="max-h-[58vh] w-full bg-black/50 object-contain sm:max-h-[64vh]"
+                        draggable="false"
+                        class="max-h-[58vh] w-full select-none bg-black/50 object-contain sm:max-h-[64vh]"
                         :src="activeItem.image"
                         :alt="activeItem.alt"
                     >
@@ -295,7 +288,12 @@
                 isDragging: false,
                 hasDragged: false,
                 dragStartX: 0,
-                dragStartScrollLeft: 0,
+                dragStartTranslate: 0,
+                dragTranslate: 0,
+                translateX: 0,
+                dragFrame: null,
+                isPageScrolling: false,
+                pageScrollTimeout: null,
                 lightboxOpen: false,
                 reduceMotion: false,
                 lastActiveElement: null,
@@ -312,15 +310,30 @@
                     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                     this.$watch('activeIndex', (index) => this.centerCard(index));
-                    this.$nextTick(() => this.centerCard(this.activeIndex, false));
+                    this.$nextTick(() => this.centerCard(this.activeIndex));
                 },
 
                 destroy() {
+                    if (this.dragFrame !== null) {
+                        window.cancelAnimationFrame(this.dragFrame);
+                        this.dragFrame = null;
+                    }
+
+                    window.clearTimeout(this.pageScrollTimeout);
+
                     if (this.lightboxOpen) {
                         document.documentElement.classList.remove('overflow-hidden');
                         document.body.style.overflow = '';
                         window.lenis?.start();
                     }
+                },
+
+                handlePageScroll() {
+                    this.isPageScrolling = true;
+                    window.clearTimeout(this.pageScrollTimeout);
+                    this.pageScrollTimeout = window.setTimeout(() => {
+                        this.isPageScrolling = false;
+                    }, 120);
                 },
 
                 formatIndex(index) {
@@ -360,19 +373,28 @@
                 },
 
                 startDrag(event) {
-                    if (event.button !== 0 || ! this.$refs.track || this.items.length < 2) {
+                    if (event.button !== 0 || ! this.$refs.track || ! this.$refs.row || this.items.length < 2) {
                         return;
+                    }
+
+                    if (this.dragFrame !== null) {
+                        window.cancelAnimationFrame(this.dragFrame);
+                        this.dragFrame = null;
                     }
 
                     this.isDragging = true;
                     this.hasDragged = false;
                     this.dragStartX = event.clientX;
-                    this.dragStartScrollLeft = this.$refs.track.scrollLeft;
-                    this.$refs.track.style.scrollBehavior = 'auto';
+                    this.dragStartTranslate = this.translateX;
+                    this.dragTranslate = this.translateX;
                 },
 
                 drag(event) {
-                    if (! this.isDragging || ! this.$refs.track) {
+                    if (! this.isDragging) {
+                        return;
+                    }
+
+                    if (! this.$refs.track || ! this.$refs.row) {
                         return;
                     }
 
@@ -382,7 +404,16 @@
                         this.hasDragged = true;
                     }
 
-                    this.$refs.track.scrollLeft = this.dragStartScrollLeft - distance;
+                    this.dragTranslate = this.clampTranslate(this.dragStartTranslate + distance);
+
+                    if (this.dragFrame !== null) {
+                        return;
+                    }
+
+                    this.dragFrame = window.requestAnimationFrame(() => {
+                        this.dragFrame = null;
+                        this.translateX = this.dragTranslate;
+                    });
                 },
 
                 endDrag() {
@@ -392,8 +423,10 @@
 
                     this.isDragging = false;
 
-                    if (this.$refs.track) {
-                        this.$refs.track.style.scrollBehavior = '';
+                    if (this.dragFrame !== null) {
+                        window.cancelAnimationFrame(this.dragFrame);
+                        this.dragFrame = null;
+                        this.translateX = this.dragTranslate;
                     }
 
                     window.setTimeout(() => {
@@ -401,22 +434,33 @@
                     }, 0);
                 },
 
-                centerCard(index, smooth = true) {
+                clampTranslate(value) {
+                    const track = this.$refs.track;
+                    const row = this.$refs.row;
+
+                    if (! track || ! row) {
+                        return 0;
+                    }
+
+                    const minTranslate = Math.min(0, track.clientWidth - row.scrollWidth);
+
+                    return Math.min(0, Math.max(minTranslate, value));
+                },
+
+                centerCard(index) {
                     this.$nextTick(() => {
                         const track = this.$refs.track;
-                        const cards = track?.querySelectorAll('[data-timeline-card]') ?? [];
+                        const row = this.$refs.row;
+                        const cards = row?.querySelectorAll('[data-timeline-card]') ?? [];
                         const card = cards[index];
 
-                        if (! track || ! card) {
+                        if (! track || ! row || ! card) {
                             return;
                         }
 
-                        const target = card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
+                        const target = (track.clientWidth - card.offsetWidth) / 2 - card.offsetLeft;
 
-                        track.scrollTo({
-                            left: Math.max(0, target),
-                            behavior: smooth && ! this.reduceMotion ? 'smooth' : 'auto',
-                        });
+                        this.translateX = this.clampTranslate(target);
                     });
                 },
 

@@ -4,8 +4,16 @@
 
 <header x-data="{ open: false }" class="fixed inset-x-0 top-0 z-50 border-b border-[#E2E8F0]/80 bg-[#FAFAFA]/90 backdrop-blur-[2px]">
     <div class="container-editorial flex h-[72px] items-center justify-between gap-6">
-        <a href="{{ route('home') }}" class="shrink-0 text-[16px] font-bold tracking-[-0.04em] text-[#0F172A]" aria-label="Yudindo Elektrik">
-            Yudindo<span class="font-normal text-[#64748B]"> Elektrik</span>
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="Yudindo Elektrik">
+            <img
+                src="{{ asset('images/yudindo-logo.png') }}"
+                alt="Yudindo Elektrik"
+                width="480"
+                height="156"
+                class="h-10 w-auto object-contain"
+                loading="eager"
+                decoding="async"
+            >
         </a>
 
         <!-- <a href="#tentang" class="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-[10px] font-medium text-[#64748B] transition hover:border-[#CBD5E1] hover:text-[#0F172A] lg:inline-flex">

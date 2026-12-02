@@ -6,7 +6,17 @@
     <div x-data="scrollReveal()" data-reveal-group class="container-editorial py-14">
         <div class="grid gap-10 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1fr]">
             <div data-reveal>
-                <a href="{{ route('home') }}" class="text-[20px] font-bold tracking-[-0.05em] text-[#0F172A]">Yudindo<span class="font-normal text-[#64748B]"> Elektrik</span></a>
+                <a href="{{ route('home') }}" class="inline-flex items-center" aria-label="Yudindo Elektrik">
+                    <img
+                        src="{{ asset('images/yudindo-logo.png') }}"
+                        alt="Yudindo Elektrik"
+                        width="480"
+                        height="156"
+                        class="h-12 w-auto object-contain"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                </a>
                 <p class="mt-4 max-w-xs text-[13px] leading-6 text-[#64748B]">Elektronik untuk hunian dan kerja modern, dengan garansi resmi serta pelayanan yang bisa diandalkan.</p>
                 <p class="mt-6 font-mono text-[9px] uppercase tracking-[0.18em] text-[#64748B]">Jakarta · Bandung · Surabaya</p>
             </div>

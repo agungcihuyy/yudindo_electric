@@ -13,6 +13,9 @@
         <meta property="og:description" content="@yield('meta_description', 'Yudindo Elektrik — solusi elektronik untuk hunian dan kerja modern, dengan garansi resmi dan layanan purna jual.')">
         <meta property="og:locale" content="id_ID">
 
+        <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+
         <link rel="preconnect" href="https://fonts.bunny.net">
         @fonts
 
