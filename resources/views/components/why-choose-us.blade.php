@@ -133,7 +133,7 @@
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
                 <span class="block">Lebih dari sekadar toko elektronik.</span>
-                <span class="block">Kami menghadirkan cara yang lebih presisi</span>
+                <span class="block">Kami menghadirkan cara yang lebih josjis</span>
                 <span class="block">untuk membangun ruang kerja impian Anda.</span>
             </h2>
 
@@ -141,7 +141,7 @@
                 class="mx-auto mt-7 max-w-xl text-xs font-normal leading-relaxed text-[#EAE8DF]/60 transition delay-200 duration-[800ms] ease-out sm:text-[13px]"
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan ruang Anda—memastikan setiap unit hemat daya, bergaransi resmi, dan terpasang rapi.
+                Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan ruang Anda,memastikan setiap unit hemat daya, bergaransi resmi, dan terpasang rapi.
             </p>
         </div>
     </div>
