@@ -126,9 +126,16 @@
     x-data="productCatalog(@js($catalogProducts))"
     @catalog:search.window="applyHeroSearch($event.detail.query)"
     @filter-catalog.window="applyHeroSearch($event.detail.query)"
-    class="relative overflow-hidden bg-[#F8F8F6] py-16 sm:py-24"
+    class="relative z-20 -mt-[2px] overflow-hidden bg-[#F8F8F6] py-16 sm:py-24"
 >
     <span id="katalog" class="sr-only" aria-hidden="true"></span>
+
+    {{-- Residual mist: starts transparent at the join so the alabaster seam stays borderless, then hangs a soft haze behind the catalog heading. --}}
+    <div
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40"
+        style="background: linear-gradient(to bottom, rgba(248,248,246,0) 0%, rgba(225,229,224,0.28) 55%, rgba(248,248,246,0) 100%);"
+        aria-hidden="true"
+    ></div>
 
     <div x-data="scrollReveal()" data-reveal-group class="container-editorial">
         <div data-reveal class="mb-12 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

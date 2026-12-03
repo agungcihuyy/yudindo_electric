@@ -29,6 +29,35 @@ class HomePageTest extends TestCase
         $response->assertSee('id="layanan"', false);
     }
 
+    public function test_home_renders_why_choose_us_stacking_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="mengapa"', false);
+        $response->assertSee('Lebih dari sekadar toko elektronik.');
+        $response->assertSee('untuk membangun ruang kerja impian Anda.');
+        $response->assertSee('01 / KURASI PERFORMA');
+        $response->assertSee('02 / KEASLIAN TERJAMIN');
+        $response->assertSee('03 / INSTALASI PRESISI');
+        $response->assertSee('04 / PENDAMPINGAN PENUH');
+        $response->assertSee('Seleksi Ketat Efisiensi Daya');
+        $response->assertSee('100% Produk Baru');
+        $response->assertSee('Pemasangan Rapi');
+        $response->assertSee('Dukungan AI Advisor 24/7');
+        $response->assertSee('Konsultasi Sekarang');
+        $response->assertSee('x-data="whyChooseUs()"', false);
+        $response->assertSee('data-why-manifesto', false);
+        $response->assertSee('data-why-logo', false);
+        $response->assertSee('data-why-card', false);
+        $response->assertSee('top-[76px]', false);
+        $response->assertSee('top-[100px]', false);
+        $response->assertSee('shadow-[0_-14px_34px_rgba(5,12,15,0.14)]', false);
+        $response->assertSee('rounded-t-[28px]', false);
+        $response->assertSee('lg:rounded-t-[44px]', false);
+        $response->assertSee('w-full px-0 mx-0', false);
+    }
+
     public function test_home_renders_our_story_section(): void
     {
         $response = $this->get('/');

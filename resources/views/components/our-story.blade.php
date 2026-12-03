@@ -19,7 +19,7 @@
             'phase' => 'Maret 2025 • Fase Pembukaan',
             'title' => 'GERAI PERTAMA DIBUKA',
             'description' => 'Setelah bulanan riset, gerai pertama Yudindo Elektrik membuka pintu dengan satu komitmen: setiap rekomendasi harus bisa dipertanggungjawabkan. Pelanggan datang bukan hanya untuk melihat harga, tetapi untuk berdiskusi dan membandingkan pilihan dengan tenang.',
-            'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambu pelanggan.',
+            'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambut pelanggan.',
             'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1280&q=75',
             'card_image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=500&q=75',
             'alt' => 'Suasana gerai elektronik saat pembukaan pertama Yudindo Elektrik',
@@ -45,32 +45,46 @@
     x-effect="document.body.style.overflow = lightboxOpen ? 'hidden' : ''"
     {{ $attributes->merge([
         'id' => 'our-story',
-        'class' => 'relative z-20 isolate transform-gpu -mt-16 flex min-h-[680px] overflow-hidden bg-[#09191F] pb-28 pt-28 text-[#F8F8F6] sm:-mt-28 sm:pb-36 sm:pt-36 lg:min-h-[760px]',
+        'class' => 'relative z-20 isolate transform-gpu -mt-8 flex min-h-[680px] overflow-hidden bg-[#0E1E23] pt-16 pb-48 text-[#F8F8F6] sm:-mt-12 sm:pt-20 sm:pb-60 lg:min-h-[760px]',
     ]) }}
-    style="clip-path: ellipse(118% 100% at 50% 100%); -webkit-clip-path: ellipse(118% 100% at 50% 100%);"
+    style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
     @scroll.window.passive="handlePageScroll()"
-    @resize.window.passive="centerCard(activeIndex)"
+    @resize.window.passive="syncTrackPosition()"
     @mouseup.window="endDrag()"
 >
     <span id="cerita" class="sr-only" aria-hidden="true"></span>
 
-    {{-- Single full-bleed background: only the active milestone is decoded and painted. --}}
+    {{-- Full-bleed background with smooth crossfade transition --}}
     <div x-cloak class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <img
-            data-timeline-image
-            :src="items[activeIndex].image"
-            :alt="items[activeIndex].alt"
-            decoding="async"
-            draggable="false"
-            class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        >
+        <template x-for="(item, index) in items" :key="item.id">
+            <img
+                data-timeline-image
+                :src="item.image"
+                :alt="item.alt"
+                decoding="async"
+                draggable="false"
+                class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover transform-gpu transition-opacity duration-500"
+                :class="index === activeIndex ? 'opacity-100' : 'opacity-0'"
+            >
+        </template>
 
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09191F]/95 via-[#09191F]/75 to-[#09191F]/40"></div>
-        <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-[#09191F] via-transparent to-[#09191F]/60"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B191E]/95 via-[#0E1F24]/75 to-[#0E1F24]/45"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#091519]/75 via-transparent to-[#0D1D22]/60 shadow-[inset_0_16px_32px_rgba(5,12,15,0.65)]"></div>
     </div>
 
-    {{-- Colour dissolve: carries the dark story palette into the light catalog canvas without GPU blur. --}}
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent via-[#09191F]/85 to-[#F8F8F6] z-10"></div>
+    {{-- Multi-stop smoky mist: progressive blur, soft grey haze, then a warm alabaster dissolve. --}}
+    <div
+        class="pointer-events-none absolute inset-x-0 -bottom-2 z-10 h-64 transform-gpu backdrop-blur-[6px] sm:h-80"
+        style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.55) 68%, black 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.55) 68%, black 100%);"
+    ></div>
+
+    <div
+        class="pointer-events-none absolute inset-x-0 -bottom-1 z-10 h-56 sm:h-72"
+        style="background: linear-gradient(to bottom, transparent 0%, rgba(201,209,206,0.06) 18%, rgba(178,190,187,0.14) 38%, rgba(196,204,201,0.28) 56%, rgba(222,226,221,0.52) 72%, rgba(240,241,237,0.82) 86%, rgba(248,248,246,0.97) 96%, #F8F8F6 100%);"
+    ></div>
+
+    {{-- Final alabaster cap: guarantees a borderless join with the catalog canvas. --}}
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-b from-transparent to-[#F8F8F6]"></div>
 
     <div
         x-data="scrollReveal()"
@@ -82,7 +96,7 @@
         </div>
 
         <div class="grid flex-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-            {{-- Active milestone detail. --}}
+            {{-- Active milestone detail --}}
             <div class="lg:col-span-5">
                 <div data-reveal class="relative min-h-[300px] sm:min-h-[330px] lg:min-h-[380px]">
                     <template x-for="(item, index) in items" :key="item.id">
@@ -130,7 +144,7 @@
                 </div>
             </div>
 
-            {{-- Draggable timeline cards. --}}
+            {{-- Draggable timeline cards --}}
             <div class="flex flex-col justify-end lg:col-span-7">
                 <div data-reveal>
                     <div
@@ -145,7 +159,7 @@
                     >
                         <div
                             x-ref="row"
-                            class="flex w-max select-none gap-4 will-change-transform transform-gpu md:gap-3"
+                            class="flex w-full select-none gap-4 will-change-transform transform-gpu"
                             :class="! isDragging && ! reduceMotion ? 'transition-transform duration-500 ease-out' : ''"
                             :style="`transform: translate3d(${translateX}px, 0, 0)`"
                         >
@@ -153,21 +167,21 @@
                                 <button
                                     type="button"
                                     data-timeline-card
-                                    class="group relative h-[330px] w-[230px] shrink-0 overflow-hidden rounded-2xl border border-white/10 text-left transition-[transform,border-color] duration-300 ease-out will-change-transform transform-gpu hover:border-[#2DD4BF]"
+                                    class="group relative h-[330px] w-[85%] shrink-0 overflow-hidden rounded-2xl border border-white/10 text-left shadow-[0_14px_34px_rgba(5,12,15,0.45)] transition-all duration-300 will-change-transform transform-gpu hover:-translate-y-1.5 hover:border-[#2DD4BF] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
                                     :class="index === activeIndex ? '-translate-y-2 border-[#2DD4BF]' : ''"
-                                    :aria-label="`Milestone ${formatIndex(index)}: ${item.cardTitle}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
+                                    :aria-label="`Milestone ${formatIndex(index)}: ${item.card_title}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
                                     @click="handleCardClick(index)"
                                 >
                                     <img
                                         draggable="false"
                                         decoding="async"
-                                        class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+                                        class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover transform-gpu transition-transform duration-500 ease-out group-hover:scale-105"
                                         :src="item.card_image || item.image"
                                         :alt="item.alt"
                                         loading="lazy"
                                     >
 
-                                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/85 via-black/30 to-transparent"></div>
+                                    <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
 
                                     <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                                         <div
@@ -176,15 +190,15 @@
                                             aria-hidden="true"
                                         ></div>
 
-                                        <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.cardPhase"></p>
-                                        <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.cardTitle"></p>
+                                        <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.card_phase"></p>
+                                        <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.card_title"></p>
                                     </div>
                                 </button>
                             </template>
                         </div>
                     </div>
 
-                    <div class="relative z-20 mt-6 flex items-center gap-3 sm:gap-5">
+                    <div class="relative z-20 mt-8 flex items-center gap-3 sm:gap-5">
                         <button
                             type="button"
                             class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-[#F8F8F6] transition-all hover:border-[#0E8A80] hover:bg-[#0E8A80]"
@@ -263,7 +277,7 @@
 
                     <img
                         draggable="false"
-                        class="max-h-[58vh] w-full select-none bg-black/50 object-contain sm:max-h-[64vh]"
+                        class="max-h-[58vh] w-full select-none bg-black/50 object-contain transform-gpu sm:max-h-[64vh]"
                         :src="activeItem.image"
                         :alt="activeItem.alt"
                     >
@@ -309,8 +323,8 @@
                 init() {
                     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                    this.$watch('activeIndex', (index) => this.centerCard(index));
-                    this.$nextTick(() => this.centerCard(this.activeIndex));
+                    this.$watch('activeIndex', () => this.syncTrackPosition());
+                    this.$nextTick(() => this.syncTrackPosition());
                 },
 
                 destroy() {
@@ -333,11 +347,37 @@
                     window.clearTimeout(this.pageScrollTimeout);
                     this.pageScrollTimeout = window.setTimeout(() => {
                         this.isPageScrolling = false;
-                    }, 120);
+                    }, 100);
                 },
 
                 formatIndex(index) {
                     return String(index + 1).padStart(2, '0');
+                },
+
+                getVisibleCards() {
+                    if (window.innerWidth >= 1024) {
+                        return 3;
+                    }
+
+                    if (window.innerWidth >= 640) {
+                        return 2;
+                    }
+
+                    return 1;
+                },
+
+                getMaxIndex() {
+                    return Math.max(0, this.items.length - this.getVisibleCards());
+                },
+
+                getStepSize() {
+                    const card = this.$refs.row?.querySelector('[data-timeline-card]');
+
+                    if (! card) {
+                        return 0;
+                    }
+
+                    return card.offsetWidth + 16;
                 },
 
                 select(index) {
@@ -390,11 +430,7 @@
                 },
 
                 drag(event) {
-                    if (! this.isDragging) {
-                        return;
-                    }
-
-                    if (! this.$refs.track || ! this.$refs.row) {
+                    if (! this.isDragging || ! this.$refs.track || ! this.$refs.row) {
                         return;
                     }
 
@@ -429,38 +465,45 @@
                         this.translateX = this.dragTranslate;
                     }
 
+                    const step = this.getStepSize();
+
+                    if (step > 0) {
+                        const maxIndex = this.getMaxIndex();
+                        const snappedIndex = Math.min(maxIndex, Math.max(0, Math.round(Math.abs(this.translateX) / step)));
+
+                        this.translateX = -(snappedIndex * step);
+                    }
+
                     window.setTimeout(() => {
                         this.hasDragged = false;
                     }, 0);
                 },
 
                 clampTranslate(value) {
-                    const track = this.$refs.track;
-                    const row = this.$refs.row;
+                    const step = this.getStepSize();
 
-                    if (! track || ! row) {
+                    if (step <= 0) {
                         return 0;
                     }
 
-                    const minTranslate = Math.min(0, track.clientWidth - row.scrollWidth);
+                    const minTranslate = -(this.getMaxIndex() * step);
 
                     return Math.min(0, Math.max(minTranslate, value));
                 },
 
-                centerCard(index) {
+                syncTrackPosition() {
                     this.$nextTick(() => {
-                        const track = this.$refs.track;
-                        const row = this.$refs.row;
-                        const cards = row?.querySelectorAll('[data-timeline-card]') ?? [];
-                        const card = cards[index];
+                        const step = this.getStepSize();
 
-                        if (! track || ! row || ! card) {
+                        if (step <= 0) {
+                            this.translateX = 0;
+
                             return;
                         }
 
-                        const target = (track.clientWidth - card.offsetWidth) / 2 - card.offsetLeft;
+                        const targetIndex = Math.min(this.activeIndex, this.getMaxIndex());
 
-                        this.translateX = this.clampTranslate(target);
+                        this.translateX = -(targetIndex * step);
                     });
                 },
 

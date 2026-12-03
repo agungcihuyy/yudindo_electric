@@ -1,39 +1,9 @@
 @props([
     'prompts' => ['Smart TV 4K', 'AC Inverter 1 PK', 'Speaker Home Audio'],
-    'cards' => [
-        [
-            'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=700&q=80',
-            'alt' => 'Smart TV di ruang keluarga modern',
-            'caption' => 'Smart Entertainment',
-            'rotate' => -6,
-            'depth' => 0.9,
-        ],
-        [
-            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80',
-            'alt' => 'Teknisi memasang perangkat elektronik rumah',
-            'caption' => 'Instalasi Rapi',
-            'rotate' => 5,
-            'depth' => 0.7,
-        ],
-        [
-            'image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80',
-            'alt' => 'Laptop untuk kerja produktif',
-            'caption' => 'Workspace & Productivity',
-            'rotate' => 6,
-            'depth' => 0.8,
-        ],
-        [
-            'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80',
-            'alt' => 'Headphone audio high fidelity',
-            'caption' => 'Audio Hi-Fi',
-            'rotate' => -5,
-            'depth' => 0.6,
-        ],
-    ],
 ])
 
 <section
-    x-data="yudindoHero(@js($prompts), @js($cards))"
+    x-data="yudindoHero(@js($prompts))"
     x-ref="root"
     @mousemove="trackPointer($event)"
     @mouseleave="releasePointer()"
@@ -79,34 +49,55 @@
         </template>
     </div>
 
-    {{-- Floating product cards with subtle pointer parallax, kept above the aura. --}}
-    <template x-for="(card, index) in cards" :key="card.caption">
-        <figure
-            class="pointer-events-none absolute z-10 hidden w-[124px] rounded-2xl border border-white/80 bg-white/80 p-2 shadow-[0_24px_60px_-34px_rgba(13,38,45,0.45)] backdrop-blur-sm transition-shadow duration-500 md:block lg:w-[150px]"
-            :class="{
-                'left-[2%] top-[18%]': index === 0,
-                'left-[5%] bottom-[15%]': index === 1,
-                'right-[3%] top-[16%]': index === 2,
-                'right-[6%] bottom-[14%]': index === 3,
-                'lg:block': index > 1,
-            }"
-            :style="`transform: translate3d(${parallax[index]?.x ?? 0}px, ${parallax[index]?.y ?? 0}px, 0) rotate(${card.rotate}deg)`"
-            aria-hidden="true"
-        >
-            <div x-data="scrollParallax()" class="overflow-hidden rounded-xl">
-                <img
-                    :src="card.image"
-                    :alt="card.alt"
-                    width="600"
-                    height="450"
-                    data-parallax-image
-                    class="aspect-[4/3] w-full object-cover"
-                    loading="eager"
-                >
-            </div>
-            <figcaption class="pt-2 text-center font-mono text-[7px] uppercase tracking-[0.14em] text-[#0D262D]/55" x-text="card.caption"></figcaption>
-        </figure>
-    </template>
+    {{-- Frameless product cutouts: pointer parallax + gentle float, floating directly above the grid. --}}
+    <img
+        src="{{ asset('images/hero/power-strip.png') }}"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.display = 'none'"
+        class="hero-object pointer-events-none absolute left-6 top-24 z-10 hidden w-28 -rotate-6 select-none transform-gpu md:block lg:left-14 lg:w-40"
+        :style="`--hero-float-delay: -0.4s; transform: translate3d(${parallax[0]?.x ?? 0}px, ${parallax[0]?.y ?? 0}px, 0);`"
+    >
+
+    <img
+        src="{{ asset('images/hero/screwdriver.png') }}"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.display = 'none'"
+        class="hero-object pointer-events-none absolute bottom-16 left-8 z-10 hidden w-28 -rotate-12 select-none transform-gpu md:block lg:left-16 lg:w-36"
+        :style="`--hero-float-delay: -2.2s; transform: translate3d(${parallax[1]?.x ?? 0}px, ${parallax[1]?.y ?? 0}px, 0);`"
+    >
+
+    <img
+        src="{{ asset('images/hero/led-bulb.png') }}"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.display = 'none'"
+        class="hero-object pointer-events-none absolute right-8 top-24 z-10 hidden w-24 rotate-12 select-none transform-gpu md:block lg:right-16 lg:w-32"
+        :style="`--hero-float-delay: -1.3s; transform: translate3d(${parallax[2]?.x ?? 0}px, ${parallax[2]?.y ?? 0}px, 0);`"
+    >
+
+    {{-- Kanan bawah: kipas angin meja, diletakkan sedikit di atas/kiri widget Tanya Advisor. --}}
+    <img
+        src="{{ asset('images/hero/desk-fan.png') }}"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.display = 'none'"
+        class="hero-object pointer-events-none absolute bottom-14 right-10 z-10 hidden w-28 rotate-6 select-none transform-gpu md:block lg:right-24 lg:w-40"
+        :style="`--hero-float-delay: -3.1s; transform: translate3d(${parallax[3]?.x ?? 0}px, ${parallax[3]?.y ?? 0}px, 0);`"
+    >
 
     <div
         x-data="scrollReveal()"
@@ -187,12 +178,41 @@
 
 </section>
 
+{{-- Gentle float for the frameless cutouts. Uses the standalone `translate` property so it composes with the JS pointer parallax transform instead of overriding it. --}}
+<style>
+    @keyframes hero-object-float {
+        0%,
+        100% {
+            translate: 0 0;
+        }
+
+        50% {
+            translate: 0 -12px;
+        }
+    }
+
+    .hero-object {
+        animation: hero-object-float 7s ease-in-out infinite;
+        animation-delay: var(--hero-float-delay, 0s);
+        filter:
+            drop-shadow(0 2px 4px rgba(17, 36, 40, 0.08))
+            drop-shadow(0 16px 22px rgba(17, 36, 40, 0.14))
+            drop-shadow(0 34px 48px rgba(17, 36, 40, 0.16));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-object {
+            animation: none;
+        }
+    }
+</style>
+
 @pushOnce('scripts')
     <script>
         const registerYudindoHero = () => {
-            Alpine.data('yudindoHero', (prompts = [], cards = []) => ({
+            Alpine.data('yudindoHero', (prompts = []) => ({
                 prompts,
-                cards,
+                depths: [0.9, 0.7, 0.8, 0.6],
                 query: '',
                 placeholderIndex: 0,
                 placeholderTimer: 0,
@@ -250,7 +270,7 @@
                 },
 
                 init() {
-                    this.parallax = this.cards.map(() => ({ x: 0, y: 0 }));
+                    this.parallax = this.depths.map(() => ({ x: 0, y: 0 }));
                     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                     this.staticAura = this.reduceMotion || window.matchMedia('(pointer: coarse)').matches;
 
@@ -389,9 +409,7 @@
                     const offsetX = this.pointerX - rect.width / 2;
                     const offsetY = this.pointerY - rect.height * 0.38;
 
-                    this.parallax = this.cards.map((card) => {
-                        const depth = Number(card.depth ?? 0.4);
-
+                    this.parallax = this.depths.map((depth) => {
                         return {
                             x: Number((offsetX * depth * -0.035).toFixed(2)),
                             y: Number((offsetY * depth * -0.035).toFixed(2)),

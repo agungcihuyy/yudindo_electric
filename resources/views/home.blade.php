@@ -7,6 +7,7 @@
     <x-hero />
     <x-our-story />
     <x-catalog />
+    <x-why-choose-us />
     @include('sections.stacking-showcase')
     @include('sections.brand-values')
     @include('sections.store-locations')
