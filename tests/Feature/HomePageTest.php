@@ -58,6 +58,29 @@ class HomePageTest extends TestCase
         $response->assertSee('w-full px-0 mx-0', false);
     }
 
+    public function test_home_renders_customer_reviews_carousel(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="reviews"', false);
+        $response->assertSee('CERITA PELANGGAN');
+        $response->assertSee('Pengalaman');
+        $response->assertSee('Raka Pratama');
+        $response->assertSee('Nadia Kusuma');
+        $response->assertSee('Bagas Wicaksono');
+        $response->assertSee('Sinta Maharani');
+        $response->assertSee('Dimas Anggara');
+        $response->assertSee('Ayu Lestari');
+        $response->assertSee('Baca Ulasan');
+        $response->assertSee('x-data="reviewCarousel(', false);
+        $response->assertSee('z-[9999]', false);
+        $response->assertSee('Lihat Produk Terkait');
+        $response->assertSee('shadow-[0_-20px_50px_rgba(9,25,31,0.12)]', false);
+        $response->assertSee('rounded-t-[36px]', false);
+        $response->assertSee('translate-x-[-128%]', false);
+    }
+
     public function test_home_renders_our_story_section(): void
     {
         $response = $this->get('/');
