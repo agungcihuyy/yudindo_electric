@@ -96,37 +96,18 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="penawaran"', false);
-        $response->assertSee('PENAWARAN TERBATAS');
-        $response->assertSee('Penawaran');
-        $response->assertSee('Eksklusif');
-        $response->assertSee('BERAKHIR DALAM');
-        $response->assertSee('HARI');
-        $response->assertSee('JAM');
-        $response->assertSee('MENIT');
-        $response->assertSee('DETIK');
+        $response->assertSee('YUDINDO SPECIAL OFFERS');
+        $response->assertSee('AC Inverter Series X1');
+        $response->assertSee('Smart TV OLED 4K');
+        $response->assertSee('Home Audio Pro Set');
         $response->assertSee('x-data="specialOffers(', false);
-        $response->assertSee('PAKET BUNDLING UNGGULAN');
-        $response->assertSee('HEMAT RP 1.150.000');
-        $response->assertSee('Paket Ruang Kerja Dingin & Senyap');
-        $response->assertSee('AC Inverter 1 PK + Air Purifier H13 + Gratis Jasa Instalasi & Vakum Pipa');
-        $response->assertSee('Rp 6.800.000');
-        $response->assertSee('Rp 5.650.000');
-        $response->assertSee('Salin Kode Voucher');
+        $response->assertSee('KLAIM PROMO');
+        $response->assertSee('Gratis Instalasi &amp; Garansi Resmi', false);
+        $response->assertSee('from-[#17191C] via-[#0B0D10] to-[#050608]', false);
+        $response->assertSee('from-[#5A6068] via-[#3E434A] to-[#262A2F]', false);
+        $response->assertSee('from-[#B91C1C] via-[#881313] to-[#450A0A]', false);
+        $response->assertSee('text-white/[0.06]', false);
         $response->assertSee('YUDINDO25');
-        $response->assertSee('Kode Tersalin');
-        $response->assertSee('Klaim Paket via WhatsApp');
-        $response->assertSee('HIBURAN RUMAH');
-        $response->assertSee('Bundling Smart TV 4K 55" + Home Audio', false);
-        $response->assertSee('Gratis Bracket Dinding & Kalibrasi Suara');
-        $response->assertSee('Rp 9.490.000');
-        $response->assertSee('Rp 10.140.000');
-        $response->assertSee('Ambil Penawaran');
-        $response->assertSee('LAYANAN & PERAWATAN');
-        $response->assertSee('Diskon 30% Servis Berkala & Tukar Tambah');
-        $response->assertSee('Jadwalkan Teknisi');
-        $response->assertSee('bg-[#0D262D]', false);
-        $response->assertSee('bg-[#E5F0EC]', false);
-        $response->assertSee('drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)]', false);
     }
 
     public function test_home_renders_our_story_section(): void
