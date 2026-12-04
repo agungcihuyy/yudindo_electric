@@ -1,90 +1,100 @@
 @props([
     'products' => [
         [
-            'sku' => 'ACC-AC-001',
+            'sku' => 'AC-INV-001',
             'name' => 'AC Inverter 1 PK',
             'slug' => 'ac-inverter-1-pk',
-            'category' => 'Pendingin & Udara',
-            'category_label' => 'Pendingin & Udara',
+            'category' => 'pendingin',
+            'category_label' => 'Pendingin',
             'brand' => 'Daikin',
             'price' => 4850000,
-            'description' => 'Konsumsi daya 750 W hemat listrik, senyap 22 dB, termasuk garansi kompresor 5 tahun.',
-            'specs' => ['750 W Low Watt', '22 dB Low Noise', 'Garansi Kompresor 5 Tahun'],
-            'tag' => 'TERLARIS',
+            'description' => 'AC inverter 1 PK dengan konsumsi daya rendah, pendinginan cepat, dan mode senyap untuk kamar hingga 12 m².',
+            'specs' => ['Kapasitas 1 PK', 'Inverter low watt', 'Mode senyap 22 dB', 'Garansi resmi 5 tahun'],
             'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia untuk pengiriman resmi dengan instalasi rapi oleh tim teknisi kami.',
-            'image' => 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=900&q=80',
+            'stock_note' => 'Tersedia di semua gerai · instalasi bisa dijadwalkan.',
+            'image' => 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'TERLARIS',
+            'highlight' => '1 PK • 750 W',
         ],
         [
-            'sku' => 'ENT-TV-004',
+            'sku' => 'TV-4K-055',
             'name' => 'Smart TV 4K 55"',
             'slug' => 'smart-tv-4k-55',
-            'category' => 'Smart Entertainment',
-            'category_label' => 'Smart Entertainment',
+            'category' => 'smart-tv',
+            'category_label' => 'Smart TV',
             'brand' => 'Samsung',
             'price' => 7490000,
-            'description' => 'Panel 4K HDR10+ dengan bezel tipis, mendukung AirPlay & Chromecast serta opsi pasang dinding.',
-            'specs' => ['55 INCI 4K UHD', 'HDR10+', 'Bezel Tipis'],
+            'description' => 'Panel 4K HDR10+ dengan bezel tipis, AirPlay & Chromecast, serta opsi pemasangan dinding yang rapi.',
+            'specs' => ['55 inci 4K UHD', 'HDR10+', 'Bezel tipis', 'AirPlay & Chromecast'],
             'stock_status' => 'in_stock',
             'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80',
+            'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'GARANSI RESMI',
+            'highlight' => '55" • 4K UHD',
         ],
         [
             'sku' => 'AUD-SPK-002',
             'name' => 'Speaker Home Audio',
             'slug' => 'speaker-home-audio',
-            'category' => 'Audio',
+            'category' => 'audio',
             'category_label' => 'Audio',
             'brand' => 'Bose',
             'price' => 2650000,
-            'description' => 'Sepasang speaker aktif nirkabel 120 W dengan input optik & Bluetooth 5.3 untuk ruang tamu.',
-            'specs' => ['HI-FI 120W', 'Bluetooth 5.3', 'Input Optik'],
+            'description' => 'Sepasang speaker aktif nirkabel 120 W dengan input optik dan Bluetooth 5.3 untuk ruang tamu.',
+            'specs' => ['Hi-Fi 120 W', 'Bluetooth 5.3', 'Input optik', 'Desain compact'],
             'stock_status' => 'in_stock',
             'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80',
+            'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'GARANSI RESMI',
+            'highlight' => '120 W • BT 5.3',
         ],
         [
-            'sku' => 'WRK-LPT-003',
+            'sku' => 'WRK-MON-003',
             'name' => 'Monitor Kerja 27" QHD',
             'slug' => 'monitor-kerja-27-qhd',
-            'category' => 'Workspace',
+            'category' => 'workspace',
             'category_label' => 'Workspace',
             'brand' => 'LG',
             'price' => 3790000,
-            'description' => 'Panel IPS 99% sRGB dengan satu kabel USB-C pengisi daya laptop 65 W dan dudukan ergonomis.',
-            'specs' => ['27" QHD IPS', '99% sRGB', 'USB-C 65W'],
-            'tag' => 'USB-C 65W',
+            'description' => 'Panel IPS 99% sRGB dengan USB-C 65 W dan dudukan ergonomis untuk meja kerja yang lebih rapi.',
+            'specs' => ['27 inci QHD IPS', '99% sRGB', 'USB-C 65 W', 'Dudukan ergonomis'],
             'stock_status' => 'in_stock',
             'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80',
+            'image' => 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'TERLARIS',
+            'highlight' => '27" • QHD',
         ],
         [
-            'sku' => 'AUD-HP-005',
-            'name' => 'Headphone ANC Pro',
-            'slug' => 'headphone-anc-pro',
-            'category' => 'Audio',
+            'sku' => 'AUD-HP-004',
+            'name' => 'Headphone ANC Studio',
+            'slug' => 'headphone-anc-studio',
+            'category' => 'audio',
             'category_label' => 'Audio',
             'brand' => 'Sony',
             'price' => 1890000,
-            'description' => 'Peredam bising aktif adaptif untuk fokus bekerja dan rapat daring dengan mikrofon jernih.',
-            'specs' => ['ANC Aktif', '40 Jam Baterai', 'Mikrofon Jernih'],
+            'description' => 'Peredam bising aktif adaptif dengan mikrofon jernih dan baterai tahan lama untuk fokus bekerja.',
+            'specs' => ['ANC adaptif', 'Baterai 40 jam', 'Mikrofon jernih', 'Bluetooth multipoint'],
             'stock_status' => 'in_stock',
             'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1493576164268-7e799dfb2d4f8?auto=format&fit=crop&w=900&q=80',
+            'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'GARANSI RESMI',
+            'highlight' => 'ANC • 40 JAM',
         ],
         [
-            'sku' => 'ACC-APS-006',
-            'name' => 'Smart Air Purifier H13',
-            'slug' => 'smart-air-purifier-h13',
-            'category' => 'Pendingin & Udara',
-            'category_label' => 'Pendingin & Udara',
+            'sku' => 'ACC-APS-005',
+            'name' => 'Air Purifier H13',
+            'slug' => 'air-purifier-h13',
+            'category' => 'pendingin',
+            'category_label' => 'Pendingin',
             'brand' => 'Blueair',
             'price' => 1950000,
-            'description' => 'Filtrasi HEPA-13 untuk ruang hingga 45 m² dengan sensor kualitas udara otomatis & mode tidur.',
-            'specs' => ['HEPA-13', '45 m² Coverage', 'Sensor IoT'],
+            'description' => 'Filtrasi HEPA-13 untuk ruang hingga 45 m² dengan sensor kualitas udara otomatis dan mode tidur.',
+            'specs' => ['HEPA-13', 'Cakupan 45 m²', 'Sensor kualitas udara', 'Mode tidur'],
             'stock_status' => 'preorder',
-            'stock_note' => 'Pre-order dengan tanggal pengiriman yang ditentukan.',
-            'image' => 'https://images.unsplash.com/photo-1558085165-974d0d4c4a3e?auto=format&fit=crop&w=900&q=80',
+            'stock_note' => 'Pre-order dengan tanggal pengiriman yang dikonfirmasi tim kami.',
+            'image' => 'https://images.unsplash.com/photo-1558085165-974d0d4c4a3e?auto=format&fit=crop&w=1000&q=80',
+            'tag' => 'GARANSI RESMI',
+            'highlight' => 'HEPA-13 • 45 M²',
         ],
     ],
 ])
@@ -101,12 +111,12 @@
             'price' => data_get($product, 'price'),
             'description' => data_get($product, 'description'),
             'specs' => array_values((array) data_get($product, 'specs', [])),
-            'tag' => data_get($product, 'tag'),
             'stock_status' => data_get($product, 'stock_status'),
             'stock_note' => data_get($product, 'stock_note'),
             'image' => data_get($product, 'image'),
+            'tag' => data_get($product, 'tag'),
+            'highlight' => data_get($product, 'highlight'),
         ])
-        ->take(6)
         ->values()
         ->all();
 @endphp
@@ -116,234 +126,206 @@
     x-data="productCatalog(@js($catalogProducts))"
     @catalog:search.window="applyHeroSearch($event.detail.query)"
     @filter-catalog.window="applyHeroSearch($event.detail.query)"
-    class="relative scroll-smooth overflow-hidden bg-[#F8F8F6]"
+    class="relative z-20 -mt-[2px] overflow-hidden bg-[#F8F8F6] py-16 sm:py-24"
 >
     <span id="katalog" class="sr-only" aria-hidden="true"></span>
 
-    <div class="relative z-20 -mt-8 rounded-t-[32px] lg:rounded-t-[48px] bg-[#F8F8F6] shadow-[0_-20px_50px_rgba(9,25,31,0.18)]">
-        <div class="bg-[radial-gradient(rgba(17,36,40,0.03)_1px,transparent_1px)] bg-[size:44px_44px]">
-            <div x-data="scrollReveal()" data-reveal-group class="container-editorial">
-                {{-- Baris 1 — Eyebrow Badge --}}
-                <div data-reveal>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#0F766E]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                        KATALOG RESMI 2026
+    {{-- Residual mist: starts transparent at the join so the alabaster seam stays borderless, then hangs a soft haze behind the catalog heading. --}}
+    <div
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40"
+        style="background: linear-gradient(to bottom, rgba(248,248,246,0) 0%, rgba(225,229,224,0.28) 55%, rgba(248,248,246,0) 100%);"
+        aria-hidden="true"
+    ></div>
+
+    <div x-data="scrollReveal()" data-reveal-group class="container-editorial">
+        <div data-reveal class="mb-12 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-8">
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C6F73] sm:pt-2">
+                    KOLEKSI PRODUK
+                </p>
+
+                <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-4xl lg:text-[42px]">
+                    Koleksi Terbaik
+                </h2>
+            </div>
+
+            <div class="flex flex-col gap-4 lg:items-end">
+                <div class="relative w-full sm:w-72">
+                    <label for="product-search" class="sr-only">Cari produk</label>
+
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#5C6F73]" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
                     </span>
+
+                    <input
+                        id="product-search"
+                        type="search"
+                        x-model="query"
+                        placeholder="Cari produk pilihan..."
+                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] outline-none transition placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white"
+                    >
                 </div>
 
-                {{-- Baris 2 — Headline --}}
-                <div data-reveal class="mt-5">
-                    <h2 class="text-3xl font-bold tracking-tight text-[#112428] leading-[1.12] max-w-xl sm:text-5xl">
-                        Kurasi <span class="font-serif italic font-normal">elektronik</span> untuk ruang kerja &amp; hunian.
-                    </h2>
-                </div>
+                <div class="flex flex-wrap gap-2" aria-label="Filter kategori produk">
+                    <button
+                        type="button"
+                        class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
+                        :class="activeCategory === 'all'
+                            ? 'bg-[#111827] text-white shadow-xs'
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                        :aria-pressed="activeCategory === 'all'"
+                        @click="activeCategory = 'all'"
+                    >
+                        Semua Kategori
+                    </button>
 
-                {{-- Baris 3 — Deskripsi & Pill Search --}}
-                <div data-reveal class="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <p class="max-w-md text-sm leading-relaxed text-[#5C6F73]">
-                        Semua unit tersedia dengan garansi resmi pabrikan, opsi pengiriman terjadwal, serta layanan instalasi rapi oleh tim teknisi Yudindo Elektrik.
-                    </p>
+                    <button
+                        type="button"
+                        class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
+                        :class="activeCategory === 'pendingin'
+                            ? 'bg-[#111827] text-white shadow-xs'
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                        :aria-pressed="activeCategory === 'pendingin'"
+                        @click="activeCategory = 'pendingin'"
+                    >
+                        Pendingin
+                    </button>
 
-                    <div class="relative w-full rounded-full bg-white px-4 py-2.5 shadow-2xs focus-within:border-[#0E8A80] lg:w-80">
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[#5C6F73]" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <circle cx="11" cy="11" r="7"></circle>
-                                    <path d="m20 20-3.5-3.5"></path>
-                                </svg>
-                            </span>
-                            <input
-                                id="product-search"
-                                type="search"
-                                x-model="query"
-                                placeholder="Cari AC Inverter, Smart TV, audio..."
-                                class="w-full bg-transparent py-2 pr-1 pl-7 text-sm text-[#112428] outline-none placeholder:text-[#5C6F73]"
-                            >
-                        </div>
-                    </div>
-                </div>
+                    <button
+                        type="button"
+                        class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
+                        :class="activeCategory === 'smart-tv'
+                            ? 'bg-[#111827] text-white shadow-xs'
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                        :aria-pressed="activeCategory === 'smart-tv'"
+                        @click="activeCategory = 'smart-tv'"
+                    >
+                        Smart TV
+                    </button>
 
-                {{-- Baris 4 — Filter Pill Tabs & Counter Produk --}}
-                <div data-reveal class="mt-8 flex flex-wrap items-center justify-between gap-4 pb-2">
-                    <div class="flex flex-wrap gap-2" aria-label="Filter kategori produk">
-                        <template x-for="category in categories" :key="category.value">
-                            <button
-                                type="button"
-                                class="rounded-full px-4 py-2 text-xs font-medium transition-colors duration-300"
-                                :class="activeCategory === category.value
-                                    ? 'bg-[#111827] text-white shadow-xs'
-                                    : 'border border-slate-200/90 bg-white text-[#5C6F73] hover:border-slate-300 hover:text-[#112428]'"
-                                @click="activeCategory = category.value"
-                                x-text="category.label"
-                            ></button>
-                        </template>
-                    </div>
+                    <button
+                        type="button"
+                        class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
+                        :class="activeCategory === 'audio'
+                            ? 'bg-[#111827] text-white shadow-xs'
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                        :aria-pressed="activeCategory === 'audio'"
+                        @click="activeCategory = 'audio'"
+                    >
+                        Audio
+                    </button>
 
-                    <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5C6F73]" x-text="'MENAMPILKAN ' + filteredProducts.length + ' PRODUK'"></p>
-                </div>
-
-                {{-- Grid Produk --}}
-                <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <template x-for="(product, index) in filteredProducts" :key="product.sku">
-                        <div data-reveal :style="`--reveal-delay: ${(index % 3) * 90}ms`">
-                            <article
-                                class="group flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-slate-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(17,36,40,0.06)]"
-                                tabindex="0"
-                                role="button"
-                                :aria-label="`Lihat detail produk: ${product.name}`"
-                                @click="quickView(product)"
-                                @keydown.enter="quickView(product)"
-                            >
-                                <div class="aspect-[4/3] w-full overflow-hidden bg-[#EFECE6]">
-                                    <img
-                                        :src="product.image"
-                                        :alt="product.name"
-                                        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                        loading="lazy"
-                                    >
-                                </div>
-
-                                <div class="flex flex-1 flex-col p-5">
-                                    <div class="mb-2 flex items-center justify-between gap-2">
-                                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73] sm:text-[11px]" x-text="product.category_label"></p>
-                                        <span
-                                            x-if="product.tag"
-                                            class="rounded-full bg-[#E2F1EC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0F766E]"
-                                            x-text="product.tag"
-                                        ></span>
-                                        <span
-                                            x-if="!product.tag && product.specs && product.specs.length"
-                                            class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] sm:text-[11px]"
-                                            x-text="product.specs[0]"
-                                        ></span>
-                                    </div>
-
-                                    <h3 class="mb-1.5 text-lg font-bold tracking-tight text-[#112428]" x-text="product.name"></h3>
-
-                                    <p class="text-xs leading-relaxed text-[#5C6F73] sm:text-[13px] line-clamp-3" x-text="product.description"></p>
-                                </div>
-
-                                <div class="flex items-end justify-between gap-3 border-t border-slate-100 px-5 pb-5 pt-3.5">
-                                    <div>
-                                        <p class="font-mono text-[10px] uppercase tracking-[0.15em] text-[#5C6F73]">HARGA UNIT</p>
-                                        <p class="text-base font-bold tabular-nums text-[#112428] sm:text-lg" x-text="formatPrice(product.price)"></p>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        class="inline-flex items-center gap-1.5 rounded-full bg-[#0D262D] px-4 py-2 text-xs font-medium text-white transition-all duration-300 hover:bg-[#0E8A80] cursor-pointer"
-                                        @click="quickView(product)"
-                                    >
-                                        Pesan
-                                        <span aria-hidden="true">↗</span>
-                                    </button>
-                                </div>
-                            </article>
-                        </div>
-                    </template>
-                </div>
-
-                <div x-cloak x-show="filteredProducts.length === 0" class="mt-12 border-t border-slate-200/80 pt-10 text-center">
-                    <p class="text-sm font-semibold text-[#112428]">Belum ada produk yang cocok.</p>
-                    <p class="mt-2 text-[13px] text-[#5C6F73]">Coba kata kunci lain atau reset filter untuk melihat seluruh katalog.</p>
-                    <button type="button" class="mt-5 rounded-full bg-[#18181B] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#2563EB]" @click="activeCategory = 'all'; query = ''">Reset filter</button>
+                    <button
+                        type="button"
+                        class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
+                        :class="activeCategory === 'workspace'
+                            ? 'bg-[#111827] text-white shadow-xs'
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                        :aria-pressed="activeCategory === 'workspace'"
+                        @click="activeCategory = 'workspace'"
+                    >
+                        Workspace
+                    </button>
                 </div>
             </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <template x-for="(product, index) in filteredProducts" :key="product.sku">
+                <div data-reveal :style="`--reveal-delay: ${(index % 3) * 90}ms`">
+                    <article
+                        class="group h-full bg-white rounded-[22px] border border-[#112428]/8 p-3.5 flex flex-col justify-between transition-all duration-500 shadow-[0_2px_10px_rgba(17,36,40,0.03)] hover:shadow-[0_14px_30px_rgba(17,36,40,0.06)] hover:border-[#0E8A80]/35 hover:-translate-y-1"
+                    >
+                        <div class="aspect-[4/3] rounded-[16px] bg-[#F3F4F0] relative overflow-hidden flex items-center justify-center p-6">
+                            <span
+                                class="absolute left-3 top-3 z-10 bg-white/85 backdrop-blur-xs border border-[#112428]/8 px-2.5 py-1 rounded-full font-mono text-[10px] tracking-wider uppercase text-[#0E8A80]"
+                                x-text="product.tag || 'GARANSI RESMI'"
+                            ></span>
+
+                            <img
+                                :src="product.image"
+                                :alt="product.name"
+                                class="max-h-full max-w-full object-contain drop-shadow-[0_8px_14px_rgba(17,36,40,0.08)] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                                loading="lazy"
+                            >
+                        </div>
+
+                        <div>
+                            <div class="mt-4 flex items-center justify-between gap-2">
+                                <span
+                                    class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73]"
+                                    x-text="product.category_label"
+                                ></span>
+
+                                <span
+                                    class="bg-[#F8F8F6] border border-[#112428]/8 text-[#112428]/80 font-mono text-[10px] px-2 py-0.5 rounded-md"
+                                    x-text="product.highlight || product.specs[0] || ''"
+                                ></span>
+                            </div>
+
+                            <h3
+                                class="mt-2 text-base sm:text-[17px] font-bold text-[#112428] group-hover:text-[#0E8A80] transition-colors line-clamp-1"
+                                x-text="product.name"
+                            ></h3>
+
+                            <p
+                                class="mt-1 text-xs text-[#5C6F73] leading-relaxed line-clamp-2"
+                                x-text="product.description"
+                            ></p>
+
+                            <div class="mt-4 pt-3 border-t border-[#112428]/6 flex items-center justify-between">
+                                <div>
+                                    <p class="font-mono text-[9px] tracking-[0.16em] uppercase text-[#5C6F73]">HARGA</p>
+                                    <p class="text-sm sm:text-base font-bold text-[#112428] tabular-nums" x-text="formatPrice(product.price)"></p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F8F6] group-hover:bg-[#112428] text-[#112428] group-hover:text-white border border-[#112428]/10 text-xs font-medium transition-all cursor-pointer"
+                                    :aria-label="`Lihat detail ${product.name}`"
+                                    @click="open(product)"
+                                >
+                                    Detail
+                                    <span aria-hidden="true">↗</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </template>
+        </div>
+
+        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#112428]/10">
+            <p class="text-xs sm:text-sm text-[#5C6F73]">
+                Menampilkan 6 perangkat pilihan teratas dari koleksi lengkap Yudindo Elektrik.
+            </p>
+
+            <a
+                href="{{ route('shop.index') }}"
+                class="group/btn inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#112428] hover:bg-[#0E8A80] text-white text-xs sm:text-sm font-medium shadow-[0_4px_14px_rgba(17,36,40,0.12)] transition-all duration-300"
+            >
+                Lihat Semua Koleksi
+                <span class="bg-white/15 px-2 py-0.5 rounded-full font-mono text-[11px]">24+</span>
+                <span aria-hidden="true" class="group-hover/btn:translate-x-1 transition-transform">→</span>
+            </a>
+        </div>
+
+        <div x-cloak x-show="filteredProducts.length === 0" class="mt-12 border-t border-[#112428]/10 pt-10 text-center">
+            <p class="text-sm font-semibold text-[#112428]">Belum ada produk yang cocok.</p>
+            <p class="mt-2 text-[13px] text-[#5C6F73]">Coba kata kunci lain atau reset filter untuk melihat seluruh koleksi.</p>
+
+            <button
+                type="button"
+                class="mt-5 rounded-full bg-[#112428] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#0E8A80]"
+                @click="activeCategory = 'all'; query = ''"
+            >
+                Reset filter
+            </button>
         </div>
     </div>
 
     <x-product-drawer />
-
-    {{-- Quick view spec sheet. --}}
-    <template x-teleport="body">
-        <div
-            x-show="quickViewOpen"
-            x-effect="document.body.style.overflow = quickViewOpen ? 'hidden' : ''"
-            x-transition:opacity.duration.250ms
-            class="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-8"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-view-title"
-            @keydown.escape.window="quickViewClose()"
-        >
-            <div
-                class="absolute inset-0 z-[999] bg-[#09119F]/80 backdrop-blur-sm"
-                @click.self="quickViewClose()"
-                aria-hidden="true"
-            ></div>
-
-            <div
-                x-show="quickViewOpen"
-                x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
-                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
-                x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
-                x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
-                class="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-3xl bg-[#F8F8F6] shadow-2xl"
-            >
-                <button
-                    type="button"
-                    class="absolute right-2 top-2 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#09119F]/90 text-white shadow-lg transition-colors hover:bg-[#0E8A80]"
-                    aria-label="Tutup detail produk"
-                    @click="quickViewClose()"
-                >
-                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6L6 18"></path>
-                    </svg>
-                </button>
-
-                <div class="grid lg:grid-cols-2">
-                    <div class="aspect-[4/3] overflow-hidden bg-[#EFECE6]">
-                        <img class="h-full w-full object-cover" :src="selected.image" :alt="selected.name" />
-                    </div>
-
-                    <div class="p-6 sm:p-8">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C6F73]">
-                            <span x-text="selected.category_label"></span>
-                            <span aria-hidden="true"> / </span>
-                            <span x-text="selected.brand"></span>
-                        </p>
-
-                        <h3 id="quick-view-title" class="mt-2 text-2xl font-bold tracking-tight text-[#112428] sm:text-3xl" x-text="selected.name"></h3>
-
-                        <p class="mt-3 text-base font-extrabold tabular-nums text-[#112428] sm:text-lg" x-text="formatPrice(selected.price)"></p>
-
-                        <p class="mt-3 text-[13px] leading-6 text-[#5C6F73]" x-text="selected.description"></p>
-
-                        <template x-if="selected.specs && selected.specs.length > 0">
-                            <dl class="mt-5 border-y border-slate-200/80">
-                                <template x-for="spec in selected.specs" :key="spec">
-                                    <div class="flex items-start gap-3 py-3">
-                                        <span class="font-mono text-[10px] text-[#94A3B8]" aria-hidden="true">—</span>
-                                        <dd class="text-[13px] leading-6 text-[#112428]" x-text="spec"></dd>
-                                    </div>
-                                </template>
-                            </dl>
-                        </template>
-
-                        <p class="mt-4 text-[11px] leading-5 text-[#5C6F73]" x-text="selected.stock_note"></p>
-
-                        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-                            <button
-                                type="button"
-                                class="flex-1 rounded-full bg-[#0E8A80] px-6 py-3 text-center text-[12px] font-semibold text-white transition hover:bg-[#0B6E65]"
-                                @click="askProduct(selected)"
-                            >
-                                Konsultasi dengan Gemini AI
-                            </button>
-                            <a
-                                :href="'https://wa.me/6281234567890?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya tertarik dengan ' + selected.name + ' (' + selected.sku + '). Harga: ' + formatPrice(selected.price) + '.')"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="flex-1 rounded-full bg-[#111827] px-6 py-3 text-center text-[12px] font-semibold text-white transition hover:bg-[#0E8A80]"
-                            >
-                                Pesan via WhatsApp
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </template>
 </section>

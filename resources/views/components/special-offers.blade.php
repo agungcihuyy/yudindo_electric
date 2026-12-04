@@ -1,0 +1,552 @@
+@props([
+    'deadline' => now()->addDays(2)->addHours(14)->addMinutes(38)->toIso8601String(),
+    'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
+    'voucher' => 'YUDINDO25',
+])
+
+@php
+    $fanModel = asset('models/kipas-berdiri.glb');
+    $fanPoster = asset('images/kipas-stand-3d.png');
+
+    $angles = [
+        ['label' => 'Tampak Depan', 'deg' => 0],
+        ['label' => 'Samping Kanan', 'deg' => 90],
+        ['label' => 'Tampak Belakang', 'deg' => 180],
+        ['label' => 'Samping Kiri', 'deg' => 270],
+    ];
+
+    $sizes = [
+        ['label' => '16 Inch', 'promoPrice' => 890000, 'normalPrice' => 1250000],
+        ['label' => '18 Inch', 'promoPrice' => 1090000, 'normalPrice' => 1490000],
+        ['label' => '20 Inch', 'promoPrice' => 1290000, 'normalPrice' => 1750000],
+    ];
+@endphp
+
+<section
+    id="penawaran"
+    x-data="specialOffers(@js($angles), @js($sizes), @js($deadline), @js($whatsapp), @js($voucher))"
+    @keydown.escape.window="closeModal()"
+    aria-labelledby="special-offers-title"
+    class="relative z-50 isolate overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] py-20 text-[#F8F8F6] sm:py-28"
+>
+    {{-- Pencahayaan studio radial lembut di belakang panggung kanan agar model 3D kipas terlihat tajam. --}}
+    <div
+        class="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]"
+        aria-hidden="true"
+    ></div>
+
+    {{-- Tata Letak 2 Kolom: Judul & Info Promo di Kiri, Model 3D & Kontrol di Kanan. --}}
+    <div class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
+        {{-- Kolom Kiri: Judul Editorial, Countdown, Harga & CTA. --}}
+        <div class="flex flex-col items-start text-left lg:col-span-5">
+            <span class="inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2DD4BF]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
+                SPECIAL OFFERS
+            </span>
+
+            <h2
+                id="special-offers-title"
+                class="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]"
+            >
+                <span class="block">Special <span class="font-serif italic font-semibold text-[#2DD4BF]">Offers</span></span>
+                <span class="block">Untuk <span class="font-serif italic font-semibold">Kenyamanan</span> Ruang.</span>
+            </h2>
+
+            <p class="mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm">
+                Kipas Angin Stand 3D — Putar model 3D 360° secara interaktif, motor senyap, dan hemat daya hingga 50%.
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
+                    PAKET UNGGULAN • HEMAT RP 360.000
+                </span>
+
+                <div
+                    class="rounded-full border border-[#2DD4BF]/30 bg-[#0E8A80]/20 px-3.5 py-1.5 font-mono text-[11px] text-[#2DD4BF] tabular-nums"
+                    role="timer"
+                    aria-label="Sisa waktu penawaran spesial"
+                >
+                    <span x-text="countdownLabel"></span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-baseline gap-3 tabular-nums">
+                <span class="text-2xl font-bold text-white sm:text-3xl">Rp 890.000</span>
+                <span class="text-xs text-white/40 line-through sm:text-sm">Rp 1.250.000</span>
+            </div>
+
+            <button
+                type="button"
+                @click="openModal()"
+                class="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-semibold text-[#112428] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95 sm:text-[13px]"
+            >
+                <span>Klaim Penawaran Ini</span>
+                <span aria-hidden="true">↗</span>
+            </button>
+        </div>
+
+        {{-- Kolom Kanan: Angle Switcher & Panggung 3D GLB Turntable. --}}
+        <div class="flex flex-col items-center text-center lg:col-span-7">
+            {{-- Dark Capsule Angle Switcher. --}}
+            <div
+                class="mb-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+                role="tablist"
+                aria-label="Sudut pandang 360 derajat Kipas Angin Stand 3D"
+            >
+                <template x-for="(angle, index) in angles" :key="angle.label">
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="activeAngleIndex === index ? 'true' : 'false'"
+                        @click="setAngle(angle.deg)"
+                        :class="activeAngleIndex === index
+                            ? 'bg-white text-[#112428] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs'
+                            : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer'"
+                        x-text="angle.label"
+                    ></button>
+                </template>
+            </div>
+
+            {{-- Layering Teks Raksasa + Model 3D GLB + Orbit Ring. --}}
+            <div class="relative flex w-full select-none flex-col items-center justify-center py-2 sm:py-4">
+                <div
+                    class="pointer-events-none relative z-0 text-[48px] font-black uppercase leading-none tracking-[0.22em] text-white/[0.08] sm:text-[88px] lg:text-[112px]"
+                    aria-hidden="true"
+                >
+                    3D FAN
+                </div>
+
+                {{-- Model 3D Interaktif (.glb). --}}
+                <div class="relative z-10 -mt-10 flex items-center justify-center sm:-mt-16 lg:-mt-20">
+                    <model-viewer
+                        x-ref="fanViewer"
+                        src="{{ $fanModel }}"
+                        poster="{{ $fanPoster }}"
+                        alt="Model 3D Kipas Angin Stand Yudindo Elektrik"
+                        camera-controls
+                        disable-zoom
+                        touch-action="pan-y"
+                        interaction-prompt="none"
+                        shadow-intensity="1.15"
+                        shadow-softness="0.85"
+                        exposure="1.15"
+                        camera-orbit="0deg 78deg auto"
+                        @camera-change="syncCameraOrbit($event)"
+                        class="h-72 w-72 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]"
+                        style="--poster-color: transparent;"
+                    ></model-viewer>
+                </div>
+
+                {{-- Elliptical Orbit Ring & Interactive 360° Handle. --}}
+                <div class="relative z-20 -mt-6 h-12 w-[280px] sm:-mt-8 sm:h-16 sm:w-[420px] lg:w-[480px]">
+                    <div
+                        class="h-full w-full rounded-[100%] border border-white/20 bg-gradient-to-b from-transparent to-white/[0.06]"
+                        aria-hidden="true"
+                    ></div>
+
+                    <div class="absolute -bottom-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-[#112428] px-2.5 py-1 shadow-lg">
+                        <button
+                            type="button"
+                            @click.stop="prevAngle()"
+                            aria-label="Putar ke kiri 90 derajat"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white hover:text-[#112428]"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m14.5 6-6 6 6 6" />
+                            </svg>
+                        </button>
+
+                        <span class="min-w-[44px] px-1 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-[#2DD4BF] tabular-nums" x-text="liveDeg + '°'"></span>
+
+                        <button
+                            type="button"
+                            @click.stop="nextAngle()"
+                            aria-label="Putar ke kanan 90 derajat"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white hover:text-[#112428]"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9.5 6 6 6-6 6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Footer Rule Line Section. --}}
+    <div class="relative z-10 mx-auto mt-14 flex max-w-7xl items-center justify-between gap-6 px-6 text-[11px] text-white/65 sm:mt-16">
+        <span class="shrink-0">📍 Denpasar &amp; Pengiriman Nasional</span>
+        <span class="h-[1px] flex-1 bg-white/15" aria-hidden="true"></span>
+        <button
+            type="button"
+            @click="copyVoucher()"
+            class="shrink-0 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
+        >
+            <span x-text="voucherCopied ? 'TERSALIN ✓' : 'KODE: ' + voucher"></span>
+        </button>
+    </div>
+
+    {{-- Modal Detail Promo Tunggal 2 Kolom. --}}
+    <template x-teleport="body">
+        <div
+            x-cloak
+            x-show="modalOpen"
+            x-transition.opacity.duration.200ms
+            class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="special-offer-modal-title"
+        >
+            <div class="absolute inset-0 bg-[#071216]/85 backdrop-blur-sm" @click="closeModal()" aria-hidden="true"></div>
+
+            <div
+                x-show="modalOpen"
+                x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
+                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
+                data-lenis-prevent
+                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border border-[#112428]/10 bg-[#F8F8F6] p-6 text-[#112428] shadow-2xl sm:p-10"
+            >
+                <button
+                    type="button"
+                    x-ref="modalClose"
+                    @click="closeModal()"
+                    aria-label="Tutup detail penawaran"
+                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white text-[#112428] transition hover:bg-[#112428] hover:text-white"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+
+                <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                    {{-- Kolom Kiri: Kotak Panggung 3D Produk + 4 Thumbnail Sudut Pandang. --}}
+                    <div class="lg:col-span-6">
+                        <div class="relative flex h-72 flex-col items-center justify-center rounded-3xl border border-[#112428]/10 bg-white p-4 sm:h-80">
+                            <span class="absolute left-4 top-4 z-10 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80]">
+                                ★ Promo Eksklusif Bulan Ini
+                            </span>
+
+                            <model-viewer
+                                x-ref="modalFanViewer"
+                                src="{{ $fanModel }}"
+                                poster="{{ $fanPoster }}"
+                                alt="Model 3D Kipas Angin Stand Yudindo Elektrik"
+                                camera-controls
+                                disable-zoom
+                                interaction-prompt="none"
+                                shadow-intensity="1"
+                                exposure="1.05"
+                                camera-orbit="0deg 78deg auto"
+                                class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
+                                style="--poster-color: transparent;"
+                            ></model-viewer>
+                        </div>
+
+                        <div class="mt-3.5 grid grid-cols-4 gap-2.5">
+                            <template x-for="(angle, index) in angles" :key="'thumb-' + angle.label">
+                                <button
+                                    type="button"
+                                    @click="setAngle(angle.deg)"
+                                    :class="activeAngleIndex === index
+                                        ? 'border-[#112428] bg-white shadow-xs'
+                                        : 'border-[#112428]/10 bg-white/60 opacity-75 hover:opacity-100'"
+                                    class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 transition-all"
+                                >
+                                    <div class="flex h-10 w-full items-center justify-center" style="perspective: 400px;">
+                                        <img
+                                            src="{{ $fanPoster }}"
+                                            :alt="angle.label"
+                                            class="h-10 w-full object-contain"
+                                            :style="`transform: rotateY(${angle.deg}deg)`"
+                                            draggable="false"
+                                        >
+                                    </div>
+                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73]" x-text="angle.label"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    {{-- Kolom Kanan: Info Detail, Pemilih Ukuran & Aksi. --}}
+                    <div class="lg:col-span-6">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
+                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] sm:text-3xl">
+                            KIPAS ANGIN STAND 3D
+                        </h3>
+
+                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73]">
+                            Kipas berdiri 3 bilah aerodinamis dengan 3 tingkat kecepatan, osilasi merata, rangka jaring kokoh, dan garansi motor resmi.
+                        </p>
+
+                        <div class="mt-5 flex items-baseline gap-3 tabular-nums">
+                            <span class="text-3xl font-extrabold text-[#112428]" x-text="formatRupiah(selectedSize.promoPrice)"></span>
+                            <span class="text-sm font-medium text-[#5C6F73]/70 line-through" x-text="formatRupiah(selectedSize.normalPrice)"></span>
+                        </div>
+
+                        {{-- Pemilih Ukuran Baling-Baling. --}}
+                        <div class="mt-6">
+                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73]">Pilih Ukuran Baling-Baling</p>
+                            <div class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Pilih ukuran kipas">
+                                <template x-for="(size, sIndex) in sizes" :key="size.label">
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        :aria-checked="activeSize === sIndex ? 'true' : 'false'"
+                                        @click="activeSize = sIndex"
+                                        :class="activeSize === sIndex
+                                            ? 'bg-[#112428] text-white border-[#112428]'
+                                            : 'bg-white text-[#112428] border-[#112428]/15 hover:border-[#112428]'"
+                                        class="cursor-pointer rounded-full border px-5 py-2 font-mono text-xs font-semibold transition-all"
+                                        x-text="size.label"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        {{-- 2 Tombol Sejajar. --}}
+                        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                            <a
+                                :href="whatsappUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
+                            >
+                                <span>Klaim via WhatsApp</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                @click="askGeminiAi()"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white px-6 py-3.5 text-xs font-semibold text-[#112428] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                            >
+                                <span>Tanya Gemini AI ♡</span>
+                            </button>
+                        </div>
+
+                        {{-- Baris Info Jaminan & Ulasan. --}}
+                        <div class="mt-6 space-y-2 border-t border-[#112428]/10 pt-5 text-xs text-[#5C6F73]">
+                            <div class="flex items-center justify-between">
+                                <span>Gratis Instalasi &amp; Garansi Resmi</span>
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#0E8A80]">✓ TERMASUK</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Ulasan Pelanggan (124)</span>
+                                <span class="font-semibold text-[#112428]">★★★★★</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</section>
+
+@pushOnce('head')
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+@endPushOnce
+
+@pushOnce('scripts')
+    <script>
+        const registerSpecialOffers = () => {
+            Alpine.data('specialOffers', (angles = [], sizes = [], deadline = null, whatsapp = '6281234567890', voucher = 'YUDINDO25') => ({
+                angles,
+                sizes,
+                deadline,
+                whatsapp,
+                voucher,
+                rotationDeg: 0,
+                liveDeg: 0,
+                activeSize: 0,
+                modalOpen: false,
+                voucherCopied: false,
+                copiedTimeout: null,
+                intervalId: null,
+                lastFocused: null,
+                remaining: { days: 2, hours: 14, minutes: 38 },
+
+                init() {
+                    this.tick();
+                    this.intervalId = window.setInterval(() => this.tick(), 30000);
+                },
+
+                destroy() {
+                    if (this.intervalId) {
+                        window.clearInterval(this.intervalId);
+                    }
+
+                    if (this.copiedTimeout) {
+                        window.clearTimeout(this.copiedTimeout);
+                    }
+                },
+
+                get activeAngleIndex() {
+                    return Math.round(this.liveDeg / 90) % 4;
+                },
+
+                get selectedSize() {
+                    return this.sizes[this.activeSize] ?? this.sizes[0] ?? { label: '16 Inch', promoPrice: 890000, normalPrice: 1250000 };
+                },
+
+                get countdownLabel() {
+                    return `BERAKHIR ${this.pad(this.remaining.days)}H : ${this.pad(this.remaining.hours)}J : ${this.pad(this.remaining.minutes)}M`;
+                },
+
+                get whatsappUrl() {
+                    const size = this.selectedSize;
+                    const message = `Halo Yudindo Elektrik, saya ingin klaim promo Kipas Angin Stand 3D (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode ${this.voucher}.`;
+
+                    return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
+                },
+
+                applyOrbit(deg) {
+                    this.rotationDeg = deg;
+                    this.liveDeg = ((Math.round(deg) % 360) + 360) % 360;
+
+                    const orbit = `${this.rotationDeg}deg 78deg auto`;
+
+                    if (this.$refs.fanViewer) {
+                        this.$refs.fanViewer.cameraOrbit = orbit;
+                    }
+
+                    if (this.$refs.modalFanViewer) {
+                        this.$refs.modalFanViewer.cameraOrbit = orbit;
+                    }
+                },
+
+                setAngle(deg) {
+                    this.applyOrbit(deg);
+                },
+
+                prevAngle() {
+                    this.applyOrbit(this.rotationDeg - 90);
+                },
+
+                nextAngle() {
+                    this.applyOrbit(this.rotationDeg + 90);
+                },
+
+                syncCameraOrbit(event) {
+                    if (event.detail?.source !== 'user-interaction') {
+                        return;
+                    }
+
+                    const viewer = this.$refs.fanViewer;
+
+                    if (! viewer || typeof viewer.getCameraOrbit !== 'function') {
+                        return;
+                    }
+
+                    const orbit = viewer.getCameraOrbit();
+                    const deg = (orbit.theta * 180) / Math.PI;
+
+                    this.rotationDeg = Math.round(deg);
+                    this.liveDeg = ((Math.round(deg) % 360) + 360) % 360;
+                },
+
+                openModal() {
+                    this.lastFocused = document.activeElement;
+                    this.modalOpen = true;
+                    document.documentElement.classList.add('overflow-hidden');
+                    window.lenis?.stop();
+
+                    this.$nextTick(() => {
+                        if (this.$refs.modalFanViewer) {
+                            this.$refs.modalFanViewer.cameraOrbit = `${this.rotationDeg}deg 78deg auto`;
+                        }
+
+                        this.$refs.modalClose?.focus();
+                    });
+                },
+
+                closeModal() {
+                    if (! this.modalOpen) {
+                        return;
+                    }
+
+                    this.modalOpen = false;
+                    document.documentElement.classList.remove('overflow-hidden');
+                    window.lenis?.start();
+
+                    this.$nextTick(() => this.lastFocused?.focus?.({ preventScroll: true }));
+                },
+
+                askGeminiAi() {
+                    const size = this.selectedSize;
+                    const message = `Saya tertarik dengan promo Kipas Angin Stand 3D (${size.label}) seharga ${this.formatRupiah(size.promoPrice)}. Apakah cocok untuk ruangan saya?`;
+
+                    this.closeModal();
+
+                    window.dispatchEvent(new CustomEvent('advisor:ask', {
+                        detail: { message },
+                    }));
+                },
+
+                formatRupiah(value) {
+                    return 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(value) || 0);
+                },
+
+                pad(value) {
+                    return String(value).padStart(2, '0');
+                },
+
+                tick() {
+                    const target = this.deadline ? new Date(this.deadline).getTime() : 0;
+                    const distance = Math.max(0, target - Date.now());
+
+                    this.remaining = {
+                        days: Math.floor(distance / 86400000),
+                        hours: Math.floor(distance / 3600000) % 24,
+                        minutes: Math.floor(distance / 60000) % 60,
+                    };
+
+                    if (distance === 0 && this.intervalId) {
+                        window.clearInterval(this.intervalId);
+                        this.intervalId = null;
+                    }
+                },
+
+                async copyVoucher() {
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(this.voucher);
+                        } else {
+                            const field = document.createElement('textarea');
+                            field.value = this.voucher;
+                            field.setAttribute('readonly', '');
+                            field.style.position = 'fixed';
+                            field.style.opacity = '0';
+                            document.body.appendChild(field);
+                            field.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(field);
+                        }
+                    } catch {
+                        // Ignore clipboard permission errors in restricted contexts.
+                    }
+
+                    this.voucherCopied = true;
+
+                    if (this.copiedTimeout) {
+                        window.clearTimeout(this.copiedTimeout);
+                    }
+
+                    this.copiedTimeout = window.setTimeout(() => {
+                        this.voucherCopied = false;
+                    }, 2000);
+                },
+            }));
+        };
+
+        if (window.Alpine && typeof window.Alpine.data === 'function') {
+            registerSpecialOffers();
+        } else {
+            document.addEventListener('alpine:init', registerSpecialOffers);
+        }
+    </script>
+@endPushOnce

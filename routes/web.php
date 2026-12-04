@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/company-profile', [HomeController::class, 'index'])->name('company.profile');
 
+Route::view('/shop', 'catalog')->name('shop.index');
 Route::redirect('/katalog', '/#produk')->name('catalog');
 Route::redirect('/produk', '/#produk')->name('products');
 Route::redirect('/about', '/#tentang')->name('about');

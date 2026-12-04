@@ -4,99 +4,106 @@
     $whatsapp = config('yudindo.brand.whatsapp', '6281234567890');
 @endphp
 
-<div
-    x-cloak
-    x-show="selected !== null"
-    x-transition.opacity.duration.250ms
-    class="fixed inset-0 z-[70] flex justify-end"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="product-drawer-title"
-    @keydown.escape.window="close()"
->
-    <div class="absolute inset-0 bg-[#0F172A]/40 backdrop-blur-[2px]" @click="close()" aria-hidden="true"></div>
-
+<template x-teleport="body">
     <div
+        x-cloak
         x-show="selected !== null"
-        x-transition:enter="transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-500"
-        x-transition:enter-start="translate-x-full"
-        x-transition:enter-end="translate-x-0"
-        x-transition:leave="transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-300"
-        x-transition:leave-start="translate-x-0"
-        x-transition:leave-end="translate-x-full"
-        data-lenis-prevent
-        class="drawer-panel relative flex h-full w-full max-w-[480px] flex-col overflow-y-auto border-l border-[#E2E8F0] bg-white"
+        x-transition.opacity.duration.250ms
+        class="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-drawer-title"
+        @keydown.escape.window="close()"
     >
-        <div class="flex items-center justify-between border-b border-[#E2E8F0] px-7 py-5">
-            <p class="eyebrow">Detail produk</p>
+        <div class="absolute inset-0 bg-[#09191F]/80 backdrop-blur-sm" @click="close()" aria-hidden="true"></div>
+
+        <div
+            x-show="selected !== null"
+            x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
+            x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+            x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+            x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
+            data-lenis-prevent
+            class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-[#F8F8F6] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
+        >
             <button
                 type="button"
-                class="flex h-9 w-9 items-center justify-center rounded-full text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                @click="close()"
+                class="absolute right-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#112428]/90 text-white transition hover:bg-[#0E8A80]"
                 aria-label="Tutup detail produk"
+                @click="close()"
             >
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" />
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
                 </svg>
             </button>
-        </div>
 
-        <template x-if="selected !== null">
-            <div class="flex flex-1 flex-col">
-                <div class="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
-                    <img :src="selected.image" :alt="selected.name" width="900" height="675" class="h-full w-full object-cover">
-                </div>
-
-                <div class="flex flex-1 flex-col p-7 sm:p-9">
-                    <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-[#64748B]">
-                        <span x-text="selected.category_label"></span> <span aria-hidden="true">/</span> <span x-text="selected.brand"></span>
-                    </p>
-                    <h2 id="product-drawer-title" class="mt-3 text-[26px] font-semibold leading-[1.1] tracking-[-0.045em] text-[#0F172A]" x-text="selected.name"></h2>
-
-                    <div class="mt-6 flex items-center justify-between gap-4 border-y border-[#E2E8F0] py-4">
-                        <p class="text-[18px] font-semibold tracking-[-0.04em] text-[#0F172A]" x-text="formatPrice(selected.price)"></p>
-                        <span
-                            class="font-mono text-[9px] uppercase tracking-[0.12em]"
-                            :class="selected.stock_status === 'in_stock' ? 'text-[#047857]' : 'text-[#B45309]'"
+            <template x-if="selected !== null">
+                <div class="grid lg:grid-cols-2">
+                    <div class="flex min-h-[280px] items-center justify-center bg-[#E6E8E6] p-8 sm:p-12 lg:min-h-[540px]">
+                        <img
+                            :src="selected.image"
+                            :alt="selected.name"
+                            class="max-h-[220px] w-auto max-w-full object-contain drop-shadow-[0_18px_22px_rgba(17,36,40,0.14)] sm:max-h-[300px]"
                         >
-                            <span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-current align-middle" aria-hidden="true"></span><span x-text="stockLabel(selected.stock_status)"></span>
-                        </span>
                     </div>
 
-                    <p class="mt-6 text-[14px] leading-7 text-[#64748B]" x-text="selected.description"></p>
-
-                    <template x-if="selected.specs && selected.specs.length > 0">
-                        <div class="mt-8">
-                            <p class="eyebrow">Spesifikasi</p>
-                            <dl class="mt-4 divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
-                                <template x-for="spec in selected.specs" :key="spec">
-                                    <div class="flex items-start gap-3 py-3">
-                                        <span class="font-mono text-[10px] text-[#94A3B8]" aria-hidden="true">—</span>
-                                        <dd class="text-[13px] leading-6 text-[#475569]" x-text="spec"></dd>
-                                    </div>
-                                </template>
-                            </dl>
-                        </div>
-                    </template>
-
-                    <p class="mt-6 text-[11px] leading-5 text-[#64748B]" x-text="selected.stock_note"></p>
-
-                    <div class="mt-auto pt-10">
-                        <a
-                            :href="'https://wa.me/{{ $whatsapp }}?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya tertarik dengan ' + selected.name + ' (' + selected.sku + ').')"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="flex w-full items-center justify-center gap-3 rounded-full bg-[#18181B] px-6 py-3.5 text-[12px] font-semibold text-white transition hover:bg-[#2563EB]"
-                        >
-                            Tanyakan via WhatsApp
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                        <p class="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-[#64748B]">
-                            SKU <span x-text="selected.sku"></span> · Garansi resmi
+                    <div class="flex flex-col p-6 sm:p-9">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73]">
+                            <span x-text="selected.category_label"></span>
+                            <span aria-hidden="true"> / </span>
+                            <span x-text="selected.brand"></span>
                         </p>
+
+                        <h2
+                            id="product-drawer-title"
+                            class="mt-2 text-2xl font-bold tracking-tight text-[#112428] sm:text-3xl"
+                            x-text="selected.name"
+                        ></h2>
+
+                        <p class="mt-2 text-base font-semibold tabular-nums text-[#112428] sm:text-lg" x-text="formatPrice(selected.price)"></p>
+
+                        <p class="mt-4 text-[13px] leading-6 text-[#5C6F73] sm:text-sm" x-text="selected.description"></p>
+
+                        <template x-if="selected.specs && selected.specs.length > 0">
+                            <div class="mt-6">
+                                <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73]">Spesifikasi</p>
+
+                                <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                                    <template x-for="spec in selected.specs" :key="spec">
+                                        <div class="flex items-start gap-2 border-t border-[#112428]/10 pt-3">
+                                            <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
+                                            <dd class="text-[13px] leading-5 text-[#112428]" x-text="spec"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                        </template>
+
+                        <p class="mt-6 text-[11px] leading-5 text-[#5C6F73]" x-text="selected.stock_note"></p>
+
+                        <div class="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
+                            <a
+                                :href="'https://wa.me/{{ $whatsapp }}?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya tertarik dengan ' + selected.name + ' (' + selected.sku + '). Harga: ' + formatPrice(selected.price) + '.')"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex-1 rounded-full bg-[#112428] px-6 py-3 text-center text-[12px] font-semibold text-white transition hover:bg-[#0E8A80]"
+                            >
+                                Tanyakan via WhatsApp
+                            </a>
+
+                            <button
+                                type="button"
+                                class="flex-1 cursor-pointer rounded-full border border-[#0E8A80]/30 bg-white px-6 py-3 text-center text-[12px] font-semibold text-[#0E8A80] transition hover:bg-[#0E8A80] hover:text-white"
+                                @click="askProduct(selected)"
+                            >
+                                Tanya Gemini AI
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </template>
+            </template>
+        </div>
     </div>
-</div>
+</template>

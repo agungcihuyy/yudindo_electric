@@ -197,6 +197,7 @@ Alpine.data('productCatalog', (products = []) => ({
     activeCategory: 'all',
     query: '',
     selected: null,
+    lastActiveElement: null,
 
     get categories() {
         const categories = new Map();
@@ -230,13 +231,32 @@ Alpine.data('productCatalog', (products = []) => ({
     },
 
     open(product) {
+        this.lastActiveElement = document.activeElement;
         this.selected = product;
         document.documentElement.classList.add('overflow-hidden');
+        window.lenis?.stop();
     },
 
     close() {
         this.selected = null;
         document.documentElement.classList.remove('overflow-hidden');
+        window.lenis?.start();
+
+        this.$nextTick(() => this.lastActiveElement?.focus?.());
+    },
+
+    askProduct(product) {
+        if (! product) {
+            return;
+        }
+
+        const message = `Saya tertarik dengan ${product.name} (${product.sku}) seharga ${this.formatPrice(product.price)}. Bisa jelaskan spesifikasi dan kecocokannya untuk kebutuhan saya?`;
+
+        this.close();
+
+        window.dispatchEvent(new CustomEvent('advisor:ask', {
+            detail: { message },
+        }));
     },
 
     formatPrice(value) {
