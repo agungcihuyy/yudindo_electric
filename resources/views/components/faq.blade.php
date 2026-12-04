@@ -3,221 +3,132 @@
 ])
 
 @php
-    $categories = [
-        'Semua',
-        'Produk & Garansi',
-        'Instalasi & Teknis',
-        'Pembayaran & Promo',
-    ];
-
     $faqs = [
         [
-            'index' => '01',
-            'category' => 'Produk & Garansi',
-            'question' => 'Apakah semua produk di Yudindo Elektrik bergaransi resmi pabrik?',
-            'answer' => 'Ya. Seluruh unit berasal langsung dari prinsipal atau distributor resmi Indonesia dalam kondisi baru tersegel pabrik, lengkap dengan kartu garansi resmi pabrikan dan faktur pembelian yang sah.',
+            'question' => 'Produk elektronik apa saja yang tersedia di Yudindo Elektrik?',
+            'answer' => 'Kami menyediakan kurasi perangkat elektronik untuk hunian dan ruang kerja modern, mulai dari AC Inverter hemat daya, Smart TV 4K/OLED, sistem Home Audio, Air Purifier HEPA-13, hingga monitor kerja dan perlengkapan studio berstandar resmi.',
         ],
         [
-            'index' => '02',
-            'category' => 'Instalasi & Teknis',
-            'question' => 'Apakah pembelian AC atau Smart TV sudah termasuk jasa instalasi rapi?',
-            'answer' => 'Paket promo dan bundling tertentu sudah mencakup jasa pasang standar, vakum pipa AC, atau pemasangan bracket TV dinding dengan perapihan kabel. Untuk kebutuhan jalur tanam atau material tambahan, estimasi biaya kami sampaikan transparan sebelum pengerjaan.',
+            'question' => 'Bagaimana proses kurasi dan pemilihan unit sebelum dijual?',
+            'answer' => 'Setiap seri produk melalui pengecekan efisiensi daya, tingkat kebisingan, kualitas komponen, serta ketersediaan suku cadang dan pusat layanan resmi di Indonesia. Kami hanya menghadirkan unit baru tersegel pabrik dari distributor resmi.',
         ],
         [
-            'index' => '03',
-            'category' => 'Instalasi & Teknis',
-            'question' => 'Bagaimana cara memastikan kapasitas daya (Watt / PK) sesuai dengan listrik rumah atau kantor saya?',
-            'answer' => 'Anda dapat menggunakan widget Gemini AI Advisor atau berkonsultasi langsung dengan tim teknis kami. Cukup informasikan luas ruangan dan kapasitas MCB listrik Anda agar kami rekomendasikan unit inverter atau perangkat berdaya efisien tanpa risiko turun daya.',
+            'question' => 'Apakah Yudindo Elektrik melayani pengadaan perangkat untuk kantor dan ruang usaha?',
+            'answer' => 'Ya. Kami melayani pengadaan untuk kantor, studio kreatif, hotel, kafe, dan proyek komersial lengkap dengan surat penawaran resmi, faktur pajak, penjadwalan instalasi bertahap, serta harga khusus pengadaan.',
         ],
         [
-            'index' => '04',
-            'category' => 'Instalasi & Teknis',
-            'question' => 'Berapa lama proses pengiriman dan jadwal pemasangan setelah pemesanan?',
-            'answer' => 'Untuk area dalam kota dengan stok tersedia, pengiriman dan penjadwalan teknisi dapat dilakukan pada hari yang sama atau maksimal 1–2 hari kerja. Untuk pengiriman antarkota, estimasi disesuaikan dengan rute armada dan ekspedisi rekanan.',
+            'question' => 'Apa yang membedakan Yudindo Elektrik dari toko elektronik pada umumnya?',
+            'answer' => 'Kami menggabungkan kurasi produk berstandar tinggi dengan konsultasi spesifikasi berbasis kebutuhan ruang, standar instalasi presisi tanpa kabel berantakan, serta pendampingan purna jual langsung yang responsif setelah unit terpasang.',
         ],
         [
-            'index' => '05',
-            'category' => 'Pembayaran & Promo',
-            'question' => 'Apakah tersedia opsi pembayaran cicilan 0% atau pengadaan untuk kantor/instansi?',
-            'answer' => 'Tersedia. Kami mendukung pembayaran cicilan 0% melalui kartu kredit rekanan serta menyediakan faktur pajak, surat penawaran resmi (PO/Invoice), dan harga khusus proyek untuk pengadaan kantor, hotel, maupun instansi.',
+            'question' => 'Berapa lama estimasi pengiriman dan jadwal pemasangan unit di lokasi?',
+            'answer' => 'Untuk unit ready stock di area layanan utama, pengiriman dan pemasangan oleh teknisi kami dapat dijadwalkan pada hari yang sama atau dalam 1–2 hari kerja. Untuk pengiriman antarkota, estimasi diinformasikan transparan sebelum konfirmasi.',
         ],
         [
-            'index' => '06',
-            'category' => 'Produk & Garansi',
-            'question' => 'Bagaimana prosedur klaim jika terjadi kendala teknis setelah pemasangan?',
-            'answer' => 'Anda cukup menghubungi tim purna jual kami via WhatsApp dengan menyertakan nomor invoice. Teknisi kami akan melakukan pengecekan awal, memproses garansi instalasi Yudindo, atau mendampingi klaim garansi resmi ke service center pabrikan.',
+            'question' => 'Apakah harga unit sudah termasuk biaya instalasi rapi dan material standar?',
+            'answer' => 'Paket bundling dan penawaran spesial tertentu sudah termasuk jasa pemasangan standar dan vakum instalasi. Untuk kebutuhan panjang pipa ekstra, jalur tanam, atau bracket khusus, seluruh rincian biaya kami sampaikan di awal tanpa biaya tersembunyi.',
+        ],
+        [
+            'question' => 'Apakah tersedia pendampingan purna jual dan klaim garansi resmi?',
+            'answer' => 'Setiap pembelian dilengkapi garansi resmi pabrikan dan garansi kerapian instalasi dari Yudindo Elektrik. Jika terjadi kendala teknis, tim kami membantu pengecekan awal hingga koordinasi klaim ke service center resmi.',
+        ],
+        [
+            'question' => 'Bagaimana cara memulai konsultasi untuk menentukan spesifikasi yang tepat?',
+            'answer' => 'Anda dapat langsung mengklik tombol Konsultasi Advisor untuk berdiskusi dengan Gemini AI Advisor kami mengenai luas ruangan dan kapasitas daya listrik, atau menghubungi tim konsultan kami via WhatsApp.',
         ],
     ];
 @endphp
 
 <section
     id="faq"
-    x-data="faqSection(@js($faqs))"
+    x-data="{ activeFaq: 3 }"
     aria-labelledby="faq-title"
-    class="relative z-50 bg-[#F8F8F6] text-[#112428]"
+    class="relative isolate overflow-hidden bg-[#F8F8F6] py-24 text-[#112428] sm:py-32 lg:pb-44"
 >
-    <div class="mx-auto max-w-7xl px-6 py-20 sm:py-28">
-        <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-            {{-- Kolom Kiri: Sticky Header & Mini Support Card. --}}
-            <div class="lg:sticky lg:top-28 lg:col-span-5">
-                <span class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73]">
-                    <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                    PUSAT BANTUAN &amp; FAQ
-                </span>
+    {{-- Wireframe menempel di tepi kiri halaman dan memanjang hingga hampir menyentuh isian FAQ. --}}
+    <img
+        src="{{ asset('images/faq-wireframe-ribbon.png') }}"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        class="pointer-events-none absolute left-0 top-[300px] z-0 hidden w-[38vw] max-w-[560px] select-none object-contain opacity-85 lg:block xl:top-[290px]"
+    >
 
-                <h2
-                    id="faq-title"
-                    class="mt-4 text-3xl font-bold leading-[1.1] tracking-tight text-[#112428] sm:text-5xl"
+    <div class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12 lg:gap-16">
+        {{-- Kolom Kiri: Headline Tegas & Dual CTA. --}}
+        <div class="lg:col-span-5">
+            <h2
+                id="faq-title"
+                class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-4xl lg:text-[42px]"
+            >
+                <span class="block">Pertanyaan yang</span>
+                <span class="block">sering diajukan</span>
+            </h2>
+
+            <p class="mt-4 max-w-sm text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+                Punya pertanyaan lebih lanjut? Hubungi tim konsultan kami atau jadwalkan diskusi langsung bersama spesialis produk.
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                    href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.') }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0E8A80] px-4 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors hover:bg-[#0D9488]"
                 >
-                    Pertanyaan yang <span class="font-serif italic font-normal text-[#0E8A80]">Sering</span> Diajukan.
-                </h2>
+                    <span>Hubungi Tim Kami</span>
+                    <span aria-hidden="true">›</span>
+                </a>
 
-                <p class="mt-4 text-sm leading-relaxed text-[#5C6F73]">
-                    Jawaban transparan seputar pemilihan spesifikasi, standar instalasi, hingga jaminan purna jual di Yudindo Elektrik.
-                </p>
-
-                {{-- Mini Support Card. --}}
-                <div class="mt-8 rounded-[24px] bg-[#0D262D] p-6 text-[#F8F8F6] sm:p-7">
-                    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2DD4BF]">
-                        BUTUH REKOMENDASI CEPAT?
+                <button
+                    type="button"
+                    @click="$dispatch('advisor:ask', { message: 'Halo, bantu saya memilih spesifikasi produk elektronik yang sesuai dengan kebutuhan ruang dan daya listrik saya.' })"
+                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] shadow-2xs transition-colors hover:bg-[#F3F4F0]"
+                >
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#112428] text-[10px] font-bold text-[#2DD4BF]" aria-hidden="true">
+                        AI
                     </span>
+                    <span>Konsultasi Advisor ›</span>
+                </button>
+            </div>
+        </div>
 
-                    <p class="mt-3 text-sm leading-relaxed text-[#F8F8F6]/85">
-                        Hitung kebutuhan PK AC, kapasitas daya listrik, atau bandingkan dua perangkat langsung bersama asisten kami.
-                    </p>
+        {{-- Kolom Kanan: Clean Hairline Accordion. --}}
+        <div class="divide-y divide-[#112428]/10 border-b border-[#112428]/10 lg:col-span-7">
+            @foreach ($faqs as $index => $faq)
+                <div class="py-5 first:pt-1">
+                    <button
+                        type="button"
+                        @click="activeFaq = activeFaq === {{ $index }} ? null : {{ $index }}"
+                        :aria-expanded="activeFaq === {{ $index }} ? 'true' : 'false'"
+                        aria-controls="faq-answer-{{ $index }}"
+                        class="group flex w-full cursor-pointer items-center justify-between gap-6 text-left"
+                    >
+                        <span class="text-sm font-semibold text-[#112428] transition-colors group-hover:text-[#0E8A80] sm:text-[15px]">
+                            {{ $faq['question'] }}
+                        </span>
 
-                    <div class="mt-5 flex flex-wrap items-center gap-3">
-                        <button
-                            type="button"
-                            @click="openAdvisor()"
-                            class="cursor-pointer rounded-full bg-[#0E8A80] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#0D9488]"
-                        >
-                            Tanya Gemini AI
-                        </button>
+                        <span
+                            class="shrink-0 text-lg font-normal leading-none transition-colors"
+                            :class="activeFaq === {{ $index }} ? 'text-[#0E8A80]' : 'text-[#112428]/70'"
+                            x-text="activeFaq === {{ $index }} ? '−' : '+'"
+                            aria-hidden="true"
+                        ></span>
+                    </button>
 
-                        <a
-                            href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai spesifikasi produk dan instalasi.') }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="rounded-full border border-white/20 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:border-white"
-                        >
-                            Chat WhatsApp ↗
-                        </a>
+                    <div
+                        id="faq-answer-{{ $index }}"
+                        class="grid transition-[grid-template-rows] duration-300 ease-out"
+                        :class="activeFaq === {{ $index }} ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+                    >
+                        <div class="overflow-hidden">
+                            <p class="pb-1 pr-8 pt-3 text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+                                {{ $faq['answer'] }}
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            {{-- Kolom Kanan: Filter Kategori & Accordion Interaktif. --}}
-            <div class="lg:col-span-7">
-                {{-- Barisan Filter Topik Ringkas. --}}
-                <div class="mb-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter topik FAQ">
-                    @foreach ($categories as $category)
-                        <button
-                            type="button"
-                            role="tab"
-                            :aria-selected="activeCategory === @js($category) ? 'true' : 'false'"
-                            @click="selectCategory(@js($category))"
-                            :class="activeCategory === @js($category)
-                                ? 'bg-[#112428] text-white border-[#112428]'
-                                : 'bg-white border-[#112428]/12 text-[#5C6F73] hover:text-[#112428]'"
-                            class="cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition-colors"
-                        >
-                            {{ $category }}
-                        </button>
-                    @endforeach
-                </div>
-
-                {{-- Daftar Pertanyaan Accordion. --}}
-                <div class="space-y-3.5">
-                    <template x-for="item in filteredFaqs" :key="item.index">
-                        <article
-                            class="rounded-2xl border bg-white px-6 py-5 transition-colors"
-                            :class="openIndex === item.index ? 'border-[#0E8A80]/40' : 'border-[#112428]/8'"
-                        >
-                            <button
-                                type="button"
-                                @click="toggle(item.index)"
-                                :aria-expanded="openIndex === item.index ? 'true' : 'false'"
-                                :aria-controls="'faq-panel-' + item.index"
-                                class="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                            >
-                                <span class="flex items-start gap-3.5">
-                                    <span class="mt-0.5 shrink-0 font-mono text-xs font-semibold text-[#0E8A80]" x-text="item.index"></span>
-                                    <span class="text-sm font-bold leading-snug text-[#112428] sm:text-base" x-text="item.question"></span>
-                                </span>
-
-                                <span
-                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#112428]/10 bg-[#F8F8F6] text-[#112428] transition-transform duration-300"
-                                    :class="openIndex === item.index ? 'rotate-45' : 'rotate-0'"
-                                    aria-hidden="true"
-                                >
-                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                                        <path d="M12 5v14M5 12h14" />
-                                    </svg>
-                                </span>
-                            </button>
-
-                            <div
-                                :id="'faq-panel-' + item.index"
-                                class="grid transition-[grid-template-rows] duration-300 ease-out"
-                                :class="openIndex === item.index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
-                            >
-                                <div class="overflow-hidden">
-                                    <p class="pt-3.5 pl-8 text-xs leading-relaxed text-[#5C6F73] sm:text-sm" x-text="item.answer"></p>
-                                </div>
-                            </div>
-                        </article>
-                    </template>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
-
-@pushOnce('scripts')
-    <script>
-        const registerFaqSection = () => {
-            Alpine.data('faqSection', (faqs = []) => ({
-                faqs,
-                activeCategory: 'Semua',
-                openIndex: faqs[0]?.index ?? null,
-
-                get filteredFaqs() {
-                    if (this.activeCategory === 'Semua') {
-                        return this.faqs;
-                    }
-
-                    return this.faqs.filter((item) => item.category === this.activeCategory);
-                },
-
-                selectCategory(category) {
-                    this.activeCategory = category;
-
-                    const visible = this.filteredFaqs;
-
-                    if (! visible.some((item) => item.index === this.openIndex)) {
-                        this.openIndex = visible[0]?.index ?? null;
-                    }
-                },
-
-                toggle(index) {
-                    this.openIndex = this.openIndex === index ? null : index;
-                },
-
-                openAdvisor() {
-                    window.dispatchEvent(new CustomEvent('advisor:ask', {
-                        detail: {
-                            message: 'Halo, bantu saya menghitung kebutuhan PK AC, kapasitas daya listrik, atau membandingkan dua perangkat elektronik.',
-                        },
-                    }));
-                },
-            }));
-        };
-
-        if (window.Alpine && typeof window.Alpine.data === 'function') {
-            registerFaqSection();
-        } else {
-            document.addEventListener('alpine:init', registerFaqSection);
-        }
-    </script>
-@endPushOnce

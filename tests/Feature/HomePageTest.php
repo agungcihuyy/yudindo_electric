@@ -9,13 +9,11 @@ use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
-    public function test_home_renders_stacking_pillars_and_curated_catalog(): void
+    public function test_home_renders_curated_catalog_and_footer(): void
     {
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Home Appliances &amp; Pendingin Ruangan', false);
-        $response->assertSee('Smart Entertainment &amp; Audio', false);
         $response->assertSee('Koleksi Terbaik');
         $response->assertSee('Air Purifier H13');
         $response->assertSee('Smart TV 4K');
@@ -26,7 +24,8 @@ class HomePageTest extends TestCase
         $response->assertSee('data-reveal', false);
         $response->assertSee('id="our-story"', false);
         $response->assertSee('id="katalog"', false);
-        $response->assertSee('id="layanan"', false);
+        $response->assertDontSee('id="layanan"', false);
+        $response->assertDontSee('Kemitraan &amp; B2B', false);
     }
 
     public function test_home_renders_why_choose_us_stacking_section(): void
@@ -124,25 +123,16 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="brand-partners"', false);
-        $response->assertSee('MITRA &amp; MEREK RESMI', false);
-        $response->assertSee('ekosistem merek');
-        $response->assertSee('DAIKIN');
-        $response->assertSee('LG ELECTRONICS');
-        $response->assertSee('SAMSUNG');
-        $response->assertSee('SONY');
-        $response->assertSee('PANASONIC');
-        $response->assertSee('PHILIPS');
-        $response->assertSee('SHARP');
-        $response->assertSee('BENQ');
-        $response->assertSee('JBL AUDIO');
-        $response->assertSee('BOSCH');
-        $response->assertSee('ELECTROLUX');
-        $response->assertSee('MITSUBISHI ELECTRIC');
-        $response->assertSee('01 / UNIT SEGEL PABRIK');
-        $response->assertSee('02 / GARANSI RESMI INDONESIA');
-        $response->assertSee('03 / DUKUNGAN SPAREPART TERJAMIN');
-        $response->assertSee('marquee-left', false);
-        $response->assertSee('marquee-right', false);
+        $response->assertSee('MITRA &amp; EKOSISTEM RESMI', false);
+        $response->assertSee('merek elektronik terkemuka');
+        $response->assertSee('images/brand/logo_himel.png', false);
+        $response->assertSee('images/brand/logo_krisbow.png', false);
+        $response->assertSee('images/brand/logo_miyako.png', false);
+        $response->assertSee('images/brand/logo_philip.png', false);
+        $response->assertSee('images/brand/logo_sharp.png', false);
+        $response->assertSee('images/brand/logo_smc.png', false);
+        $response->assertSee('animate-brand-marquee', false);
+        $response->assertSee('brand-marquee', false);
     }
 
     public function test_home_renders_faq_section(): void
@@ -151,17 +141,38 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="faq"', false);
-        $response->assertSee('PUSAT BANTUAN &amp; FAQ', false);
-        $response->assertSee('BUTUH REKOMENDASI CEPAT?');
-        $response->assertSee('Tanya Gemini AI');
-        $response->assertSee('Chat WhatsApp ↗');
-        $response->assertSee('Produk &amp; Garansi', false);
-        $response->assertSee('Instalasi &amp; Teknis', false);
-        $response->assertSee('Pembayaran &amp; Promo', false);
-        $response->assertSee('Apakah semua produk di Yudindo Elektrik bergaransi resmi pabrik?');
-        $response->assertSee('Apakah pembelian AC atau Smart TV sudah termasuk jasa instalasi rapi?');
-        $response->assertSee('x-data="faqSection(', false);
+        $response->assertSee('Pertanyaan yang');
+        $response->assertSee('sering diajukan');
+        $response->assertSee('Hubungi Tim Kami');
+        $response->assertSee('Konsultasi Advisor ›');
+        $response->assertSee('Produk elektronik apa saja yang tersedia di Yudindo Elektrik?');
+        $response->assertSee('Apa yang membedakan Yudindo Elektrik dari toko elektronik pada umumnya?');
+        $response->assertSee('Bagaimana cara memulai konsultasi untuk menentukan spesifikasi yang tepat?');
+        $response->assertSee('x-data="{ activeFaq: 3 }"', false);
         $response->assertSee('grid-rows-[1fr]', false);
+    }
+
+    public function test_home_renders_location_map_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="locations"', false);
+        $response->assertSee('LOKASI GERAI RESMI');
+        $response->assertSee('Kunjungi gerai');
+        $response->assertSee('Yudindo Electric.');
+        $response->assertSee('Yudindo Electric, Pedungan');
+        $response->assertSee('Lokasi Anda Saat Ini');
+        $response->assertSee('Dari Denpasar / Renon');
+        $response->assertSee('Dari Kuta &amp; Seminyak', false);
+        $response->assertSee('Dari Bandara Ngurah Rai');
+        $response->assertSee('Dari Sanur &amp; Bypass', false);
+        $response->assertSee('16.00 – 23.00 WITA');
+        $response->assertSee('Kamis Tutup');
+        $response->assertSee('BUKA MAPS ↗');
+        $response->assertSee('https://maps.app.goo.gl/ogGLnQ7ies8vqHd38', false);
+        $response->assertSee('YUDINDO ELECTRIC • PEDUNGAN');
+        $response->assertSee('x-data="locationMap(', false);
     }
 
     public function test_home_renders_our_story_section(): void
@@ -206,18 +217,6 @@ class HomePageTest extends TestCase
         $response->assertSee('Yudindo AI Tech Advisor');
     }
 
-    public function test_home_renders_stores_and_b2b_inquiry_form(): void
-    {
-        $response = $this->get('/');
-
-        $response->assertOk();
-        $response->assertSee('Yudindo Elektrik Jakarta Pusat');
-        $response->assertSee('Buka di Google Maps');
-        $response->assertSee('Kemitraan &amp; B2B', false);
-        $response->assertSee('name="message"', false);
-        $response->assertSee('name="_token"', false);
-    }
-
     public function test_home_renders_when_database_cache_disallows_serialized_classes(): void
     {
         config([
@@ -235,6 +234,6 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Empat pilar elektronik untuk setiap ruang.');
+        $response->assertSee('Koleksi Terbaik');
     }
 }

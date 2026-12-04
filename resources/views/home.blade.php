@@ -8,13 +8,11 @@
         <x-hero />
         <x-our-story />
         <x-catalog />
+        <x-brand-partners />
         <x-why-choose-us />
         <x-reviews />
         <x-special-offers />
-        <x-brand-partners />
         <x-faq />
-        @include('sections.stacking-showcase')
-        @include('sections.brand-values')
-        @include('sections.store-locations')
+        <x-location-map />
     </div>
 @endsection
