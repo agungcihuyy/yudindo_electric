@@ -96,18 +96,72 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="penawaran"', false);
-        $response->assertSee('YUDINDO SPECIAL OFFERS');
-        $response->assertSee('AC Inverter Series X1');
-        $response->assertSee('Smart TV OLED 4K');
-        $response->assertSee('Home Audio Pro Set');
+        $response->assertSee('SPECIAL OFFERS');
+        $response->assertSee('Special');
+        $response->assertSee('Offers');
+        $response->assertSee('PAKET UNGGULAN • HEMAT RP 360.000');
+        $response->assertSee('Tampak Depan');
+        $response->assertSee('Samping Kanan');
+        $response->assertSee('Tampak Belakang');
+        $response->assertSee('Samping Kiri');
+        $response->assertSee('3D FAN');
+        $response->assertSee('models/kipas-berdiri.glb', false);
+        $response->assertSee('<model-viewer', false);
         $response->assertSee('x-data="specialOffers(', false);
-        $response->assertSee('KLAIM PROMO');
-        $response->assertSee('Gratis Instalasi &amp; Garansi Resmi', false);
-        $response->assertSee('from-[#17191C] via-[#0B0D10] to-[#050608]', false);
-        $response->assertSee('from-[#5A6068] via-[#3E434A] to-[#262A2F]', false);
-        $response->assertSee('from-[#B91C1C] via-[#881313] to-[#450A0A]', false);
-        $response->assertSee('text-white/[0.06]', false);
+        $response->assertSee('Klaim Penawaran Ini');
+        $response->assertSee('Denpasar &amp; Pengiriman Nasional', false);
+        $response->assertSee('KIPAS ANGIN STAND 3D');
+        $response->assertSee('Klaim via WhatsApp');
+        $response->assertSee('Tanya Gemini AI ♡');
+        $response->assertSee('Ulasan Pelanggan (124)');
+        $response->assertSee('from-[#0C181C] via-[#09191F] to-[#071216]', false);
         $response->assertSee('YUDINDO25');
+    }
+
+    public function test_home_renders_brand_partners_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="brand-partners"', false);
+        $response->assertSee('MITRA &amp; MEREK RESMI', false);
+        $response->assertSee('ekosistem merek');
+        $response->assertSee('DAIKIN');
+        $response->assertSee('LG ELECTRONICS');
+        $response->assertSee('SAMSUNG');
+        $response->assertSee('SONY');
+        $response->assertSee('PANASONIC');
+        $response->assertSee('PHILIPS');
+        $response->assertSee('SHARP');
+        $response->assertSee('BENQ');
+        $response->assertSee('JBL AUDIO');
+        $response->assertSee('BOSCH');
+        $response->assertSee('ELECTROLUX');
+        $response->assertSee('MITSUBISHI ELECTRIC');
+        $response->assertSee('01 / UNIT SEGEL PABRIK');
+        $response->assertSee('02 / GARANSI RESMI INDONESIA');
+        $response->assertSee('03 / DUKUNGAN SPAREPART TERJAMIN');
+        $response->assertSee('marquee-left', false);
+        $response->assertSee('marquee-right', false);
+    }
+
+    public function test_home_renders_faq_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="faq"', false);
+        $response->assertSee('PUSAT BANTUAN &amp; FAQ', false);
+        $response->assertSee('BUTUH REKOMENDASI CEPAT?');
+        $response->assertSee('Tanya Gemini AI');
+        $response->assertSee('Chat WhatsApp ↗');
+        $response->assertSee('Produk &amp; Garansi', false);
+        $response->assertSee('Instalasi &amp; Teknis', false);
+        $response->assertSee('Pembayaran &amp; Promo', false);
+        $response->assertSee('Apakah semua produk di Yudindo Elektrik bergaransi resmi pabrik?');
+        $response->assertSee('Apakah pembelian AC atau Smart TV sudah termasuk jasa instalasi rapi?');
+        $response->assertSee('x-data="faqSection(', false);
+        $response->assertSee('grid-rows-[1fr]', false);
     }
 
     public function test_home_renders_our_story_section(): void
