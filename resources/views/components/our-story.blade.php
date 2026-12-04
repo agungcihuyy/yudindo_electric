@@ -45,7 +45,7 @@
     x-effect="document.body.style.overflow = lightboxOpen ? 'hidden' : ''"
     {{ $attributes->merge([
         'id' => 'our-story',
-        'class' => 'relative z-20 isolate transform-gpu -mt-8 flex min-h-[680px] overflow-hidden bg-[#0E1E23] pt-16 pb-48 text-[#F8F8F6] sm:-mt-12 sm:pt-20 sm:pb-60 lg:min-h-[760px]',
+        'class' => 'relative z-20 isolate transform-gpu mt-0 flex min-h-[680px] overflow-hidden bg-[#0E1E23] pt-16 pb-48 text-[#F8F8F6] sm:pt-20 sm:pb-60 lg:min-h-[760px]',
     ]) }}
     style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
     @scroll.window.passive="handlePageScroll()"

@@ -10,6 +10,7 @@
         <x-catalog />
         <x-why-choose-us />
         <x-reviews />
+        <x-special-offers />
         @include('sections.stacking-showcase')
         @include('sections.brand-values')
         @include('sections.store-locations')

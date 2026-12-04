@@ -102,7 +102,7 @@
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-40 pt-20 text-center sm:px-10 lg:px-16"
+        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center sm:px-10 lg:px-16"
     >
         <a
             href="#tentang"
@@ -113,17 +113,17 @@
             Yudindo Elektrik hadir sejak 2025
         </a>
 
-        <div data-reveal-mask class="mt-8 w-full pb-2">
-            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.04] tracking-[-0.055em] text-[#0D262D]">
+        <div data-reveal-mask class="mt-6 w-full pb-1">
+            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D]">
                 Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> josjis untuk dunia yang modern.
             </h1>
         </div>
 
-        <p data-reveal class="mt-6 max-w-xl text-[14px] leading-7 text-[#0D262D]/70 sm:text-[15px]">
+        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D]/70 sm:text-[15px]">
             Dari AC inverter hingga perangkat kerja, kami bantu memilih yang tepat — dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
-        <div data-reveal class="mt-10 w-full max-w-2xl">
+        <div data-reveal class="mt-7 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
                 class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
@@ -170,7 +170,7 @@
                 </button>
             </form>
 
-            <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40">
+            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40">
                 Coba: <span x-text="prompts.join(' · ')"></span>
             </p>
         </div>

@@ -72,6 +72,18 @@
             'image' => 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1200&q=80',
             'alt' => 'Ruang keluarga terang dengan penataan minimalis dan udara segar',
         ],
+        [
+            'name' => 'Fajar Nugroho',
+            'role' => 'Pemilik Kafe',
+            'city' => 'Malang',
+            'rating' => '5.0',
+            'product' => 'AC Inverter 1 PK',
+            'product_short' => 'AC 1 PK',
+            'quote' => 'Dua unit AC dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.',
+            'full' => 'Kafe kami buka setiap hari dan panas dari dapur sering merambat ke area duduk. Tim Yudindo mensurvei tata ruang, menyarankan dua unit AC Inverter 1 PK, lalu memasangnya di luar jam sibuk. Pipa dan kabel disembunyikan di balik plafon, jadi tampilan interior tetap bersih. Suhu kini stabil, tagihan listrik masih terkendali, dan tim datang lagi untuk pengecekan rutin tanpa saya harus menagih.',
+            'image' => 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80',
+            'alt' => 'Interior kafe dengan meja kayu dan pencahayaan hangat',
+        ],
     ],
 ])
 
@@ -80,10 +92,10 @@
     x-data="reviewCarousel(@js($reviews))"
     @keydown.escape.window="closeDetail()"
     aria-labelledby="reviews-title"
-    class="relative z-50 bg-[#F8F8F6] rounded-t-[36px] lg:rounded-t-[48px] -mt-6 pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden shadow-[0_-20px_50px_rgba(9,25,31,0.12)]"
+    class="relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden"
 >
     {{-- Header editorial rata tengah. --}}
-    <div class="mx-auto max-w-7xl px-6 text-center">
+    <div class="mx-auto max-w-3xl px-6 text-center">
         <span class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73]">
             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
             CERITA PELANGGAN
@@ -98,10 +110,10 @@
         </h2>
     </div>
 
-    {{-- Panggung carousel: 5 kartu simetris dengan infinite loop. --}}
-    <div class="relative mt-10 sm:mt-14">
+    {{-- Panggung carousel edge-to-edge: 7 kartu bertumpuk (coverflow pyramid) yang menyentuh tepi kiri dan kanan section. --}}
+    <div class="relative mt-10 w-full sm:mt-14">
         <div
-            class="relative flex h-[440px] w-full touch-pan-y select-none items-center justify-center sm:h-[490px] cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E8A80]/40"
+            class="relative mx-0 flex h-[440px] w-full max-w-none select-none items-center justify-center px-0 touch-pan-y sm:h-[clamp(490px,30.5vw,780px)] cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E8A80]/40"
             role="region"
             aria-roledescription="carousel"
             aria-label="Ulasan pelanggan Yudindo Elektrik"
@@ -117,9 +129,9 @@
             <template x-for="(review, index) in reviews" :key="review.name">
                 <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <article
-                        class="pointer-events-none relative h-[410px] w-[270px] transform-gpu overflow-hidden rounded-[28px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[455px] sm:w-[315px]"
+                        class="relative h-[400px] w-[265px] transform-gpu overflow-hidden rounded-[26px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[clamp(445px,27.27vw,718px)] sm:w-[clamp(310px,19vw,500px)]"
                         :class="cardState(index)"
-                        :aria-hidden="Math.abs(offsetFor(index)) > 2 ? 'true' : 'false'"
+                        :aria-hidden="Math.abs(getOffset(index)) > 3 ? 'true' : 'false'"
                         @click="activate(index)"
                     >
                         <img
@@ -153,19 +165,25 @@
                             <button
                                 type="button"
                                 class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95"
-                                :tabindex="Math.abs(offsetFor(index)) > 2 ? -1 : 0"
+                                :tabindex="Math.abs(getOffset(index)) > 3 ? -1 : 0"
                                 @click.stop="handleReviewButton(index)"
                             >
                                 Baca Ulasan
                             </button>
                         </div>
+
+                        {{-- Peredup tipis untuk kartu yang tertumpuk di samping. --}}
+                        <div
+                            x-show="getOffset(index) !== 0"
+                            class="pointer-events-none absolute inset-0 bg-[#09191F]/20 transition-opacity duration-500"
+                        ></div>
                     </article>
                 </div>
             </template>
         </div>
 
-        {{-- Navigasi panah minimalis. --}}
-        <div class="mt-8 flex items-center justify-center gap-3">
+        {{-- Navigasi panah minimalis tepat di bawah kartu, di tengah deck. --}}
+        <div class="mt-6 flex w-full items-center justify-center gap-4">
             <button
                 type="button"
                 class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white"
@@ -305,13 +323,14 @@
                 dragStartY: 0,
                 dragDeltaX: 0,
                 dragDeltaY: 0,
+                dragCaptured: false,
                 suppressClick: false,
 
                 get activeReview() {
                     return this.reviews[this.activeIndex] ?? null;
                 },
 
-                offsetFor(index) {
+                getOffset(index) {
                     const total = this.reviews.length;
 
                     if (! total) {
@@ -324,28 +343,32 @@
                 },
 
                 cardState(index) {
-                    const offset = this.offsetFor(index);
+                    const offset = this.getOffset(index);
                     const distance = Math.abs(offset);
 
                     if (distance === 0) {
-                        return 'pointer-events-auto z-30 scale-100 translate-x-0 opacity-100 shadow-[0_24px_50px_rgba(17,36,40,0.18)]';
+                        return 'pointer-events-auto z-30 translate-x-0 scale-100 opacity-100 shadow-[0_24px_50px_rgba(9,25,31,0.32)]';
                     }
 
                     if (distance === 1) {
                         return offset < 0
-                            ? 'pointer-events-auto z-20 scale-[0.88] translate-x-[-68%] opacity-90'
-                            : 'pointer-events-auto z-20 scale-[0.88] translate-x-[68%] opacity-90';
+                            ? 'pointer-events-auto z-20 scale-[0.88] opacity-100 -translate-x-[64%] xl:scale-[0.92] xl:-translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]'
+                            : 'pointer-events-auto z-20 scale-[0.88] opacity-100 translate-x-[64%] xl:scale-[0.92] xl:translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]';
                     }
 
                     if (distance === 2) {
                         return offset < 0
-                            ? 'pointer-events-auto z-10 scale-[0.76] translate-x-[-128%] opacity-75'
-                            : 'pointer-events-auto z-10 scale-[0.76] translate-x-[128%] opacity-75';
+                            ? 'pointer-events-auto z-10 scale-[0.80] opacity-100 -translate-x-[128%] xl:scale-[0.88] xl:-translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]'
+                            : 'pointer-events-auto z-10 scale-[0.80] opacity-100 translate-x-[128%] xl:scale-[0.88] xl:translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]';
                     }
 
-                    return offset < 0
-                        ? 'pointer-events-none z-0 scale-[0.62] translate-x-[-180%] opacity-0'
-                        : 'pointer-events-none z-0 scale-[0.62] translate-x-[180%] opacity-0';
+                    if (distance === 3) {
+                        return offset < 0
+                            ? 'pointer-events-auto z-[9] scale-[0.76] opacity-100 -translate-x-[205%] xl:scale-[0.85] xl:-translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]'
+                            : 'pointer-events-auto z-[9] scale-[0.76] opacity-100 translate-x-[205%] xl:scale-[0.85] xl:translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]';
+                    }
+
+                    return 'pointer-events-none z-0 scale-75 opacity-0';
                 },
 
                 next() {
@@ -369,7 +392,7 @@
                         return;
                     }
 
-                    if (this.offsetFor(index) !== 0) {
+                    if (this.getOffset(index) !== 0) {
                         this.activeIndex = index;
                     }
                 },
@@ -379,7 +402,7 @@
                         return;
                     }
 
-                    if (this.offsetFor(index) === 0) {
+                    if (this.getOffset(index) === 0) {
                         this.openDetail(index);
 
                         return;
@@ -436,11 +459,11 @@
                     }
 
                     this.dragging = true;
+                    this.dragCaptured = false;
                     this.dragStartX = event.clientX;
                     this.dragStartY = event.clientY;
                     this.dragDeltaX = 0;
                     this.dragDeltaY = 0;
-                    event.currentTarget.setPointerCapture?.(event.pointerId);
                 },
 
                 moveDrag(event) {
@@ -450,6 +473,11 @@
 
                     this.dragDeltaX = event.clientX - this.dragStartX;
                     this.dragDeltaY = event.clientY - this.dragStartY;
+
+                    if (! this.dragCaptured && Math.abs(this.dragDeltaX) > 6) {
+                        this.dragCaptured = true;
+                        event.currentTarget.setPointerCapture?.(event.pointerId);
+                    }
                 },
 
                 endDrag() {
@@ -458,6 +486,7 @@
                     }
 
                     this.dragging = false;
+                    this.dragCaptured = false;
 
                     const isHorizontal = Math.abs(this.dragDeltaX) > Math.abs(this.dragDeltaY);
 

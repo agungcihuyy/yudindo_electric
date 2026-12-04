@@ -72,13 +72,61 @@ class HomePageTest extends TestCase
         $response->assertSee('Sinta Maharani');
         $response->assertSee('Dimas Anggara');
         $response->assertSee('Ayu Lestari');
+        $response->assertSee('Fajar Nugroho');
         $response->assertSee('Baca Ulasan');
         $response->assertSee('x-data="reviewCarousel(', false);
         $response->assertSee('z-[9999]', false);
         $response->assertSee('Lihat Produk Terkait');
-        $response->assertSee('shadow-[0_-20px_50px_rgba(9,25,31,0.12)]', false);
-        $response->assertSee('rounded-t-[36px]', false);
-        $response->assertSee('translate-x-[-128%]', false);
+        $response->assertSee('relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden', false);
+        $response->assertSee('max-w-3xl px-6 text-center', false);
+        $response->assertSee('max-w-none', false);
+        $response->assertSee('-translate-x-[128%]', false);
+        $response->assertSee('translate-x-[128%]', false);
+        $response->assertSee('-translate-x-[205%]', false);
+        $response->assertSee('translate-x-[205%]', false);
+        $response->assertSee('bg-[#09191F]/20', false);
+        $response->assertSee('getOffset(index)', false);
+        $response->assertDontSee('shadow-[0_-20px_50px_rgba(9,25,31,0.12)]', false);
+        $response->assertDontSee('rounded-t-[36px]', false);
+    }
+
+    public function test_home_renders_special_offers_section(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="penawaran"', false);
+        $response->assertSee('PENAWARAN TERBATAS');
+        $response->assertSee('Penawaran');
+        $response->assertSee('Eksklusif');
+        $response->assertSee('BERAKHIR DALAM');
+        $response->assertSee('HARI');
+        $response->assertSee('JAM');
+        $response->assertSee('MENIT');
+        $response->assertSee('DETIK');
+        $response->assertSee('x-data="specialOffers(', false);
+        $response->assertSee('PAKET BUNDLING UNGGULAN');
+        $response->assertSee('HEMAT RP 1.150.000');
+        $response->assertSee('Paket Ruang Kerja Dingin & Senyap');
+        $response->assertSee('AC Inverter 1 PK + Air Purifier H13 + Gratis Jasa Instalasi & Vakum Pipa');
+        $response->assertSee('Rp 6.800.000');
+        $response->assertSee('Rp 5.650.000');
+        $response->assertSee('Salin Kode Voucher');
+        $response->assertSee('YUDINDO25');
+        $response->assertSee('Kode Tersalin');
+        $response->assertSee('Klaim Paket via WhatsApp');
+        $response->assertSee('HIBURAN RUMAH');
+        $response->assertSee('Bundling Smart TV 4K 55" + Home Audio', false);
+        $response->assertSee('Gratis Bracket Dinding & Kalibrasi Suara');
+        $response->assertSee('Rp 9.490.000');
+        $response->assertSee('Rp 10.140.000');
+        $response->assertSee('Ambil Penawaran');
+        $response->assertSee('LAYANAN & PERAWATAN');
+        $response->assertSee('Diskon 30% Servis Berkala & Tukar Tambah');
+        $response->assertSee('Jadwalkan Teknisi');
+        $response->assertSee('bg-[#0D262D]', false);
+        $response->assertSee('bg-[#E5F0EC]', false);
+        $response->assertSee('drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)]', false);
     }
 
     public function test_home_renders_our_story_section(): void
@@ -93,7 +141,7 @@ class HomePageTest extends TestCase
         $response->assertSee('Riset');
         $response->assertSee('Konsep Kurasi');
         $response->assertSee('Pembukaan Gerai Perdana');
-        $response->assertSee('Standar Instalasi Presisi');
+        $response->assertSee('KARYAWAN PERTAMA');
         $response->assertSee('Lihat Foto Penuh');
         $response->assertSee('x-data="timelineStory(', false);
         $response->assertSee('x-data="scrollReveal()"', false);
