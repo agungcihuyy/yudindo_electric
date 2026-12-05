@@ -141,11 +141,11 @@
         <div data-reveal class="mb-12 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-8">
                 <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C6F73] sm:pt-2">
-                    KOLEKSI PRODUK
+                    Catalog Produk
                 </p>
 
                 <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-4xl lg:text-[42px]">
-                    Koleksi Terbaik
+                    Koleksi <span class="font-serif italic font-semibold">Terbaik</span>
                 </h2>
             </div>
 
