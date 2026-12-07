@@ -2,54 +2,54 @@
     'cards' => [
         [
             'index' => '01',
-            'eyebrow' => 'KURASI PERFORMA',
-            'title' => 'Seleksi Ketat Efisiensi Daya & Durabilitas',
-            'description' => 'Setiap perangkat melewati pengujian konsumsi daya, suhu kerja, dan durabilitas sebelum masuk etalase. Kami memilih unit yang benar-benar efisien untuk pemakaian harian, bukan sekadar yang paling mahal.',
+            'eyebrow' => 'PELAYANAN JOSJIS',
+            'title' => 'Pelayanan super ramah',
+            'description' => 'Pelayanan Yudindo Elektrik tidak hanya menjual perangkat, tetapi juga memberikan pengalaman konsultasi yang menyenangkan. Tim kami siap membantu Anda memilih perangkat yang sesuai dengan kebutuhan dan preferensi Anda.',
             'points' => [
-                'Uji daya, suhu, dan ketahanan',
-                'Kurasi sesuai kebutuhan ruang',
+                'Konsultasi personal & ramah',
+                '3S (Service, Support, Satisfaction) dijamin',
             ],
-            'image' => 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1200&q=80',
+            'image' => '../images/chose/ramah.jpeg',
             'alt' => 'Perangkat kerja modern di meja studio',
         ],
         [
             'index' => '02',
-            'eyebrow' => 'KEASLIAN TERJAMIN',
+            'eyebrow' => 'GARANSI JOSJIS',
             'title' => '100% Produk Baru & Garansi Resmi Pabrikan',
             'description' => 'Semua unit berasal langsung dari distributor resmi dengan segel utuh dan kelengkapan yang diperiksa satu per satu. Tidak ada barang rekondisi atau komponen pengganti yang disembunyikan.',
             'points' => [
                 'Garansi resmi pabrikan',
                 'Segel & kelengkapan terverifikasi',
             ],
-            'image' => 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1200&q=80',
+            'image' => '../images/chose/garansi.jpeg',
             'alt' => 'Detail perangkat elektronik di showroom resmi',
         ],
         [
             'index' => '03',
-            'eyebrow' => 'INSTALASI PRESISI',
-            'title' => 'Pemasangan Rapi & Kalibrasi di Lokasi',
-            'description' => 'Teknisi Yudindo Elektrik merapikan kabel, memeriksa keamanan kelistrikan, dan mengalibrasi fungsi perangkat di lokasi. Ruangan tetap bersih dan instalasi siap dipakai tanpa risiko.',
+            'eyebrow' => 'KEBUTUHAN ANDA TERPENUHI',
+            'title' => 'Memenuhi kebutuhan Anda',
+            'description' => 'Segala jenis kebutuhan Anda, baik untuk ruang kerja maupun hunian, kami pastikan terpenuhi dengan solusi yang tepat dan efisien. Tim teknisi kami siap melakukan instalasi dan konfigurasi sesuai permintaan Anda.',
             'points' => [
-                'Manajemen kabel tersembunyi',
-                'Uji keamanan & kalibrasi fungsi',
+                'Kebutuhan ruang kerja terpenuhi',
+                'Keinginan barang elektronik terpenuhi',
             ],
-            'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
+            'image' => '../images/chose/jempol.webp',
             'alt' => 'Teknisi memasang perangkat elektronik dengan rapi di lokasi',
         ],
         [
             'index' => '04',
-            'eyebrow' => 'PENDAMPINGAN PENUH',
-            'title' => 'Konsultasi Jujur & Dukungan AI Advisor 24/7',
-            'description' => 'Setelah pembelian, teknisi dan AI Advisor kami tetap mendampingi—dari perawatan rutin, troubleshooting, hingga rekomendasi upgrade. Anda tidak perlu menebak sendiri.',
+            'eyebrow' => 'HARGA TERJANGKAU',
+            'title' => 'Harga terjangkau & transparan',
+            'description' => 'Kami menawarkan harga yang terjangkau dan transparan, tanpa biaya tersembunyi. Anda akan mendapatkan nilai terbaik untuk investasi perangkat elektronik Anda, dengan kualitas dan layanan yang tak tertandingi.',
             'points' => [
-                'Respon teknisi cepat & terarah',
-                'AI Advisor aktif 24/7',
+                'Nego harga & paket bundling',
+                'Nego sesuai dengan akal sehat',
             ],
-            'image' => 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
+            'image' => '../images/chose/nego.jpeg',
             'alt' => 'Ruang kerja modern untuk konsultasi teknis',
             'cta' => [
-                'label' => 'Konsultasi Sekarang',
-                'message' => 'Saya ingin konsultasi tentang perangkat elektronik untuk ruang kerja dan hunian saya.',
+                'label' => 'Nego Harga & Konsultasi',
+                'message' => 'Saya ingin negosiasi tentang perangkat elektronik untuk ruang kerja dan hunian saya.',
             ],
         ],
     ],
@@ -132,16 +132,16 @@
                 class="mx-auto max-w-4xl font-serif text-3xl font-normal leading-[1.16] tracking-tight text-[#EAE8DF] transition delay-100 duration-[800ms] ease-out sm:text-5xl lg:text-[54px]"
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                <span class="block">Lebih dari sekadar toko elektronik.</span>
-                <span class="block">Kami menghadirkan cara yang lebih josjis</span>
-                <span class="block">untuk membangun ruang kerja impian Anda.</span>
+                <span class="block">Kenapa Harus Yudindo Elektrik?</span>
+                <span class="block">"Kami tidak pernah meragukan pelanggan</span>
+                <span class="block">Meskipun permintaannya aneh aneh".</span>
             </h2>
 
             <p
                 class="mx-auto mt-7 max-w-xl text-xs font-normal leading-relaxed text-[#EAE8DF]/60 transition delay-200 duration-[800ms] ease-out sm:text-[13px]"
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan ruang Anda,memastikan setiap unit hemat daya, bergaransi resmi, dan terpasang rapi.
+                Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan Anda,beberapa hal yang menjadikan kami pilihan terbaik untuk kebutuhan elektronik Anda.
             </p>
         </div>
     </div>

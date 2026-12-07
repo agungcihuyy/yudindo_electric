@@ -13,10 +13,12 @@
 <section
     id="brand-partners"
     aria-labelledby="brand-partners-title"
+    x-data="scrollReveal()"
+    data-reveal-group
     class="relative z-20 isolate -mt-8 overflow-hidden bg-[#F8F8F6] pt-6 pb-14 sm:-mt-12 sm:pt-8 sm:pb-16"
 >
     {{-- Header Rata Tengah Minimalis & Elegan. --}}
-    <div class="mx-auto mb-7 max-w-3xl px-6 text-center sm:mb-9">
+    <div data-reveal class="mx-auto mb-7 max-w-3xl px-6 text-center sm:mb-9">
         <p class="mb-2 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#5C6F73]/75">
             MITRA &amp; EKOSISTEM RESMI
         </p>
@@ -30,7 +32,7 @@
     </div>
 
     {{-- Single-Row Rounded Logo Cards dengan Edge Fade (60fps Pure CSS Marquee). --}}
-    <div class="brand-marquee-stage relative w-full overflow-hidden py-3">
+    <div data-reveal class="brand-marquee-stage relative w-full overflow-hidden py-3">
         {{-- Edge Fade Masks. --}}
         <div
             class="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[#F8F8F6] via-[#F8F8F6]/85 to-transparent sm:w-44 lg:w-60"

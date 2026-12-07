@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/company-profile');
 
         $response->assertOk();
-        $response->assertSee('Koleksi Terbaik');
+        $response->assertSeeInOrder(['Koleksi', 'Terbaik']);
         $response->assertSee('Yudindo Electric.');
     }
 

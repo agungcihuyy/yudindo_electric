@@ -14,10 +14,10 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Koleksi Terbaik');
-        $response->assertSee('Air Purifier H13');
-        $response->assertSee('Smart TV 4K');
-        $response->assertSee('AC Inverter 1 PK');
+        $response->assertSeeInOrder(['Koleksi', 'Terbaik']);
+        $response->assertSee('Kipas Angin Krisbow');
+        $response->assertSee('Kipas Angin TD');
+        $response->assertSee('Teknox Baterai AA');
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
         $response->assertSee('id="scroll-progress"', false);
@@ -34,17 +34,18 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="mengapa"', false);
-        $response->assertSee('Lebih dari sekadar toko elektronik.');
-        $response->assertSee('untuk membangun ruang kerja impian Anda.');
-        $response->assertSee('01 / KURASI PERFORMA');
-        $response->assertSee('02 / KEASLIAN TERJAMIN');
-        $response->assertSee('03 / INSTALASI PRESISI');
-        $response->assertSee('04 / PENDAMPINGAN PENUH');
-        $response->assertSee('Seleksi Ketat Efisiensi Daya');
+        $response->assertSee('Kenapa Harus Yudindo Elektrik?');
+        $response->assertSee('Kami tidak pernah meragukan pelanggan');
+        $response->assertSee('01 / PELAYANAN JOSJIS');
+        $response->assertSee('02 / GARANSI JOSJIS');
+        $response->assertSee('03 / KEBUTUHAN ANDA TERPENUHI');
+        $response->assertSee('04 / HARGA TERJANGKAU');
+        $response->assertSee('Pelayanan super ramah');
         $response->assertSee('100% Produk Baru');
-        $response->assertSee('Pemasangan Rapi');
-        $response->assertSee('Dukungan AI Advisor 24/7');
-        $response->assertSee('Konsultasi Sekarang');
+        $response->assertSee('Memenuhi kebutuhan Anda');
+        $response->assertSee('Harga terjangkau &amp; transparan', false);
+        $response->assertSee('Nego sesuai dengan akal sehat');
+        $response->assertSee('Nego Harga &amp; Konsultasi', false);
         $response->assertSee('x-data="whyChooseUs()"', false);
         $response->assertSee('data-why-manifesto', false);
         $response->assertSee('data-why-logo', false);
@@ -65,13 +66,14 @@ class HomePageTest extends TestCase
         $response->assertSee('id="reviews"', false);
         $response->assertSee('CERITA PELANGGAN');
         $response->assertSee('Pengalaman');
-        $response->assertSee('Raka Pratama');
-        $response->assertSee('Nadia Kusuma');
-        $response->assertSee('Bagas Wicaksono');
-        $response->assertSee('Sinta Maharani');
-        $response->assertSee('Dimas Anggara');
-        $response->assertSee('Ayu Lestari');
-        $response->assertSee('Fajar Nugroho');
+        $response->assertSee('Cerita nyata dari pelanggan');
+        $response->assertSee('Ayu Carmenita');
+        $response->assertSee('Ian Sopian');
+        $response->assertSee('Surya Dipa');
+        $response->assertSee('Loudy Oka');
+        $response->assertSee('Ihsan Adji');
+        $response->assertSee('Seto Rawon');
+        $response->assertSee('Asa Tyara');
         $response->assertSee('Baca Ulasan');
         $response->assertSee('x-data="reviewCarousel(', false);
         $response->assertSee('z-[9999]', false);
@@ -95,7 +97,7 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="penawaran"', false);
-        $response->assertSee('SPECIAL OFFERS');
+        $response->assertSee('MEGA SALE BULAN INI');
         $response->assertSee('Special');
         $response->assertSee('Offers');
         $response->assertSee('PAKET UNGGULAN • HEMAT RP 360.000');
@@ -103,13 +105,14 @@ class HomePageTest extends TestCase
         $response->assertSee('Samping Kanan');
         $response->assertSee('Tampak Belakang');
         $response->assertSee('Samping Kiri');
-        $response->assertSee('3D FAN');
+        $response->assertSee('toggleFan()', false);
+        $response->assertSee('Hidupkan kipas 3D');
         $response->assertSee('models/kipas-berdiri.glb', false);
         $response->assertSee('<model-viewer', false);
         $response->assertSee('x-data="specialOffers(', false);
         $response->assertSee('Klaim Penawaran Ini');
         $response->assertSee('Denpasar &amp; Pengiriman Nasional', false);
-        $response->assertSee('KIPAS ANGIN STAND 3D');
+        $response->assertSee('KIPAS ANGIN KRISBOW');
         $response->assertSee('Klaim via WhatsApp');
         $response->assertSee('Tanya Gemini AI ♡');
         $response->assertSee('Ulasan Pelanggan (124)');
@@ -172,7 +175,7 @@ class HomePageTest extends TestCase
         $response->assertSee('BUKA MAPS ↗');
         $response->assertSee('https://maps.app.goo.gl/ogGLnQ7ies8vqHd38', false);
         $response->assertSee('YUDINDO ELECTRIC • PEDUNGAN');
-        $response->assertSee('x-data="locationMap(', false);
+        $response->assertSee('x-data="storeLocator(', false);
     }
 
     public function test_home_renders_our_story_section(): void
@@ -182,7 +185,7 @@ class HomePageTest extends TestCase
         $response->assertOk();
         $response->assertSee('id="cerita"', false);
         $response->assertSee('id="our-story"', false);
-        $response->assertSee('01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK');
+        $response->assertSee('OUR STORY — PERJALANAN YUDINDO ELEKTRIK');
         $response->assertSee('LAHIRNYA YUDINDO ELEKTRIK');
         $response->assertSee('Riset');
         $response->assertSee('Konsep Kurasi');
@@ -234,6 +237,6 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Koleksi Terbaik');
+        $response->assertSeeInOrder(['Koleksi', 'Terbaik']);
     }
 }

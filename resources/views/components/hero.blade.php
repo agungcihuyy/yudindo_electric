@@ -1,5 +1,5 @@
 @props([
-    'prompts' => ['Smart TV 4K', 'AC Inverter 1 PK', 'Speaker Home Audio'],
+    'prompts' => ['Kipas angin', 'Lampu LED', 'Baterai AA'],
 ])
 
 <section
@@ -120,7 +120,7 @@
         </div>
 
         <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D]/70 sm:text-[15px]">
-            Dari AC inverter hingga perangkat kerja, kami bantu memilih yang tepat — dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
+            Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
         <div data-reveal class="mt-7 w-full max-w-2xl">

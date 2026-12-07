@@ -19,4 +19,20 @@ class AdvisorController extends Controller
 
         return response()->json($advisor->answer($validated['message']));
     }
+
+    /**
+     * Handle Yudindo AI Advisor chat with optional conversation history.
+     */
+    public function chat(Request $request, GeminiAdvisorService $advisor): JsonResponse
+    {
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:500'],
+            'history' => ['nullable', 'array', 'max:8'],
+        ]);
+
+        return response()->json($advisor->answer(
+            $validated['message'],
+            $validated['history'] ?? [],
+        ));
+    }
 }

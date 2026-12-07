@@ -1,83 +1,162 @@
 @php
-    $contact = config('yudindo.brand', []);
+    $brand = config('yudindo.brand', []);
+    $whatsapp = $brand['whatsapp'] ?? '6281234567890';
+    $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
 @endphp
 
-<footer
-    class="relative z-50 -mt-8 overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] pt-20 pb-12 text-[#F8F8F6] sm:-mt-10 sm:pt-24 sm:pb-14"
-    style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
->
-    {{-- Pendaran lembut di lengkungan atas footer agar transisi dari kanvas terang terasa halus. --}}
+<footer x-data="scrollReveal()" data-reveal-group class="relative isolate overflow-hidden bg-[#09191F] pb-10 pt-16 text-[#F8F8F6] sm:pt-20">
+    {{-- Aksen lengkungan cahaya tipis di sudut kanan atas (gradien radial, tanpa blur berat). --}}
     <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#2DD4BF]/10 via-white/[0.02] to-transparent"
+        class="pointer-events-none absolute -right-24 -top-24 h-[260px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(14,138,128,0.16)_0%,rgba(45,212,191,0.05)_45%,transparent_72%)] blur-2xl"
         aria-hidden="true"
     ></div>
 
-    <div x-data="scrollReveal()" data-reveal-group class="container-editorial relative z-10">
-        <div class="grid gap-10 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1fr]">
-            <div data-reveal>
-                <a href="{{ route('home') }}" class="inline-flex items-center rounded-xl bg-white/95 px-3.5 py-2 shadow-xs" aria-label="Yudindo Elektrik">
-                    <img
-                        src="{{ asset('images/yudindo-logo.png') }}"
-                        alt="Yudindo Elektrik"
-                        width="480"
-                        height="156"
-                        class="h-10 w-auto object-contain"
-                        loading="lazy"
-                        decoding="async"
+    <div class="relative z-10 mx-auto max-w-7xl px-6">
+        <div class="flex flex-col items-start justify-between gap-12 lg:flex-row lg:gap-10">
+            {{-- Kolom brand: logo frameless, tagline, dan sosial media. --}}
+            <div data-reveal class="flex shrink-0 flex-col justify-between lg:w-[270px]">
+                <div>
+                    <a
+                        href="{{ route('home') }}"
+                        class="inline-flex items-center gap-2.5 bg-transparent"
+                        aria-label="Yudindo Elektrik — beranda"
                     >
-                </a>
-                <p class="mt-5 max-w-xs text-[13px] leading-6 text-white/65">
-                    Elektronik untuk hunian dan kerja modern, dengan garansi resmi serta pelayanan yang bisa diandalkan.
-                </p>
-                <p class="mt-6 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#2DD4BF]">
-                    Denpasar Selatan · Bali · Indonesia
-                </p>
+                        <img
+                            src="{{ asset('images/logo-footer-transparent.png') }}"
+                            alt="Yudindo Elektrik"
+                            width="1792"
+                            height="592"
+                            class="h-11 w-auto object-contain"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </a>
+
+                    <p class="mt-4 max-w-[230px] text-xs leading-relaxed text-white/60 sm:text-[13px]">
+                        Perangkat elektronik presisi untuk hunian &amp; ruang kerja modern.
+                    </p>
+                </div>
+
+                <div class="mt-7 flex items-center gap-4">
+                    <a
+                        href="https://www.instagram.com/yudindoelektrik"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-white/80 transition-colors hover:text-[#2DD4BF]"
+                        aria-label="Instagram Yudindo Elektrik"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+                        </svg>
+                    </a>
+
+                    <a
+                        href="{{ $whatsappUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-white/80 transition-colors hover:text-[#2DD4BF]"
+                        aria-label="WhatsApp Yudindo Elektrik"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+                            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.27-1.38a9.9 9.9 0 0 0 4.77 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.55-3.7 8.22-8.25 8.22Z" />
+                            <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+                        </svg>
+                    </a>
+
+                    <a
+                        href="https://www.youtube.com/@yudindoelektrik"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-white/80 transition-colors hover:text-[#2DD4BF]"
+                        aria-label="YouTube Yudindo Elektrik"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+                            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
+                        </svg>
+                    </a>
+                </div>
             </div>
 
-            <div data-reveal>
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">Jelajahi</p>
-                <ul class="mt-4 space-y-2.5 text-[13px] text-white/70">
-                    <li><a href="#our-story" class="transition hover:text-[#2DD4BF]">Tentang Yudindo</a></li>
-                    <li><a href="#produk" class="transition hover:text-[#2DD4BF]">Koleksi Produk</a></li>
-                    <li><a href="#penawaran" class="transition hover:text-[#2DD4BF]">Special Offers</a></li>
-                    <li><a href="#faq" class="transition hover:text-[#2DD4BF]">FAQ</a></li>
-                    <li><a href="#locations" class="transition hover:text-[#2DD4BF]">Lokasi Gerai</a></li>
-                </ul>
-            </div>
+            {{-- Garis pemisah vertikal tipis antara brand dan kolom navigasi. --}}
+            <div class="mx-2 hidden w-px self-stretch bg-white/12 lg:block" aria-hidden="true"></div>
 
-            <div data-reveal>
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">Bantuan</p>
-                <ul class="mt-4 space-y-2.5 text-[13px] text-white/70">
-                    <li><a href="#faq" class="transition hover:text-[#2DD4BF]">Pusat Bantuan</a></li>
-                    <li><a href="https://wa.me/{{ $contact['whatsapp'] ?? '6281234567890' }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-[#2DD4BF]">WhatsApp</a></li>
-                    <li><a href="mailto:{{ $contact['email'] ?? 'hello@yudindoelektrik.co.id' }}" class="transition hover:text-[#2DD4BF]">{{ $contact['email'] ?? 'hello@yudindoelektrik.co.id' }}</a></li>
-                </ul>
-            </div>
+            {{-- 4 kolom tautan navigasi. --}}
+            <nav data-reveal class="grid w-full flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:gap-10" aria-label="Navigasi footer">
+                <div>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Produk</h2>
+                    <ul>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Kipas & Pendingin</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Energy</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lampu & Penerangan</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Workspace</a></li>
+                    </ul>
+                </div>
 
-            <div data-reveal>
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">Kunjungi</p>
-                <p class="mt-4 text-[13px] leading-6 text-white/70">
-                    Yudindo Electric Pedungan<br>
-                    Jl. Pulau Belitung, Pedungan<br>
-                    Denpasar Selatan, Bali 80222
-                </p>
-                <a
-                    href="https://maps.app.goo.gl/ogGLnQ7ies8vqHd38"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-2 text-[11px] font-semibold text-white transition hover:border-[#2DD4BF] hover:bg-[#0E8A80]"
-                >
-                    <span>Buka Google Maps</span>
-                    <span aria-hidden="true">↗</span>
-                </a>
-            </div>
+                <div>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Layanan</h2>
+                    <ul>
+                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Instalasi Rapi</a></li>
+                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Pengadaan Kantor</a></li>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Konsultasi Daya</a></li>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Garansi &amp; Servis</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Perusahaan</h2>
+                    <ul>
+                        <li><a href="#our-story" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Tentang Kami</a></li>
+                        <li>
+                            <a href="#penawaran" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">
+                                Penawaran Spesial
+                                <span class="ml-1.5 inline-flex items-center rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/20 px-2 py-0.5 text-[10px] font-semibold text-[#2DD4BF]">Promo</span>
+                            </a>
+                        </li>
+                        <li><a href="#brand-partners" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Mitra Merek</a></li>
+                        <li><a href="#locations" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lokasi Gerai</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Bantuan</h2>
+                    <ul>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">FAQ</a></li>
+                        <li><a href="#reviews" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Ulasan Pelanggan</a></li>
+                        <li>
+                            <button
+                                type="button"
+                                x-data
+                                @click="$dispatch('advisor:open')"
+                                class="block w-full py-1 text-left text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]"
+                            >
+                                Tanya Gemini AI
+                            </button>
+                        </li>
+                        <li>
+                            <a
+                                href="{{ $whatsappUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]"
+                            >
+                                Hubungi WhatsApp
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
         </div>
 
-        <div data-reveal class="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 font-mono text-[9px] uppercase tracking-[0.18em] text-white/45 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {{ date('Y') }} Yudindo Elektrik. Seluruh hak cipta dilindungi.</p>
-            <div class="flex gap-5">
-                <a href="#main" class="transition hover:text-white">Kebijakan Privasi</a>
-                <a href="#main" class="transition hover:text-white">Syarat Layanan</a>
+        {{-- Garis pemisah horizontal & baris hak cipta. --}}
+        <div data-reveal class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/12 pt-7 text-[11px] text-white/50 sm:mt-16 sm:flex-row sm:text-xs">
+            <p>&copy; {{ date('Y') }} Yudindo Elektrik. Seluruh hak cipta dilindungi.</p>
+
+            <div class="flex items-center gap-6">
+                <a href="#main" class="transition-colors hover:text-white">Kebijakan Privasi</a>
+                <a href="#main" class="transition-colors hover:text-white">Syarat &amp; Ketentuan</a>
+                <a href="#faq" class="transition-colors hover:text-white">Jaminan Garansi</a>
             </div>
         </div>
     </div>

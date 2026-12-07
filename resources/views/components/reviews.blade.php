@@ -5,22 +5,22 @@
             'role' => 'Artis',
             'city' => 'Denpasar',
             'rating' => '5.0',
-            'product' => 'AC Inverter 1 PK',
-            'product_short' => 'AC 1 PK',
-            'quote' => 'AC-nya sangat senyap dan dinginnya merata. Instalasi kabel rapi sekali, tidak ada pipa yang terlihat mengganggu fasad.',
-            'full' => 'Saya pasang AC di studio kerja yang menghadap barat. Tim Yudindo datang tepat waktu, mengukur ulang titik pemasangan, lalu merapikan seluruh jalur pipa dan kabel di balik plafon. Unit Daikin Inverter ini benar-benar senyap, dan suhu ruangan stabil tanpa tagihan listrik yang melonjak. Setelah dua minggu, teknisi masih mengecek lewat WhatsApp—pelayanan purna jualnya serius.',
+            'product' => 'Kipas Angin Krisbow',
+            'product_short' => 'Kipas Angin',
+            'quote' => 'Kipas anginnya sangat senyap dan dinginnya merata. Instalasi kabel rapi sekali, tidak ada pipa yang terlihat mengganggu fasad.',
+            'full' => 'Saya pasang Kipas Angin Krisbow di studio kerja yang menghadap barat. Tim Yudindo datang tepat waktu, mengukur ulang titik pemasangan, lalu merapikan seluruh jalur pipa dan kabel di balik plafon. Unit Kipas Angin Krisbow ini benar-benar senyap, dan suhu ruangan stabil tanpa tagihan listrik yang melonjak. Setelah dua minggu, teknisi masih mengecek lewat WhatsApp—pelayanan purna jualnya serius.',
             'image' => '/images/reviewer/carmen.jpeg',
-            'alt' => 'Studio kerja minimalis dengan AC dan perangkat elektronik tertata rapi',
+            'alt' => 'Studio kerja minimalis dengan Kipas Angin Krisbow dan perangkat elektronik tertata rapi',
         ],
         [
             'name' => 'Ian Sopian',
             'role' => 'Influencer',
             'city' => 'Tabanan',
             'rating' => '5.0',
-            'product' => 'Smart TV 4K 55"',
-            'product_short' => 'Smart TV 55"',
-            'quote' => 'Layar 4K-nya memukau, dan tim instalasi menyembunyikan semua kabel di dinding tanpa merusak panel kayu.',
-            'full' => 'Klien saya ingin ruang keluarga yang bersih tanpa kabel terlihat. Yudindo tidak hanya mengirim unit Samsung Smart TV 4K 55 inci yang segelnya utuh, tetapi juga membantu menentukan tinggi bracket dan merapikan jalur kabel di balik panel kayu. Hasil akhirnya rapi seperti built-in, dan warna layarnya luar biasa untuk film malam. Koordinasi dengan tim proyek saya juga sangat komunikatif.',
+            'product' => 'Lampu Philips"',
+            'product_short' => 'Lampu LED',
+            'quote' => 'Lampunya sangat menyenangkan dan memberikan cahaya yang nyaman..',
+            'full' => 'Lampunya sangat menyenangkan dan memberikan cahaya yang nyaman, tidak terlalu terang dan tidak terlalu redup. Saya sangat senang dengan produk ini dan merekomendasikannya kepada siapa pun yang mencari lampu berkualitas tinggi.',
             'image' => '/images/reviewer/ian_baju_sma.jpeg',
             'alt' => 'Ruang keluarga dengan sofa dan televisi sebagai pusat hiburan',
         ],
@@ -29,10 +29,10 @@
         'role' => 'Body Builder',
         'city' => 'Jimbaran',
         'rating' => '5.0',
-        'product' => 'AC Inverter 1 PK',
-        'product_short' => 'AC 1 PK',
-        'quote' => 'Dua unit AC dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.',
-        'full' => 'Kafe kami buka setiap hari dan panas dari dapur sering merambat ke area duduk. Tim Yudindo mensurvei tata ruang, menyarankan dua unit AC Inverter 1 PK, lalu memasangnya di luar jam sibuk. Pipa dan kabel disembunyikan di balik plafon, jadi tampilan interior tetap bersih. Suhu kini stabil, tagihan listrik masih terkendali, dan tim datang lagi untuk pengecekan rutin tanpa saya harus menagih.',
+        'product' => 'Kipas Angin Krisbow',
+        'product_short' => 'Kipas Angin',
+        'quote' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.',
+        'full' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.Kafe kami buka setiap hari dan panas dari dapur sering merambat ke area duduk. Tim Yudindo mensurvei tata ruang, menyarankan dua unit Kipas Angin Krisbow, lalu memasangnya di luar jam sibuk. Pipa dan kabel disembunyikan di balik plafon, jadi tampilan interior tetap bersih. Suhu kini stabil, tagihan listrik masih terkendali, dan tim datang lagi untuk pengecekan rutin tanpa saya harus menagih.',
         'image' => '/images/reviewer/surya.jpeg',
         'alt' => 'Interior kafe dengan meja kayu dan pencahayaan hangat',
         ],
@@ -41,10 +41,10 @@
             'role' => 'Mahasiswa',
             'city' => 'Sibang Kaja',
             'rating' => '5.0',
-            'product' => 'Speaker Home Audio',
-            'product_short' => 'Speaker Audio',
-            'quote' => 'Suara kelas daring jadi lebih jernih. Speaker compact, pemasangan rapi, dan koneksi stabil.',
-            'full' => 'Saya mengajar daring dari rumah dan sering kesulitan mendengar mahasiswa dengan jelas. Tim Yudindo menyarankan sepasang speaker aktif ini, membantu penempatan di meja kerja, dan memastikan koneksi optik serta Bluetooth berjalan stabil. Suaranya hangat, tidak pecah saat volume tinggi, dan ukurannya tidak memakan ruang. Mereka bahkan mengatur ulang kabel agar meja tetap rapi.',
+            'product' => 'Stop Kontak Terminal Kuningan',
+            'product_short' => 'Stop Kontak Kuningan',
+            'quote' => 'Stop kontak ini sangat praktis dan mudah digunakan. Desainnya elegan dan kualitasnya terjamin.',
+            'full' => 'Stop kontak ini sangat praktis dan mudah digunakan. Desainnya elegan dan kualitasnya terjamin,saya pakai main 24 jam nonstop masih aman boskuu.',
             'image' => '/images/reviewer/lody.png',
             'alt' => 'Meja kerja dengan laptop dan pencahayaan alami',
         ],
@@ -53,10 +53,10 @@
             'role' => 'Driver',
             'city' => 'Jember',
             'rating' => '5.0',
-            'product' => 'Monitor Kerja 27" QHD',
-            'product_short' => 'Monitor 27" QHD',
-            'quote' => 'Monitor ini mengubah alur editing saya. Panel 99% sRGB dan kalibrasi di lokasi membuat warna lebih presisi.',
-            'full' => 'Sebagai fotografer, akurasi warna adalah segalanya. Tim Yudindo memasang Monitor Kerja 27 inci QHD, mengatur ketinggian dan sudut panel, merapikan kabel, lalu melakukan kalibrasi dasar di lokasi. Cakupan 99% sRGB membuat hasil edit lebih konsisten dengan cetakan, dan koneksi USB-C 65 W menyederhanakan meja kerja saya. Mereka juga menjelaskan cara merawat panel agar tetap akurat dalam jangka panjang.',
+            'product' => 'Kipas Angin TD',
+            'product_short' => 'Kipas Angin TD',
+            'quote' => 'Kipas angin ini sangat efisien dan menghasilkan udara yang sejuk. Desainnya sederhana dan kualitasnya terjamin.',
+            'full' => 'Kipas angin ini sangat efisien dan menghasilkan udara yang sejuk. Desainnya sederhana dan kualitasnya terjamin,saya sebagai mahasiswa merasa sangat puas dengan produk ini.',
             'image' => '/images/reviewer/ihsan.png',
             'alt' => 'Meja editing dengan monitor dan perangkat kerja modern',
         ],
@@ -65,10 +65,10 @@
             'role' => 'Sound Horeg',
             'city' => 'Kediri',
             'rating' => '4.9',
-            'product' => 'Air Purifier H13',
-            'product_short' => 'Air Purifier H13',
-            'quote' => 'Udara ruang keluarga jauh lebih segar. Sensor otomatis dan mode tidur membuat pemakaian sehari-hari terasa tenang.',
-            'full' => 'Anak kami sensitif terhadap debu, jadi kami mencari pembersih udara yang benar-benar bekerja. Tim Yudindo datang, mengukur luas ruang keluarga, dan menyarankan Air Purifier H13 dengan cakupan hingga 45 m². Pemasangannya bersih—kabel dirapikan, filter dijelaskan cara perawatannya, dan kemasan dibawa pulang. Setelah sebulan, sensor otomatisnya bekerja halus, mode tidur tidak berisik, dan udara ruangan terasa lebih segar.',
+            'product' => 'Baterai Teknox',
+            'product_short' => 'Baterai Teknox',
+            'quote' => 'Baterai ini sangat josjis le dan tahan lama. wes pokok e pakek horegan mantep parah.',
+            'full' => 'Baterai ini sangat josjis le dan tahan lama. wes pokok e pakek horegan mantep parah,saya sebagai pengusaha sound horeg merasa sangat puas dengan produk ini josjis.',
             'image' => '/images/reviewer/seto.png',
             'alt' => 'Ruang keluarga terang dengan penataan minimalis dan udara segar',
         ],
@@ -77,10 +77,10 @@
         'role' => 'Model',
         'city' => 'Jakarta',
         'rating' => '4.9',
-        'product' => 'Headphone ANC Studio',
-        'product_short' => 'Headphone ANC',
-        'quote' => 'ANC-nya meredam bising ruangan. Suara monitor jernih dan mikrofonnya siap untuk rekaman.',
-        'full' => 'Saya merekam podcast di ruangan yang berdekatan dengan jalan. Tim Yudindo menyarankan Headphone ANC Studio ini setelah mendengar kendala saya, lalu membantu pengaturan multipoint agar bisa berpindah antara laptop dan ponsel. Peredam bisingnya bekerja sangat halus, suara monitor tetap jernih, dan mikrofonnya cukup baik untuk panggilan kerja. Baterainya juga tahan seharian—bukan sekadar jual barang, mereka memahami alur kerja saya.',
+        'product' => 'Lampu Orenchi',
+        'product_short' => 'Lampu Orenchi',
+        'quote' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin.',
+        'full' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin,saya sebagai model merasa sangat puas dengan produk ini yang dimana saya gunakan untuk keperluan profesional.',
         'image' => '/images/reviewer/download (2).jpeg',
         'alt' => 'Ruang kerja kreatif dengan perangkat audio dan meja kayu',
         ],
@@ -95,24 +95,30 @@
     class="relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden"
 >
     {{-- Header editorial rata tengah. --}}
-    <div class="mx-auto max-w-3xl px-6 text-center">
-        <span class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73]">
+    <div x-data="scrollReveal()" data-reveal-group class="mx-auto max-w-3xl px-6 text-center">
+        <!-- <span data-reveal class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73]">
             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
             CERITA PELANGGAN
-        </span>
+        </span> -->
 
         <h2
             id="reviews-title"
+            data-reveal
             class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-5xl lg:text-[52px]"
         >
             <span class="block">Pengalaman <span class="font-serif italic font-semibold">Nyata dari</span></span>
             <span class="block"><span class="font-serif italic font-semibold">Pelanggan</span> Kami.</span>
         </h2>
+
+        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+            Cerita nyata dari pelanggan yang telah merasakan kualitas produk, pemasangan rapi, dan pendampingan tim Yudindo Elektrik di rumah maupun ruang kerja mereka.
+        </p>
     </div>
 
     {{-- Panggung carousel edge-to-edge: 7 kartu bertumpuk (coverflow pyramid) yang menyentuh tepi kiri dan kanan section. --}}
-    <div class="relative mt-10 w-full sm:mt-14">
+    <div x-data="scrollReveal()" data-reveal-group class="relative mt-10 w-full sm:mt-14">
         <div
+            data-reveal
             class="relative mx-0 flex h-[440px] w-full max-w-none select-none items-center justify-center px-0 touch-pan-y sm:h-[clamp(490px,30.5vw,780px)] cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E8A80]/40"
             role="region"
             aria-roledescription="carousel"
@@ -183,7 +189,7 @@
         </div>
 
         {{-- Navigasi panah minimalis tepat di bawah kartu, di tengah deck. --}}
-        <div class="mt-6 flex w-full items-center justify-center gap-4">
+        <div data-reveal class="mt-6 flex w-full items-center justify-center gap-4">
             <button
                 type="button"
                 class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white"
@@ -246,11 +252,11 @@
 
                 <template x-if="activeReview">
                     <div>
-                        <div class="relative h-56 w-full sm:h-72">
+                        <div class="relative h-[55vh] max-h-[560px] w-full bg-[#09191F] sm:h-[60vh] sm:max-h-[640px]">
                             <img
                                 :src="activeReview.image"
                                 :alt="activeReview.alt"
-                                class="h-full w-full object-cover"
+                                class="h-full w-full object-contain"
                                 loading="lazy"
                                 decoding="async"
                                 draggable="false"

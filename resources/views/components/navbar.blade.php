@@ -1,53 +1,338 @@
 @php
     $brand = config('yudindo.brand', []);
+    $whatsapp = $brand['whatsapp'] ?? '6281234567890';
+    $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
+
+    $links = [
+        ['id' => 'our-story', 'label' => 'Tentang', 'href' => '#our-story'],
+        ['id' => 'produk', 'label' => 'Koleksi', 'href' => '#produk'],
+        ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => '#mengapa'],
+        ['id' => 'reviews', 'label' => 'Ulasan', 'href' => '#reviews'],
+        ['id' => 'penawaran', 'label' => 'Promo', 'href' => '#penawaran'],
+        ['id' => 'faq', 'label' => 'FAQ', 'href' => '#faq'],
+        ['id' => 'locations', 'label' => 'Lokasi', 'href' => '#locations'],
+    ];
+
+    // Hero tidak punya item menu, tetapi tetap dipantau agar tidak ada pill aktif saat di atas.
+    $sectionIds = array_merge(['tentang'], array_column($links, 'id'));
 @endphp
 
-<header x-data="{ open: false }" class="fixed inset-x-0 top-0 z-50 border-b border-[#E2E8F0]/80 bg-[#FAFAFA]/90 backdrop-blur-[2px]">
-    <div class="container-editorial flex h-[72px] items-center justify-between gap-6">
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="Yudindo Elektrik">
+{{--
+    Adaptive floating glass navbar.
+    z-50 berada di atas seluruh section halaman, tetapi tetap di bawah
+    advisor bubble (z-[60]) dan lightbox detail (z-[9999]).
+--}}
+<header
+    x-data="navbarState()"
+    @scroll.window.passive="handleScroll()"
+    @resize.window.debounce.150ms="measure()"
+    @keydown.escape.window="mobileOpen = false"
+    data-nav-sections="{{ implode(',', $sectionIds) }}"
+    class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-300"
+>
+    <nav
+        x-ref="nav"
+        aria-label="Navigasi utama"
+        class="pointer-events-auto relative flex transform-gpu items-center justify-between border transition-all duration-300 will-change-transform"
+        :class="scrolled
+            ? 'mx-3 mt-3 max-w-6xl rounded-full border-[#112428]/10 bg-[#F8F8F6]/85 px-4 py-2.5 shadow-[0_10px_30px_rgba(17,36,40,0.07)] backdrop-blur-xl sm:mx-auto sm:px-6'
+            : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8'"
+    >
+        {{-- Brand logo --}}
+        <a
+            href="#tentang"
+            @click.stop.prevent="navigate('#tentang')"
+            class="group flex shrink-0 items-center"
+            aria-label="Yudindo Elektrik — kembali ke atas"
+        >
             <img
                 src="{{ asset('images/yudindo-logo.png') }}"
                 alt="Yudindo Elektrik"
                 width="480"
                 height="156"
-                class="h-10 w-auto object-contain"
+                class="h-10 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
                 loading="eager"
                 decoding="async"
-            >
+            />
         </a>
 
-        <!-- <a href="#tentang" class="hidden items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-[10px] font-medium text-[#64748B] transition hover:border-[#CBD5E1] hover:text-[#0F172A] lg:inline-flex">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true"></span>
-            {{ $brand['announcement'] ?? 'Tanya Rekomendasi Produk via AI' }}
-        </a> -->
+        {{-- Segmented pill menu + automatic scroll-spy --}}
+        <div
+            class="hidden items-center gap-1 rounded-full border border-[#112428]/[0.06] bg-[#112428]/[0.04] p-1 lg:flex"
+            aria-label="Navigasi section"
+        >
+            @foreach ($links as $link)
+                <a
+                    href="{{ $link['href'] }}"
+                    data-nav-link="{{ $link['id'] }}"
+                    @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
+                    class="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200"
+                    :class="active === '{{ $link['id'] }}'
+                        ? 'bg-white font-semibold text-[#112428] shadow-2xs'
+                        : 'text-[#5C6F73] hover:text-[#112428]'"
+                >{{ $link['label'] }}</a>
+            @endforeach
+        </div>
 
-        <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
-            <a href="#tentang" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Tentang</a>
-            <a href="#koleksi" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Koleksi</a>
-            <a href="#produk" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Produk</a>
-            <a href="#nilai" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Layanan</a>
-            <a href="#gerai" class="text-[11px] font-medium text-[#64748B] transition hover:text-[#0F172A]">Gerai</a>
-        </nav>
-
+        {{-- Quick search, primary CTA, mobile toggle --}}
         <div class="flex items-center gap-2">
-            <a href="#kontak" class="hidden items-center gap-2 rounded-full bg-[#18181B] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#2563EB] sm:inline-flex">
-                Hubungi Kami
-                <span aria-hidden="true">↗</span>
-            </a>
-            <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-[#0F172A] transition hover:bg-[#F1F5F9] lg:hidden" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="mobile-navigation" aria-label="Buka navigasi">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <path d="M4 7h16M4 12h16M4 17h16" />
+            <button
+                type="button"
+                @click="focusSearch()"
+                title="Cari Produk"
+                aria-label="Cari Produk"
+                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white"
+            >
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5"></circle>
+                    <path d="m20 20-3.4-3.4"></path>
                 </svg>
             </button>
-        </div>
-    </div>
 
-    <nav id="mobile-navigation" x-cloak x-show="open" x-transition.opacity.duration.200ms class="border-t border-[#E2E8F0] bg-[#FAFAFA] px-5 pb-6 pt-3 lg:hidden" aria-label="Navigasi mobile">
-        <a href="#tentang" class="block border-b border-[#E2E8F0] py-3 text-[13px] font-medium text-[#475569]" @click="open = false">Tentang</a>
-        <a href="#koleksi" class="block border-b border-[#E2E8F0] py-3 text-[13px] font-medium text-[#475569]" @click="open = false">Koleksi</a>
-        <a href="#produk" class="block border-b border-[#E2E8F0] py-3 text-[13px] font-medium text-[#475569]" @click="open = false">Produk</a>
-        <a href="#nilai" class="block border-b border-[#E2E8F0] py-3 text-[13px] font-medium text-[#475569]" @click="open = false">Layanan</a>
-        <a href="#gerai" class="block border-b border-[#E2E8F0] py-3 text-[13px] font-medium text-[#475569]" @click="open = false">Gerai</a>
-        <a href="#kontak" class="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#18181B] px-5 py-3 text-[12px] font-semibold text-white" @click="open = false">Hubungi Kami <span aria-hidden="true">↗</span></a>
+            <a
+                href="{{ $whatsappUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden items-center gap-1.5 rounded-full bg-[#112428] px-5 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors duration-300 hover:bg-[#0E8A80] sm:inline-flex"
+            >
+                Hubungi Kami <span aria-hidden="true">&#8599;</span>
+            </a>
+
+            <button
+                type="button"
+                @click="mobileOpen = ! mobileOpen"
+                :aria-expanded="mobileOpen.toString()"
+                aria-controls="navbar-mobile-menu"
+                aria-label="Buka menu navigasi"
+                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white lg:hidden"
+            >
+                <span class="relative block h-4 w-4" aria-hidden="true">
+                    <svg
+                        x-show="! mobileOpen"
+                        x-transition.opacity.duration.150ms
+                        viewBox="0 0 24 24"
+                        class="absolute inset-0 h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                    >
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                    <svg
+                        x-cloak
+                        x-show="mobileOpen"
+                        x-transition.opacity.duration.150ms
+                        viewBox="0 0 24 24"
+                        class="absolute inset-0 h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                    >
+                        <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </nav>
+
+    {{-- Mobile / tablet drawer --}}
+    <nav
+        id="navbar-mobile-menu"
+        x-cloak
+        x-show="mobileOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2 scale-[0.98]"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
+        aria-label="Navigasi seluler"
+        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl sm:mx-auto lg:hidden"
+    >
+        <div class="grid grid-cols-2 gap-1.5">
+            @foreach ($links as $link)
+                <a
+                    href="{{ $link['href'] }}"
+                    @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
+                    class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
+                    :class="active === '{{ $link['id'] }}'
+                        ? 'bg-white font-semibold text-[#112428] shadow-2xs'
+                        : 'text-[#5C6F73] hover:bg-white/70 hover:text-[#112428]'"
+                >{{ $link['label'] }}</a>
+            @endforeach
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/60 px-4 py-3">
+            <p class="text-[11px] leading-snug text-[#5C6F73]">
+                <span class="font-semibold text-[#112428]">Pedungan, Denpasar Selatan</span>
+                <span aria-hidden="true"> &bull; </span>
+                <span>Buka 16.00&ndash;23.00 WITA</span>
+            </p>
+            <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
+        </div>
+
+        <a
+            href="{{ $whatsappUrl }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click="mobileOpen = false"
+            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+        >
+            Hubungi Kami <span aria-hidden="true">&#8599;</span>
+        </a>
     </nav>
 </header>
+
+@push('scripts')
+<script>
+    document.addEventListener('alpine:init', () => {
+        if (window.__yudindoNavbarReady) {
+            return;
+        }
+
+        window.__yudindoNavbarReady = true;
+
+        Alpine.data('navbarState', () => ({
+            scrolled: false,
+            mobileOpen: false,
+            active: 'tentang',
+            ticking: false,
+            navHeight: 72,
+            sections: [],
+            lenisHandler: null,
+
+            init() {
+                this.$nextTick(() => {
+                    this.measure();
+                    this.handleScroll();
+                });
+
+                this.lenisHandler = () => this.handleScroll();
+                window.lenis?.on?.('scroll', this.lenisHandler);
+            },
+
+            destroy() {
+                if (this.lenisHandler) {
+                    window.lenis?.off?.('scroll', this.lenisHandler);
+                }
+            },
+
+            measure() {
+                this.navHeight = this.$refs.nav?.offsetHeight || 72;
+
+                if (window.innerWidth >= 1024) {
+                    this.mobileOpen = false;
+                }
+
+                const ids = (this.$el.dataset.navSections || '').split(',').filter(Boolean);
+
+                this.sections = ids
+                    .map((id) => {
+                        const element = document.getElementById(id);
+
+                        return element ? { id, element } : null;
+                    })
+                    .filter(Boolean);
+
+                this.handleScroll();
+            },
+
+            handleScroll() {
+                if (this.ticking) {
+                    return;
+                }
+
+                this.ticking = true;
+
+                window.requestAnimationFrame(() => {
+                    this.ticking = false;
+                    this.scrolled = window.scrollY > 36;
+                    this.updateActive();
+                });
+            },
+
+            updateActive() {
+                if (! this.sections.length) {
+                    return;
+                }
+
+                const threshold = this.navHeight + 48;
+                let current = this.sections[0].id;
+
+                for (const section of this.sections) {
+                    if (section.element.getBoundingClientRect().top <= threshold) {
+                        current = section.id;
+                    } else {
+                        break;
+                    }
+                }
+
+                const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+                if (atBottom) {
+                    current = this.sections[this.sections.length - 1].id;
+                }
+
+                this.active = current;
+            },
+
+            navigate(href) {
+                this.mobileOpen = false;
+
+                const target = document.querySelector(href);
+
+                if (! target) {
+                    return;
+                }
+
+                if (window.lenis) {
+                    window.lenis.scrollTo(target, { offset: 0, duration: 1.15 });
+                } else {
+                    target.scrollIntoView({
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                }
+
+                if (window.location.hash !== href) {
+                    window.history.pushState(null, '', href);
+                }
+            },
+
+            focusSearch() {
+                this.mobileOpen = false;
+
+                const target = document.getElementById('produk');
+
+                if (! target) {
+                    return;
+                }
+
+                const focusInput = () => {
+                    document.getElementById('product-search')?.focus({ preventScroll: true });
+                };
+
+                if (window.lenis) {
+                    window.lenis.scrollTo(target, {
+                        offset: 0,
+                        duration: 1.15,
+                        onComplete: focusInput,
+                    });
+                } else {
+                    target.scrollIntoView({
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                }
+
+                // Fallback bila onComplete tidak terpanggil karena target sudah tercapai.
+                window.setTimeout(focusInput, 1300);
+            },
+        }));
+    });
+</script>
+@endpush

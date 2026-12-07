@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" fill="none">
-  <defs><linearGradient id="ng" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#006041"/><stop offset="0.6" stop-color="#3CAD51"/><stop offset="1" stop-color="#97A259"/></linearGradient></defs>
-  <rect width="640" height="400" fill="url(#ng)"/>
-  <circle cx="520" cy="70" r="120" fill="#FFFFFF" fill-opacity="0.08"/>
-  <circle cx="90" cy="360" r="130" fill="#FFFFFF" fill-opacity="0.06"/>
-  <path d="M300 20l-70 140h64l-56 180 166-210h-76l48-110z" fill="#F0B429" fill-opacity="0.85"/>
-  <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.45"><path d="M40 100h120M40 120h80M480 300h120M520 320h80"/></g>
-</svg>

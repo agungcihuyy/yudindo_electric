@@ -19,6 +19,10 @@ Route::post('/advisor/ask', [AdvisorController::class, 'ask'])
     ->middleware('throttle:15,1')
     ->name('advisor.ask');
 
+Route::post('/advisor/chat', [AdvisorController::class, 'chat'])
+    ->middleware('throttle:15,1')
+    ->name('advisor.chat');
+
 Route::post('/inquiries', [InquiryController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('inquiries.store');

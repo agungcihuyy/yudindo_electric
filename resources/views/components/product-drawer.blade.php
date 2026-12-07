@@ -41,11 +41,11 @@
 
             <template x-if="selected !== null">
                 <div class="grid lg:grid-cols-2">
-                    <div class="flex min-h-[280px] items-center justify-center bg-[#E6E8E6] p-8 sm:p-12 lg:min-h-[540px]">
+                    <div class="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-[#E6E8E6] lg:min-h-[540px]">
                         <img
                             :src="selected.image"
                             :alt="selected.name"
-                            class="max-h-[220px] w-auto max-w-full object-contain drop-shadow-[0_18px_22px_rgba(17,36,40,0.14)] sm:max-h-[300px]"
+                            class="absolute inset-0 h-full w-full object-cover object-center"
                         >
                     </div>
 

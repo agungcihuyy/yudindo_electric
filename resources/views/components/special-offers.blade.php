@@ -36,12 +36,16 @@
     ></div>
 
     {{-- Tata Letak 2 Kolom: Judul & Info Promo di Kiri, Model 3D & Kontrol di Kanan. --}}
-    <div class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
+    <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
         {{-- Kolom Kiri: Judul Editorial, Countdown, Harga & CTA. --}}
-        <div class="flex flex-col items-start text-left lg:col-span-5">
+        <div data-reveal class="flex flex-col items-start text-left lg:col-span-5">
             <span class="inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2DD4BF]">
                 <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
-                SPECIAL OFFERS
+                {{-- Ghost text mengunci lebar & tinggi badge agar efek mengetik tidak menggeser tata letak. --}}
+                <span class="relative inline-grid">
+                    <span class="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">MEGA SALE BULAN INI</span>
+                    <span class="col-start-1 row-start-1 whitespace-nowrap" x-text="typedBadge"></span>
+                </span>
             </span>
 
             <h2
@@ -53,7 +57,7 @@
             </h2>
 
             <p class="mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm">
-                Kipas Angin Stand 3D — Putar model 3D 360° secara interaktif, motor senyap, dan hemat daya hingga 50%.
+                Krisbow Industiral fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
             </p>
 
             <div class="mt-5 flex flex-wrap items-center gap-3">
@@ -86,12 +90,12 @@
         </div>
 
         {{-- Kolom Kanan: Angle Switcher & Panggung 3D GLB Turntable. --}}
-        <div class="flex flex-col items-center text-center lg:col-span-7">
+        <div data-reveal class="flex flex-col items-center text-center lg:col-span-7">
             {{-- Dark Capsule Angle Switcher. --}}
             <div
                 class="mb-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
                 role="tablist"
-                aria-label="Sudut pandang 360 derajat Kipas Angin Stand 3D"
+                aria-label="Sudut pandang 360 derajat Kipas Angin Krisbow 3D"
             >
                 <template x-for="(angle, index) in angles" :key="angle.label">
                     <button
@@ -113,16 +117,16 @@
                     class="pointer-events-none relative z-0 text-[48px] font-black uppercase leading-none tracking-[0.22em] text-white/[0.08] sm:text-[88px] lg:text-[112px]"
                     aria-hidden="true"
                 >
-                    3D FAN
+                    KRISBOW
                 </div>
 
-                {{-- Model 3D Interaktif (.glb). --}}
-                <div class="relative z-10 -mt-10 flex items-center justify-center sm:-mt-16 lg:-mt-20">
+                {{-- Model 3D Interaktif (.glb) + Tombol Daya di Bawah. --}}
+                <div class="relative z-10 -mt-10 flex items-center justify-center gap-1.5 sm:-mt-16 sm:gap-3 lg:-mt-20 lg:gap-4">
                     <model-viewer
                         x-ref="fanViewer"
                         src="{{ $fanModel }}"
                         poster="{{ $fanPoster }}"
-                        alt="Model 3D Kipas Angin Stand Yudindo Elektrik"
+                        alt="Model 3D Kipas Angin Krisbow"
                         camera-controls
                         disable-zoom
                         touch-action="pan-y"
@@ -132,7 +136,8 @@
                         exposure="1.15"
                         camera-orbit="0deg 78deg auto"
                         @camera-change="syncCameraOrbit($event)"
-                        class="h-72 w-72 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]"
+                        @load="handleFanLoad()"
+                        class="h-64 w-64 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]"
                         style="--poster-color: transparent;"
                     ></model-viewer>
                 </div>
@@ -170,7 +175,59 @@
                         </button>
                     </div>
                 </div>
+
+                {{-- Tombol ON/OFF kipas, diposisikan di bawah model 3D. --}}
+                <div class="mt-4 flex items-center justify-center sm:mt-8 lg:mt-14">
+                    <button
+                        type="button"
+                        @click="toggleFan()"
+                        :aria-pressed="fanOn ? 'true' : 'false'"
+                        :aria-label="fanOn ? 'Matikan kipas 3D' : 'Hidupkan kipas 3D'"
+                        :title="fanOn ? 'Matikan kipas' : 'Hidupkan kipas'"
+                        :class="fanOn
+                            ? 'border-[#2DD4BF]/70 bg-[#2DD4BF] text-[#071216] shadow-[0_0_28px_rgba(45,212,191,0.55)]'
+                            : 'border-white/20 bg-white/[0.06] text-white/60 hover:border-white/40 hover:bg-white/[0.1] hover:text-white'"
+                        class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-12 sm:w-12"
+                    >
+                        {{-- Logo OFF: simbol daya dicoret. --}}
+                        <svg
+                            x-show="! fanOn"
+                            viewBox="0 0 24 24"
+                            class="h-4 w-4 sm:h-5 sm:w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 2v4" />
+                            <path d="M6.16 6.16a9 9 0 1 0 12.68 12.68" />
+                            <path d="M18.36 6.64A9 9 0 0 1 20.77 15" />
+                            <path d="m2 2 20 20" />
+                        </svg>
+
+                        {{-- Logo ON: simbol daya menyala dengan inti penuh. --}}
+                        <svg
+                            x-cloak
+                            x-show="fanOn"
+                            viewBox="0 0 24 24"
+                            class="h-4 w-4 sm:h-5 sm:w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 2v10" />
+                            <path d="M18.36 6.64a9 9 0 0 1-12.73 0" />
+                            <circle cx="12" cy="14" r="1.8" fill="currentColor" stroke="none" />
+                        </svg>
+                    </button>
+                </div>
             </div>
+
         </div>
     </div>
 
@@ -233,15 +290,17 @@
 
                             <model-viewer
                                 x-ref="modalFanViewer"
+                                id="special-offer-modal-fan-viewer"
                                 src="{{ $fanModel }}"
                                 poster="{{ $fanPoster }}"
-                                alt="Model 3D Kipas Angin Stand Yudindo Elektrik"
+                                alt="Model 3D Kipas Angin Krisbow"
                                 camera-controls
                                 disable-zoom
                                 interaction-prompt="none"
                                 shadow-intensity="1"
                                 exposure="1.05"
                                 camera-orbit="0deg 78deg auto"
+                                @load="handleModalFanLoad()"
                                 class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
                                 style="--poster-color: transparent;"
                             ></model-viewer>
@@ -276,7 +335,7 @@
                     <div class="lg:col-span-6">
                         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
                         <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] sm:text-3xl">
-                            KIPAS ANGIN STAND 3D
+                            KIPAS ANGIN KRISBOW
                         </h3>
 
                         <p class="mt-3 text-sm leading-relaxed text-[#5C6F73]">
@@ -353,6 +412,50 @@
 
 @pushOnce('scripts')
     <script>
+        const specialOffersFanRigs = new WeakMap();
+
+        const fanRigsFor = (component) => {
+            if (! specialOffersFanRigs.has(component.$el)) {
+                specialOffersFanRigs.set(component.$el, []);
+            }
+
+            return specialOffersFanRigs.get(component.$el);
+        };
+
+        const applyFanRigAngle = (rig, theta) => {
+            const sin = Math.sin(theta);
+            const cos = Math.cos(theta);
+            const { x: pivotX, y: pivotY } = rig.pivot;
+
+            for (const blade of rig.blades) {
+                blade.rotation.z = theta;
+                blade.position.x = pivotX - (pivotX * cos - pivotY * sin);
+                blade.position.y = pivotY - (pivotX * sin + pivotY * cos);
+            }
+        };
+
+        const renderFanRig = (rig) => {
+            if (rig.scene && typeof rig.scene.queueRender === 'function') {
+                rig.scene.queueRender();
+
+                return;
+            }
+
+            if (typeof rig.viewer.jumpCameraToGoal === 'function') {
+                rig.viewer.jumpCameraToGoal();
+            }
+        };
+
+        const isFanRigVisible = (rig) => {
+            const rect = rig.viewer.getBoundingClientRect();
+
+            if (rect.width === 0 || rect.height === 0) {
+                return false;
+            }
+
+            return rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+        };
+
         const registerSpecialOffers = () => {
             Alpine.data('specialOffers', (angles = [], sizes = [], deadline = null, whatsapp = '6281234567890', voucher = 'YUDINDO25') => ({
                 angles,
@@ -369,8 +472,17 @@
                 intervalId: null,
                 lastFocused: null,
                 remaining: { days: 2, hours: 14, minutes: 38 },
+                fanOn: false,
+                fanAngle: 0,
+                fanVelocity: 0,
+                fanRaf: null,
+                fanLast: 0,
+                typedBadge: '',
+                typedBadgeIndex: 0,
+                typeBadgeTimer: null,
 
                 init() {
+                    this.startBadgeTyping();
                     this.tick();
                     this.intervalId = window.setInterval(() => this.tick(), 30000);
                 },
@@ -380,9 +492,21 @@
                         window.clearInterval(this.intervalId);
                     }
 
+                    if (this.typeBadgeTimer) {
+                        window.clearTimeout(this.typeBadgeTimer);
+                        this.typeBadgeTimer = null;
+                    }
+
                     if (this.copiedTimeout) {
                         window.clearTimeout(this.copiedTimeout);
                     }
+
+                    if (this.fanRaf) {
+                        window.cancelAnimationFrame(this.fanRaf);
+                        this.fanRaf = null;
+                    }
+
+                    specialOffersFanRigs.delete(this.$el);
                 },
 
                 get activeAngleIndex() {
@@ -399,7 +523,7 @@
 
                 get whatsappUrl() {
                     const size = this.selectedSize;
-                    const message = `Halo Yudindo Elektrik, saya ingin klaim promo Kipas Angin Stand 3D (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode ${this.voucher}.`;
+                    const message = `Halo Yudindo Elektrik, saya ingin klaim promo Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode ${this.voucher}.`;
 
                     return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
                 },
@@ -409,13 +533,15 @@
                     this.liveDeg = ((Math.round(deg) % 360) + 360) % 360;
 
                     const orbit = `${this.rotationDeg}deg 78deg auto`;
+                    const fanViewer = this.resolveFanViewer('fanViewer');
+                    const modalViewer = this.resolveFanViewer('modalFanViewer');
 
-                    if (this.$refs.fanViewer) {
-                        this.$refs.fanViewer.cameraOrbit = orbit;
+                    if (fanViewer) {
+                        fanViewer.cameraOrbit = orbit;
                     }
 
-                    if (this.$refs.modalFanViewer) {
-                        this.$refs.modalFanViewer.cameraOrbit = orbit;
+                    if (modalViewer) {
+                        modalViewer.cameraOrbit = orbit;
                     }
                 },
 
@@ -449,6 +575,170 @@
                     this.liveDeg = ((Math.round(deg) % 360) + 360) % 360;
                 },
 
+                handleFanLoad() {
+                    this.attachFanRig('fanViewer');
+                },
+
+                handleModalFanLoad() {
+                    this.attachFanRig('modalFanViewer');
+                },
+
+                /**
+                 * Elemen di dalam <template x-teleport> tidak selalu terdaftar di
+                 * $refs, jadi modal dicari lewat id sebagai cadangan.
+                 */
+                resolveFanViewer(refName) {
+                    if (this.$refs[refName]) {
+                        return this.$refs[refName];
+                    }
+
+                    return refName === 'modalFanViewer'
+                        ? document.getElementById('special-offer-modal-fan-viewer')
+                        : null;
+                },
+
+                /**
+                 * Temukan bilah baling-baling asli di dalam scene model-viewer dan
+                 * simpan poros putarnya agar bisa diputar secara manual.
+                 */
+                attachFanRig(refName) {
+                    const viewer = this.resolveFanViewer(refName);
+
+                    if (! viewer || ! viewer.model) {
+                        return;
+                    }
+
+                    const hierarchySymbol = Object.getOwnPropertySymbols(viewer.model)
+                        .find((symbol) => String(symbol) === 'Symbol(hierarchy)');
+                    const hierarchy = hierarchySymbol ? viewer.model[hierarchySymbol] : null;
+
+                    if (! Array.isArray(hierarchy)) {
+                        return;
+                    }
+
+                    const bladeNames = ['blade0', 'blade1', 'blade2'];
+                    const blades = hierarchy
+                        .filter((node) => node && bladeNames.includes(node.name) && node.mesh)
+                        .map((node) => node.mesh);
+
+                    if (blades.length === 0) {
+                        return;
+                    }
+
+                    const pivot = { x: 0, y: 1.58 };
+                    const hub = hierarchy.find((node) => node && node.name === 'hub' && node.mesh?.geometry);
+
+                    if (hub) {
+                        const geometry = hub.mesh.geometry;
+
+                        if (! geometry.boundingBox) {
+                            geometry.computeBoundingBox();
+                        }
+
+                        if (geometry.boundingBox) {
+                            pivot.x = (geometry.boundingBox.min.x + geometry.boundingBox.max.x) / 2;
+                            pivot.y = (geometry.boundingBox.min.y + geometry.boundingBox.max.y) / 2;
+                        }
+                    }
+
+                    const sceneSymbol = Object.getOwnPropertySymbols(viewer)
+                        .find((symbol) => String(symbol) === 'Symbol(scene)');
+                    const rig = {
+                        viewer,
+                        blades,
+                        pivot,
+                        scene: sceneSymbol ? viewer[sceneSymbol] : null,
+                    };
+
+                    const rigs = fanRigsFor(this);
+                    const existingIndex = rigs.findIndex((item) => item.viewer === viewer);
+
+                    if (existingIndex !== -1) {
+                        rigs.splice(existingIndex, 1);
+                    }
+
+                    rigs.push(rig);
+
+                    applyFanRigAngle(rig, this.fanAngle);
+                    renderFanRig(rig);
+                },
+
+                toggleFan() {
+                    this.fanOn = ! this.fanOn;
+
+                    if (this.fanOn) {
+                        this.syncFanRigs();
+                    }
+
+                    if (! this.fanRaf) {
+                        this.fanLast = performance.now();
+                        this.fanRaf = window.requestAnimationFrame((time) => this.fanTick(time));
+                    }
+                },
+
+                /**
+                 * Viewer di modal baru dimuat saat modal dibuka, jadi rig dicek
+                 * ulang setiap frame agar bisa menyusul model yang terlambat.
+                 */
+                syncFanRigs() {
+                    for (const refName of ['fanViewer', 'modalFanViewer']) {
+                        const viewer = this.resolveFanViewer(refName);
+
+                        if (! viewer || ! viewer.model) {
+                            continue;
+                        }
+
+                        if (fanRigsFor(this).some((rig) => rig.viewer === viewer)) {
+                            continue;
+                        }
+
+                        this.attachFanRig(refName);
+                    }
+                },
+
+                /**
+                 * Putar bilah dengan akselerasi/de-selerasi halus, lalu render
+                 * hanya saat ada frame yang perlu digambar.
+                 */
+                fanTick(time) {
+                    this.fanRaf = null;
+
+                    const elapsed = Math.max(0, (time - (this.fanLast || time)) / 1000);
+                    const delta = Math.min(0.5, elapsed);
+                    this.fanLast = time;
+
+                    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+                    const targetSpeed = this.fanOn ? (prefersReducedMotion ? 5 : 14) : 0;
+
+                    if (this.fanOn) {
+                        this.fanVelocity += (targetSpeed - this.fanVelocity) * (1 - Math.exp(-8 * delta));
+                    } else {
+                        this.fanVelocity *= Math.exp(-4 * delta);
+
+                        if (this.fanVelocity < 0.05) {
+                            this.fanVelocity = 0;
+                        }
+                    }
+
+                    if (this.fanVelocity > 0) {
+                        this.fanAngle = (this.fanAngle + this.fanVelocity * delta) % (Math.PI * 2);
+
+                        this.syncFanRigs();
+
+                        for (const rig of fanRigsFor(this)) {
+                            applyFanRigAngle(rig, this.fanAngle);
+
+                            if (isFanRigVisible(rig)) {
+                                renderFanRig(rig);
+                            }
+                        }
+                    }
+
+                    if (this.fanOn || this.fanVelocity > 0) {
+                        this.fanRaf = window.requestAnimationFrame((nextTime) => this.fanTick(nextTime));
+                    }
+                },
+
                 openModal() {
                     this.lastFocused = document.activeElement;
                     this.modalOpen = true;
@@ -456,8 +746,11 @@
                     window.lenis?.stop();
 
                     this.$nextTick(() => {
-                        if (this.$refs.modalFanViewer) {
-                            this.$refs.modalFanViewer.cameraOrbit = `${this.rotationDeg}deg 78deg auto`;
+                        const modalViewer = this.resolveFanViewer('modalFanViewer');
+
+                        if (modalViewer) {
+                            modalViewer.cameraOrbit = `${this.rotationDeg}deg 78deg auto`;
+                            this.attachFanRig('modalFanViewer');
                         }
 
                         this.$refs.modalClose?.focus();
@@ -478,7 +771,7 @@
 
                 askGeminiAi() {
                     const size = this.selectedSize;
-                    const message = `Saya tertarik dengan promo Kipas Angin Stand 3D (${size.label}) seharga ${this.formatRupiah(size.promoPrice)}. Apakah cocok untuk ruangan saya?`;
+                    const message = `Saya tertarik dengan promo Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)}. Apakah cocok untuk ruangan saya?`;
 
                     this.closeModal();
 
@@ -493,6 +786,65 @@
 
                 pad(value) {
                     return String(value).padStart(2, '0');
+                },
+
+                startBadgeTyping() {
+                    if (this.typeBadgeTimer) {
+                        window.clearTimeout(this.typeBadgeTimer);
+                        this.typeBadgeTimer = null;
+                    }
+
+                    const fullText = 'MEGA SALE BULAN INI';
+                    const typeDelay = 70;
+                    const holdDelay = 1600;
+                    const deleteDelay = 35;
+                    const restartDelay = 420;
+
+                    let index = 0;
+                    let deleting = false;
+
+                    this.typedBadge = '';
+                    this.typedBadgeIndex = 0;
+
+                    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true) {
+                        this.typedBadge = fullText;
+
+                        return;
+                    }
+
+                    const step = () => {
+                        if (! deleting) {
+                            index += 1;
+                            this.typedBadgeIndex = index;
+                            this.typedBadge = fullText.slice(0, index);
+
+                            if (index >= fullText.length) {
+                                deleting = true;
+                                this.typeBadgeTimer = window.setTimeout(step, holdDelay);
+
+                                return;
+                            }
+
+                            this.typeBadgeTimer = window.setTimeout(step, typeDelay);
+
+                            return;
+                        }
+
+                        index -= 1;
+                        this.typedBadgeIndex = Math.max(0, index);
+                        this.typedBadge = fullText.slice(0, Math.max(0, index));
+
+                        if (index <= 0) {
+                            deleting = false;
+                            this.typeBadgeTimer = window.setTimeout(step, restartDelay);
+
+                            return;
+                        }
+
+                        this.typeBadgeTimer = window.setTimeout(step, deleteDelay);
+                    };
+
+                    this.typeBadgeTimer = window.setTimeout(step, restartDelay);
                 },
 
                 tick() {

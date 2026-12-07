@@ -49,8 +49,10 @@
     ]) }}
     style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
     @scroll.window.passive="handlePageScroll()"
-    @resize.window.passive="syncTrackPosition()"
-    @mouseup.window="endDrag()"
+    @resize.window.passive="handleResize()"
+    @pointermove.window="drag($event)"
+    @pointerup.window="endDrag($event)"
+    @pointercancel.window="endDrag($event)"
 >
     <span id="cerita" class="sr-only" aria-hidden="true"></span>
 
@@ -92,7 +94,7 @@
         class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 sm:pb-20 lg:pb-24"
     >
         <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12">
-            01 / OUR STORY — PERJALANAN YUDINDO ELEKTRIK
+            OUR STORY — PERJALANAN YUDINDO ELEKTRIK
         </div>
 
         <div class="grid flex-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
@@ -149,12 +151,9 @@
                 <div data-reveal>
                     <div
                         x-ref="track"
-                        @mousedown="startDrag($event)"
-                        @mousemove="drag($event)"
-                        @mouseup="endDrag()"
-                        @mouseleave="endDrag()"
+                        @pointerdown="startDrag($event)"
                         @dragstart.prevent
-                        class="relative overflow-hidden pb-6 pt-3"
+                        class="relative touch-pan-y overflow-hidden pb-6 pt-3"
                         :class="{ 'pointer-events-none': isPageScrolling, 'cursor-grabbing': isDragging, 'cursor-grab': ! isDragging }"
                     >
                         <div
@@ -167,7 +166,7 @@
                                 <button
                                     type="button"
                                     data-timeline-card
-                                    class="group relative h-[330px] w-[85%] shrink-0 overflow-hidden rounded-2xl border border-white/10 text-left shadow-[0_14px_34px_rgba(5,12,15,0.45)] transition-all duration-300 will-change-transform transform-gpu hover:-translate-y-1.5 hover:border-[#2DD4BF] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
+                                    class="group relative h-[330px] w-[85%] shrink-0 overflow-hidden rounded-2xl border border-white/10 text-left shadow-[0_14px_34px_rgba(5,12,15,0.45)] transition-all duration-300 will-change-transform transform-gpu hover:-translate-y-1.5 hover:border-[#2DD4BF] sm:w-[calc(50%_-_0.5rem)] lg:w-[calc(33.333%_-_0.6667rem)]"
                                     :class="index === activeIndex ? '-translate-y-2 border-[#2DD4BF]' : ''"
                                     :aria-label="`Milestone ${formatIndex(index)}: ${item.card_title}. Klik untuk ${index === activeIndex ? 'membuka foto penuh' : 'melihat detail'}`"
                                     @click="handleCardClick(index)"
@@ -308,6 +307,7 @@
                 dragFrame: null,
                 isPageScrolling: false,
                 pageScrollTimeout: null,
+                resizeTimeout: null,
                 lightboxOpen: false,
                 reduceMotion: false,
                 lastActiveElement: null,
@@ -334,6 +334,7 @@
                     }
 
                     window.clearTimeout(this.pageScrollTimeout);
+                    window.clearTimeout(this.resizeTimeout);
 
                     if (this.lightboxOpen) {
                         document.documentElement.classList.remove('overflow-hidden');
@@ -348,6 +349,14 @@
                     this.pageScrollTimeout = window.setTimeout(() => {
                         this.isPageScrolling = false;
                     }, 100);
+                },
+
+                handleResize() {
+                    // Tunggu sampai breakpoint & lebar kartu stabil sebelum menghitung ulang posisi.
+                    window.clearTimeout(this.resizeTimeout);
+                    this.resizeTimeout = window.setTimeout(() => {
+                        this.syncTrackPosition();
+                    }, 150);
                 },
 
                 formatIndex(index) {
@@ -370,8 +379,20 @@
                     return Math.max(0, this.items.length - this.getVisibleCards());
                 },
 
+                storyRoot() {
+                    return this.$el?.closest('section') ?? document.getElementById('our-story');
+                },
+
+                getTrackEl() {
+                    return this.storyRoot()?.querySelector('[x-ref="track"]') ?? null;
+                },
+
+                getRowEl() {
+                    return this.storyRoot()?.querySelector('[x-ref="row"]') ?? null;
+                },
+
                 getStepSize() {
-                    const card = this.$refs.row?.querySelector('[data-timeline-card]');
+                    const card = this.getRowEl()?.querySelector('[data-timeline-card]');
 
                     if (! card) {
                         return 0;
@@ -413,7 +434,7 @@
                 },
 
                 startDrag(event) {
-                    if (event.button !== 0 || ! this.$refs.track || ! this.$refs.row || this.items.length < 2) {
+                    if ((event.button !== undefined && event.button !== 0) || event.isPrimary === false || ! this.getTrackEl() || ! this.getRowEl() || this.items.length < 2) {
                         return;
                     }
 
@@ -430,13 +451,17 @@
                 },
 
                 drag(event) {
-                    if (! this.isDragging || ! this.$refs.track || ! this.$refs.row) {
+                    if (! this.isDragging || ! this.getTrackEl() || ! this.getRowEl()) {
+                        return;
+                    }
+
+                    if (event.isPrimary === false) {
                         return;
                     }
 
                     const distance = event.clientX - this.dragStartX;
 
-                    if (Math.abs(distance) > 6) {
+                    if (Math.abs(distance) > 8) {
                         this.hasDragged = true;
                     }
 
@@ -471,12 +496,9 @@
                         const maxIndex = this.getMaxIndex();
                         const snappedIndex = Math.min(maxIndex, Math.max(0, Math.round(Math.abs(this.translateX) / step)));
 
+                        this.activeIndex = snappedIndex;
                         this.translateX = -(snappedIndex * step);
                     }
-
-                    window.setTimeout(() => {
-                        this.hasDragged = false;
-                    }, 0);
                 },
 
                 clampTranslate(value) {

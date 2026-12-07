@@ -7,7 +7,7 @@
     <div class="isolate">
         <x-hero />
         <x-our-story />
-        <x-catalog />
+        <x-catalog :products="$products" />
         <x-brand-partners />
         <x-why-choose-us />
         <x-reviews />

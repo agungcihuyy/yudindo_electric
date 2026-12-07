@@ -1,122 +1,31 @@
+
 @props([
-    'products' => [
-        [
-            'sku' => 'AC-INV-001',
-            'name' => 'AC Inverter 1 PK',
-            'slug' => 'ac-inverter-1-pk',
-            'category' => 'pendingin',
-            'category_label' => 'Pendingin',
-            'brand' => 'Daikin',
-            'price' => 4850000,
-            'description' => 'AC inverter 1 PK dengan konsumsi daya rendah, pendinginan cepat, dan mode senyap untuk kamar hingga 12 m².',
-            'specs' => ['Kapasitas 1 PK', 'Inverter low watt', 'Mode senyap 22 dB', 'Garansi resmi 5 tahun'],
-            'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia di semua gerai · instalasi bisa dijadwalkan.',
-            'image' => 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'TERLARIS',
-            'highlight' => '1 PK • 750 W',
-        ],
-        [
-            'sku' => 'TV-4K-055',
-            'name' => 'Smart TV 4K 55"',
-            'slug' => 'smart-tv-4k-55',
-            'category' => 'smart-tv',
-            'category_label' => 'Smart TV',
-            'brand' => 'Samsung',
-            'price' => 7490000,
-            'description' => 'Panel 4K HDR10+ dengan bezel tipis, AirPlay & Chromecast, serta opsi pemasangan dinding yang rapi.',
-            'specs' => ['55 inci 4K UHD', 'HDR10+', 'Bezel tipis', 'AirPlay & Chromecast'],
-            'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'GARANSI RESMI',
-            'highlight' => '55" • 4K UHD',
-        ],
-        [
-            'sku' => 'AUD-SPK-002',
-            'name' => 'Speaker Home Audio',
-            'slug' => 'speaker-home-audio',
-            'category' => 'audio',
-            'category_label' => 'Audio',
-            'brand' => 'Bose',
-            'price' => 2650000,
-            'description' => 'Sepasang speaker aktif nirkabel 120 W dengan input optik dan Bluetooth 5.3 untuk ruang tamu.',
-            'specs' => ['Hi-Fi 120 W', 'Bluetooth 5.3', 'Input optik', 'Desain compact'],
-            'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'GARANSI RESMI',
-            'highlight' => '120 W • BT 5.3',
-        ],
-        [
-            'sku' => 'WRK-MON-003',
-            'name' => 'Monitor Kerja 27" QHD',
-            'slug' => 'monitor-kerja-27-qhd',
-            'category' => 'workspace',
-            'category_label' => 'Workspace',
-            'brand' => 'LG',
-            'price' => 3790000,
-            'description' => 'Panel IPS 99% sRGB dengan USB-C 65 W dan dudukan ergonomis untuk meja kerja yang lebih rapi.',
-            'specs' => ['27 inci QHD IPS', '99% sRGB', 'USB-C 65 W', 'Dudukan ergonomis'],
-            'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'TERLARIS',
-            'highlight' => '27" • QHD',
-        ],
-        [
-            'sku' => 'AUD-HP-004',
-            'name' => 'Headphone ANC Studio',
-            'slug' => 'headphone-anc-studio',
-            'category' => 'audio',
-            'category_label' => 'Audio',
-            'brand' => 'Sony',
-            'price' => 1890000,
-            'description' => 'Peredam bising aktif adaptif dengan mikrofon jernih dan baterai tahan lama untuk fokus bekerja.',
-            'specs' => ['ANC adaptif', 'Baterai 40 jam', 'Mikrofon jernih', 'Bluetooth multipoint'],
-            'stock_status' => 'in_stock',
-            'stock_note' => 'Tersedia untuk pengiriman resmi.',
-            'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'GARANSI RESMI',
-            'highlight' => 'ANC • 40 JAM',
-        ],
-        [
-            'sku' => 'ACC-APS-005',
-            'name' => 'Air Purifier H13',
-            'slug' => 'air-purifier-h13',
-            'category' => 'pendingin',
-            'category_label' => 'Pendingin',
-            'brand' => 'Blueair',
-            'price' => 1950000,
-            'description' => 'Filtrasi HEPA-13 untuk ruang hingga 45 m² dengan sensor kualitas udara otomatis dan mode tidur.',
-            'specs' => ['HEPA-13', 'Cakupan 45 m²', 'Sensor kualitas udara', 'Mode tidur'],
-            'stock_status' => 'preorder',
-            'stock_note' => 'Pre-order dengan tanggal pengiriman yang dikonfirmasi tim kami.',
-            'image' => 'https://images.unsplash.com/photo-1558085165-974d0d4c4a3e?auto=format&fit=crop&w=1000&q=80',
-            'tag' => 'GARANSI RESMI',
-            'highlight' => 'HEPA-13 • 45 M²',
-        ],
-    ],
+    'products' => collect(config('yudindo.products', []))->sortBy('sort_order')->values()->all(),
 ])
+
 
 @php
     $catalogProducts = collect($products ?? [])
-        ->map(fn ($product): array => [
-            'sku' => data_get($product, 'sku'),
-            'name' => data_get($product, 'name'),
-            'slug' => data_get($product, 'slug'),
-            'category' => data_get($product, 'category'),
-            'category_label' => data_get($product, 'category_label'),
-            'brand' => data_get($product, 'brand'),
-            'price' => data_get($product, 'price'),
-            'description' => data_get($product, 'description'),
-            'specs' => array_values((array) data_get($product, 'specs', [])),
-            'stock_status' => data_get($product, 'stock_status'),
-            'stock_note' => data_get($product, 'stock_note'),
-            'image' => data_get($product, 'image'),
-            'tag' => data_get($product, 'tag'),
-            'highlight' => data_get($product, 'highlight'),
-        ])
+        ->map(function ($product): array {
+            $image = (string) data_get($product, 'image');
+
+            return [
+                'sku' => data_get($product, 'sku'),
+                'name' => data_get($product, 'name'),
+                'slug' => data_get($product, 'slug'),
+                'category' => data_get($product, 'category'),
+                'category_label' => data_get($product, 'category_label'),
+                'brand' => data_get($product, 'brand'),
+                'price' => data_get($product, 'price'),
+                'description' => data_get($product, 'description'),
+                'specs' => array_values((array) data_get($product, 'specs', [])),
+                'stock_status' => data_get($product, 'stock_status'),
+                'stock_note' => data_get($product, 'stock_note'),
+                'image' => preg_match('#^https?://#i', $image) === 1 ? $image : asset($image),
+                'tag' => data_get($product, 'tag'),
+                'highlight' => data_get($product, 'highlight'),
+            ];
+        })
         ->values()
         ->all();
 @endphp
@@ -191,31 +100,31 @@
                         :aria-pressed="activeCategory === 'pendingin'"
                         @click="activeCategory = 'pendingin'"
                     >
-                        Pendingin
+                        Kipas & Pendingin
                     </button>
 
                     <button
                         type="button"
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
-                        :class="activeCategory === 'smart-tv'
+                        :class="activeCategory === 'energy'
                             ? 'bg-[#111827] text-white shadow-xs'
                             : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
-                        :aria-pressed="activeCategory === 'smart-tv'"
-                        @click="activeCategory = 'smart-tv'"
+                        :aria-pressed="activeCategory === 'energy'"
+                        @click="activeCategory = 'energy'"
                     >
-                        Smart TV
+                        Energy
                     </button>
 
                     <button
                         type="button"
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
-                        :class="activeCategory === 'audio'
+                        :class="activeCategory === 'penerangan'
                             ? 'bg-[#111827] text-white shadow-xs'
                             : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
-                        :aria-pressed="activeCategory === 'audio'"
-                        @click="activeCategory = 'audio'"
+                        :aria-pressed="activeCategory === 'penerangan'"
+                        @click="activeCategory = 'penerangan'"
                     >
-                        Audio
+                        Lampu & Penerangan
                     </button>
 
                     <button
@@ -239,7 +148,7 @@
                     <article
                         class="group h-full bg-white rounded-[22px] border border-[#112428]/8 p-3.5 flex flex-col justify-between transition-all duration-500 shadow-[0_2px_10px_rgba(17,36,40,0.03)] hover:shadow-[0_14px_30px_rgba(17,36,40,0.06)] hover:border-[#0E8A80]/35 hover:-translate-y-1"
                     >
-                        <div class="aspect-[4/3] rounded-[16px] bg-[#F3F4F0] relative overflow-hidden flex items-center justify-center p-6">
+                        <div class="aspect-[4/3] rounded-[16px] bg-[#F3F4F0] relative overflow-hidden">
                             <span
                                 class="absolute left-3 top-3 z-10 bg-white/85 backdrop-blur-xs border border-[#112428]/8 px-2.5 py-1 rounded-full font-mono text-[10px] tracking-wider uppercase text-[#0E8A80]"
                                 x-text="product.tag || 'GARANSI RESMI'"
@@ -248,7 +157,7 @@
                             <img
                                 :src="product.image"
                                 :alt="product.name"
-                                class="max-h-full max-w-full object-contain drop-shadow-[0_8px_14px_rgba(17,36,40,0.08)] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                                class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                                 loading="lazy"
                             >
                         </div>

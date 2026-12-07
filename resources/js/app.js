@@ -280,16 +280,31 @@ Alpine.data('advisorChat', () => ({
     open: false,
     message: '',
     loading: false,
+    suggestionDragging: false,
+    suggestionMoved: false,
+    suggestionStartX: 0,
+    suggestionScrollLeft: 0,
+    suggestions: [
+        'Rekomendasi kipas angin hemat listrik untuk kamar',
+        'Apakah harga barang elektronik di sini bisa nego?',
+        'Berapa lama proses pemesanan & pengiriman?',
+        'Bagaimana ketentuan garansi resmi & instalasi?',
+        'Dimana alamat toko dan jam buka Yudindo Elektrik?',
+    ],
     messages: [
         {
             role: 'assistant',
-            text: 'Selamat datang di Yudindo Elektrik. Ceritakan kebutuhan Anda — misalnya ukuran ruangan, anggaran, atau perangkat yang ingin dipadukan.',
+            text: 'Halo! Selamat datang di Yudindo Elektrik. Saya Yudindo AI Advisor. Tanyakan seputar rekomendasi barang elektronik, lama pemesanan, garansi resmi, atau lokasi toko kami.',
             products: [],
         },
     ],
 
     get canSend() {
-        return this.message.trim().length > 2 && !this.loading;
+        return this.message.trim().length > 0 && !this.loading;
+    },
+
+    get isTyping() {
+        return this.loading;
     },
 
     toggle() {
@@ -306,6 +321,87 @@ Alpine.data('advisorChat', () => ({
         this.$nextTick(() => this.send());
     },
 
+    askSuggestion(question) {
+        if (this.loading) {
+            return;
+        }
+
+        this.message = question;
+        this.send();
+    },
+
+    sendMessage(text) {
+        this.askSuggestion(text);
+    },
+
+    handleSuggestionClick(text) {
+        if (this.suggestionMoved) {
+            this.suggestionMoved = false;
+            return;
+        }
+
+        this.sendMessage(text);
+    },
+
+    startSuggestionDrag(event) {
+        const track = this.$refs.suggestionTrack;
+
+        if (!track) {
+            return;
+        }
+
+        this.suggestionDragging = true;
+        this.suggestionMoved = false;
+        this.suggestionStartX = event.pageX;
+        this.suggestionScrollLeft = track.scrollLeft;
+    },
+
+    moveSuggestionDrag(event) {
+        if (!this.suggestionDragging) {
+            return;
+        }
+
+        const track = this.$refs.suggestionTrack;
+
+        if (!track) {
+            return;
+        }
+
+        const deltaX = event.pageX - this.suggestionStartX;
+
+        if (Math.abs(deltaX) > 4) {
+            this.suggestionMoved = true;
+            track.scrollLeft = this.suggestionScrollLeft - deltaX;
+        }
+    },
+
+    endSuggestionDrag() {
+        this.suggestionDragging = false;
+    },
+
+    wheelSuggestions(event) {
+        const track = this.$refs.suggestionTrack;
+
+        if (!track) {
+            return;
+        }
+
+        track.scrollLeft += Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    },
+
+    scrollSuggestions(direction) {
+        const track = this.$refs.suggestionTrack;
+
+        if (!track) {
+            return;
+        }
+
+        track.scrollBy({
+            left: direction * 180,
+            behavior: 'smooth',
+        });
+    },
+
     formatPrice(value) {
         return new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -320,20 +416,28 @@ Alpine.data('advisorChat', () => ({
         }
 
         const message = this.message.trim();
+        const history = this.messages
+            .slice(1)
+            .slice(-8)
+            .map((entry) => ({
+                role: entry.role,
+                text: entry.text,
+            }));
+
         this.messages.push({ role: 'user', text: message, products: [] });
         this.message = '';
         this.loading = true;
         this.$nextTick(() => this.scrollToLatest());
 
         try {
-            const response = await fetch('/advisor/ask', {
+            const response = await fetch('/advisor/chat', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
                 },
-                body: JSON.stringify({ message }),
+                body: JSON.stringify({ message, history }),
             });
 
             if (!response.ok) {
@@ -371,6 +475,7 @@ Alpine.data('scrollReveal', () => ({
     observer: null,
     mutation: null,
     reduce: false,
+    handleScroll: null,
 
     init() {
         this.reduce = prefersReducedMotion();
@@ -401,6 +506,30 @@ Alpine.data('scrollReveal', () => ({
 
         this.mutation = new MutationObserver(() => this.observeTargets());
         this.mutation.observe(this.$el, { childList: true, subtree: true });
+
+        // Elemen di dasar halaman tidak pernah masuk viewport penuh, jadi
+        // paksa reveal saat pengguna mencapai ujung dokumen.
+        this.handleScroll = () => this.revealRemainingAtPageEnd();
+        window.addEventListener('scroll', this.handleScroll, { passive: true });
+        window.lenis?.on?.('scroll', this.handleScroll);
+        this.handleScroll();
+    },
+
+    revealRemainingAtPageEnd() {
+        const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+
+        if (! atPageEnd) {
+            return;
+        }
+
+        this.$el.querySelectorAll('[data-reveal], [data-reveal-mask]').forEach((element) => {
+            if (element.classList.contains('is-revealed')) {
+                return;
+            }
+
+            element.classList.add('is-revealed');
+            this.observer?.unobserve(element);
+        });
     },
 
     observeTargets() {
@@ -426,6 +555,11 @@ Alpine.data('scrollReveal', () => ({
     destroy() {
         this.observer?.disconnect();
         this.mutation?.disconnect();
+
+        if (this.handleScroll) {
+            window.removeEventListener('scroll', this.handleScroll);
+            window.lenis?.off?.('scroll', this.handleScroll);
+        }
     },
 }));
 
