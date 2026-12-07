@@ -5,9 +5,60 @@
 
 
 @php
+    /**
+     * Build responsive image sources without touching the card layout.
+     * Local catalog photos ship as multi-megapixel originals, so the grid
+     * requests small WebP variants (480/960/1440w) instead of decoding the
+     * full 12 MP file for a ~400 px card.
+     *
+     * @return array{image: string, card_image: string, card_srcset: ?string, detail_image: string, detail_srcset: ?string}
+     */
+    $imageSources = function (string $image): array {
+        $fallback = preg_match('#^https?://#i', $image) === 1 ? $image : asset($image);
+        $fallbackSources = [
+            'image' => $fallback,
+            'card_image' => $fallback,
+            'card_srcset' => null,
+            'detail_image' => $fallback,
+            'detail_srcset' => null,
+        ];
+
+        if (preg_match('#^https?://#i', $image) === 1) {
+            return $fallbackSources;
+        }
+
+        $directory = pathinfo($image, PATHINFO_DIRNAME);
+        $basename = pathinfo($image, PATHINFO_FILENAME);
+        $variants = [];
+
+        foreach ([480, 960, 1440] as $width) {
+            $relative = $directory.'/optimized/'.$basename.'-'.$width.'.webp';
+
+            if (is_file(public_path($relative))) {
+                $variants[$width] = asset($relative);
+            }
+        }
+
+        if ($variants === []) {
+            return $fallbackSources;
+        }
+
+        $srcset = collect($variants)
+            ->map(fn (string $url, int $width): string => $url.' '.$width.'w')
+            ->implode(', ');
+
+        return [
+            'image' => $fallback,
+            'card_image' => $variants[960] ?? reset($variants),
+            'card_srcset' => $srcset,
+            'detail_image' => $variants[1440] ?? end($variants),
+            'detail_srcset' => $srcset,
+        ];
+    };
+
     $catalogProducts = collect($products ?? [])
-        ->map(function ($product): array {
-            $image = (string) data_get($product, 'image');
+        ->map(function ($product) use ($imageSources): array {
+            $sources = $imageSources((string) data_get($product, 'image'));
 
             return [
                 'sku' => data_get($product, 'sku'),
@@ -21,7 +72,11 @@
                 'specs' => array_values((array) data_get($product, 'specs', [])),
                 'stock_status' => data_get($product, 'stock_status'),
                 'stock_note' => data_get($product, 'stock_note'),
-                'image' => preg_match('#^https?://#i', $image) === 1 ? $image : asset($image),
+                'image' => $sources['image'],
+                'card_image' => $sources['card_image'],
+                'card_srcset' => $sources['card_srcset'],
+                'detail_image' => $sources['detail_image'],
+                'detail_srcset' => $sources['detail_srcset'],
                 'tag' => data_get($product, 'tag'),
                 'highlight' => data_get($product, 'highlight'),
             ];
@@ -155,10 +210,14 @@
                             ></span>
 
                             <img
-                                :src="product.image"
+                                :src="product.card_image"
+                                :srcset="product.card_srcset"
+                                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                                 :alt="product.name"
                                 class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                                 loading="lazy"
+                                decoding="async"
+                                fetchpriority="low"
                             >
                         </div>
 

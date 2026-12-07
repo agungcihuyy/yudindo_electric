@@ -43,9 +43,12 @@
                 <div class="grid lg:grid-cols-2">
                     <div class="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-[#E6E8E6] lg:min-h-[540px]">
                         <img
-                            :src="selected.image"
+                            :src="selected.detail_image || selected.image"
+                            :srcset="selected.detail_srcset"
+                            sizes="(min-width: 1024px) 50vw, 100vw"
                             :alt="selected.name"
                             class="absolute inset-0 h-full w-full object-cover object-center"
+                            decoding="async"
                         >
                     </div>
 
