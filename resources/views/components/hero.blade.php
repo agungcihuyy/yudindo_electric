@@ -5,7 +5,7 @@
 <section
     x-data="yudindoHero(@js($prompts))"
     x-ref="root"
-    @mousemove="trackPointer($event)"
+    @mousemove="queuePointer($event)"
     @mouseleave="releasePointer()"
     @resize.window="placeIdle(true)"
     {{ $attributes->merge([
@@ -30,21 +30,18 @@
         ></div>
     </div>
 
-    {{-- Multi-color cursor aura. Three independently eased orbs create a soft prism glow. --}}
+    {{-- Multi-color cursor aura. Soft radial glows (no per-frame blur filter) keep the prism look without raster cost. --}}
     <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <template x-for="(orb, index) in orbs" :key="index">
             <div
+                data-hero-orb
                 class="absolute left-0 top-0 rounded-full mix-blend-multiply will-change-transform"
                 :class="{
                     'h-[420px] w-[420px]': index === 0,
                     'h-[380px] w-[380px]': index === 1,
                     'h-[460px] w-[460px]': index === 2,
                 }"
-                :style="{
-                    transform: `translate3d(${orb.x - orb.size / 2}px, ${orb.y - orb.size / 2}px, 0)`,
-                    filter: `blur(85px) hue-rotate(${hue.toFixed(1)}deg)`,
-                    backgroundColor: orb.color,
-                }"
+                :style="{ backgroundImage: orb.gradient }"
             ></div>
         </template>
     </div>
@@ -58,8 +55,9 @@
         loading="eager"
         decoding="async"
         onerror="this.style.display = 'none'"
+        style="--hero-float-delay: -0.4s"
+        data-hero-parallax
         class="hero-object pointer-events-none absolute left-6 top-24 z-10 hidden w-28 -rotate-6 select-none transform-gpu md:block lg:left-14 lg:w-40"
-        :style="`--hero-float-delay: -0.4s; transform: translate3d(${parallax[0]?.x ?? 0}px, ${parallax[0]?.y ?? 0}px, 0);`"
     >
 
     <img
@@ -70,8 +68,9 @@
         loading="eager"
         decoding="async"
         onerror="this.style.display = 'none'"
+        style="--hero-float-delay: -2.2s"
+        data-hero-parallax
         class="hero-object pointer-events-none absolute bottom-16 left-8 z-10 hidden w-28 -rotate-12 select-none transform-gpu md:block lg:left-16 lg:w-36"
-        :style="`--hero-float-delay: -2.2s; transform: translate3d(${parallax[1]?.x ?? 0}px, ${parallax[1]?.y ?? 0}px, 0);`"
     >
 
     <img
@@ -82,8 +81,9 @@
         loading="eager"
         decoding="async"
         onerror="this.style.display = 'none'"
+        style="--hero-float-delay: -1.3s"
+        data-hero-parallax
         class="hero-object pointer-events-none absolute right-8 top-24 z-10 hidden w-24 rotate-12 select-none transform-gpu md:block lg:right-16 lg:w-32"
-        :style="`--hero-float-delay: -1.3s; transform: translate3d(${parallax[2]?.x ?? 0}px, ${parallax[2]?.y ?? 0}px, 0);`"
     >
 
     {{-- Kanan bawah: kipas angin meja, diletakkan sedikit di atas/kiri widget Tanya Advisor. --}}
@@ -95,8 +95,9 @@
         loading="eager"
         decoding="async"
         onerror="this.style.display = 'none'"
+        style="--hero-float-delay: -3.1s"
+        data-hero-parallax
         class="hero-object pointer-events-none absolute bottom-14 right-10 z-10 hidden w-28 rotate-6 select-none transform-gpu md:block lg:right-24 lg:w-40"
-        :style="`--hero-float-delay: -3.1s; transform: translate3d(${parallax[3]?.x ?? 0}px, ${parallax[3]?.y ?? 0}px, 0);`"
     >
 
     <div
@@ -195,9 +196,8 @@
         animation: hero-object-float 7s ease-in-out infinite;
         animation-delay: var(--hero-float-delay, 0s);
         filter:
-            drop-shadow(0 2px 4px rgba(17, 36, 40, 0.08))
-            drop-shadow(0 16px 22px rgba(17, 36, 40, 0.14))
-            drop-shadow(0 34px 48px rgba(17, 36, 40, 0.16));
+            drop-shadow(0 4px 6px rgba(17, 36, 40, 0.08))
+            drop-shadow(0 18px 26px rgba(17, 36, 40, 0.18));
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -222,7 +222,7 @@
                 orbs: [
                     {
                         size: 420,
-                        color: 'rgba(45, 212, 191, 0.28)',
+                        gradient: 'radial-gradient(circle, rgba(45, 212, 191, 0.42) 0%, rgba(45, 212, 191, 0.18) 42%, rgba(45, 212, 191, 0) 70%)',
                         ease: 0.12,
                         offsetX: 0,
                         offsetY: 0,
@@ -233,7 +233,7 @@
                     },
                     {
                         size: 380,
-                        color: 'rgba(251, 191, 36, 0.24)',
+                        gradient: 'radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(251, 191, 36, 0.16) 42%, rgba(251, 191, 36, 0) 70%)',
                         ease: 0.07,
                         offsetX: 40,
                         offsetY: -30,
@@ -244,7 +244,7 @@
                     },
                     {
                         size: 460,
-                        color: 'rgba(165, 180, 252, 0.26)',
+                        gradient: 'radial-gradient(circle, rgba(165, 180, 252, 0.4) 0%, rgba(165, 180, 252, 0.17) 42%, rgba(165, 180, 252, 0) 70%)',
                         ease: 0.04,
                         offsetX: -50,
                         offsetY: 35,
@@ -259,9 +259,11 @@
                 pointerY: 0,
                 pointerTargetX: 0,
                 pointerTargetY: 0,
-                hue: 0,
-                targetHue: 0,
-                parallax: [],
+                pointerClientX: 0,
+                pointerClientY: 0,
+                pointerDirty: false,
+                orbElements: [],
+                objectElements: [],
                 reduceMotion: false,
                 staticAura: false,
 
@@ -270,17 +272,24 @@
                 },
 
                 init() {
-                    this.parallax = this.depths.map(() => ({ x: 0, y: 0 }));
                     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                     this.staticAura = this.reduceMotion || window.matchMedia('(pointer: coarse)').matches;
 
-                    this.placeIdle(true);
+                    this.$nextTick(() => {
+                        this.cacheElements();
+                        this.placeIdle(true);
+                    });
 
                     if (! this.reduceMotion && this.prompts.length > 1) {
                         this.placeholderTimer = window.setInterval(() => {
                             this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
                         }, 2600);
                     }
+                },
+
+                cacheElements() {
+                    this.orbElements = Array.from(this.$el.querySelectorAll('[data-hero-orb]'));
+                    this.objectElements = Array.from(this.$el.querySelectorAll('[data-hero-parallax]'));
                 },
 
                 destroy() {
@@ -310,6 +319,7 @@
 
                     this.pointerTargetX = idleX;
                     this.pointerTargetY = idleY;
+                    this.pointerDirty = false;
 
                     if (immediate) {
                         this.pointerX = idleX;
@@ -326,32 +336,24 @@
                         }
                     });
 
-                    this.targetHue = 0;
-
                     if (immediate) {
-                        this.hue = 0;
-                        this.paint();
+                        this.paint(rect);
                     }
                 },
 
-                trackPointer(event) {
-                    if (this.staticAura || ! this.$refs.root) {
+                /**
+                 * Simpan posisi pointer saja; pembacaan layout & update animasi
+                 * dilakukan sekali per frame di tick() agar mousemove tidak
+                 * memicu reflow/reaktifitas Alpine di setiap event.
+                 */
+                queuePointer(event) {
+                    if (this.staticAura) {
                         return;
                     }
 
-                    const rect = this.$refs.root.getBoundingClientRect();
-                    this.pointerTargetX = event.clientX - rect.left;
-                    this.pointerTargetY = event.clientY - rect.top;
-
-                    const ratioX = this.clamp(this.pointerTargetX / rect.width, 0, 1);
-                    const ratioY = this.clamp(this.pointerTargetY / rect.height, 0, 1);
-                    this.targetHue = Number(((ratioX * 0.7 + ratioY * 0.3) * 35).toFixed(1));
-
-                    this.orbs.forEach((orb) => {
-                        orb.targetX = this.pointerTargetX + orb.offsetX;
-                        orb.targetY = this.pointerTargetY + orb.offsetY;
-                    });
-
+                    this.pointerClientX = event.clientX;
+                    this.pointerClientY = event.clientY;
+                    this.pointerDirty = true;
                     this.ensureFrame();
                 },
 
@@ -373,16 +375,34 @@
                 tick() {
                     this.frame = 0;
 
+                    const root = this.$refs.root;
+
+                    if (! root) {
+                        return;
+                    }
+
+                    const rect = root.getBoundingClientRect();
+
+                    if (this.pointerDirty) {
+                        this.pointerTargetX = this.clamp(this.pointerClientX - rect.left, 0, rect.width);
+                        this.pointerTargetY = this.clamp(this.pointerClientY - rect.top, 0, rect.height);
+                        this.pointerDirty = false;
+
+                        this.orbs.forEach((orb) => {
+                            orb.targetX = this.pointerTargetX + orb.offsetX;
+                            orb.targetY = this.pointerTargetY + orb.offsetY;
+                        });
+                    }
+
                     this.pointerX += (this.pointerTargetX - this.pointerX) * 0.12;
                     this.pointerY += (this.pointerTargetY - this.pointerY) * 0.12;
-                    this.hue += (this.targetHue - this.hue) * 0.08;
 
                     this.orbs.forEach((orb) => {
                         orb.x += (orb.targetX - orb.x) * orb.ease;
                         orb.y += (orb.targetY - orb.y) * orb.ease;
                     });
 
-                    this.paint();
+                    this.paint(rect);
 
                     const orbsSettled = this.orbs.every((orb) => {
                         return Math.hypot(orb.targetX - orb.x, orb.targetY - orb.y) < 0.6;
@@ -391,29 +411,40 @@
                         this.pointerTargetX - this.pointerX,
                         this.pointerTargetY - this.pointerY,
                     ) < 0.6;
-                    const hueSettled = Math.abs(this.targetHue - this.hue) < 0.15;
 
-                    if (! orbsSettled || ! pointerSettled || ! hueSettled) {
+                    if (! orbsSettled || ! pointerSettled || this.pointerDirty) {
                         this.ensureFrame();
                     }
                 },
 
-                paint() {
-                    const root = this.$refs.root;
-
-                    if (! root) {
+                paint(rect) {
+                    if (! rect) {
                         return;
                     }
 
-                    const rect = root.getBoundingClientRect();
+                    if (! this.orbElements.length) {
+                        this.cacheElements();
+                    }
+
                     const offsetX = this.pointerX - rect.width / 2;
                     const offsetY = this.pointerY - rect.height * 0.38;
 
-                    this.parallax = this.depths.map((depth) => {
-                        return {
-                            x: Number((offsetX * depth * -0.035).toFixed(2)),
-                            y: Number((offsetY * depth * -0.035).toFixed(2)),
-                        };
+                    // Tulis langsung ke DOM (bukan lewat binding reaktif Alpine)
+                    // agar tidak ada diff virtual per frame saat pointer bergerak.
+                    this.orbElements.forEach((element, index) => {
+                        const orb = this.orbs[index];
+
+                        if (! orb) {
+                            return;
+                        }
+
+                        element.style.transform = `translate3d(${orb.x - orb.size / 2}px, ${orb.y - orb.size / 2}px, 0)`;
+                    });
+
+                    this.objectElements.forEach((element, index) => {
+                        const depth = this.depths[index] ?? 0.7;
+
+                        element.style.transform = `translate3d(${(offsetX * depth * -0.035).toFixed(2)}px, ${(offsetY * depth * -0.035).toFixed(2)}px, 0)`;
                     });
                 },
 
