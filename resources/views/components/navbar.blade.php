@@ -123,7 +123,8 @@
 
                 <button
                     type="button"
-                    @click="focusSearch()"
+                    @click="toggleMobileSearch()"
+                    :aria-expanded="mobileSearchOpen.toString()"
                     title="Cari Produk"
                     aria-label="Cari Produk"
                     class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white md:hidden"
@@ -216,6 +217,47 @@
         </div>
     </nav>
 
+    {{-- Mobile search bar on Shop page (< md) --}}
+    @if ($isShop)
+        <div
+            x-cloak
+            x-show="mobileSearchOpen"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 -translate-y-2"
+            class="pointer-events-auto mx-3 mt-2 md:hidden"
+        >
+            <form
+                @submit.prevent="submitNavSearch(); mobileSearchOpen = false"
+                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80]"
+            >
+                <label for="navbar-mobile-product-search" class="sr-only">Cari produk elektronik</label>
+                <input
+                    id="navbar-mobile-product-search"
+                    x-ref="mobileNavSearchInput"
+                    type="search"
+                    x-model="navSearchQuery"
+                    @input="dispatchNavSearch()"
+                    placeholder="Cari produk, brand, atau kategori…"
+                    class="w-full bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73]"
+                >
+                <button
+                    type="submit"
+                    aria-label="Cari Produk"
+                    class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#112428] text-white transition-colors hover:bg-[#0E8A80]"
+                >
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m20 20-3.4-3.4"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    @endif
+
     {{-- Mobile / tablet drawer --}}
     <nav
         id="navbar-mobile-menu"
@@ -283,6 +325,7 @@
         Alpine.data('navbarState', () => ({
             scrolled: false,
             mobileOpen: false,
+            mobileSearchOpen: false,
             cartCount: 0,
             navSearchQuery: '',
             active: 'tentang',
@@ -407,6 +450,17 @@
             submitNavSearch() {
                 this.dispatchNavSearch();
                 this.navigate('#shop-grid');
+            },
+
+            toggleMobileSearch() {
+                this.mobileOpen = false;
+                this.mobileSearchOpen = ! this.mobileSearchOpen;
+
+                if (this.mobileSearchOpen) {
+                    this.$nextTick(() => {
+                        this.$refs.mobileNavSearchInput?.focus({ preventScroll: true });
+                    });
+                }
             },
 
             focusSearch() {

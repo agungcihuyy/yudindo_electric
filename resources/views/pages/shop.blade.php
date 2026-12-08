@@ -86,46 +86,8 @@
                     </p>
                 </div>
 
-                {{-- Toolbar Mobile & Tablet (< lg): Search Bar + Tombol Filter Produk --}}
-                <div class="mt-6 flex items-center gap-2.5 lg:hidden">
-                    <div class="relative flex-1">
-                        <label for="mobile-catalog-search" class="sr-only">Cari produk elektronik</label>
-                        <input
-                            id="mobile-catalog-search"
-                            type="search"
-                            x-model="searchQuery"
-                            @input="currentPage = 1"
-                            placeholder="Cari produk, brand, atau kategori…"
-                            class="w-full rounded-full border border-[#112428]/12 bg-[#F8F8F6] py-2 pl-9 pr-4 text-xs text-[#112428] placeholder:text-[#5C6F73]/70 focus:border-[#0E8A80] focus:outline-none"
-                        >
-                        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5C6F73]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="11" cy="11" r="6.5"></circle>
-                            <path d="m20 20-3.4-3.4"></path>
-                        </svg>
-                    </div>
-
-                    <button
-                        type="button"
-                        @click="mobileFilterOpen = ! mobileFilterOpen"
-                        :aria-expanded="mobileFilterOpen.toString()"
-                        class="bg-[#112428] text-white rounded-full px-4 py-2 text-xs font-semibold flex items-center gap-2 shrink-0 cursor-pointer transition-colors hover:bg-[#0E8A80]"
-                    >
-                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M3 6h18" />
-                            <path d="M7 12h10" />
-                            <path d="M10 18h4" />
-                        </svg>
-                        <span>Filter Produk</span>
-                        <span
-                            x-show="activeFilterCount > 0"
-                            x-text="activeFilterCount"
-                            class="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[10px] font-bold text-white tabular-nums"
-                        ></span>
-                    </button>
-                </div>
-
                 {{-- 3. Tata Letak 2 Kolom: Sidebar Filter Kiri + Grid Produk 3 Kolom --}}
-                <div id="shop-grid" class="mt-6 flex flex-col items-start gap-8 lg:mt-8 lg:flex-row lg:gap-10">
+                <div id="shop-grid" class="mt-8 flex flex-col items-start gap-8 lg:flex-row lg:gap-10">
                     {{-- Backdrop Drawer Filter Mobile (< lg) --}}
                     <div
                         x-show="mobileFilterOpen"
@@ -454,19 +416,40 @@
                                 dari <span class="font-semibold tabular-nums text-[#112428]" x-text="filteredProducts.length"></span> produk
                             </p>
 
-                            <div class="flex items-center gap-2">
-                                <label for="shop-sort" class="text-xs text-[#5C6F73]">Urutkan:</label>
-                                <select
-                                    id="shop-sort"
-                                    x-model="sortBy"
-                                    @change="currentPage = 1"
-                                    class="cursor-pointer rounded-full border border-[#112428]/12 bg-[#F8F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#112428] outline-none focus:border-[#0E8A80]"
+                            <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                                <button
+                                    type="button"
+                                    @click="mobileFilterOpen = ! mobileFilterOpen"
+                                    :aria-expanded="mobileFilterOpen.toString()"
+                                    class="bg-[#112428] text-white rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors hover:bg-[#0E8A80] lg:hidden"
                                 >
-                                    <option value="popular">Paling Laris</option>
-                                    <option value="newest">Produk Terbaru</option>
-                                    <option value="price_asc">Harga Terendah</option>
-                                    <option value="price_desc">Harga Tertinggi</option>
-                                </select>
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18" />
+                                        <path d="M7 12h10" />
+                                        <path d="M10 18h4" />
+                                    </svg>
+                                    <span>Filter Produk</span>
+                                    <span
+                                        x-show="activeFilterCount > 0"
+                                        x-text="activeFilterCount"
+                                        class="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[10px] font-bold text-white tabular-nums"
+                                    ></span>
+                                </button>
+
+                                <div class="flex items-center gap-2">
+                                    <label for="shop-sort" class="text-xs text-[#5C6F73]">Urutkan:</label>
+                                    <select
+                                        id="shop-sort"
+                                        x-model="sortBy"
+                                        @change="currentPage = 1"
+                                        class="cursor-pointer rounded-full border border-[#112428]/12 bg-[#F8F8F6] px-3.5 py-1.5 text-xs font-semibold text-[#112428] outline-none focus:border-[#0E8A80]"
+                                    >
+                                        <option value="popular">Paling Laris</option>
+                                        <option value="newest">Produk Terbaru</option>
+                                        <option value="price_asc">Harga Terendah</option>
+                                        <option value="price_desc">Harga Tertinggi</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -634,7 +617,7 @@
                         </p>
                     </div>
 
-                    <div class="flex shrink-0 items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-2 self-end sm:self-auto">
                         <button
                             type="button"
                             @click="scrollRecommendations(-1)"
@@ -666,14 +649,15 @@
                         <article class="group/card flex w-[calc(50%-6px)] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] sm:rounded-[26px] border border-[#112428]/[0.06] bg-white shadow-[0_14px_34px_-20px_rgba(17,36,40,0.30)] ring-1 ring-transparent transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_54px_-24px_rgba(17,36,40,0.42)] hover:ring-[#0E8A80]/20 sm:w-[270px]">
                             <div
                                 @click="openDetail(product)"
-                                class="group/image relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-b from-[#F6F6F3] to-[#ECEEE8] p-7"
+                                class="group/image relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-b from-[#F6F6F3] to-[#ECEEE8] p-4 sm:p-7"
                             >
-                                <span class="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-[#112428] px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-white">
+                                <span class="absolute left-2 top-2 sm:left-3 sm:top-3 z-10 flex items-center gap-1 rounded-full bg-[#112428] px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[8px] sm:text-[9px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.16em] text-white">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
-                                    <span x-text="'#' + (index + 1)"></span> Rekomendasi
+                                    <span x-text="'#' + (index + 1)"></span>
+                                    <span class="hidden sm:inline">Rekomendasi</span>
                                 </span>
                                 <span
-                                    class="absolute right-3 top-3 z-10 rounded-full border border-[#112428]/8 bg-white/95 px-3 py-1 text-[10px] font-semibold text-[#112428] shadow-2xs"
+                                    class="absolute right-2 top-2 sm:right-3 sm:top-3 z-10 max-w-[62%] truncate rounded-full border border-[#112428]/8 bg-white/95 px-2 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-[#112428] shadow-2xs"
                                     x-text="product.category_label"
                                 ></span>
                                 <img
@@ -688,50 +672,52 @@
                                 </span>
                             </div>
 
-                            <div class="flex flex-1 flex-col p-4">
-                                <div class="flex items-start justify-between gap-2">
+                            <div class="flex flex-1 flex-col p-3 sm:p-4">
+                                <div class="flex items-start justify-between gap-1.5 sm:gap-2">
                                     <div class="min-w-0">
-                                        <p class="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#0E8A80]" x-text="product.brand"></p>
+                                        <p class="font-mono text-[8px] sm:text-[9px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#0E8A80] truncate" x-text="product.brand"></p>
                                         <h3
                                             @click="openDetail(product)"
-                                            class="mt-0.5 line-clamp-1 cursor-pointer text-sm font-semibold tracking-[-0.01em] text-[#112428] transition-colors hover:text-[#0E8A80]"
+                                            class="mt-0.5 line-clamp-1 cursor-pointer text-[13px] sm:text-sm font-semibold tracking-[-0.01em] text-[#112428] transition-colors hover:text-[#0E8A80]"
                                             x-text="product.name"
                                         ></h3>
                                     </div>
-                                    <span class="shrink-0 rounded-full bg-[#0E8A80]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#0E8A80]" x-text="product.wattage"></span>
+                                    <span class="shrink-0 max-w-[68px] sm:max-w-none truncate rounded-full bg-[#0E8A80]/10 px-1.5 sm:px-2 py-0.5 sm:py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-[#0E8A80]" x-text="product.wattage"></span>
                                 </div>
 
-                                <p class="mt-1 line-clamp-1 text-[11px] text-[#5C6F73]" x-text="product.highlight"></p>
+                                <p class="mt-1 line-clamp-1 text-[10px] sm:text-[11px] text-[#5C6F73]" x-text="product.highlight"></p>
 
-                                <div class="mt-2 flex items-center gap-1.5 text-[11px] text-[#5C6F73]">
-                                    <svg viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 text-amber-400" fill="currentColor" aria-hidden="true">
-                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                    </svg>
-                                    <span class="font-semibold text-[#112428]" x-text="product.rating"></span>
-                                    <span x-text="`· ${product.reviews_count} ulasan`"></span>
+                                <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] sm:text-[11px] text-[#5C6F73]">
+                                    <span class="inline-flex items-center gap-1">
+                                        <svg viewBox="0 0 20 20" class="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-amber-400" fill="currentColor" aria-hidden="true">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="font-semibold text-[#112428]" x-text="product.rating"></span>
+                                        <span x-text="`(${product.reviews_count})`"></span>
+                                    </span>
                                     <template x-if="product.negotiable">
-                                        <span class="ml-auto shrink-0 rounded-full bg-[#EFF8F5] px-2 py-0.5 text-[9px] font-semibold text-[#0E8A80]">Nego 20%</span>
+                                        <span class="sm:ml-auto shrink-0 rounded-full bg-[#EFF8F5] px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-semibold text-[#0E8A80]">Nego 20%</span>
                                     </template>
                                 </div>
 
-                                <div class="mt-auto flex items-end justify-between gap-3 pt-3.5">
+                                <div class="mt-auto flex flex-col gap-2.5 pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3.5">
                                     <div class="min-w-0">
-                                        <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-[#5C6F73]/70">Harga</p>
-                                        <p class="truncate text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428]" x-text="formatRupiah(product.price)"></p>
+                                        <p class="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#5C6F73]/70">Harga</p>
+                                        <p class="truncate text-sm sm:text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428]" x-text="formatRupiah(product.price)"></p>
                                     </div>
 
-                                    <div class="flex shrink-0 items-center gap-1.5">
+                                    <div class="flex w-full sm:w-auto shrink-0 items-center gap-1.5">
                                         <button
                                             type="button"
                                             @click="addToOrder(product, false)"
                                             :aria-label="'Tambah ' + product.name + ' ke keranjang'"
-                                            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95"
+                                            class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95"
                                             :class="addedProductId === product.id
                                                 ? 'border-[#0E8A80] bg-[#0E8A80] text-white'
                                                 : 'border-[#112428]/15 bg-white text-[#112428] hover:border-[#0E8A80] hover:text-[#0E8A80]'"
                                         >
                                             <span x-show="addedProductId !== product.id" aria-hidden="true">
-                                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                                     <circle cx="9" cy="21" r="1" />
                                                     <circle cx="20" cy="21" r="1" />
                                                     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
@@ -743,7 +729,7 @@
                                         <button
                                             type="button"
                                             @click="triggerOrder(product)"
-                                            class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#112428] px-3.5 text-[11px] font-semibold text-white transition-all duration-200 hover:bg-[#0E8A80] active:scale-95"
+                                            class="inline-flex h-8 sm:h-9 flex-1 sm:flex-initial cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#112428] px-3 sm:px-3.5 text-[11px] font-semibold text-white transition-all duration-200 hover:bg-[#0E8A80] active:scale-95"
                                             :class="orderingProductId === product.id ? 'scale-95 bg-[#0E8A80]' : ''"
                                         >
                                             Pesan
