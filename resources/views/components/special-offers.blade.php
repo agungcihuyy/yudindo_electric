@@ -2,9 +2,11 @@
     'deadline' => now()->addDays(2)->addHours(14)->addMinutes(38)->toIso8601String(),
     'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
     'voucher' => 'YUDINDO25',
+    'variant' => 'section',
 ])
 
 @php
+    $isShopCard = $variant === 'shop';
     $fanModel = asset('models/kipas-berdiri.glb');
     $fanPoster = asset('images/kipas-stand-3d.png');
 
@@ -27,19 +29,35 @@
     x-data="specialOffers(@js($angles), @js($sizes), @js($deadline), @js($whatsapp), @js($voucher))"
     @keydown.escape.window="closeModal()"
     aria-labelledby="special-offers-title"
-    class="relative z-50 isolate overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] py-20 text-[#F8F8F6] sm:py-28"
+    class="{{ $isShopCard
+        ? 'relative z-40 mx-auto my-6 w-full max-w-7xl px-4 sm:my-8 sm:px-6'
+        : 'relative z-50 isolate overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] py-20 text-[#F8F8F6] sm:py-28' }}"
 >
+    @if ($isShopCard)
+        <div class="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] p-4 text-[#F8F8F6] shadow-[0_20px_50px_rgba(17,36,40,0.14)] sm:rounded-[24px] sm:p-5 lg:p-6">
+    @endif
+
     {{-- Pencahayaan studio radial lembut di belakang panggung kanan agar model 3D kipas terlihat tajam. --}}
     <div
-        class="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]"
+        class="{{ $isShopCard
+            ? 'pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.18)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]'
+            : 'pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]' }}"
         aria-hidden="true"
     ></div>
 
     {{-- Tata Letak 2 Kolom: Judul & Info Promo di Kiri, Model 3D & Kontrol di Kanan. --}}
-    <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
+    <div
+        x-data="scrollReveal()"
+        data-reveal-group
+        class="{{ $isShopCard
+            ? 'relative z-10 grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-5'
+            : 'relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10' }}"
+    >
         {{-- Kolom Kiri: Judul Editorial, Countdown, Harga & CTA. --}}
         <div data-reveal class="flex flex-col items-start text-left lg:col-span-5">
-            <span class="inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2DD4BF]">
+            <span class="{{ $isShopCard
+                ? 'inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[#2DD4BF]'
+                : 'inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2DD4BF]' }}">
                 <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
                 {{-- Ghost text mengunci lebar & tinggi badge agar efek mengetik tidak menggeser tata letak. --}}
                 <span class="relative inline-grid">
@@ -50,23 +68,31 @@
 
             <h2
                 id="special-offers-title"
-                class="mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]"
+                class="{{ $isShopCard
+                    ? 'mt-2.5 text-lg font-bold leading-[1.12] tracking-tight text-white sm:text-xl lg:text-[24px]'
+                    : 'mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]' }}"
             >
                 <span class="block">Special <span class="font-serif italic font-semibold text-[#2DD4BF]">Offers</span></span>
                 <span class="block">Untuk <span class="font-serif italic font-semibold">Kenyamanan</span> Ruang.</span>
             </h2>
 
-            <p class="mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm">
+            <p class="{{ $isShopCard
+                ? 'mt-1.5 max-w-md text-[11px] font-medium leading-snug text-white/75'
+                : 'mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm' }}">
                 Krisbow Industiral fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
             </p>
 
-            <div class="mt-5 flex flex-wrap items-center gap-3">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85">
+            <div class="{{ $isShopCard ? 'mt-2.5 flex flex-wrap items-center gap-1.5' : 'mt-5 flex flex-wrap items-center gap-3' }}">
+                <span class="{{ $isShopCard
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85'
+                    : 'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85' }}">
                     PAKET UNGGULAN • HEMAT RP 360.000
                 </span>
 
                 <div
-                    class="rounded-full border border-[#2DD4BF]/30 bg-[#0E8A80]/20 px-3.5 py-1.5 font-mono text-[11px] text-[#2DD4BF] tabular-nums"
+                    class="{{ $isShopCard
+                        ? 'rounded-full border border-[#2DD4BF]/30 bg-[#0E8A80]/20 px-2.5 py-0.5 font-mono text-[9px] text-[#2DD4BF] tabular-nums'
+                        : 'rounded-full border border-[#2DD4BF]/30 bg-[#0E8A80]/20 px-3.5 py-1.5 font-mono text-[11px] text-[#2DD4BF] tabular-nums' }}"
                     role="timer"
                     aria-label="Sisa waktu penawaran spesial"
                 >
@@ -74,15 +100,17 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex items-baseline gap-3 tabular-nums">
-                <span class="text-2xl font-bold text-white sm:text-3xl">Rp 890.000</span>
-                <span class="text-xs text-white/40 line-through sm:text-sm">Rp 1.250.000</span>
+            <div class="{{ $isShopCard ? 'mt-2.5 flex items-baseline gap-2 tabular-nums' : 'mt-6 flex items-baseline gap-3 tabular-nums' }}">
+                <span class="{{ $isShopCard ? 'text-base font-bold text-white sm:text-lg' : 'text-2xl font-bold text-white sm:text-3xl' }}">Rp 890.000</span>
+                <span class="{{ $isShopCard ? 'text-[11px] text-white/40 line-through' : 'text-xs text-white/40 line-through sm:text-sm' }}">Rp 1.250.000</span>
             </div>
 
             <button
                 type="button"
                 @click="openModal()"
-                class="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-semibold text-[#112428] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95 sm:text-[13px]"
+                class="{{ $isShopCard
+                    ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#112428] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95'
+                    : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-semibold text-[#112428] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95 sm:text-[13px]' }}"
             >
                 <span>Klaim Penawaran Ini</span>
                 <span aria-hidden="true">↗</span>
@@ -93,7 +121,7 @@
         <div data-reveal class="flex flex-col items-center text-center lg:col-span-7">
             {{-- Dark Capsule Angle Switcher. --}}
             <div
-                class="mb-6 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1.5 backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+                class="{{ $isShopCard ? 'mb-1.5 p-0.5' : 'mb-6 p-1.5' }} inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
                 role="tablist"
                 aria-label="Sudut pandang 360 derajat Kipas Angin Krisbow 3D"
             >
@@ -104,24 +132,28 @@
                         :aria-selected="activeAngleIndex === index ? 'true' : 'false'"
                         @click="setAngle(angle.deg)"
                         :class="activeAngleIndex === index
-                            ? 'bg-white text-[#112428] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs'
-                            : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer'"
+                            ? '{{ $isShopCard ? 'bg-white text-[#112428] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white text-[#112428] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
+                            : '{{ $isShopCard ? 'text-white/75 hover:text-white text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer' : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer' }}'"
                         x-text="angle.label"
                     ></button>
                 </template>
             </div>
 
             {{-- Layering Teks Raksasa + Model 3D GLB + Orbit Ring. --}}
-            <div class="relative flex w-full select-none flex-col items-center justify-center py-2 sm:py-4">
+            <div class="relative flex w-full select-none flex-col items-center justify-center {{ $isShopCard ? 'py-1' : 'py-2 sm:py-4' }}">
                 <div
-                    class="pointer-events-none relative z-0 text-[48px] font-black uppercase leading-none tracking-[0.22em] text-white/[0.08] sm:text-[88px] lg:text-[112px]"
+                    class="{{ $isShopCard
+                        ? 'pointer-events-none relative z-0 text-[26px] font-black uppercase leading-none tracking-[0.22em] text-white/[0.08] sm:text-[36px] lg:text-[44px]'
+                        : 'pointer-events-none relative z-0 text-[48px] font-black uppercase leading-none tracking-[0.22em] text-white/[0.08] sm:text-[88px] lg:text-[112px]' }}"
                     aria-hidden="true"
                 >
                     KRISBOW
                 </div>
 
                 {{-- Model 3D Interaktif (.glb) + Tombol Daya di Bawah. --}}
-                <div class="relative z-10 -mt-10 flex items-center justify-center gap-1.5 sm:-mt-16 sm:gap-3 lg:-mt-20 lg:gap-4">
+                <div class="{{ $isShopCard
+                    ? 'relative z-10 -mt-3 flex items-center justify-center gap-1.5 sm:-mt-5 sm:gap-2 lg:-mt-6'
+                    : 'relative z-10 -mt-10 flex items-center justify-center gap-1.5 sm:-mt-16 sm:gap-3 lg:-mt-20 lg:gap-4' }}">
                     <model-viewer
                         x-ref="fanViewer"
                         src="{{ $fanModel }}"
@@ -137,13 +169,17 @@
                         camera-orbit="0deg 78deg auto"
                         @camera-change="syncCameraOrbit($event)"
                         @load="handleFanLoad()"
-                        class="h-64 w-64 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]"
+                        class="{{ $isShopCard
+                            ? 'h-32 w-32 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-36 sm:w-36 lg:h-[160px] lg:w-[160px]'
+                            : 'h-64 w-64 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]' }}"
                         style="--poster-color: transparent;"
                     ></model-viewer>
                 </div>
 
                 {{-- Elliptical Orbit Ring & Interactive 360° Handle. --}}
-                <div class="relative z-20 -mt-6 h-12 w-[280px] sm:-mt-8 sm:h-16 sm:w-[420px] lg:w-[480px]">
+                <div class="{{ $isShopCard
+                    ? 'relative z-20 -mt-2 h-6 w-[150px] sm:-mt-3 sm:h-8 sm:w-[190px] lg:w-[210px]'
+                    : 'relative z-20 -mt-6 h-12 w-[280px] sm:-mt-8 sm:h-16 sm:w-[420px] lg:w-[480px]' }}">
                     <div
                         class="h-full w-full rounded-[100%] border border-white/20 bg-gradient-to-b from-transparent to-white/[0.06]"
                         aria-hidden="true"
@@ -177,7 +213,7 @@
                 </div>
 
                 {{-- Tombol ON/OFF kipas, diposisikan di bawah model 3D. --}}
-                <div class="mt-4 flex items-center justify-center sm:mt-8 lg:mt-14">
+                <div class="{{ $isShopCard ? 'mt-4 flex items-center justify-center sm:mt-4 lg:mt-5' : 'mt-4 flex items-center justify-center sm:mt-8 lg:mt-14' }}">
                     <button
                         type="button"
                         @click="toggleFan()"
@@ -187,7 +223,9 @@
                         :class="fanOn
                             ? 'border-[#2DD4BF]/70 bg-[#2DD4BF] text-[#071216] shadow-[0_0_28px_rgba(45,212,191,0.55)]'
                             : 'border-white/20 bg-white/[0.06] text-white/60 hover:border-white/40 hover:bg-white/[0.1] hover:text-white'"
-                        class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-12 sm:w-12"
+                        class="{{ $isShopCard
+                            ? 'flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-8 sm:w-8'
+                            : 'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-12 sm:w-12' }}"
                     >
                         {{-- Logo OFF: simbol daya dicoret. --}}
                         <svg
@@ -232,7 +270,9 @@
     </div>
 
     {{-- Footer Rule Line Section. --}}
-    <div class="relative z-10 mx-auto mt-14 flex max-w-7xl items-center justify-between gap-6 px-6 text-[11px] text-white/65 sm:mt-16">
+    <div class="{{ $isShopCard
+        ? 'relative z-10 mt-4 flex items-center justify-between gap-4 text-[10px] text-white/65 sm:mt-5'
+        : 'relative z-10 mx-auto mt-14 flex max-w-7xl items-center justify-between gap-6 px-6 text-[11px] text-white/65 sm:mt-16' }}">
         <span class="shrink-0">📍 Denpasar &amp; Pengiriman Nasional</span>
         <span class="h-[1px] flex-1 bg-white/15" aria-hidden="true"></span>
         <button
@@ -243,6 +283,10 @@
             <span x-text="voucherCopied ? 'TERSALIN ✓' : 'KODE: ' + voucher"></span>
         </button>
     </div>
+
+    @if ($isShopCard)
+        </div>
+    @endif
 
     {{-- Modal Detail Promo Tunggal 2 Kolom. --}}
     <template x-teleport="body">

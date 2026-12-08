@@ -197,7 +197,47 @@ Alpine.data('productCatalog', (products = []) => ({
     activeCategory: 'all',
     query: '',
     selected: null,
+    withInstallation: false,
+    cart: [],
+    cartDrawerOpen: false,
+    cartToast: '',
+    toastTimer: null,
     lastActiveElement: null,
+
+    init() {
+        try {
+            const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+            if (Array.isArray(saved)) {
+                this.cart = saved;
+            }
+        } catch {
+            this.cart = [];
+        }
+
+        window.dispatchEvent(new CustomEvent('shop:cart-updated', {
+            detail: { count: this.totalCartItems },
+        }));
+
+        this.$watch('cart', (value) => {
+            try {
+                window.localStorage.setItem('yudindo_cart', JSON.stringify(value));
+            } catch {
+                // Ignore storage errors in restricted contexts.
+            }
+
+            window.dispatchEvent(new CustomEvent('shop:cart-updated', {
+                detail: { count: this.totalCartItems },
+            }));
+        }, { deep: true });
+    },
+
+    get totalCartItems() {
+        return this.cart.reduce((sum, item) => sum + item.qty, 0);
+    },
+
+    get totalCartPrice() {
+        return this.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    },
 
     get categories() {
         const categories = new Map();
@@ -233,6 +273,7 @@ Alpine.data('productCatalog', (products = []) => ({
     open(product) {
         this.lastActiveElement = document.activeElement;
         this.selected = product;
+        this.withInstallation = false;
         document.documentElement.classList.add('overflow-hidden');
         window.lenis?.stop();
     },
@@ -243,6 +284,85 @@ Alpine.data('productCatalog', (products = []) => ({
         window.lenis?.start();
 
         this.$nextTick(() => this.lastActiveElement?.focus?.());
+    },
+
+    addToCart(product) {
+        if (! product) {
+            return;
+        }
+
+        const existing = this.cart.find(
+            (item) => item.sku === product.sku && item.withInstallation === this.withInstallation
+        );
+
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            this.cart.push({
+                id: product.id,
+                sku: product.sku,
+                name: product.name,
+                price: product.price,
+                withInstallation: this.withInstallation,
+                qty: 1,
+            });
+        }
+
+        this.cartToast = `${product.name} ditambahkan ke keranjang`;
+        window.clearTimeout(this.toastTimer);
+        this.toastTimer = window.setTimeout(() => {
+            this.cartToast = '';
+        }, 2200);
+
+        this.close();
+    },
+
+    updateCartQty(index, delta) {
+        const item = this.cart[index];
+        if (! item) {
+            return;
+        }
+
+        item.qty += delta;
+        if (item.qty <= 0) {
+            this.cart.splice(index, 1);
+        }
+    },
+
+    clearCart() {
+        this.cart = [];
+    },
+
+    directWhatsappUrl(product, whatsapp = '6281234567890') {
+        if (! product) {
+            return '#';
+        }
+
+        const installText = this.withInstallation ? ' + sekalian jasa instalasi rapi' : '';
+        const text = `Halo Yudindo Elektrik (Pedungan, Denpasar Selatan), saya ingin memesan ${product.name} (${this.formatPrice(product.price)})${installText}. Apakah unit tersedia?`;
+        return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+    },
+
+    checkoutWhatsappUrl(whatsapp = '6281234567890') {
+        const lines = this.cart.map((item, idx) => {
+            const install = item.withInstallation ? ' [+ Jasa Instalasi Rapi]' : '';
+            return `${idx + 1}. ${item.name} x${item.qty} (${this.formatPrice(item.price * item.qty)})${install}`;
+        });
+
+        const text = `Halo Yudindo Elektrik (Jl. Pulau Belitung, Pedungan, Denpasar Selatan), saya ingin memesan:\n${lines.join('\n')}\nEstimasi Total: ${this.formatPrice(this.totalCartPrice)}`;
+        return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+    },
+
+    askAiToNegotiate(product) {
+        if (! product) {
+            return;
+        }
+
+        const message = `Saya tertarik dengan ${product.name} (${product.sku}) seharga ${this.formatPrice(product.price)}. Bisa jelaskan spesifikasi atau bantu nego diskon hingga 20%?`;
+
+        window.dispatchEvent(new CustomEvent('advisor:ask', {
+            detail: { message },
+        }));
     },
 
     askProduct(product) {

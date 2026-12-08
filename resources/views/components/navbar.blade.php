@@ -3,20 +3,25 @@
     $whatsapp = $brand['whatsapp'] ?? '6281234567890';
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
     $isHome = request()->routeIs('home', 'company.profile');
+    $isShop = request()->routeIs('shop.*');
     $homeUrl = route('home');
 
-    $links = [
-        ['id' => 'our-story', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
-        ['id' => 'produk', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
-        ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
-        ['id' => 'reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
-        ['id' => 'penawaran', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
-        ['id' => 'faq', 'label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq', 'external' => ! $isHome],
-        ['id' => 'locations', 'label' => 'Lokasi', 'href' => $isHome ? '#locations' : $homeUrl.'#locations', 'external' => ! $isHome],
-    ];
+    $links = $isShop
+        ? []
+        : [
+            ['id' => 'our-story', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
+            ['id' => 'produk', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
+            ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
+            ['id' => 'reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
+            ['id' => 'penawaran', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
+            ['id' => 'faq', 'label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq', 'external' => ! $isHome],
+            ['id' => 'locations', 'label' => 'Lokasi', 'href' => $isHome ? '#locations' : $homeUrl.'#locations', 'external' => ! $isHome],
+        ];
 
     // Hero tidak punya item menu, tetapi tetap dipantau agar tidak ada pill aktif saat di atas.
-    $sectionIds = $isHome ? array_merge(['tentang'], array_column($links, 'id')) : [];
+    $sectionIds = $isShop
+        ? []
+        : ($isHome ? array_merge(['tentang'], array_column($links, 'id')) : []);
 @endphp
 
 {{--
@@ -29,6 +34,7 @@
     @scroll.window.passive="handleScroll()"
     @resize.window.debounce.150ms="measure()"
     @keydown.escape.window="mobileOpen = false"
+    @shop:cart-updated.window="cartCount = $event.detail?.count ?? 0"
     data-nav-sections="{{ implode(',', $sectionIds) }}"
     class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-300"
 >
@@ -61,39 +67,105 @@
         </a>
 
         {{-- Segmented pill menu + automatic scroll-spy --}}
-        <div
-            class="hidden items-center gap-1 rounded-full border border-[#112428]/[0.06] bg-[#112428]/[0.04] p-1 lg:flex"
-            aria-label="Navigasi section"
-        >
-            @foreach ($links as $link)
-                <a
-                    href="{{ $link['href'] }}"
-                    data-nav-link="{{ $link['id'] }}"
-                    @if (! $link['external'])
-                        @click.stop.prevent="navigate('{{ $link['href'] }}')"
-                    @endif
-                    :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
-                    class="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200"
-                    :class="({{ request()->routeIs('shop.*') && $link['id'] === 'produk' ? 'true' : 'false' }}) || active === '{{ $link['id'] }}'
-                        ? 'bg-white font-semibold text-[#112428] shadow-2xs'
-                        : 'text-[#5C6F73] hover:text-[#112428]'"
-                >{{ $link['label'] }}</a>
-            @endforeach
-        </div>
+        @if (count($links) > 0)
+            <div
+                class="hidden items-center gap-1 rounded-full border p-1 transition-colors duration-300 lg:flex"
+                :class="scrolled
+                    ? 'border-[#112428]/[0.08] bg-[#112428]/[0.05]'
+                    : 'border-[#112428]/10 bg-white/85 shadow-xs backdrop-blur-md'"
+                aria-label="Navigasi section"
+            >
+                @foreach ($links as $link)
+                    <a
+                        href="{{ $link['href'] }}"
+                        data-nav-link="{{ $link['id'] }}"
+                        @if (! $link['external'])
+                            @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                        @endif
+                        :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
+                        class="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200"
+                        :class="active === '{{ $link['id'] }}'
+                            ? (scrolled ? 'bg-white font-semibold text-[#112428] shadow-2xs' : 'bg-[#112428] font-semibold text-white shadow-2xs')
+                            : 'text-[#112428]/80 hover:text-[#112428]'"
+                    >{{ $link['label'] }}</a>
+                @endforeach
+            </div>
+        @endif
 
-        {{-- Quick search, primary CTA, mobile toggle --}}
+        {{-- Quick search, cart, primary CTA, mobile toggle --}}
         <div class="flex items-center gap-2">
+            @if ($isShop)
+                <form
+                    @submit.prevent="submitNavSearch()"
+                    class="hidden items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 pl-3.5 pr-1.5 py-1 shadow-2xs backdrop-blur-md transition-colors focus-within:border-[#0E8A80] md:flex"
+                >
+                    <label for="navbar-product-search" class="sr-only">Cari produk elektronik</label>
+                    <input
+                        id="navbar-product-search"
+                        type="search"
+                        x-model="navSearchQuery"
+                        @input="dispatchNavSearch()"
+                        placeholder="Cari produk…"
+                        class="w-36 bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73] lg:w-48"
+                    >
+                    <button
+                        type="submit"
+                        title="Cari Produk"
+                        aria-label="Cari Produk"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#112428] text-white transition-colors hover:bg-[#0E8A80]"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5"></circle>
+                            <path d="m20 20-3.4-3.4"></path>
+                        </svg>
+                    </button>
+                </form>
+
+                <button
+                    type="button"
+                    @click="focusSearch()"
+                    title="Cari Produk"
+                    aria-label="Cari Produk"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white md:hidden"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m20 20-3.4-3.4"></path>
+                    </svg>
+                </button>
+            @else
+                <button
+                    type="button"
+                    @click="focusSearch()"
+                    title="Cari Produk"
+                    aria-label="Cari Produk"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m20 20-3.4-3.4"></path>
+                    </svg>
+                </button>
+            @endif
+
             <button
                 type="button"
-                @click="focusSearch()"
-                title="Cari Produk"
-                aria-label="Cari Produk"
-                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white"
+                @click="window.dispatchEvent(new CustomEvent('shop:open-cart'))"
+                title="Buka Keranjang Belanja"
+                aria-label="Buka Keranjang Belanja"
+                class="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white"
             >
                 <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="6.5"></circle>
-                    <path d="m20 20-3.4-3.4"></path>
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                 </svg>
+                <span
+                    x-cloak
+                    x-show="cartCount > 0"
+                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6]"
+                    x-text="cartCount"
+                ></span>
             </button>
 
             <a
@@ -158,23 +230,25 @@
         aria-label="Navigasi seluler"
         class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl sm:mx-auto lg:hidden"
     >
-        <div class="grid grid-cols-2 gap-1.5">
-            @foreach ($links as $link)
-                <a
-                    href="{{ $link['href'] }}"
-                    @if (! $link['external'])
-                        @click.stop.prevent="navigate('{{ $link['href'] }}')"
-                    @else
-                        @click="mobileOpen = false"
-                    @endif
-                    :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
-                    class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
-                    :class="({{ request()->routeIs('shop.*') && $link['id'] === 'produk' ? 'true' : 'false' }}) || active === '{{ $link['id'] }}'
-                        ? 'bg-white font-semibold text-[#112428] shadow-2xs'
-                        : 'text-[#5C6F73] hover:bg-white/70 hover:text-[#112428]'"
-                >{{ $link['label'] }}</a>
-            @endforeach
-        </div>
+        @if (count($links) > 0)
+            <div class="grid grid-cols-2 gap-1.5">
+                @foreach ($links as $link)
+                    <a
+                        href="{{ $link['href'] }}"
+                        @if (! $link['external'])
+                            @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                        @else
+                            @click="mobileOpen = false"
+                        @endif
+                        :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
+                        class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
+                        :class="active === '{{ $link['id'] }}'
+                            ? 'bg-white font-semibold text-[#112428] shadow-2xs'
+                            : 'text-[#112428]/80 hover:bg-white/70 hover:text-[#112428]'"
+                    >{{ $link['label'] }}</a>
+                @endforeach
+            </div>
+        @endif
 
         <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/60 px-4 py-3">
             <p class="text-[11px] leading-snug text-[#5C6F73]">
@@ -209,6 +283,8 @@
         Alpine.data('navbarState', () => ({
             scrolled: false,
             mobileOpen: false,
+            cartCount: 0,
+            navSearchQuery: '',
             active: 'tentang',
             ticking: false,
             navHeight: 72,
@@ -216,6 +292,15 @@
             lenisHandler: null,
 
             init() {
+                try {
+                    const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                    if (Array.isArray(saved)) {
+                        this.cartCount = saved.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                    }
+                } catch {
+                    this.cartCount = 0;
+                }
+
                 this.$nextTick(() => {
                     this.measure();
                     this.handleScroll();
@@ -311,6 +396,17 @@
                 if (window.location.hash !== href) {
                     window.history.pushState(null, '', href);
                 }
+            },
+
+            dispatchNavSearch() {
+                window.dispatchEvent(new CustomEvent('shop:search', {
+                    detail: { query: this.navSearchQuery },
+                }));
+            },
+
+            submitNavSearch() {
+                this.dispatchNavSearch();
+                this.navigate('#shop-grid');
             },
 
             focusSearch() {

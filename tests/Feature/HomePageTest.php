@@ -20,6 +20,8 @@ class HomePageTest extends TestCase
         $response->assertSee('Teknox Baterai AA');
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
+        $response->assertSee('data-nav-link="our-story"', false);
+        $response->assertSee('data-nav-link="faq"', false);
         $response->assertSee('id="scroll-progress"', false);
         $response->assertSee('data-reveal', false);
         $response->assertSee('id="our-story"', false);
@@ -215,7 +217,11 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('product-drawer-title', false);
-        $response->assertSee('Tanyakan via WhatsApp');
+        $response->assertSee('Pesan WhatsApp');
+        $response->assertSee('+ Keranjang');
+        $response->assertSee('Tambahkan jasa instalasi rapi teknisi Yudindo');
+        $response->assertSee('Buka Keranjang Belanja');
+        $response->assertSee('Hapus Semua');
         $response->assertSee('Konsultasi produk');
         $response->assertSee('Yudindo AI Tech Advisor');
     }

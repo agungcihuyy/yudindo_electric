@@ -18,10 +18,27 @@ class ShopPageTest extends TestCase
         $response->assertSee('Smart TV 4K');
         $response->assertSee('Daikin Inverter 1 PK FTKQ25UVM4');
         $response->assertSee('Jelajahi');
-        $response->assertSee('Penawaran Spesial');
-        $response->assertSee('Krisbow Fan 16');
+        $response->assertSee('Special');
+        $response->assertSee('Offers');
+        $response->assertSee('MEGA SALE BULAN INI');
+        $response->assertSee('Klaim Penawaran Ini');
+        $response->assertSee('models/kipas-berdiri.glb', false);
+        $response->assertSee('YUDINDO25');
+        $response->assertSee('id="navbar-product-search"', false);
+        $response->assertDontSee('id="shop-search"', false);
+        $response->assertDontSee('data-nav-link="beranda"', false);
+        $response->assertDontSee('data-nav-link="shop-grid"', false);
+        $response->assertDontSee('data-nav-link="rekomendasi"', false);
+        $response->assertDontSee('data-nav-link="locations"', false);
+        $response->assertSee('Buka Keranjang Belanja');
+        $response->assertSee('Hapus Semua');
         $response->assertSee('Yudindo AI Tech Advisor');
         $response->assertSee('Ringkasan Daftar Pesanan');
+        $response->assertSee('Rentang Harga');
+        $response->assertSee('Rating Pelanggan');
+        $response->assertSee('Merek / Brand');
+        $response->assertSee('Filter Produk');
+        $response->assertSee('Reset Semua Filter');
     }
 
     public function test_shop_route_also_renders_shop_catalog(): void
