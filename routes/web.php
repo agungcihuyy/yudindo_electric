@@ -3,12 +3,14 @@
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/company-profile', [HomeController::class, 'index'])->name('company.profile');
 
-Route::view('/shop', 'catalog')->name('shop.index');
+Route::get('/belanja', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.legacy');
 Route::redirect('/katalog', '/#produk')->name('catalog');
 Route::redirect('/produk', '/#produk')->name('products');
 Route::redirect('/about', '/#tentang')->name('about');

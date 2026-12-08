@@ -94,7 +94,7 @@
                     ],
                     'warranty' => 'Garansi Pabrik Resmi 1 Tahun',
                     'stock' => 'Ready Stock 50+ Drum',
-                    'img' => 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80',
+                    'img' => 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80',
                 ],
                 [
                     'id' => '002',

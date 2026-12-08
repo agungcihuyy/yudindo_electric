@@ -1,6 +1,6 @@
 @props([])
 
-<div x-data="advisorChat()" @advisor:ask.window="askFromHero($event.detail.message)" @advisor:open.window="open = true" class="fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6">
+<div x-data="advisorChat()" @advisor:ask.window="askFromHero($event.detail.message)" @advisor:open.window="open = true" @open-advisor.window="open = true" class="fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6">
     <div
         x-cloak
         x-show="open"

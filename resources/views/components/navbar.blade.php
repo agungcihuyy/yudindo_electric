@@ -2,19 +2,21 @@
     $brand = config('yudindo.brand', []);
     $whatsapp = $brand['whatsapp'] ?? '6281234567890';
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
+    $isHome = request()->routeIs('home', 'company.profile');
+    $homeUrl = route('home');
 
     $links = [
-        ['id' => 'our-story', 'label' => 'Tentang', 'href' => '#our-story'],
-        ['id' => 'produk', 'label' => 'Koleksi', 'href' => '#produk'],
-        ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => '#mengapa'],
-        ['id' => 'reviews', 'label' => 'Ulasan', 'href' => '#reviews'],
-        ['id' => 'penawaran', 'label' => 'Promo', 'href' => '#penawaran'],
-        ['id' => 'faq', 'label' => 'FAQ', 'href' => '#faq'],
-        ['id' => 'locations', 'label' => 'Lokasi', 'href' => '#locations'],
+        ['id' => 'our-story', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
+        ['id' => 'produk', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
+        ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
+        ['id' => 'reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
+        ['id' => 'penawaran', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
+        ['id' => 'faq', 'label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq', 'external' => ! $isHome],
+        ['id' => 'locations', 'label' => 'Lokasi', 'href' => $isHome ? '#locations' : $homeUrl.'#locations', 'external' => ! $isHome],
     ];
 
     // Hero tidak punya item menu, tetapi tetap dipantau agar tidak ada pill aktif saat di atas.
-    $sectionIds = array_merge(['tentang'], array_column($links, 'id'));
+    $sectionIds = $isHome ? array_merge(['tentang'], array_column($links, 'id')) : [];
 @endphp
 
 {{--
@@ -40,8 +42,10 @@
     >
         {{-- Brand logo --}}
         <a
-            href="#tentang"
-            @click.stop.prevent="navigate('#tentang')"
+            href="{{ $isHome ? '#tentang' : $homeUrl }}"
+            @if ($isHome)
+                @click.stop.prevent="navigate('#tentang')"
+            @endif
             class="group flex shrink-0 items-center"
             aria-label="Yudindo Elektrik — kembali ke atas"
         >
@@ -65,10 +69,12 @@
                 <a
                     href="{{ $link['href'] }}"
                     data-nav-link="{{ $link['id'] }}"
-                    @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    @if (! $link['external'])
+                        @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    @endif
                     :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
                     class="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200"
-                    :class="active === '{{ $link['id'] }}'
+                    :class="({{ request()->routeIs('shop.*') && $link['id'] === 'produk' ? 'true' : 'false' }}) || active === '{{ $link['id'] }}'
                         ? 'bg-white font-semibold text-[#112428] shadow-2xs'
                         : 'text-[#5C6F73] hover:text-[#112428]'"
                 >{{ $link['label'] }}</a>
@@ -156,10 +162,14 @@
             @foreach ($links as $link)
                 <a
                     href="{{ $link['href'] }}"
-                    @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    @if (! $link['external'])
+                        @click.stop.prevent="navigate('{{ $link['href'] }}')"
+                    @else
+                        @click="mobileOpen = false"
+                    @endif
                     :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
                     class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
-                    :class="active === '{{ $link['id'] }}'
+                    :class="({{ request()->routeIs('shop.*') && $link['id'] === 'produk' ? 'true' : 'false' }}) || active === '{{ $link['id'] }}'
                         ? 'bg-white font-semibold text-[#112428] shadow-2xs'
                         : 'text-[#5C6F73] hover:bg-white/70 hover:text-[#112428]'"
                 >{{ $link['label'] }}</a>
@@ -306,9 +316,17 @@
             focusSearch() {
                 this.mobileOpen = false;
 
+                const shopSearch = document.getElementById('shop-search');
+
+                if (shopSearch) {
+                    shopSearch.focus({ preventScroll: false });
+                    return;
+                }
+
                 const target = document.getElementById('produk');
 
                 if (! target) {
+                    window.location.href = '{{ route('shop.index') }}';
                     return;
                 }
 
