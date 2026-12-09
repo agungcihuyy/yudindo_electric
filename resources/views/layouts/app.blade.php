@@ -30,7 +30,9 @@
             Lewati ke konten utama
         </a>
 
-        <x-navbar />
+        @unless (request()->routeIs('admin.dashboard'))
+            <x-navbar />
+        @endunless
 
         <div
             id="scroll-progress"

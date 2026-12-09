@@ -22,6 +22,23 @@ return [
         'founded' => '1996',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Dashboard Credentials
+    |--------------------------------------------------------------------------
+    |
+    | The dashboard is database-free, so the single admin account is verified
+    | against these values instead of an Eloquent user. Override the password
+    | through the environment when this demo is exposed beyond local use.
+    |
+    */
+
+    'admin' => [
+        'name' => env('YUDINDO_ADMIN_NAME', 'Rama Yudindo'),
+        'email' => env('YUDINDO_ADMIN_EMAIL', 'admin@yudindo.id'),
+        'password' => env('YUDINDO_ADMIN_PASSWORD', 'yudindo2026'),
+    ],
+
     'hero' => [
         'prompts' => [
             'Kipas angin',

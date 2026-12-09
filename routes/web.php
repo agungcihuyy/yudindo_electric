@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdvisorController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ShopController;
@@ -11,6 +12,21 @@ Route::get('/company-profile', [HomeController::class, 'index'])->name('company.
 
 Route::get('/belanja', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.legacy');
+
+Route::get('/login', [LoginController::class, 'create'])->name('login');
+Route::post('/login', [LoginController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('login.store');
+Route::post('/login/demo', [LoginController::class, 'storeDemo'])
+    ->middleware('throttle:6,1')
+    ->name('login.demo');
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('admin.auth')
+    ->name('logout');
+
+Route::get('/dashboard', fn () => view('admin.dashboard'))
+    ->middleware('admin.auth')
+    ->name('admin.dashboard');
 Route::redirect('/katalog', '/#produk')->name('catalog');
 Route::redirect('/produk', '/#produk')->name('products');
 Route::redirect('/about', '/#tentang')->name('about');
