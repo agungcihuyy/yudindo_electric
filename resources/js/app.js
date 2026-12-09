@@ -199,6 +199,9 @@ Alpine.data('productCatalog', (products = []) => ({
     selected: null,
     withInstallation: false,
     cart: [],
+    wishlistIds: [],
+    addedProductSku: null,
+    addedTimer: null,
     cartDrawerOpen: false,
     cartToast: '',
     toastTimer: null,
@@ -212,6 +215,15 @@ Alpine.data('productCatalog', (products = []) => ({
             }
         } catch {
             this.cart = [];
+        }
+
+        try {
+            const savedWishlist = JSON.parse(window.localStorage.getItem('yudindo_wishlist') || '[]');
+            if (Array.isArray(savedWishlist)) {
+                this.wishlistIds = savedWishlist;
+            }
+        } catch {
+            this.wishlistIds = [];
         }
 
         window.dispatchEvent(new CustomEvent('shop:cart-updated', {
@@ -286,13 +298,44 @@ Alpine.data('productCatalog', (products = []) => ({
         this.$nextTick(() => this.lastActiveElement?.focus?.());
     },
 
-    addToCart(product) {
+    isWishlisted(id) {
+        return this.wishlistIds.includes(id);
+    },
+
+    toggleWishlist(id) {
+        if (this.isWishlisted(id)) {
+            this.wishlistIds = this.wishlistIds.filter((item) => item !== id);
+            this.cartToast = 'Dihapus dari wishlist';
+        } else {
+            this.wishlistIds.push(id);
+            this.cartToast = 'Disimpan ke wishlist';
+        }
+
+        try {
+            window.localStorage.setItem('yudindo_wishlist', JSON.stringify(this.wishlistIds));
+        } catch {
+            // Ignore storage errors in restricted contexts.
+        }
+
+        window.clearTimeout(this.toastTimer);
+        this.toastTimer = window.setTimeout(() => {
+            this.cartToast = '';
+        }, 2200);
+    },
+
+    addToCart(product, closeModal = true, variant = null) {
         if (! product) {
             return;
         }
 
+        const variantLabel = variant?.label ?? null;
+        const unitPrice = variant?.price ?? product.price;
+        const itemName = variantLabel ? `${product.name} (${variantLabel})` : product.name;
+
         const existing = this.cart.find(
-            (item) => item.sku === product.sku && item.withInstallation === this.withInstallation
+            (item) => item.sku === product.sku
+                && item.withInstallation === this.withInstallation
+                && (item.variant ?? null) === variantLabel
         );
 
         if (existing) {
@@ -301,12 +344,19 @@ Alpine.data('productCatalog', (products = []) => ({
             this.cart.push({
                 id: product.id,
                 sku: product.sku,
-                name: product.name,
-                price: product.price,
+                name: itemName,
+                variant: variantLabel,
+                price: unitPrice,
                 withInstallation: this.withInstallation,
                 qty: 1,
             });
         }
+
+        this.addedProductSku = product.sku;
+        window.clearTimeout(this.addedTimer);
+        this.addedTimer = window.setTimeout(() => {
+            this.addedProductSku = null;
+        }, 900);
 
         this.cartToast = `${product.name} ditambahkan ke keranjang`;
         window.clearTimeout(this.toastTimer);
@@ -314,7 +364,9 @@ Alpine.data('productCatalog', (products = []) => ({
             this.cartToast = '';
         }, 2200);
 
-        this.close();
+        if (closeModal) {
+            this.close();
+        }
     },
 
     updateCartQty(index, delta) {

@@ -68,6 +68,13 @@
                 'category_label' => data_get($product, 'category_label'),
                 'brand' => data_get($product, 'brand'),
                 'price' => data_get($product, 'price'),
+                'original_price' => data_get($product, 'original_price'),
+                'discount_label' => data_get($product, 'discount_label'),
+                'service_badge' => data_get($product, 'service_badge', 'Garansi Resmi'),
+                'rating' => data_get($product, 'rating', 4.8),
+                'reviews_count' => data_get($product, 'reviews_count', 48),
+                'variants' => array_values((array) data_get($product, 'variants', [])),
+                'default_variant_index' => data_get($product, 'default_variant_index', 0),
                 'description' => data_get($product, 'description'),
                 'specs' => array_values((array) data_get($product, 'specs', [])),
                 'stock_status' => data_get($product, 'stock_status'),
@@ -79,6 +86,11 @@
                 'detail_srcset' => $sources['detail_srcset'],
                 'tag' => data_get($product, 'tag'),
                 'highlight' => data_get($product, 'highlight'),
+                'tags' => collect([
+                    data_get($product, 'highlight'),
+                    data_get($product, 'category_label'),
+                    data_get($product, 'tag'),
+                ])->filter()->unique()->take(3)->values()->all(),
             ];
         })
         ->values()
@@ -199,71 +211,18 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3.5 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-3">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-6 lg:gap-7">
             <template x-for="(product, index) in filteredProducts" :key="product.sku">
                 <div data-reveal :style="`--reveal-delay: ${(index % 3) * 90}ms`">
-                    <article
-                        class="group h-full bg-white rounded-[16px] sm:rounded-[22px] border border-[#112428]/8 p-2.5 sm:p-3.5 flex flex-col justify-between transition-all duration-500 shadow-[0_2px_10px_rgba(17,36,40,0.03)] hover:shadow-[0_14px_30px_rgba(17,36,40,0.06)] hover:border-[#0E8A80]/35 hover:-translate-y-1"
-                    >
-                        <div class="aspect-[4/3] rounded-[12px] sm:rounded-[16px] bg-[#F3F4F0] relative overflow-hidden">
-                            <span
-                                class="absolute left-2 top-2 sm:left-3 sm:top-3 z-10 bg-white/85 backdrop-blur-xs border border-[#112428]/8 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-mono text-[8px] sm:text-[10px] tracking-wider uppercase text-[#0E8A80]"
-                                x-text="product.tag || 'GARANSI RESMI'"
-                            ></span>
-
-                            <img
-                                :src="product.card_image"
-                                :srcset="product.card_srcset"
-                                sizes="(min-width: 1024px) 30vw, 45vw"
-                                :alt="product.name"
-                                class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                                loading="lazy"
-                                decoding="async"
-                                fetchpriority="low"
-                            >
-                        </div>
-
-                        <div>
-                            <div class="mt-2.5 sm:mt-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-                                <span
-                                    class="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#5C6F73]"
-                                    x-text="product.category_label"
-                                ></span>
-
-                                <span
-                                    class="bg-[#F8F8F6] border border-[#112428]/8 text-[#112428]/80 font-mono text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md"
-                                    x-text="product.highlight || product.specs[0] || ''"
-                                ></span>
-                            </div>
-
-                            <h3
-                                class="mt-1.5 sm:mt-2 text-[13px] sm:text-[17px] font-bold text-[#112428] group-hover:text-[#0E8A80] transition-colors line-clamp-1"
-                                x-text="product.name"
-                            ></h3>
-
-                            <p
-                                class="mt-1 text-[11px] sm:text-xs text-[#5C6F73] leading-relaxed line-clamp-2"
-                                x-text="product.description"
-                            ></p>
-
-                            <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#112428]/6 flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="font-mono text-[8px] sm:text-[9px] tracking-[0.16em] uppercase text-[#5C6F73]">HARGA</p>
-                                    <p class="text-xs sm:text-base font-bold text-[#112428] tabular-nums truncate" x-text="formatPrice(product.price)"></p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    class="shrink-0 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#F8F8F6] group-hover:bg-[#112428] text-[#112428] group-hover:text-white border border-[#112428]/10 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
-                                    :aria-label="`Lihat detail ${product.name}`"
-                                    @click="open(product)"
-                                >
-                                    Detail
-                                    <span aria-hidden="true">↗</span>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
+                    <x-product-card
+                        detailAction="open(product)"
+                        wishlistKey="product.sku"
+                        imageSrc="product.card_image"
+                        imageSrcset="product.card_srcset"
+                        formatFn="formatPrice"
+                        ctaAction="addToCart(product, false, activeVariant)"
+                        addedCheck="addedProductSku === product.sku"
+                    />
                 </div>
             </template>
         </div>

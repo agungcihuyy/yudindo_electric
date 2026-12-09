@@ -11,11 +11,115 @@ class ShopController extends Controller
      */
     public function index(): View
     {
+        $products = array_map(function (array $product): array {
+            return $this->enrichProductForCard($product);
+        }, $this->catalogProducts());
+
         return view('pages.shop', [
-            'products' => $this->catalogProducts(),
+            'products' => $products,
             'categories' => $this->categories(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
         ]);
+    }
+
+    /**
+     * Enrich catalog products with discount, service badge, and interactive variant pricing.
+     *
+     * @param  array<string, mixed>  $product
+     * @return array<string, mixed>
+     */
+    private function enrichProductForCard(array $product): array
+    {
+        $tags = array_values(array_filter([
+            $product['wattage'] ?? null,
+            $product['category_label'] ?? null,
+            ! empty($product['negotiable']) ? 'NEGO 20%' : null,
+        ]));
+
+        $product['tags'] = array_slice($tags, 0, 3);
+
+        $basePrice = (int) ($product['price'] ?? 0);
+        $discountPercent = ! empty($product['negotiable']) ? 15 : 10;
+        $baseOriginalPrice = (int) (ceil(($basePrice / (1 - ($discountPercent / 100))) / 10000) * 10000);
+
+        $product['discount_percent'] = $discountPercent;
+        $product['discount_label'] = "HEMAT {$discountPercent}%";
+        $product['original_price'] = $baseOriginalPrice;
+
+        $serviceBadges = [
+            'ac-inverter' => 'Gratis Pasang',
+            'smart-tv' => 'Siap Kirim',
+            'kulkas-pendingin' => 'Garansi Resmi',
+            'mesin-cuci' => 'Gratis Pasang',
+            'air-purifier-kipas' => 'Siap Kirim',
+            'home-audio' => 'Garansi Resmi',
+            'aksesoris-listrik' => 'Siap Kirim',
+        ];
+        $product['service_badge'] = $serviceBadges[$product['category'] ?? ''] ?? 'Garansi Resmi';
+
+        $variantPresets = [
+            'ac-inverter' => [
+                ['label' => '0.5 PK', 'multiplier' => 0.82],
+                ['label' => '1 PK', 'multiplier' => 1.0],
+                ['label' => '1.5 PK', 'multiplier' => 1.24],
+            ],
+            'smart-tv' => [
+                ['label' => '43"', 'multiplier' => 0.78],
+                ['label' => '55"', 'multiplier' => 1.0],
+                ['label' => '65"', 'multiplier' => 1.32],
+            ],
+            'kulkas-pendingin' => [
+                ['label' => '180L', 'multiplier' => 0.85],
+                ['label' => '220L', 'multiplier' => 1.0],
+                ['label' => '260L', 'multiplier' => 1.18],
+            ],
+            'mesin-cuci' => [
+                ['label' => '8 kg', 'multiplier' => 0.92],
+                ['label' => '9 kg', 'multiplier' => 1.0],
+                ['label' => '10.5 kg', 'multiplier' => 1.16],
+            ],
+            'air-purifier-kipas' => [
+                ['label' => 'Standard', 'multiplier' => 1.0],
+                ['label' => 'Pro Filter', 'multiplier' => 1.18],
+            ],
+            'home-audio' => [
+                ['label' => '2.1ch', 'multiplier' => 1.0],
+                ['label' => '3.1ch', 'multiplier' => 1.25],
+            ],
+            'aksesoris-listrik' => [
+                ['label' => '1 Unit', 'multiplier' => 1.0],
+                ['label' => 'Paket 2x', 'multiplier' => 1.9],
+            ],
+        ];
+
+        $presets = $variantPresets[$product['category'] ?? ''] ?? [
+            ['label' => 'Standard', 'multiplier' => 1.0],
+        ];
+
+        $defaultIndex = 0;
+        $variants = [];
+
+        foreach ($presets as $idx => $preset) {
+            if ($preset['multiplier'] === 1.0) {
+                $defaultIndex = $idx;
+                $variantPrice = $basePrice;
+            } else {
+                $variantPrice = (int) (round(($basePrice * $preset['multiplier']) / 10000) * 10000);
+            }
+
+            $variantOriginal = (int) (ceil(($variantPrice / (1 - ($discountPercent / 100))) / 10000) * 10000);
+
+            $variants[] = [
+                'label' => $preset['label'],
+                'price' => $variantPrice,
+                'original_price' => $variantOriginal,
+            ];
+        }
+
+        $product['variants'] = $variants;
+        $product['default_variant_index'] = $defaultIndex;
+
+        return $product;
     }
 
     /**
