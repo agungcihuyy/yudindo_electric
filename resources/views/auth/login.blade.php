@@ -249,32 +249,9 @@
                                 </a>
                             </div>
 
-                            @if (! app()->isProduction())
-                                <div class="my-5 flex items-center gap-3 text-[11px] text-[#5C6F73]">
-                                    <span class="h-px flex-1 bg-[#112428]/10"></span>
-                                    <span>atau</span>
-                                    <span class="h-px flex-1 bg-[#112428]/10"></span>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    formaction="{{ route('login.demo') }}"
-                                    formnovalidate
-                                    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#112428]/[0.15] px-4 py-2.5 text-xs font-semibold text-[#112428] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F8F8F6] active:scale-[0.99] dark:border-white/15 dark:text-white dark:hover:bg-white/5"
-                                >
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z" />
-                                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24Z" />
-                                        <path fill="#FBBC05" d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z" />
-                                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A11.99 11.99 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75Z" />
-                                    </svg>
-                                    Masuk Cepat (Akun Demo)
-                                </button>
-                            @endif
-
                             <button
                                 type="submit"
-                                class="group relative mt-4 w-full cursor-pointer overflow-hidden rounded-full bg-[#0E8A80] px-6 py-3.5 text-xs font-bold text-white shadow-[0_10px_24px_rgba(14,138,128,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#112428] active:scale-[0.99] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E8A80]/20 sm:text-sm"
+                                class="group relative mt-6 w-full cursor-pointer overflow-hidden rounded-full bg-[#0E8A80] px-6 py-3.5 text-xs font-bold text-white shadow-[0_10px_24px_rgba(14,138,128,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#112428] active:scale-[0.99] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E8A80]/20 sm:text-sm"
                             >
                                 <span class="login-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/20 blur-md" aria-hidden="true"></span>
                                 <span class="relative z-10">Masuk ke Dashboard</span>

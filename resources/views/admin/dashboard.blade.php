@@ -154,11 +154,11 @@
             }
         </style>
     </head>
-    <body class="min-h-screen bg-[#F1F5F7] font-sans text-[#112428] antialiased transition-colors duration-300 selection:bg-[#0E8A80] selection:text-white dark:bg-[#0B1215] dark:text-[#F1F5F9]">
+    <body class="min-h-screen overflow-x-hidden bg-[#F1F5F7] font-sans text-[#112428] antialiased transition-colors duration-300 selection:bg-[#0E8A80] selection:text-white dark:bg-[#0B1215] dark:text-[#F1F5F9]">
         <div
             x-data="adminDashboard()"
             @keydown.window="handleGlobalKeydown($event)"
-            class="dashboard-shell flex min-h-screen bg-[#F1F5F7] transition-colors duration-300 dark:bg-[#0B1215]"
+            class="dashboard-shell flex min-h-screen w-full overflow-x-hidden bg-[#F1F5F7] transition-colors duration-300 dark:bg-[#0B1215]"
         >
             {{-- Mobile Sidebar Backdrop --}}
             <div
@@ -178,11 +178,14 @@
                 class="fixed inset-y-0 left-0 z-50 flex w-[250px] shrink-0 flex-col border-r border-[#CBD5E1] bg-white shadow-[2px_0_14px_rgba(17,36,40,0.04)] transition-all duration-200 lg:static"
             >
                 {{-- Header Brand Sidebar --}}
-                <div class="flex h-14 items-center justify-between border-b border-[#E4E4E7] px-4">
+                <div
+                    :class="sidebarCollapsed ? 'flex-col justify-center gap-2 py-2.5 px-2' : 'h-14 flex-row justify-between px-4'"
+                    class="flex items-center border-b border-[#E4E4E7] transition-all duration-200"
+                >
                     <button
                         type="button"
                         @click="selectMenu('Dashboard')"
-                        class="group flex items-center gap-2.5 overflow-hidden text-left cursor-pointer"
+                        class="group flex items-center justify-center gap-2.5 overflow-hidden text-left cursor-pointer"
                         aria-label="Kembali ke Dashboard"
                     >
                         <span x-show="!sidebarCollapsed" class="flex items-center">
@@ -197,20 +200,26 @@
                                 class="hidden h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105 dark:block"
                             >
                         </span>
-                        <img
-                            x-show="sidebarCollapsed"
-                            x-cloak
-                            src="{{ asset('images/favicon.png') }}"
-                            alt="Yudindo Elektrik"
-                            class="h-8 w-8 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
-                        >
+                        <span x-show="sidebarCollapsed" x-cloak class="flex items-center justify-center">
+                            <img
+                                src="{{ asset('images/favicon.png') }}"
+                                alt="Yudindo Elektrik"
+                                class="h-8 w-8 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:hidden"
+                            >
+                            <img
+                                src="{{ asset('images/footer.png') }}"
+                                alt="Yudindo Elektrik"
+                                class="hidden h-8 w-8 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:block"
+                            >
+                        </span>
                     </button>
 
                     <button
                         type="button"
                         @click="sidebarCollapsed = !sidebarCollapsed"
-                        class="hidden h-7 w-7 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#64748B] transition-colors hover:text-[#112428] lg:flex cursor-pointer"
+                        class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#64748B] transition-colors hover:border-[#0E8A80]/50 hover:text-[#112428] lg:flex cursor-pointer"
                         :title="sidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'"
+                        :aria-label="sidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'"
                     >
                         <svg class="h-3.5 w-3.5 transition-transform" :class="sidebarCollapsed ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -529,7 +538,10 @@
 
                 {{-- Admin Profile Card --}}
                 <div class="border-t border-[#E4E4E7] p-3">
-                    <div class="flex items-center gap-2.5 rounded-xl border border-[#E4E4E7] bg-white p-2.5 transition-colors">
+                    <div
+                        :class="sidebarCollapsed ? 'justify-center p-1.5' : 'gap-2.5 p-2.5'"
+                        class="flex items-center rounded-xl border border-[#E4E4E7] bg-white transition-colors"
+                    >
                         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-xs font-bold text-white">
                             AY
                         </div>
@@ -542,14 +554,14 @@
             </aside>
 
             {{-- Main Content Area --}}
-            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex min-w-0 flex-1 flex-col overflow-x-hidden">
                 {{-- Top Breadcrumb Bar --}}
-                <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#CBD5E1] bg-white/95 px-4 shadow-[0_1px_6px_rgba(17,36,40,0.04)] backdrop-blur-xs sm:px-6">
-                    <div class="flex items-center gap-2.5">
+                <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#CBD5E1] bg-white/95 px-3 shadow-[0_1px_6px_rgba(17,36,40,0.04)] backdrop-blur-xs sm:px-6">
+                    <div class="flex min-w-0 flex-1 items-center gap-2">
                         <button
                             type="button"
                             @click="mobileSidebarOpen = true"
-                            class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#112428] lg:hidden cursor-pointer"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#112428] lg:hidden cursor-pointer"
                             aria-label="Buka menu"
                         >
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -557,17 +569,17 @@
                             </svg>
                         </button>
 
-                        <svg class="h-4 w-4 text-[#64748B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <svg class="hidden h-4 w-4 shrink-0 text-[#64748B] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
-                        <div class="flex items-center gap-1.5 text-xs">
-                            <span class="text-[#64748B]">Overview</span>
-                            <span class="text-[#CBD5E1]">/</span>
-                            <span class="font-semibold text-[#112428]" x-text="activeMenu"></span>
+                        <div class="flex min-w-0 items-center gap-1.5 text-xs">
+                            <span class="hidden text-[#64748B] sm:inline">Overview</span>
+                            <span class="hidden text-[#CBD5E1] sm:inline">/</span>
+                            <span class="truncate font-semibold text-[#112428]" x-text="activeMenu"></span>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                         {{-- Shared language + dark / light mode controls --}}
                         <x-prefs-toggles />
 
@@ -590,7 +602,7 @@
                                 x-show="notificationsOpen"
                                 @click.outside="notificationsOpen = false"
                                 x-transition
-                                class="absolute right-0 mt-2 w-80 rounded-2xl border border-[#E4E4E7] bg-white p-3 shadow-lg"
+                                class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[#E4E4E7] bg-white p-3 shadow-lg"
                             >
                                 <div class="mb-2 flex items-center justify-between px-1">
                                     <span class="text-xs font-semibold text-[#112428]">Notifikasi Gerai Pedungan</span>
@@ -599,9 +611,9 @@
                                 <div class="space-y-2">
                                     <template x-for="item in activities.slice(0, 3)" :key="item.id">
                                         <div class="rounded-xl bg-[#FAFAFA] p-2.5 text-xs">
-                                            <div class="flex items-center justify-between">
-                                                <span class="font-semibold text-[#112428]" x-text="item.title"></span>
-                                                <span class="text-[10px] text-[#64748B]" x-text="item.time"></span>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="truncate font-semibold text-[#112428]" x-text="item.title"></span>
+                                                <span class="shrink-0 text-[10px] text-[#64748B]" x-text="item.time"></span>
                                             </div>
                                             <p class="mt-0.5 text-[11px] text-[#64748B]" x-text="item.detail"></p>
                                         </div>
@@ -610,11 +622,11 @@
                             </div>
                         </div>
 
-                        {{-- Quick Settings --}}
+                        {{-- Quick Settings (Desktop) --}}
                         <button
                             type="button"
                             @click="selectMenu('Pengaturan Toko')"
-                            class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E4E4E7] bg-white text-[#64748B] transition-colors hover:text-[#112428] cursor-pointer"
+                            class="hidden h-8 w-8 items-center justify-center rounded-xl border border-[#E4E4E7] bg-white text-[#64748B] transition-colors hover:text-[#112428] sm:flex cursor-pointer"
                             title="Pengaturan Toko"
                         >
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
@@ -626,10 +638,10 @@
                         {{-- View public site --}}
                         <a
                             href="{{ route('home') }}"
-                            class="flex h-8 items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-2.5 text-xs font-semibold text-[#112428] transition-all duration-200 hover:border-[#0E8A80]/40 hover:text-[#0E8A80]"
+                            class="flex h-8 items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-2 text-xs font-semibold text-[#112428] transition-all duration-200 hover:border-[#0E8A80]/40 hover:text-[#0E8A80] sm:px-2.5"
                             title="Lihat situs publik Yudindo Elektrik"
                         >
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
                             </svg>
@@ -641,10 +653,10 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="flex h-8 items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-2.5 text-xs font-semibold text-[#B23A12] transition-all duration-200 hover:border-[#B23A12]/40 hover:bg-[#FDF1EC] dark:hover:bg-[#B23A12]/15 cursor-pointer"
+                                class="flex h-8 items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-2 text-xs font-semibold text-[#B23A12] transition-all duration-200 hover:border-[#B23A12]/40 hover:bg-[#FDF1EC] dark:hover:bg-[#B23A12]/15 sm:px-2.5 cursor-pointer"
                                 title="Keluar ke halaman login"
                             >
-                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
                                 <span class="hidden sm:inline">Logout</span>
@@ -664,7 +676,7 @@
                     class="flex-1"
                 >
                     {{-- Greeting Header --}}
-                    <div class="dash-rise flex flex-col justify-between gap-4 px-6 pt-6 pb-5 sm:flex-row sm:items-center">
+                    <div class="dash-rise flex flex-col justify-between gap-4 px-4 pt-5 pb-4 sm:flex-row sm:items-center sm:px-6 sm:pt-6 sm:pb-5">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Selamat datang, Admin Yudindo 👋</h1>
                             <p class="mt-1 text-xs text-[#64748B]">
@@ -693,7 +705,7 @@
                     </div>
 
                     {{-- Antrean ACC Pesanan WhatsApp (Tampil Menonjol di Dashboard) --}}
-                    <div class="px-6 pb-5">
+                    <div class="px-4 pb-5 sm:px-6">
                         <div class="rounded-2xl border border-[#0E8A80]/35 bg-white p-5 shadow-[0_6px_22px_-8px_rgba(14,138,128,0.18)] dark:border-[#0E8A80]/30 dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)]">
                             <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div class="flex items-center gap-3">
@@ -790,7 +802,7 @@
                     </div>
 
                     {{-- Asymmetric Main Grid --}}
-                    <div class="grid grid-cols-1 gap-5 px-6 pb-8 xl:grid-cols-12">
+                    <div class="grid grid-cols-1 gap-5 px-4 pb-8 sm:px-6 xl:grid-cols-12">
                         {{-- Left-Center Column --}}
                         <div class="space-y-5 xl:col-span-8">
                             {{-- 3 KPI Cards with Mini Sparkline SVG --}}
@@ -1583,57 +1595,201 @@
                 </main>
 
                 {{-- ====================================================== --}}
-                {{-- MODULE 10: LAPORAN                                     --}}
+                {{-- MODULE 10: LAPORAN PENJUALAN LENGKAP                   --}}
                 {{-- ====================================================== --}}
                 <main x-show="activeMenu === 'Laporan'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6 space-y-5">
+                    {{-- Header Laporan + Filter Periode & Ekspor --}}
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Laporan Penjualan &amp; Kategori</h1>
-                            <p class="mt-1 text-xs text-[#64748B]">Ringkasan pendapatan per kategori unit dan ekspor CSV langsung dari browser.</p>
+                            <p class="mt-1 text-xs text-[#64748B]">Ringkasan omzet, status pesanan WhatsApp &amp; gerai, performa kategori, serta rincian transaksi siap unduh.</p>
                         </div>
-                        <button type="button" @click="exportCsvReport()" class="rounded-xl bg-[#0E8A80] px-4 py-2 text-xs font-semibold text-white hover:bg-[#112428] cursor-pointer">
-                            Export CSV
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select
+                                x-model="dashboardPeriod"
+                                class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                            >
+                                <option value="Hari ini">Periode: Hari ini</option>
+                                <option value="Minggu ini">Periode: Minggu ini</option>
+                                <option value="Bulan ini">Periode: Bulan ini</option>
+                            </select>
+                            <button type="button" @click="window.print()" class="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] cursor-pointer">
+                                Cetak
+                            </button>
+                            <button type="button" @click="exportCsvReport()" class="rounded-xl bg-[#0E8A80] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428] cursor-pointer">
+                                Export CSV
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
-                            <h2 class="text-sm font-bold text-[#112428]">Ringkasan Pendapatan per Kategori</h2>
-                            <div class="mt-4 space-y-3">
+                    {{-- 4 Kartu Ringkasan Utama Penjualan --}}
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Total Omzet Tercatat</p>
+                            <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(reportSummary().grossRevenue)"></p>
+                            <p class="mt-1.5 text-[11px] font-semibold text-[#0E8A80]" x-text="'Dari ' + reportSummary().totalCount + ' total transaksi'"></p>
+                        </div>
+
+                        <div class="rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#112428] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Rata-rata per Pesanan</p>
+                            <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(reportSummary().averageOrder)"></p>
+                            <p class="mt-1.5 text-[11px] font-semibold text-[#64748B]">Nilai belanja rata-rata (AOV)</p>
+                        </div>
+
+                        <div class="rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-emerald-500 bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Pesanan Diterima &amp; Selesai</p>
+                            <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="reportSummary().completedCount + ' Pesanan'"></p>
+                            <p class="mt-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400" x-text="reportSummary().completionRate + '% tingkat keberhasilan'"></p>
+                        </div>
+
+                        <div class="rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-amber-500 bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Menunggu ACC / Ditolak</p>
+                            <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="reportSummary().pendingCount + ' Menunggu'"></p>
+                            <p class="mt-1.5 text-[11px] font-semibold text-[#64748B]" x-text="reportSummary().rejectedCount + ' pesanan ditolak / dibatalkan'"></p>
+                        </div>
+                    </div>
+
+                    {{-- Analisis Visual: Pendapatan per Kategori & Distribusi Status --}}
+                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                        <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)] lg:col-span-7">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-sm font-bold text-[#112428]">Ringkasan Pendapatan per Kategori</h2>
+                                    <p class="mt-0.5 text-[11px] text-[#64748B]">Kontribusi estimasi penjualan dari masing-masing kategori produk.</p>
+                                </div>
+                                <span class="rounded-full bg-[#0E8A80]/12 px-2.5 py-1 text-[10px] font-bold text-[#0E8A80]" x-text="categories.length + ' Kategori'"></span>
+                            </div>
+
+                            <div class="mt-4 space-y-3.5">
                                 <template x-for="row in categoryRevenueSummary()" :key="row.category">
                                     <div>
-                                        <div class="flex justify-between text-xs">
-                                            <span class="font-medium text-[#112428]" x-text="row.category"></span>
-                                            <span class="font-bold tabular-nums text-[#112428]" x-text="formatRupiah(row.revenue)"></span>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="truncate font-semibold text-[#112428]" x-text="row.category"></span>
+                                                <span class="shrink-0 rounded-md bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#64748B]" x-text="row.share + '%'"></span>
+                                            </div>
+                                            <span class="shrink-0 font-bold tabular-nums text-[#112428]" x-text="formatRupiah(row.revenue)"></span>
                                         </div>
-                                        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
-                                            <div class="h-full rounded-full bg-[#0E8A80]" :style="'width:' + row.percent + '%'"></div>
+                                        <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
+                                            <div class="h-full rounded-full bg-[#0E8A80] dark:bg-[#14B8A6] transition-all duration-300" :style="'width:' + row.percent + '%'"></div>
                                         </div>
                                     </div>
                                 </template>
                             </div>
                         </div>
 
-                        <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
-                            <h2 class="text-sm font-bold text-[#112428]">Ringkasan Operasional Gerai</h2>
-                            <dl class="mt-4 space-y-3 text-xs">
-                                <div class="flex justify-between border-b border-[#E4E4E7] pb-2">
-                                    <dt class="text-[#64748B]">Total Pesanan Tercatat</dt>
-                                    <dd class="font-bold tabular-nums text-[#112428]" x-text="orders.length"></dd>
+                        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)] lg:col-span-5">
+                            <div>
+                                <h2 class="text-sm font-bold text-[#112428]">Distribusi Status Pesanan</h2>
+                                <p class="mt-0.5 text-[11px] text-[#64748B]">Perbandingan jumlah &amp; nilai transaksi berdasarkan status saat ini.</p>
+
+                                <div class="mt-4 space-y-2.5">
+                                    <template x-for="bucket in reportStatusBreakdown()" :key="bucket.label">
+                                        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] px-3.5 py-2.5">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="bucket.dotClass"></span>
+                                                <div class="min-w-0">
+                                                    <p class="truncate text-xs font-bold text-[#112428]" x-text="bucket.label"></p>
+                                                    <p class="text-[11px] text-[#64748B]" x-text="bucket.count + ' pesanan'"></p>
+                                                </div>
+                                            </div>
+                                            <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(bucket.value)"></span>
+                                        </div>
+                                    </template>
                                 </div>
-                                <div class="flex justify-between border-b border-[#E4E4E7] pb-2">
-                                    <dt class="text-[#64748B]">Total Nilai Pesanan</dt>
-                                    <dd class="font-bold tabular-nums text-[#0E8A80]" x-text="formatRupiah(totalOrdersValue())"></dd>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 border-t border-[#E4E4E7] pt-3.5 text-center">
+                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                    <p class="text-[10px] font-semibold text-[#64748B]">Pegawai Aktif</p>
+                                    <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#112428]" x-text="activeEmployeesCount() + '/' + employees.length"></p>
                                 </div>
-                                <div class="flex justify-between border-b border-[#E4E4E7] pb-2">
-                                    <dt class="text-[#64748B]">Total Pegawai Aktif</dt>
-                                    <dd class="font-bold tabular-nums text-[#112428]" x-text="activeEmployeesCount() + ' / ' + employees.length"></dd>
+                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                    <p class="text-[10px] font-semibold text-[#64748B]">Pelanggan</p>
+                                    <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#112428]" x-text="customers.length"></p>
                                 </div>
-                                <div class="flex justify-between">
-                                    <dt class="text-[#64748B]">Total Pelanggan Terdaftar</dt>
-                                    <dd class="font-bold tabular-nums text-[#112428]" x-text="customers.length"></dd>
+                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                    <p class="text-[10px] font-semibold text-[#64748B]">Stok Menipis</p>
+                                    <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#F43F5E]" x-text="lowStockCount() + ' unit'"></p>
                                 </div>
-                            </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tabel Rincian Transaksi Penjualan --}}
+                    <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
+                        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                            <div>
+                                <h2 class="text-sm font-bold text-[#112428]">Rincian Transaksi Penjualan</h2>
+                                <p class="mt-0.5 text-[11px] text-[#64748B]">Daftar lengkap seluruh pesanan masuk beserta sumber dan status akhir.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input
+                                    x-model="reportSearch"
+                                    type="text"
+                                    placeholder="Cari ID, produk, pelanggan..."
+                                    class="w-48 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1.5 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
+                                >
+                                <select
+                                    x-model="reportStatusFilter"
+                                    class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                                >
+                                    <option value="all">Semua Status</option>
+                                    <option value="completed">Diterima &amp; Terkirim</option>
+                                    <option value="pending">Menunggu ACC / Review</option>
+                                    <option value="rejected">Ditolak / Dibatalkan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 overflow-x-auto">
+                            <table class="w-full min-w-[760px] text-left text-xs">
+                                <thead>
+                                    <tr class="border-y border-[#E4E4E7] bg-[#FAFAFA] text-[11px] font-semibold text-[#64748B]">
+                                        <th class="px-3 py-3">ID Pesanan</th>
+                                        <th class="px-3 py-3">Tanggal</th>
+                                        <th class="px-3 py-3">Produk &amp; Pelanggan</th>
+                                        <th class="px-3 py-3">PIC / Teknisi</th>
+                                        <th class="px-3 py-3">Status</th>
+                                        <th class="px-3 py-3 text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#E4E4E7]">
+                                    <template x-for="row in reportFilteredOrders()" :key="'rep-' + row.id">
+                                        <tr class="hover:bg-[#FAFAFA]">
+                                            <td class="px-3 py-3 font-mono font-bold text-[#112428]">
+                                                <span x-text="row.id"></span>
+                                                <span
+                                                    x-show="row.is_whatsapp_order || String(row.id).startsWith('#WA-')"
+                                                    class="ml-1 inline-block rounded bg-[#0E8A80]/15 px-1.5 py-0.5 text-[9.5px] font-bold text-[#0E8A80]"
+                                                >WA</span>
+                                            </td>
+                                            <td class="px-3 py-3 tabular-nums text-[#64748B]" x-text="row.date"></td>
+                                            <td class="px-3 py-3">
+                                                <p class="font-semibold text-[#112428]" x-text="row.product"></p>
+                                                <p class="text-[11px] text-[#64748B]" x-text="row.customer"></p>
+                                            </td>
+                                            <td class="px-3 py-3 text-[#64748B]" x-text="row.pic"></td>
+                                            <td class="px-3 py-3">
+                                                <span :class="orderStatusBadge(row.status)" class="inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold" x-text="row.status"></span>
+                                            </td>
+                                            <td class="px-3 py-3 text-right font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(row.total)"></td>
+                                        </tr>
+                                    </template>
+                                    <tr x-show="reportFilteredOrders().length === 0">
+                                        <td colspan="6" class="px-3 py-8 text-center text-xs text-[#64748B]">
+                                            Tidak ada transaksi yang cocok dengan filter laporan saat ini.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="border-t-2 border-[#CBD5E1] bg-[#F8FAFC]">
+                                        <td colspan="4" class="px-3 py-3 text-xs font-bold text-[#112428]" x-text="'Total Ditampilkan (' + reportFilteredOrders().length + ' transaksi)'"></td>
+                                        <td class="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Grand Total</td>
+                                        <td class="px-3 py-3 text-right text-sm font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(reportFilteredOrders().reduce((s, o) => s + Number(o.total || 0), 0))"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </div>
                     </div>
                 </main>
@@ -2040,6 +2196,8 @@
                         selectedOrderIds: [],
                         productFilterMode: 'all',
                         productSearch: '',
+                        reportStatusFilter: 'all',
+                        reportSearch: '',
                         toastMessage: '',
                         toastTimer: null,
 
@@ -2694,6 +2852,79 @@
                             return this.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
                         },
 
+                        reportSummary() {
+                            const totalCount = this.orders.length;
+                            const validOrders = this.orders.filter((o) => o.status !== 'Ditolak' && o.status !== 'Dibatalkan');
+                            const grossRevenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+                            const averageOrder = validOrders.length > 0 ? Math.round(grossRevenue / validOrders.length) : 0;
+                            const completedCount = this.orders.filter((o) => o.status === 'Terkirim' || o.status === 'Diterima').length;
+                            const pendingCount = this.orders.filter((o) => o.status === 'Menunggu ACC' || o.status === 'In Review' || o.status === 'Proses Instalasi').length;
+                            const rejectedCount = this.orders.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan').length;
+                            const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+                            return {
+                                totalCount,
+                                grossRevenue,
+                                averageOrder,
+                                completedCount,
+                                pendingCount,
+                                rejectedCount,
+                                completionRate,
+                            };
+                        },
+
+                        reportStatusBreakdown() {
+                            const groups = [
+                                {
+                                    label: 'Diterima & Terkirim',
+                                    dotClass: 'bg-emerald-500',
+                                    items: this.orders.filter((o) => o.status === 'Diterima' || o.status === 'Terkirim'),
+                                },
+                                {
+                                    label: 'Proses Instalasi & Review',
+                                    dotClass: 'bg-sky-500',
+                                    items: this.orders.filter((o) => o.status === 'Proses Instalasi' || o.status === 'In Review'),
+                                },
+                                {
+                                    label: 'Menunggu ACC WhatsApp',
+                                    dotClass: 'bg-amber-500',
+                                    items: this.orders.filter((o) => o.status === 'Menunggu ACC'),
+                                },
+                                {
+                                    label: 'Ditolak / Dibatalkan',
+                                    dotClass: 'bg-rose-500',
+                                    items: this.orders.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan'),
+                                },
+                            ];
+
+                            return groups.map((g) => ({
+                                label: g.label,
+                                dotClass: g.dotClass,
+                                count: g.items.length,
+                                value: g.items.reduce((sum, o) => sum + Number(o.total || 0), 0),
+                            }));
+                        },
+
+                        reportFilteredOrders() {
+                            const q = this.reportSearch.trim().toLowerCase();
+                            return this.orders.filter((order) => {
+                                if (this.reportStatusFilter === 'completed' && ! ['Diterima', 'Terkirim'].includes(order.status)) {
+                                    return false;
+                                }
+                                if (this.reportStatusFilter === 'pending' && ! ['Menunggu ACC', 'In Review', 'Proses Instalasi'].includes(order.status)) {
+                                    return false;
+                                }
+                                if (this.reportStatusFilter === 'rejected' && ! ['Ditolak', 'Dibatalkan'].includes(order.status)) {
+                                    return false;
+                                }
+                                if (q !== '') {
+                                    const hay = `${order.id} ${order.product} ${order.customer} ${order.pic} ${order.status}`.toLowerCase();
+                                    return hay.includes(q);
+                                }
+                                return true;
+                            });
+                        },
+
                         categoryRevenueSummary() {
                             const totals = this.categories.map((cat) => {
                                 const revenue = this.products
@@ -2701,9 +2932,11 @@
                                     .reduce((sum, p) => sum + p.price * Math.max(1, Math.floor(p.stock / 2)), 0);
                                 return { category: cat.name, revenue };
                             });
+                            const sumAll = Math.max(totals.reduce((s, t) => s + t.revenue, 0), 1);
                             const max = Math.max(...totals.map((t) => t.revenue), 1);
                             return totals.map((t) => ({
                                 ...t,
+                                share: Math.round((t.revenue / sumAll) * 100),
                                 percent: Math.max(10, Math.round((t.revenue / max) * 100)),
                             }));
                         },

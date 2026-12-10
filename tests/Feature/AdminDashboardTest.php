@@ -33,7 +33,7 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Halo Admin')
             ->assertSee('Selamat datang di Portal Yudindo Elektrik')
             ->assertSee('Masuk ke Dashboard')
-            ->assertSee('Masuk Cepat (Akun Demo)')
+            ->assertDontSee('Masuk Cepat (Akun Demo)')
             ->assertSee('YUDINDO')
             ->assertSee('Gerai Pedungan')
             ->assertSee('Yudindo AI Advisor')

@@ -512,12 +512,12 @@
                                 dari <span class="font-extrabold tabular-nums text-[#112428] dark:text-[#F1F5F9]" x-text="filteredProducts.length"></span> produk
                             </p>
 
-                            <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                            <div class="flex w-full flex-nowrap items-center justify-between gap-2 lg:w-auto lg:justify-end">
                                 <button
                                     type="button"
                                     @click="mobileFilterOpen = ! mobileFilterOpen"
                                     :aria-expanded="mobileFilterOpen.toString()"
-                                    class="bg-[#112428] text-white rounded-full px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs transition-colors hover:bg-[#0E8A80] lg:hidden"
+                                    class="bg-[#112428] text-white rounded-full px-3 py-1.5 text-[11px] sm:px-3.5 sm:text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs transition-colors hover:bg-[#0E8A80] lg:hidden"
                                 >
                                     <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M3 6h18" />
@@ -532,13 +532,13 @@
                                     ></span>
                                 </button>
 
-                                <div class="flex items-center gap-2">
-                                    <label for="shop-sort" class="text-xs font-semibold text-[#4E6166] dark:text-slate-400">Urutkan:</label>
+                                <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-0">
+                                    <label for="shop-sort" class="text-[11px] font-semibold text-[#4E6166] dark:text-slate-400 sm:text-xs">Urutkan:</label>
                                     <select
                                         id="shop-sort"
                                         x-model="sortBy"
                                         @change="currentPage = 1"
-                                        class="cursor-pointer rounded-full border border-[#112428]/18 dark:border-white/15 bg-white dark:bg-[#0B1215] px-3.5 py-1.5 text-xs font-bold text-[#112428] dark:text-[#F1F5F9] outline-none focus:border-[#0E8A80]"
+                                        class="cursor-pointer rounded-full border border-[#112428]/18 dark:border-white/15 bg-white dark:bg-[#0B1215] px-2.5 py-1.5 text-[11px] font-bold text-[#112428] dark:text-[#F1F5F9] outline-none focus:border-[#0E8A80] sm:px-3.5 sm:text-xs"
                                     >
                                         <option value="popular">Paling Laris</option>
                                         <option value="newest">Produk Terbaru</option>
@@ -657,17 +657,17 @@
             }"
             @pointermove.passive="moveRecSpotlight($event)"
             @pointerleave="hideRecSpotlight()"
-            class="relative w-full overflow-hidden bg-gradient-to-b from-[#F8F8F6] via-[#F2F7F6] to-[#F8F8F6] pb-8 pt-14 sm:pb-10 sm:pt-18"
+            class="relative z-30 -mt-5 w-full overflow-hidden rounded-t-[30px] border-t border-[#0E8A80]/18 bg-gradient-to-b from-[#EDF5F4] via-[#F4F8F7] to-[#F8F8F6] pb-8 pt-12 shadow-[0_-18px_46px_-14px_rgba(14,138,128,0.12)] sm:-mt-6 sm:rounded-t-[42px] sm:pb-10 sm:pt-16"
         >
-            {{-- Garis transisi editorial yang memudar halus di tepi + aksen teal lembut di tengah --}}
+            {{-- Aksen transisi arsitektural melengkung + garis cahaya teal halus di puncak section --}}
             <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center">
-                <div class="h-px w-full max-w-6xl bg-gradient-to-r from-transparent via-[#112428]/12 to-transparent"></div>
-                <div class="-mt-[1.5px] h-[2px] w-28 rounded-full bg-gradient-to-r from-transparent via-[#0E8A80]/60 to-transparent"></div>
+                <div class="h-px w-full max-w-5xl bg-gradient-to-r from-transparent via-[#0E8A80]/25 to-transparent"></div>
+                <div class="-mt-[1.5px] h-[3px] w-24 rounded-full bg-gradient-to-r from-transparent via-[#0E8A80]/75 to-transparent"></div>
             </div>
 
             {{-- Background section rekomendasi: pendaran teal atmosferik lembut + spotlight kursor GPU ringan --}}
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]">
-                <div class="absolute left-1/2 top-4 h-72 w-[780px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,138,128,0.09)_0%,rgba(45,212,191,0.035)_45%,transparent_72%)]"></div>
+                <div class="absolute left-1/2 top-0 h-80 w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,138,128,0.11)_0%,rgba(45,212,191,0.04)_48%,transparent_72%)]"></div>
                 <div
                     x-ref="recSpotlight"
                     class="absolute left-0 top-0 h-[440px] w-[440px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform"
@@ -680,9 +680,9 @@
                 data-reveal-group
                 class="relative mx-auto max-w-7xl px-4 sm:px-6"
             >
-                <div data-reveal class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div data-reveal class="mb-7">
                     <div>
-                        <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-[#0E8A80]/[0.07] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80]">
+                        <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-white/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80] shadow-2xs">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
                             <span>Pilihan Terbaik Yudindo</span>
                         </div>
@@ -693,80 +693,82 @@
                             Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik &amp; garansi resmi.
                         </p>
                     </div>
-
-                    <div class="flex shrink-0 items-center gap-2 self-end sm:self-auto">
-                        <button
-                            type="button"
-                            @click="scrollRecommendations(-1)"
-                            aria-label="Geser rekomendasi ke kiri"
-                            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/12 dark:border-white/15 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] shadow-sm transition-all duration-200 hover:border-[#0E8A80] hover:text-[#0E8A80] active:scale-95"
-                        >
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m15 18-6-6 6-6" />
-                            </svg>
-                        </button>
-                        <button
-                            type="button"
-                            @click="scrollRecommendations(1)"
-                            aria-label="Geser rekomendasi ke kanan"
-                            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/12 dark:border-white/15 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] shadow-sm transition-all duration-200 hover:border-[#0E8A80] hover:text-[#0E8A80] active:scale-95"
-                        >
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m9 18 6-6-6-6" />
-                            </svg>
-                        </button>
-                    </div>
                 </div>
 
-                <div data-reveal style="--reveal-delay: 110ms" class="overflow-hidden py-8 -my-8 -mx-4">
-                    <div
-                        class="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                        :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
+                {{-- Carousel Kartu Rekomendasi dengan Tombol Previous & Next di Kiri-Kanan Kartu --}}
+                <div data-reveal style="--reveal-delay: 110ms" class="relative">
+                    <button
+                        type="button"
+                        @click="scrollRecommendations(-1)"
+                        aria-label="Geser rekomendasi ke kiri"
+                        class="absolute left-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-left-3 sm:h-11 sm:w-11 lg:-left-5"
                     >
-                        <template x-for="pageIndex in Array.from({ length: recTotalPages }, (_, i) => i)" :key="'rec-page-' + pageIndex">
-                            <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5 px-4">
-                                <template x-for="product in recommendationsForPage(pageIndex)" :key="'rec-' + pageIndex + '-' + product.id">
-                                    <x-product-card :soft-shadow="true" :compact="true" />
-                                </template>
-                            </div>
-                        </template>
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
+                        @click="scrollRecommendations(1)"
+                        aria-label="Geser rekomendasi ke kanan"
+                        class="absolute right-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-right-3 sm:h-11 sm:w-11 lg:-right-5"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </button>
+
+                    <div class="overflow-hidden py-8 -my-8 -mx-4">
+                        <div
+                            class="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                            :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
+                        >
+                            <template x-for="pageIndex in Array.from({ length: recTotalPages }, (_, i) => i)" :key="'rec-page-' + pageIndex">
+                                <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5 px-4">
+                                    <template x-for="product in recommendationsForPage(pageIndex)" :key="'rec-' + pageIndex + '-' + product.id">
+                                        <x-product-card :soft-shadow="true" :compact="true" />
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        {{-- 5. Special Offers — Banner Horizontal Ringkas (Lebih Kompak di Responsive) --}}
-        <section id="penawaran" aria-labelledby="shop-special-offers-title" class="mx-auto max-w-7xl px-3.5 pb-10 pt-1 sm:px-6 sm:pb-14 sm:pt-3">
-            <div class="relative overflow-hidden rounded-[18px] border border-[#0E8A80]/15 bg-gradient-to-r from-[#567C71] via-[#3E6A60] to-[#2B534B] shadow-[0_14px_34px_-14px_rgba(17,36,40,0.28)] sm:rounded-[24px] lg:rounded-[26px]">
+        {{-- 5. Special Offers — Banner Horizontal Super Kompak di Responsive --}}
+        <section id="penawaran" aria-labelledby="shop-special-offers-title" class="mx-auto max-w-7xl px-3 pb-8 pt-0.5 sm:px-6 sm:pb-12 sm:pt-2">
+            <div class="relative overflow-hidden rounded-[15px] border border-[#0E8A80]/15 bg-gradient-to-r from-[#567C71] via-[#3E6A60] to-[#2B534B] shadow-[0_12px_28px_-14px_rgba(17,36,40,0.26)] sm:rounded-[22px] lg:rounded-[26px]">
                 {{-- Lapisan cahaya lembut atmosferik terpotong rapi di sudut banner --}}
-                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[18px] sm:rounded-[24px] lg:rounded-[26px]">
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[22px] lg:rounded-[26px]">
                     <div class="h-full w-full bg-[radial-gradient(ellipse_55%_120%_at_34%_45%,rgba(255,255,255,0.16)_0%,rgba(45,212,191,0.06)_45%,transparent_75%)]"></div>
                 </div>
 
-                {{-- Konten Horizontal: Kompak di Mobile (< lg) & Lega di Desktop --}}
-                <div class="relative z-10 flex flex-col items-stretch gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-7 lg:py-4 lg:pl-6 lg:pr-9">
-                    {{-- Grup Foto Produk + Judul (Sejajar Horizontal di Mobile agar Tidak Tinggi) --}}
-                    <div class="flex items-center gap-3 sm:gap-4 lg:gap-6">
-                        <div class="relative flex h-[64px] w-[64px] shrink-0 items-center justify-center sm:h-[88px] sm:w-[88px] lg:h-[132px] lg:w-[132px]">
+                {{-- Konten Horizontal: Sangat Ringkas di Mobile (< lg) & Lega di Desktop --}}
+                <div class="relative z-10 flex flex-col items-stretch gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-7 lg:py-4 lg:pl-6 lg:pr-9">
+                    {{-- Grup Foto Produk + Judul (Sejajar Horizontal Ringkas di Mobile) --}}
+                    <div class="flex items-center gap-2.5 sm:gap-3.5 lg:gap-6">
+                        <div class="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px] lg:h-[132px] lg:w-[132px]">
                             <img
                                 src="{{ asset('images/kipas-stand-3d.png') }}"
                                 alt="Krisbow Stand Fan 16 Inch Special Offer"
                                 x-on:error="$event.target.src = 'https://placehold.co/240x320/2B534B/FFFFFF?text=Krisbow+Fan'"
                                 loading="lazy"
                                 decoding="async"
-                                class="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_8px_14px_rgba(7,22,24,0.34)]"
+                                class="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_6px_12px_rgba(7,22,24,0.34)]"
                             />
                         </div>
 
                         <div class="min-w-0 text-left lg:max-w-[290px] lg:shrink-0">
-                            <h2 id="shop-special-offers-title" class="text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white sm:text-[22px] lg:text-[31px]">
+                            <h2 id="shop-special-offers-title" class="text-[14px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[19px] lg:text-[31px]">
                                 <span>Special Offers</span>
                                 <br>
                                 <span class="font-semibold text-white/95">Diskon hingga 25%</span>
                             </h2>
-                            <div class="mt-1 flex items-baseline gap-2 sm:mt-1.5">
-                                <span class="text-xs font-bold tabular-nums text-white sm:text-sm lg:text-[15px]">Rp 890.000</span>
-                                <span class="text-[10.5px] tabular-nums text-white/55 line-through sm:text-xs">Rp 1.250.000</span>
+                            <div class="mt-0.5 flex items-baseline gap-1.5 sm:mt-1 sm:gap-2">
+                                <span class="text-[11px] font-bold tabular-nums text-white sm:text-xs lg:text-[15px]">Rp 890.000</span>
+                                <span class="text-[9.5px] tabular-nums text-white/55 line-through sm:text-[11px] lg:text-xs">Rp 1.250.000</span>
                             </div>
                         </div>
                     </div>
@@ -779,23 +781,23 @@
                         <button
                             type="button"
                             @click="claimSpecialOffer()"
-                            class="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[13px] bg-white p-1 pl-3.5 text-left shadow-[0_6px_18px_rgba(7,22,24,0.14)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(7,22,24,0.20)] active:scale-[0.99] sm:rounded-[16px] sm:p-1.5 sm:pl-5"
+                            class="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] bg-white p-1 pl-3 text-left shadow-[0_6px_16px_rgba(7,22,24,0.14)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(7,22,24,0.20)] active:scale-[0.99] sm:rounded-[14px] sm:p-1.5 sm:pl-4 lg:rounded-[16px] lg:pl-5"
                         >
-                            <span class="text-xs font-bold tracking-[-0.01em] text-[#112428] sm:text-sm">
+                            <span class="text-[11px] font-bold tracking-[-0.01em] text-[#112428] sm:text-xs lg:text-sm">
                                 Klaim Promo Ini
                             </span>
-                            <span class="inline-flex h-8 shrink-0 items-center justify-center rounded-[10px] bg-[#163D36] px-3 text-white transition-colors duration-200 group-hover:bg-[#0E8A80] sm:h-10 sm:rounded-[12px] sm:px-4">
-                                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="currentColor" aria-hidden="true">
+                            <span class="inline-flex h-7 shrink-0 items-center justify-center rounded-[8px] bg-[#163D36] px-2.5 text-white transition-colors duration-200 group-hover:bg-[#0E8A80] sm:h-9 sm:rounded-[10px] sm:px-3.5 lg:h-10 lg:rounded-[12px] lg:px-4">
+                                <svg viewBox="0 0 24 24" class="h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" fill="currentColor" aria-hidden="true">
                                     <path d="M21.426 2.574a1.25 1.25 0 0 0-1.3-.278L2.88 9.21a1.25 1.25 0 0 0 .095 2.35l6.43 2.025 2.025 6.43a1.25 1.25 0 0 0 2.35.095l6.914-17.246a1.25 1.25 0 0 0-.268-1.29ZM11.77 12.23l-1.263 4.01-1.084-3.443 5.207-5.207-2.86 4.64Z" />
                                 </svg>
                             </span>
                         </button>
 
-                        <label class="mt-2 flex cursor-pointer items-center gap-2 text-[10.5px] leading-snug text-white/90 sm:mt-2.5 sm:text-xs">
+                        <label class="mt-1.5 flex cursor-pointer items-center gap-1.5 text-[9.5px] leading-snug text-white/90 sm:mt-2 sm:gap-2 sm:text-[11px] lg:text-xs">
                             <input
                                 type="checkbox"
                                 x-model="offerSubscribed"
-                                class="h-3.5 w-3.5 shrink-0 rounded border-white/50 bg-white accent-[#163D36]"
+                                class="h-3 w-3 shrink-0 rounded border-white/50 bg-white accent-[#163D36] sm:h-3.5 sm:w-3.5"
                             >
                             <span>Gunakan kode <strong class="font-mono font-semibold text-white">YUDINDO25</strong> untuk promo eksklusif &amp; info produk terbaru.</span>
                         </label>
@@ -831,16 +833,25 @@
             x-transition:enter-start="opacity-0 scale-90 translate-y-2"
             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
             @click="drawerOpen = true"
-            :class="cartPulse ? 'scale-105 ring-4 ring-[#0E8A80]/30 bg-[#0E8A80]' : 'bg-[#112428] hover:bg-[#0E8A80]'"
-            class="fixed bottom-5 left-5 z-[55] flex cursor-pointer items-center gap-2.5 rounded-full px-4 py-3 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(17,36,40,0.28)] transition-all duration-200 sm:bottom-6 sm:left-6"
+            :class="cartPulse ? 'scale-105 ring-4 ring-[#0E8A80]/35 bg-[#0E8A80]' : 'bg-[#112428] hover:bg-[#0D3337]'"
+            class="fixed bottom-4 left-4 z-[55] flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 py-2 pl-2 pr-2.5 text-xs font-semibold text-white shadow-[0_14px_34px_rgba(11,30,34,0.34)] transition-[transform,background-color,box-shadow] duration-200 sm:bottom-6 sm:left-6 sm:gap-3 sm:py-2 sm:pl-2.5 sm:pr-3"
         >
-            <svg viewBox="0 0 24 24" class="h-4 w-4 text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-            <span>Keranjang (<span x-text="totalItems"></span>)</span>
-            <span class="rounded-full bg-white dark:bg-[#131E24]/15 px-2 py-0.5 text-[11px] tabular-nums" x-text="formatRupiah(totalPrice)"></span>
+            <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-white shadow-xs">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1" />
+                    <circle cx="20" cy="21" r="1" />
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
+                <span
+                    class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-white px-1 text-[9.5px] font-extrabold tabular-nums text-[#112428] shadow-xs"
+                    x-text="totalItems"
+                ></span>
+            </span>
+            <span class="hidden text-xs font-bold tracking-[-0.01em] text-white sm:inline">Keranjang</span>
+            <span
+                class="rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[#112428] shadow-2xs"
+                x-text="formatRupiah(totalPrice)"
+            ></span>
         </button>
 
         {{-- 6. Floating Cart Drawer (Slide-Over Keranjang Pesanan) --}}
