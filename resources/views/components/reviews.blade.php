@@ -92,11 +92,11 @@
     x-data="reviewCarousel(@js($reviews))"
     @keydown.escape.window="closeDetail()"
     aria-labelledby="reviews-title"
-    class="relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden"
+    class="relative z-50 mt-0 w-full overflow-hidden rounded-none bg-[#F8F8F6] pb-24 pt-20 transition-colors duration-300 dark:bg-[#0B1215] sm:pb-32 sm:pt-28"
 >
     {{-- Header editorial rata tengah. --}}
     <div x-data="scrollReveal()" data-reveal-group class="mx-auto max-w-3xl px-6 text-center">
-        <!-- <span data-reveal class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73]">
+        <!-- <span data-reveal class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73] dark:text-slate-400">
             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
             CERITA PELANGGAN
         </span> -->
@@ -104,13 +104,13 @@
         <h2
             id="reviews-title"
             data-reveal
-            class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-5xl lg:text-[52px]"
+            class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[52px]"
         >
             <span class="block">Pengalaman <span class="font-serif italic font-semibold">Nyata dari</span></span>
             <span class="block"><span class="font-serif italic font-semibold">Pelanggan</span> Kami.</span>
         </h2>
 
-        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm">
             Cerita nyata dari pelanggan yang telah merasakan kualitas produk, pemasangan rapi, dan pendampingan tim Yudindo Elektrik di rumah maupun ruang kerja mereka.
         </p>
     </div>
@@ -170,7 +170,7 @@
 
                             <button
                                 type="button"
-                                class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95"
+                                class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
                                 :tabindex="Math.abs(getOffset(index)) > 3 ? -1 : 0"
                                 @click.stop="handleReviewButton(index)"
                             >
@@ -192,7 +192,7 @@
         <div data-reveal class="mt-6 flex w-full items-center justify-center gap-4">
             <button
                 type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white"
+                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                 aria-label="Ulasan sebelumnya"
                 @click="prev()"
             >
@@ -203,7 +203,7 @@
 
             <button
                 type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white"
+                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                 aria-label="Ulasan berikutnya"
                 @click="next()"
             >
@@ -236,7 +236,7 @@
                 x-transition:leave-start="translate-y-0 scale-100 opacity-100"
                 x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
                 data-lenis-prevent
-                class="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-[#F8F8F6] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
+                class="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-[#F8F8F6] dark:bg-[#0B1215] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
             >
                 <button
                     type="button"
@@ -280,14 +280,14 @@
                         <div class="p-5 sm:p-8">
                             <div class="flex items-center gap-1.5 text-[#0E8A80]" :aria-label="'Rating ' + activeReview.rating + ' dari 5'">
                                 <span aria-hidden="true">★★★★★</span>
-                                <span class="ml-1 text-xs font-semibold text-[#5C6F73]" x-text="activeReview.rating + ' / 5'"></span>
+                                <span class="ml-1 text-xs font-semibold text-[#5C6F73] dark:text-slate-400" x-text="activeReview.rating + ' / 5'"></span>
                             </div>
 
-                            <p class="mt-4 text-sm leading-7 text-[#5C6F73] sm:text-base" x-text="activeReview.full"></p>
+                            <p class="mt-4 text-sm leading-7 text-[#5C6F73] dark:text-slate-400 sm:text-base" x-text="activeReview.full"></p>
 
                             <div class="mt-5 flex flex-wrap items-center gap-2">
-                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73]" x-text="activeReview.product"></span>
-                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73]">GARANSI RESMI</span>
+                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="activeReview.product"></span>
+                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300">GARANSI RESMI</span>
                             </div>
 
                             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -302,7 +302,7 @@
 
                                 <button
                                     type="button"
-                                    class="cursor-pointer rounded-full border border-[#112428]/20 bg-white px-6 py-3 text-xs font-semibold text-[#112428] transition hover:border-[#112428] hover:bg-[#F8F8F6]"
+                                    class="cursor-pointer rounded-full border border-[#112428]/20 bg-white px-6 py-3 text-xs font-semibold text-[#112428] transition hover:border-[#112428] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
                                     @click="closeDetail()"
                                 >
                                     Tutup

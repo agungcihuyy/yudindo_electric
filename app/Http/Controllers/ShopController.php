@@ -18,7 +18,7 @@ class ShopController extends Controller
         return view('pages.shop', [
             'products' => $products,
             'categories' => $this->categories(),
-            'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
+            'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
         ]);
     }
 
@@ -33,7 +33,6 @@ class ShopController extends Controller
         $tags = array_values(array_filter([
             $product['wattage'] ?? null,
             $product['category_label'] ?? null,
-            ! empty($product['negotiable']) ? 'NEGO 20%' : null,
         ]));
 
         $product['tags'] = array_slice($tags, 0, 3);

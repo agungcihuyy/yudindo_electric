@@ -38,18 +38,18 @@
         ],
         [
             'index' => '04',
-            'eyebrow' => 'HARGA TERJANGKAU',
-            'title' => 'Harga terjangkau & transparan',
-            'description' => 'Kami menawarkan harga yang terjangkau dan transparan, tanpa biaya tersembunyi. Anda akan mendapatkan nilai terbaik untuk investasi perangkat elektronik Anda, dengan kualitas dan layanan yang tak tertandingi.',
+            'eyebrow' => 'PRODUK BERKUALITAS',
+            'title' => 'Produk berkualitas & teruji',
+            'description' => 'Setiap perangkat elektronik di Yudindo Elektrik dipilih melalui kurasi ketat untuk daya tahan, efisiensi listrik, dan performa optimal jangka panjang bagi hunian maupun ruang kerja Anda.',
             'points' => [
-                'Nego harga & paket bundling',
-                'Nego sesuai dengan akal sehat',
+                'Unit pilihan hemat daya & awet digunakan',
+                'Melewati pengecekan kualitas sebelum pengiriman',
             ],
             'image' => '../images/chose/nego.jpeg',
-            'alt' => 'Ruang kerja modern untuk konsultasi teknis',
+            'alt' => 'Kurasi perangkat elektronik berkualitas Yudindo Elektrik',
             'cta' => [
-                'label' => 'Nego Harga & Konsultasi',
-                'message' => 'Saya ingin negosiasi tentang perangkat elektronik untuk ruang kerja dan hunian saya.',
+                'label' => 'Konsultasi Produk Berkualitas',
+                'message' => 'Saya ingin konsultasi rekomendasi produk elektronik berkualitas untuk ruang kerja dan hunian saya.',
             ],
         ],
     ],
@@ -65,10 +65,10 @@
 
     $themes = [
         [
-            'shell' => 'bg-[#F8F8F6] text-[#112428]',
-            'body' => 'text-[#5C6F73]',
+            'shell' => 'bg-[#F8F8F6] text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9]',
+            'body' => 'text-[#5C6F73] dark:text-slate-400',
             'accent' => 'text-[#0E8A80]',
-            'frame' => 'bg-[#EEF1EC] ring-1 ring-inset ring-[#112428]/10',
+            'frame' => 'bg-[#EEF1EC] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
         ],
         [
             'shell' => 'bg-[#0D262D] text-[#F8F8F6]',
@@ -77,10 +77,10 @@
             'frame' => 'border border-white/10 bg-[#12333B]',
         ],
         [
-            'shell' => 'bg-[#ECEFEA] text-[#112428]',
-            'body' => 'text-[#5C6F73]',
+            'shell' => 'bg-[#ECEFEA] text-[#112428] transition-colors duration-300 dark:bg-[#0F171B] dark:text-[#F1F5F9]',
+            'body' => 'text-[#5C6F73] dark:text-slate-400',
             'accent' => 'text-[#0E8A80]',
-            'frame' => 'bg-[#E2E7E1] ring-1 ring-inset ring-[#112428]/10',
+            'frame' => 'bg-[#E2E7E1] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
         ],
         [
             'shell' => 'bg-[#112428] text-[#F8F8F6]',

@@ -1,13 +1,18 @@
 @php
     $brand = config('yudindo.brand', []);
-    $whatsapp = $brand['whatsapp'] ?? '6281234567890';
+    $whatsapp = $brand['whatsapp'] ?? '6282115668611';
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
 @endphp
 
-<footer x-data="scrollReveal()" data-reveal-group class="relative isolate overflow-hidden bg-[#09191F] pb-10 pt-16 text-[#F8F8F6] sm:pt-20">
+<footer
+    x-data="scrollReveal()"
+    data-reveal-group
+    class="relative isolate overflow-hidden bg-[#09191F] pb-10 pt-20 text-[#F8F8F6] sm:pt-28"
+    style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
+>
     {{-- Aksen lengkungan cahaya tipis di sudut kanan atas (gradien radial, tanpa blur berat). --}}
     <div
-        class="pointer-events-none absolute -right-24 -top-24 h-[260px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(14,138,128,0.16)_0%,rgba(45,212,191,0.05)_45%,transparent_72%)] blur-2xl"
+        class="pointer-events-none absolute -right-24 -top-24 h-[260px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(14,138,128,0.16)_0%,rgba(45,212,191,0.05)_45%,transparent_72%)]"
         aria-hidden="true"
     ></div>
 

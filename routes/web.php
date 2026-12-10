@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\WhatsappOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -24,9 +26,19 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('admin.auth')
     ->name('logout');
 
-Route::get('/dashboard', fn () => view('admin.dashboard'))
+Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('admin.auth')
     ->name('admin.dashboard');
+Route::patch('/dashboard/orders/{orderId}/status', [WhatsappOrderController::class, 'updateStatus'])
+    ->middleware('admin.auth')
+    ->name('admin.orders.status');
+Route::delete('/dashboard/orders/{orderId}', [WhatsappOrderController::class, 'destroy'])
+    ->middleware('admin.auth')
+    ->name('admin.orders.destroy');
+
+Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('checkout.whatsapp.store');
 Route::redirect('/katalog', '/#produk')->name('catalog');
 Route::redirect('/produk', '/#produk')->name('products');
 Route::redirect('/about', '/#tentang')->name('about');

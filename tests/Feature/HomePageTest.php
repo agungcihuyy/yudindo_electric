@@ -41,13 +41,13 @@ class HomePageTest extends TestCase
         $response->assertSee('01 / PELAYANAN JOSJIS');
         $response->assertSee('02 / GARANSI JOSJIS');
         $response->assertSee('03 / KEBUTUHAN ANDA TERPENUHI');
-        $response->assertSee('04 / HARGA TERJANGKAU');
+        $response->assertSee('04 / PRODUK BERKUALITAS');
         $response->assertSee('Pelayanan super ramah');
         $response->assertSee('100% Produk Baru');
         $response->assertSee('Memenuhi kebutuhan Anda');
-        $response->assertSee('Harga terjangkau &amp; transparan', false);
-        $response->assertSee('Nego sesuai dengan akal sehat');
-        $response->assertSee('Nego Harga &amp; Konsultasi', false);
+        $response->assertSee('Produk berkualitas &amp; teruji', false);
+        $response->assertSee('Unit pilihan hemat daya &amp; awet digunakan', false);
+        $response->assertSee('Konsultasi Produk Berkualitas');
         $response->assertSee('x-data="whyChooseUs()"', false);
         $response->assertSee('data-why-manifesto', false);
         $response->assertSee('data-why-logo', false);
@@ -80,7 +80,8 @@ class HomePageTest extends TestCase
         $response->assertSee('x-data="reviewCarousel(', false);
         $response->assertSee('z-[9999]', false);
         $response->assertSee('Lihat Produk Terkait');
-        $response->assertSee('relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden', false);
+        $response->assertSee('relative z-50 mt-0 w-full overflow-hidden rounded-none bg-[#F8F8F6]', false);
+        $response->assertSee('dark:bg-[#0B1215]', false);
         $response->assertSee('max-w-3xl px-6 text-center', false);
         $response->assertSee('max-w-none', false);
         $response->assertSee('-translate-x-[128%]', false);

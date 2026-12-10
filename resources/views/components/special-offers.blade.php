@@ -1,6 +1,6 @@
 @props([
     'deadline' => now()->addDays(2)->addHours(14)->addMinutes(38)->toIso8601String(),
-    'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
+    'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
     'voucher' => 'YUDINDO25',
     'variant' => 'section',
 ])
@@ -84,8 +84,8 @@
 
             <div class="{{ $isShopCard ? 'mt-2.5 flex flex-wrap items-center gap-1.5' : 'mt-5 flex flex-wrap items-center gap-3' }}">
                 <span class="{{ $isShopCard
-                    ? 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85'
-                    : 'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85' }}">
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85'
+                    : 'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85' }}">
                     PAKET UNGGULAN • HEMAT RP 360.000
                 </span>
 
@@ -109,8 +109,8 @@
                 type="button"
                 @click="openModal()"
                 class="{{ $isShopCard
-                    ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#112428] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95'
-                    : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-semibold text-[#112428] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] active:scale-95 sm:text-[13px]' }}"
+                    ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white dark:bg-[#131E24] px-4 py-2 text-[11px] font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95'
+                    : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white dark:bg-[#131E24] px-7 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95 sm:text-[13px]' }}"
             >
                 <span>Klaim Penawaran Ini</span>
                 <span aria-hidden="true">↗</span>
@@ -121,7 +121,7 @@
         <div data-reveal class="flex flex-col items-center text-center lg:col-span-7">
             {{-- Dark Capsule Angle Switcher. --}}
             <div
-                class="{{ $isShopCard ? 'mb-1.5 p-0.5' : 'mb-6 p-1.5' }} inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+                class="{{ $isShopCard ? 'mb-1.5 p-0.5' : 'mb-6 p-1.5' }} inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
                 role="tablist"
                 aria-label="Sudut pandang 360 derajat Kipas Angin Krisbow 3D"
             >
@@ -132,7 +132,7 @@
                         :aria-selected="activeAngleIndex === index ? 'true' : 'false'"
                         @click="setAngle(angle.deg)"
                         :class="activeAngleIndex === index
-                            ? '{{ $isShopCard ? 'bg-white text-[#112428] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white text-[#112428] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
+                            ? '{{ $isShopCard ? 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
                             : '{{ $isShopCard ? 'text-white/75 hover:text-white text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer' : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer' }}'"
                         x-text="angle.label"
                     ></button>
@@ -190,7 +190,7 @@
                             type="button"
                             @click.stop="prevAngle()"
                             aria-label="Putar ke kiri 90 derajat"
-                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white hover:text-[#112428]"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
                         >
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m14.5 6-6 6 6 6" />
@@ -203,7 +203,7 @@
                             type="button"
                             @click.stop="nextAngle()"
                             aria-label="Putar ke kanan 90 derajat"
-                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white hover:text-[#112428]"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
                         >
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m9.5 6 6 6-6 6" />
@@ -222,7 +222,7 @@
                         :title="fanOn ? 'Matikan kipas' : 'Hidupkan kipas'"
                         :class="fanOn
                             ? 'border-[#2DD4BF]/70 bg-[#2DD4BF] text-[#071216] shadow-[0_0_28px_rgba(45,212,191,0.55)]'
-                            : 'border-white/20 bg-white/[0.06] text-white/60 hover:border-white/40 hover:bg-white/[0.1] hover:text-white'"
+                            : 'border-white/20 bg-white/[0.06] dark:bg-[#131E24]/[0.06] text-white/60 hover:border-white/40 hover:bg-white/[0.1] dark:hover:bg-white/10 hover:text-white'"
                         class="{{ $isShopCard
                             ? 'flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-8 sm:w-8'
                             : 'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DD4BF] sm:h-12 sm:w-12' }}"
@@ -274,11 +274,11 @@
         ? 'relative z-10 mt-4 flex items-center justify-between gap-4 text-[10px] text-white/65 sm:mt-5'
         : 'relative z-10 mx-auto mt-14 flex max-w-7xl items-center justify-between gap-6 px-6 text-[11px] text-white/65 sm:mt-16' }}">
         <span class="shrink-0">📍 Denpasar &amp; Pengiriman Nasional</span>
-        <span class="h-[1px] flex-1 bg-white/15" aria-hidden="true"></span>
+        <span class="h-[1px] flex-1 bg-white/15 dark:bg-[#131E24]/15" aria-hidden="true"></span>
         <button
             type="button"
             @click="copyVoucher()"
-            class="shrink-0 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
+            class="shrink-0 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
         >
             <span x-text="voucherCopied ? 'TERSALIN ✓' : 'KODE: ' + voucher"></span>
         </button>
@@ -310,14 +310,14 @@
                 x-transition:leave-start="translate-y-0 scale-100 opacity-100"
                 x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
                 data-lenis-prevent
-                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border border-[#112428]/10 bg-[#F8F8F6] p-6 text-[#112428] shadow-2xl sm:p-10"
+                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] p-6 text-[#112428] dark:text-[#F1F5F9] shadow-2xl sm:p-10"
             >
                 <button
                     type="button"
                     x-ref="modalClose"
                     @click="closeModal()"
                     aria-label="Tutup detail penawaran"
-                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white text-[#112428] transition hover:bg-[#112428] hover:text-white"
+                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] transition hover:bg-[#112428] hover:text-white"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <path d="M6 6l12 12M18 6L6 18" />
@@ -327,7 +327,7 @@
                 <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                     {{-- Kolom Kiri: Kotak Panggung 3D Produk + 4 Thumbnail Sudut Pandang. --}}
                     <div class="lg:col-span-6">
-                        <div class="relative flex h-72 flex-col items-center justify-center rounded-3xl border border-[#112428]/10 bg-white p-4 sm:h-80">
+                        <div class="relative flex h-72 flex-col items-center justify-center rounded-3xl border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] p-4 sm:h-80">
                             <span class="absolute left-4 top-4 z-10 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80]">
                                 ★ Promo Eksklusif Bulan Ini
                             </span>
@@ -356,8 +356,8 @@
                                     type="button"
                                     @click="setAngle(angle.deg)"
                                     :class="activeAngleIndex === index
-                                        ? 'border-[#112428] bg-white shadow-xs'
-                                        : 'border-[#112428]/10 bg-white/60 opacity-75 hover:opacity-100'"
+                                        ? 'border-[#112428] bg-white dark:bg-[#131E24] shadow-xs'
+                                        : 'border-[#112428]/10 dark:border-white/10 bg-white/60 dark:bg-[#131E24]/60 opacity-75 hover:opacity-100'"
                                     class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 transition-all"
                                 >
                                     <div class="flex h-10 w-full items-center justify-center" style="perspective: 400px;">
@@ -369,7 +369,7 @@
                                             draggable="false"
                                         >
                                     </div>
-                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73]" x-text="angle.label"></span>
+                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73] dark:text-slate-400" x-text="angle.label"></span>
                                 </button>
                             </template>
                         </div>
@@ -378,22 +378,22 @@
                     {{-- Kolom Kanan: Info Detail, Pemilih Ukuran & Aksi. --}}
                     <div class="lg:col-span-6">
                         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
-                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] sm:text-3xl">
+                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-3xl">
                             KIPAS ANGIN KRISBOW
                         </h3>
 
-                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73]">
+                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73] dark:text-slate-400">
                             Kipas berdiri 3 bilah aerodinamis dengan 3 tingkat kecepatan, osilasi merata, rangka jaring kokoh, dan garansi motor resmi.
                         </p>
 
                         <div class="mt-5 flex items-baseline gap-3 tabular-nums">
-                            <span class="text-3xl font-extrabold text-[#112428]" x-text="formatRupiah(selectedSize.promoPrice)"></span>
-                            <span class="text-sm font-medium text-[#5C6F73]/70 line-through" x-text="formatRupiah(selectedSize.normalPrice)"></span>
+                            <span class="text-3xl font-extrabold text-[#112428] dark:text-[#F1F5F9]" x-text="formatRupiah(selectedSize.promoPrice)"></span>
+                            <span class="text-sm font-medium text-[#5C6F73] dark:text-slate-400/70 line-through" x-text="formatRupiah(selectedSize.normalPrice)"></span>
                         </div>
 
                         {{-- Pemilih Ukuran Baling-Baling. --}}
                         <div class="mt-6">
-                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73]">Pilih Ukuran Baling-Baling</p>
+                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73] dark:text-slate-400">Pilih Ukuran Baling-Baling</p>
                             <div class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Pilih ukuran kipas">
                                 <template x-for="(size, sIndex) in sizes" :key="size.label">
                                     <button
@@ -403,7 +403,7 @@
                                         @click="activeSize = sIndex"
                                         :class="activeSize === sIndex
                                             ? 'bg-[#112428] text-white border-[#112428]'
-                                            : 'bg-white text-[#112428] border-[#112428]/15 hover:border-[#112428]'"
+                                            : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] border-[#112428]/15 dark:border-white/15 hover:border-[#112428]'"
                                         class="cursor-pointer rounded-full border px-5 py-2 font-mono text-xs font-semibold transition-all"
                                         x-text="size.label"
                                     ></button>
@@ -426,21 +426,21 @@
                             <button
                                 type="button"
                                 @click="askGeminiAi()"
-                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white px-6 py-3.5 text-xs font-semibold text-[#112428] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white dark:bg-[#131E24] px-6 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
                             >
                                 <span>Tanya Gemini AI ♡</span>
                             </button>
                         </div>
 
                         {{-- Baris Info Jaminan & Ulasan. --}}
-                        <div class="mt-6 space-y-2 border-t border-[#112428]/10 pt-5 text-xs text-[#5C6F73]">
+                        <div class="mt-6 space-y-2 border-t border-[#112428]/10 dark:border-white/10 pt-5 text-xs text-[#5C6F73] dark:text-slate-400">
                             <div class="flex items-center justify-between">
                                 <span>Gratis Instalasi &amp; Garansi Resmi</span>
                                 <span class="font-mono text-[10px] uppercase tracking-wider text-[#0E8A80]">✓ TERMASUK</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>Ulasan Pelanggan (124)</span>
-                                <span class="font-semibold text-[#112428]">★★★★★</span>
+                                <span class="font-semibold text-[#112428] dark:text-[#F1F5F9]">★★★★★</span>
                             </div>
                         </div>
                     </div>
@@ -501,7 +501,7 @@
         };
 
         const registerSpecialOffers = () => {
-            Alpine.data('specialOffers', (angles = [], sizes = [], deadline = null, whatsapp = '6281234567890', voucher = 'YUDINDO25') => ({
+            Alpine.data('specialOffers', (angles = [], sizes = [], deadline = null, whatsapp = '6282115668611', voucher = 'YUDINDO25') => ({
                 angles,
                 sizes,
                 deadline,

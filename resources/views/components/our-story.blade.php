@@ -88,6 +88,9 @@
     {{-- Final alabaster cap: guarantees a borderless join with the catalog canvas. --}}
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-b from-transparent to-[#F8F8F6]"></div>
 
+    {{-- Dark-mode cap overrides the light dissolve so the story joins the dark canvas. --}}
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-64 bg-gradient-to-b from-transparent via-[#0B1215]/80 to-[#0B1215] dark:block"></div>
+
     <div
         x-data="scrollReveal()"
         data-reveal-group
@@ -185,7 +188,7 @@
                                     <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                                         <div
                                             class="h-px w-10 rounded-full transition-colors duration-500"
-                                            :class="index === activeIndex ? 'bg-[#2DD4BF]' : 'bg-white/70'"
+                                            :class="index === activeIndex ? 'bg-[#2DD4BF]' : 'bg-white/70 dark:bg-[#131E24]/70'"
                                             aria-hidden="true"
                                         ></div>
 
@@ -208,7 +211,7 @@
                         </button>
 
                         <div
-                            class="relative h-[2px] flex-1 bg-white/20"
+                            class="relative h-[2px] flex-1 bg-white/20 dark:bg-[#131E24]/20"
                             role="progressbar"
                             aria-label="Progres timeline Our Story"
                             aria-valuemin="1"

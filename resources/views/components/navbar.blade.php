@@ -1,6 +1,6 @@
 @php
     $brand = config('yudindo.brand', []);
-    $whatsapp = $brand['whatsapp'] ?? '6281234567890';
+    $whatsapp = $brand['whatsapp'] ?? '6282115668611';
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
     $isHome = request()->routeIs('home', 'company.profile');
     $isShop = request()->routeIs('shop.*');
@@ -43,7 +43,7 @@
         aria-label="Navigasi utama"
         class="pointer-events-auto relative flex transform-gpu items-center justify-between border transition-all duration-300 will-change-transform"
         :class="scrolled
-            ? 'mx-3 mt-3 max-w-6xl rounded-full border-[#112428]/10 bg-[#F8F8F6]/85 px-4 py-2.5 shadow-[0_10px_30px_rgba(17,36,40,0.07)] backdrop-blur-xl sm:mx-auto sm:px-6'
+            ? 'mx-3 mt-3 max-w-6xl rounded-full border-[#112428]/10 bg-[#F8F8F6]/85 px-4 py-2.5 shadow-[0_10px_30px_rgba(17,36,40,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1215]/85 dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] sm:mx-auto sm:px-6'
             : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8'"
     >
         {{-- Brand logo --}}
@@ -71,8 +71,8 @@
             <div
                 class="hidden items-center gap-1 rounded-full border p-1 transition-colors duration-300 lg:flex"
                 :class="scrolled
-                    ? 'border-[#112428]/[0.08] bg-[#112428]/[0.05]'
-                    : 'border-[#112428]/10 bg-white/85 shadow-xs backdrop-blur-md'"
+                    ? 'border-[#112428]/[0.08] bg-[#112428]/[0.05] dark:border-white/10 dark:bg-white/5'
+                    : 'border-[#112428]/10 bg-white/85 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/5'"
                 aria-label="Navigasi section"
             >
                 @foreach ($links as $link)
@@ -85,8 +85,8 @@
                         :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
                         class="rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200"
                         :class="active === '{{ $link['id'] }}'
-                            ? (scrolled ? 'bg-white font-semibold text-[#112428] shadow-2xs' : 'bg-[#112428] font-semibold text-white shadow-2xs')
-                            : 'text-[#112428]/80 hover:text-[#112428]'"
+                            ? (scrolled ? 'bg-white font-semibold text-[#112428] shadow-2xs dark:bg-white dark:text-[#112428]' : 'bg-[#112428] font-semibold text-white shadow-2xs dark:bg-[#0E8A80]')
+                            : 'text-[#112428]/80 hover:text-[#112428] dark:text-slate-300 dark:hover:text-white'"
                     >{{ $link['label'] }}</a>
                 @endforeach
             </div>
@@ -97,7 +97,7 @@
             @if ($isShop)
                 <form
                     @submit.prevent="submitNavSearch()"
-                    class="hidden items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 pl-3.5 pr-1.5 py-1 shadow-2xs backdrop-blur-md transition-colors focus-within:border-[#0E8A80] md:flex"
+                    class="hidden items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 py-1 pl-3.5 pr-1.5 shadow-2xs backdrop-blur-md transition-colors focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-white/5 md:flex"
                 >
                     <label for="navbar-product-search" class="sr-only">Cari produk elektronik</label>
                     <input
@@ -106,7 +106,7 @@
                         x-model="navSearchQuery"
                         @input="dispatchNavSearch()"
                         placeholder="Cari produk…"
-                        class="w-36 bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73] lg:w-48"
+                        class="w-36 bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73] dark:text-white dark:placeholder:text-slate-500 lg:w-48"
                     >
                     <button
                         type="submit"
@@ -127,7 +127,7 @@
                     :aria-expanded="mobileSearchOpen.toString()"
                     title="Cari Produk"
                     aria-label="Cari Produk"
-                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white md:hidden"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 md:hidden"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="6.5"></circle>
@@ -140,7 +140,7 @@
                     @click="focusSearch()"
                     title="Cari Produk"
                     aria-label="Cari Produk"
-                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="6.5"></circle>
@@ -164,16 +164,18 @@
                 <span
                     x-cloak
                     x-show="cartCount > 0"
-                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6]"
+                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6] dark:ring-[#0B1215]"
                     x-text="cartCount"
                 ></span>
             </button>
+
+            <x-prefs-toggles :show-theme="! ($isHome || $isShop)" class="hidden sm:flex" />
 
             <a
                 href="{{ $whatsappUrl }}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hidden items-center gap-1.5 rounded-full bg-[#112428] px-5 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors duration-300 hover:bg-[#0E8A80] sm:inline-flex"
+                class="hidden items-center gap-1.5 rounded-full bg-[#112428] px-5 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors duration-300 hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E] sm:inline-flex"
             >
                 Hubungi Kami <span aria-hidden="true">&#8599;</span>
             </a>
@@ -184,7 +186,7 @@
                 :aria-expanded="mobileOpen.toString()"
                 aria-controls="navbar-mobile-menu"
                 aria-label="Buka menu navigasi"
-                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white lg:hidden"
+                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 lg:hidden"
             >
                 <span class="relative block h-4 w-4" aria-hidden="true">
                     <svg
@@ -232,7 +234,7 @@
         >
             <form
                 @submit.prevent="submitNavSearch(); mobileSearchOpen = false"
-                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80]"
+                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-[#0F171B]/95"
             >
                 <label for="navbar-mobile-product-search" class="sr-only">Cari produk elektronik</label>
                 <input
@@ -242,7 +244,7 @@
                     x-model="navSearchQuery"
                     @input="dispatchNavSearch()"
                     placeholder="Cari produk, brand, atau kategori…"
-                    class="w-full bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73]"
+                    class="w-full bg-transparent text-xs text-[#112428] outline-none placeholder:text-[#5C6F73] dark:text-white dark:placeholder:text-slate-500"
                 >
                 <button
                     type="submit"
@@ -270,7 +272,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
         aria-label="Navigasi seluler"
-        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl sm:mx-auto lg:hidden"
+        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0F171B]/95 sm:mx-auto lg:hidden"
     >
         @if (count($links) > 0)
             <div class="grid grid-cols-2 gap-1.5">
@@ -285,28 +287,30 @@
                         :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
                         class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
                         :class="active === '{{ $link['id'] }}'
-                            ? 'bg-white font-semibold text-[#112428] shadow-2xs'
-                            : 'text-[#112428]/80 hover:bg-white/70 hover:text-[#112428]'"
+                            ? 'bg-white font-semibold text-[#112428] shadow-2xs dark:bg-[#0E8A80] dark:text-white'
+                            : 'text-[#112428]/80 hover:bg-white/70 hover:text-[#112428] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'"
                     >{{ $link['label'] }}</a>
                 @endforeach
             </div>
         @endif
 
-        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/60 px-4 py-3">
-            <p class="text-[11px] leading-snug text-[#5C6F73]">
-                <span class="font-semibold text-[#112428]">Pedungan, Denpasar Selatan</span>
+        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/60 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+            <p class="text-[11px] leading-snug text-[#5C6F73] dark:text-slate-400">
+                <span class="font-semibold text-[#112428] dark:text-white">Pedungan, Denpasar Selatan</span>
                 <span aria-hidden="true"> &bull; </span>
                 <span>Buka 16.00&ndash;23.00 WITA</span>
             </p>
             <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
         </div>
 
+        <x-prefs-toggles :show-theme="! ($isHome || $isShop)" class="mt-3 justify-center sm:hidden" />
+
         <a
             href="{{ $whatsappUrl }}"
             target="_blank"
             rel="noopener noreferrer"
             @click="mobileOpen = false"
-            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E]"
         >
             Hubungi Kami <span aria-hidden="true">&#8599;</span>
         </a>

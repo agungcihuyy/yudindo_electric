@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminDashboardTest extends TestCase
@@ -13,7 +14,7 @@ class AdminDashboardTest extends TestCase
     {
         return [
             'yudindo.admin' => [
-                'name' => 'Rama Yudindo',
+                'name' => 'Admin Yudindo',
                 'email' => 'admin@yudindo.id',
                 'logged_in_at' => now()->toIso8601String(),
             ],
@@ -76,11 +77,14 @@ class AdminDashboardTest extends TestCase
         $response = $this->withSession($this->adminSession())->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Selamat datang');
+        $response->assertSee('Selamat datang, Admin Yudindo');
         $response->assertSee('Pesanan Aktif');
         $response->assertSee('Tren Volume Penjualan');
+        $response->assertSee('chartLinePoints()', false);
         $response->assertSee('Ringkasan Pendapatan per Kategori');
         $response->assertSee('Manajemen Produk');
+        $response->assertSee('Manajemen Pegawai');
+        $response->assertSee('+ Tambah Pegawai');
         $response->assertSee('Kategori Produk');
         $response->assertSee('Manajemen Stok');
         $response->assertSee('Pengaturan Toko');
@@ -88,8 +92,10 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Reset Data Demo');
         $response->assertSee('Logout');
         $response->assertSee('yudindo-logo.png');
+        $response->assertSee('logo-footer-transparent.png');
         $response->assertSee('toggleTheme');
         $response->assertSee('dash-rise');
+        $response->assertDontSee('Bisa Nego 20%');
         $response->assertDontSee('Navigasi utama');
     }
 
@@ -109,5 +115,59 @@ class AdminDashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertDontSee('/dashboard');
+        $response->assertSee('6282115668611', false);
+        $response->assertDontSee('6281234567890', false);
+    }
+
+    public function test_whatsapp_checkout_is_recorded_and_can_be_approved_or_rejected_by_admin(): void
+    {
+        Storage::fake('local');
+
+        $createResponse = $this->postJson(route('checkout.whatsapp.store'), [
+            'items' => [
+                [
+                    'name' => 'Daikin Inverter 1 PK (1 PK)',
+                    'sku' => 'YD-AC-101',
+                    'price' => 5450000,
+                    'qty' => 1,
+                    'withInstallation' => true,
+                ],
+            ],
+            'total' => 5450000,
+            'customer' => 'Pelanggan WhatsApp',
+            'source' => 'shop_cart',
+        ]);
+
+        $createResponse->assertCreated();
+        $createResponse->assertJsonPath('order.status', 'Menunggu ACC');
+        $orderId = (string) $createResponse->json('order.id');
+
+        // Guest cannot approve or reject orders.
+        $this->patchJson(route('admin.orders.status', ['orderId' => $orderId]), [
+            'status' => 'Diterima',
+        ])->assertRedirect(route('login'));
+
+        $this->withSession($this->adminSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Persetujuan (ACC) Pesanan WhatsApp')
+            ->assertSee($orderId, false)
+            ->assertSee('Daikin Inverter 1 PK (1 PK)', false);
+
+        // Admin approves (ACC) the WhatsApp order.
+        $this->withSession($this->adminSession())
+            ->patchJson(route('admin.orders.status', ['orderId' => $orderId]), [
+                'status' => 'Diterima',
+            ])
+            ->assertOk()
+            ->assertJsonPath('order.status', 'Diterima');
+
+        // Admin can also reject the WhatsApp order.
+        $this->withSession($this->adminSession())
+            ->patchJson(route('admin.orders.status', ['orderId' => $orderId]), [
+                'status' => 'Ditolak',
+            ])
+            ->assertOk()
+            ->assertJsonPath('order.status', 'Ditolak');
     }
 }

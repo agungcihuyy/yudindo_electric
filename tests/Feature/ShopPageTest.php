@@ -20,9 +20,10 @@ class ShopPageTest extends TestCase
         $response->assertSee('Jelajahi');
         $response->assertSee('Special');
         $response->assertSee('Offers');
-        $response->assertSee('MEGA SALE BULAN INI');
-        $response->assertSee('Klaim Penawaran Ini');
-        $response->assertSee('models/kipas-berdiri.glb', false);
+        $response->assertSee('Klaim Promo Ini');
+        $response->assertSee('images/kipas-stand-3d.png', false);
+        $response->assertSee('Rp 890.000');
+        $response->assertSee('Rp 1.250.000');
         $response->assertSee('YUDINDO25');
         $response->assertSee('id="navbar-product-search"', false);
         $response->assertDontSee('id="shop-search"', false);

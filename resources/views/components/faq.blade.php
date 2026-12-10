@@ -1,5 +1,5 @@
 @props([
-    'whatsapp' => config('yudindo.brand.whatsapp', '6281234567890'),
+    'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
 ])
 
 @php
@@ -13,8 +13,8 @@
             'answer' => 'Setiap seri produk melalui pengecekan efisiensi daya, tingkat kebisingan, kualitas komponen, serta ketersediaan suku cadang dan pusat layanan resmi di Indonesia. Kami hanya menghadirkan unit baru tersegel pabrik dari distributor resmi.',
         ],
         [
-            'question' => 'Apakah harga bisa dinegosiasikan?',
-            'answer' => 'Ya. Kami menyediakan layanan negosiasi harga untuk beberapa produk tertentu, terutama untuk pembelian dalam jumlah banyak atau paket bundling. Silakan hubungi tim konsultan kami untuk informasi lebih lanjut.',
+            'question' => 'Bagaimana kualitas produk elektronik di Yudindo Elektrik?',
+            'answer' => 'Semua produk yang kami jual merupakan unit baru 100% original dari merek terpercaya, hemat daya, dan telah melalui pengecekan kualitas sebelum dikirim ke lokasi Anda.',
         ],
         [
             'question' => 'Apa yang membedakan Yudindo Elektrik dari toko elektronik pada umumnya?',
@@ -43,7 +43,7 @@
     id="faq"
     x-data="{ activeFaq: 3 }"
     aria-labelledby="faq-title"
-    class="relative isolate overflow-hidden bg-[#F8F8F6] py-24 text-[#112428] sm:py-32 lg:pb-44"
+    class="relative isolate overflow-hidden bg-[#F8F8F6] py-24 text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9] sm:py-32 lg:pb-44"
 >
     {{-- Wireframe menempel di tepi kiri halaman dan memanjang hingga hampir menyentuh isian FAQ. --}}
     <img
@@ -59,13 +59,13 @@
         <div data-reveal class="lg:col-span-5">
             <h2
                 id="faq-title"
-                class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-4xl lg:text-[42px]"
+                class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-4xl lg:text-[42px]"
             >
                 <span class="block">Pertanyaan yang</span>
                 <span class="block">sering diajukan</span>
             </h2>
 
-            <p class="mt-4 max-w-sm text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+            <p class="mt-4 max-w-sm text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm">
                 Punya pertanyaan lebih lanjut? Hubungi tim konsultan kami atau jadwalkan diskusi langsung bersama spesialis produk.
             </p>
 
@@ -83,7 +83,7 @@
                 <button
                     type="button"
                     @click="$dispatch('advisor:ask', { message: 'Halo, bantu saya memilih spesifikasi produk elektronik yang sesuai dengan kebutuhan ruang dan daya listrik saya.' })"
-                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] shadow-2xs transition-colors hover:bg-[#F3F4F0]"
+                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white dark:bg-[#131E24] py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] dark:text-[#F1F5F9] shadow-2xs transition-colors hover:bg-[#F3F4F0]"
                 >
                     <span class="flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -103,7 +103,7 @@
         </div>
 
         {{-- Kolom Kanan: Clean Hairline Accordion. --}}
-        <div class="divide-y divide-[#112428]/10 border-b border-[#112428]/10 lg:col-span-7">
+        <div class="divide-y divide-[#112428]/10 border-b border-[#112428]/10 dark:border-white/10 lg:col-span-7">
             @foreach ($faqs as $index => $faq)
                 <div data-reveal class="py-5 first:pt-1">
                     <button
@@ -113,13 +113,13 @@
                         aria-controls="faq-answer-{{ $index }}"
                         class="group flex w-full cursor-pointer items-center justify-between gap-6 text-left"
                     >
-                        <span class="text-sm font-semibold text-[#112428] transition-colors group-hover:text-[#0E8A80] sm:text-[15px]">
+                        <span class="text-sm font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors group-hover:text-[#0E8A80] sm:text-[15px]">
                             {{ $faq['question'] }}
                         </span>
 
                         <span
                             class="shrink-0 text-lg font-normal leading-none transition-colors"
-                            :class="activeFaq === {{ $index }} ? 'text-[#0E8A80]' : 'text-[#112428]/70'"
+                            :class="activeFaq === {{ $index }} ? 'text-[#0E8A80]' : 'text-[#112428] dark:text-[#F1F5F9]/70'"
                             x-text="activeFaq === {{ $index }} ? '−' : '+'"
                             aria-hidden="true"
                         ></span>
@@ -131,7 +131,7 @@
                         :class="activeFaq === {{ $index }} ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
                     >
                         <div class="overflow-hidden">
-                            <p class="pb-1 pr-8 pt-3 text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+                            <p class="pb-1 pr-8 pt-3 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm">
                                 {{ $faq['answer'] }}
                             </p>
                         </div>

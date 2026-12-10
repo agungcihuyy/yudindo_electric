@@ -15,17 +15,17 @@
     aria-labelledby="brand-partners-title"
     x-data="scrollReveal()"
     data-reveal-group
-    class="relative z-20 isolate -mt-8 overflow-hidden bg-[#F8F8F6] pt-6 pb-14 sm:-mt-12 sm:pt-8 sm:pb-16"
+    class="relative z-20 isolate -mt-8 overflow-hidden bg-[#F8F8F6] pt-6 pb-14 transition-colors duration-300 dark:bg-[#0B1215] sm:-mt-12 sm:pt-8 sm:pb-16"
 >
     {{-- Header Rata Tengah Minimalis & Elegan. --}}
     <div data-reveal class="mx-auto mb-7 max-w-3xl px-6 text-center sm:mb-9">
-        <p class="mb-2 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#5C6F73]/75">
+        <p class="mb-2 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#5C6F73] dark:text-slate-400/75">
             MITRA &amp; EKOSISTEM RESMI
         </p>
 
         <h2
             id="brand-partners-title"
-            class="text-base font-normal tracking-[-0.015em] text-[#112428]/85 sm:text-xl"
+            class="text-base font-normal tracking-[-0.015em] text-[#112428] dark:text-[#F1F5F9]/85 sm:text-xl"
         >
             Dipercaya sebagai mitra resmi <span class="font-serif italic text-[1.15em] font-normal text-[#0E8A80]">merek elektronik terkemuka</span> di Indonesia
         </h2>
@@ -47,7 +47,7 @@
             @foreach (range(1, 2) as $copy)
                 <div class="flex shrink-0 items-center gap-5 sm:gap-6" aria-hidden="{{ $copy === 2 ? 'true' : 'false' }}">
                     @foreach ($brands as $brand)
-                        <div class="group flex h-24 w-44 shrink-0 items-center justify-center rounded-[20px] border border-[#112428]/[0.05] bg-white p-5 shadow-[0_4px_24px_rgba(17,36,40,0.02)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/25 hover:shadow-[0_10px_30px_rgba(17,36,40,0.045)] sm:h-28 sm:w-52 sm:p-6">
+                        <div class="group flex h-24 w-44 shrink-0 items-center justify-center rounded-[20px] border border-[#112428]/[0.05] bg-white dark:bg-[#131E24] p-5 shadow-[0_4px_24px_rgba(17,36,40,0.02)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/25 hover:shadow-[0_10px_30px_rgba(17,36,40,0.045)] sm:h-28 sm:w-52 sm:p-6">
                             <img
                                 src="{{ asset('images/brand/' . $brand['file']) }}"
                                 alt="{{ $brand['name'] }}"

@@ -260,7 +260,7 @@ TEXT;
      */
     private function negotiationFallbackResponse(string $message, string $normalized, Collection $products): array
     {
-        $whatsapp = config('yudindo.brand.whatsapp_display', '+62 812-3456-7890');
+        $whatsapp = config('yudindo.brand.whatsapp_display', '082115668611');
         $matchedProduct = $this->matchingProducts($message, $products)->first();
         $offeredPercent = $this->extractDiscountPercent($normalized);
         $offeredPrice = $this->extractOfferedPrice($normalized);
@@ -438,7 +438,7 @@ TEXT;
      */
     private function serviceFallbackResponse(): array
     {
-        $whatsapp = config('yudindo.brand.whatsapp_display', '+62 812-3456-7890');
+        $whatsapp = config('yudindo.brand.whatsapp_display', '082115668611');
         $email = config('yudindo.brand.email', 'hello@yudindoelektrik.co.id');
 
         return [

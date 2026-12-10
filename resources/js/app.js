@@ -7,6 +7,139 @@ const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribut
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefersReducedMotion = () => reducedMotionQuery.matches;
 
+/* --------------------------------------------------------------------------
+ | Global preferences: theme + language
+ | Persisted in localStorage and shared through an Alpine store so every
+ | navbar and page control stays in sync in real time.
+ | ----------------------------------------------------------------------- */
+
+const translations = {
+    id: {
+        nav: {
+            home: 'Beranda',
+            about: 'Tentang',
+            shop: 'Belanja',
+            why: 'Keunggulan',
+            reviews: 'Ulasan',
+            offers: 'Promo',
+            faq: 'FAQ',
+            locations: 'Lokasi',
+            contact: 'Hubungi Kami',
+            catalog: 'Lihat Katalog',
+            dashboard: 'Dashboard',
+            login: 'Masuk',
+            logout: 'Keluar',
+        },
+        ui: {
+            language: 'Bahasa',
+            theme: 'Tema',
+            light: 'Terang',
+            dark: 'Gelap',
+            lightMode: 'Aktifkan mode terang',
+            darkMode: 'Aktifkan mode gelap',
+            search: 'Cari produk',
+            cart: 'Buka Keranjang Belanja',
+            menu: 'Buka menu navigasi',
+            closeMenu: 'Tutup menu navigasi',
+            backHome: 'Kembali ke Beranda',
+            openSite: 'Lihat Situs',
+            mainNav: 'Navigasi utama',
+            mobileNav: 'Navigasi seluler',
+        },
+    },
+    en: {
+        nav: {
+            home: 'Home',
+            about: 'About',
+            shop: 'Shop',
+            why: 'Why Us',
+            reviews: 'Reviews',
+            offers: 'Offers',
+            faq: 'FAQ',
+            locations: 'Locations',
+            contact: 'Contact Us',
+            catalog: 'View Catalog',
+            dashboard: 'Dashboard',
+            login: 'Sign In',
+            logout: 'Log Out',
+        },
+        ui: {
+            language: 'Language',
+            theme: 'Theme',
+            light: 'Light',
+            dark: 'Dark',
+            lightMode: 'Switch to light mode',
+            darkMode: 'Switch to dark mode',
+            search: 'Search products',
+            cart: 'Open shopping cart',
+            menu: 'Open navigation menu',
+            closeMenu: 'Close navigation menu',
+            backHome: 'Back to Home',
+            openSite: 'View Site',
+            mainNav: 'Main navigation',
+            mobileNav: 'Mobile navigation',
+        },
+    },
+};
+
+const currentTheme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+const currentLanguage = () => (window.localStorage.getItem('yudindo_lang') === 'en' ? 'en' : 'id');
+
+const broadcastPreferences = (theme, lang) => {
+    window.dispatchEvent(new CustomEvent('yudindo:prefs-changed', {
+        detail: { theme, lang },
+    }));
+};
+
+const applyTheme = (theme) => {
+    const next = theme === 'dark' ? 'dark' : 'light';
+
+    document.documentElement.classList.toggle('dark', next === 'dark');
+
+    try {
+        window.localStorage.setItem('yudindo_theme', next);
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+
+    broadcastPreferences(next, currentLanguage());
+
+    return next;
+};
+
+const applyLanguage = (lang) => {
+    const next = lang === 'en' ? 'en' : 'id';
+
+    document.documentElement.setAttribute('lang', next);
+
+    try {
+        window.localStorage.setItem('yudindo_lang', next);
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+
+    broadcastPreferences(currentTheme(), next);
+
+    return next;
+};
+
+const translate = (key) => {
+    const dictionary = translations[currentLanguage()] ?? translations.id;
+
+    return key
+        .split('.')
+        .reduce((value, part) => (value && typeof value === 'object' ? value[part] : undefined), dictionary) ?? key;
+};
+
+window.yudindoPrefs = {
+    theme: currentTheme,
+    lang: currentLanguage,
+    setTheme: applyTheme,
+    setLang: applyLanguage,
+    toggleTheme: () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark'),
+    translate,
+};
+
 const navbarOffset = () => {
     const bar = document.querySelector('header .container-editorial');
 
@@ -114,10 +247,10 @@ const updateScrollProgress = () => {
     }
 
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const percentage = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
 
-    progressBar.style.width = `${percentage.toFixed(2)}%`;
-    progressBar.setAttribute('aria-valuenow', Math.round(percentage).toString());
+    progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    progressBar.setAttribute('aria-valuenow', Math.round(ratio * 100).toString());
 };
 
 window.addEventListener('scroll', updateScrollProgress, { passive: true });
@@ -197,6 +330,7 @@ Alpine.data('productCatalog', (products = []) => ({
     activeCategory: 'all',
     query: '',
     selected: null,
+    selectedVariantIndex: 0,
     withInstallation: false,
     cart: [],
     wishlistIds: [],
@@ -285,9 +419,23 @@ Alpine.data('productCatalog', (products = []) => ({
     open(product) {
         this.lastActiveElement = document.activeElement;
         this.selected = product;
+        this.selectedVariantIndex = product.default_variant_index ?? 0;
         this.withInstallation = false;
         document.documentElement.classList.add('overflow-hidden');
         window.lenis?.stop();
+    },
+
+    get activeDetailVariant() {
+        const variants = Array.isArray(this.selected?.variants) ? this.selected.variants : [];
+        return variants[this.selectedVariantIndex] ?? null;
+    },
+
+    get detailPrice() {
+        return this.activeDetailVariant?.price ?? this.selected?.price ?? 0;
+    },
+
+    get detailOriginalPrice() {
+        return this.activeDetailVariant?.original_price ?? this.selected?.original_price ?? null;
     },
 
     close() {
@@ -385,17 +533,20 @@ Alpine.data('productCatalog', (products = []) => ({
         this.cart = [];
     },
 
-    directWhatsappUrl(product, whatsapp = '6281234567890') {
+    directWhatsappUrl(product, whatsapp = '6282115668611') {
         if (! product) {
             return '#';
         }
 
+        const variant = this.selected && this.selected.sku === product.sku ? this.activeDetailVariant : null;
+        const unitPrice = variant?.price ?? product.price;
+        const variantText = variant?.label ? ` (${variant.label})` : '';
         const installText = this.withInstallation ? ' + sekalian jasa instalasi rapi' : '';
-        const text = `Halo Yudindo Elektrik (Pedungan, Denpasar Selatan), saya ingin memesan ${product.name} (${this.formatPrice(product.price)})${installText}. Apakah unit tersedia?`;
+        const text = `Halo Yudindo Elektrik (Pedungan, Denpasar Selatan), saya ingin memesan ${product.name}${variantText} (${this.formatPrice(unitPrice)})${installText}. Apakah unit tersedia?`;
         return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
     },
 
-    checkoutWhatsappUrl(whatsapp = '6281234567890') {
+    checkoutWhatsappUrl(whatsapp = '6282115668611') {
         const lines = this.cart.map((item, idx) => {
             const install = item.withInstallation ? ' [+ Jasa Instalasi Rapi]' : '';
             return `${idx + 1}. ${item.name} x${item.qty} (${this.formatPrice(item.price * item.qty)})${install}`;
@@ -405,16 +556,76 @@ Alpine.data('productCatalog', (products = []) => ({
         return `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
     },
 
-    askAiToNegotiate(product) {
+    submitWhatsappOrder(items, total, source = 'home_checkout') {
+        if (! Array.isArray(items) || items.length === 0) {
+            return;
+        }
+
+        fetch('/checkout/whatsapp', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({
+                items,
+                total: Math.max(0, Math.round(Number(total) || 0)),
+                customer: 'Pelanggan WhatsApp',
+                source,
+            }),
+        }).catch(() => {
+            // Do not block the WhatsApp redirect if network fails.
+        });
+    },
+
+    recordWhatsappCheckout() {
+        if (this.cart.length === 0) {
+            return;
+        }
+
+        const items = this.cart.map((item) => ({
+            name: item.name,
+            sku: item.sku ?? null,
+            price: Math.round(Number(item.price) || 0),
+            qty: Math.max(1, Number(item.qty) || 1),
+            withInstallation: Boolean(item.withInstallation),
+        }));
+
+        this.submitWhatsappOrder(items, this.totalCartPrice, 'home_cart');
+        this.cartToast = 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
+        window.clearTimeout(this.toastTimer);
+        this.toastTimer = window.setTimeout(() => {
+            this.cartToast = '';
+        }, 2400);
+    },
+
+    recordDirectWhatsappOrder(product) {
         if (! product) {
             return;
         }
 
-        const message = `Saya tertarik dengan ${product.name} (${product.sku}) seharga ${this.formatPrice(product.price)}. Bisa jelaskan spesifikasi atau bantu nego diskon hingga 20%?`;
+        const variant = this.selected && this.selected.sku === product.sku ? this.activeDetailVariant : null;
+        const unitPrice = Math.round(Number(variant?.price ?? product.price) || 0);
+        const itemName = variant?.label ? `${product.name} (${variant.label})` : product.name;
 
-        window.dispatchEvent(new CustomEvent('advisor:ask', {
-            detail: { message },
-        }));
+        this.submitWhatsappOrder([{
+            name: itemName,
+            sku: product.sku ?? null,
+            price: unitPrice,
+            qty: 1,
+            withInstallation: Boolean(this.withInstallation),
+        }], unitPrice, 'home_direct');
+        this.cartToast = 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
+        window.clearTimeout(this.toastTimer);
+        this.toastTimer = window.setTimeout(() => {
+            this.cartToast = '';
+        }, 2400);
+    },
+
+    askAiToNegotiate(product) {
+        this.askProduct(product);
     },
 
     askProduct(product) {
@@ -458,7 +669,7 @@ Alpine.data('advisorChat', () => ({
     suggestionScrollLeft: 0,
     suggestions: [
         'Rekomendasi kipas angin hemat listrik untuk kamar',
-        'Apakah harga barang elektronik di sini bisa nego?',
+        'Rekomendasi produk elektronik berkualitas & hemat daya?',
         'Berapa lama proses pemesanan & pengiriman?',
         'Bagaimana ketentuan garansi resmi & instalasi?',
         'Dimana alamat toko dan jam buka Yudindo Elektrik?',
@@ -787,6 +998,38 @@ Alpine.data('scrollParallax', () => ({
         }
     },
 }));
+
+Alpine.store('prefs', {
+    theme: currentTheme(),
+    lang: currentLanguage(),
+
+    init() {
+        window.addEventListener('yudindo:prefs-changed', (event) => {
+            this.theme = event.detail?.theme ?? this.theme;
+            this.lang = event.detail?.lang ?? this.lang;
+        });
+    },
+
+    t(key) {
+        const dictionary = translations[this.lang] ?? translations.id;
+
+        return key
+            .split('.')
+            .reduce((value, part) => (value && typeof value === 'object' ? value[part] : undefined), dictionary) ?? key;
+    },
+
+    setLang(lang) {
+        this.lang = applyLanguage(lang);
+    },
+
+    setTheme(theme) {
+        this.theme = applyTheme(theme);
+    },
+
+    toggleTheme() {
+        this.theme = applyTheme(this.theme === 'dark' ? 'light' : 'dark');
+    },
+});
 
 window.Alpine = Alpine;
 

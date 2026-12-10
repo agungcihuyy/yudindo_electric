@@ -49,12 +49,21 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
 
+        {{-- Anti-FOUC: apply the saved theme and language before the stylesheet paints. --}}
         <script>
             (function () {
-                const savedTheme = localStorage.getItem('yudindo_theme');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                    document.documentElement.classList.add('dark');
+                try {
+                    const saved = localStorage.getItem('yudindo_theme');
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    const isDark = saved ? saved === 'dark' : prefersDark;
+
+                    document.documentElement.classList.toggle('dark', isDark);
+                    document.documentElement.setAttribute(
+                        'lang',
+                        localStorage.getItem('yudindo_lang') === 'en' ? 'en' : 'id'
+                    );
+                } catch (error) {
+                    // localStorage can be unavailable in privacy-restricted contexts.
                 }
             })();
         </script>
@@ -147,27 +156,7 @@
                 <section class="flex flex-col justify-between rounded-[24px] bg-white px-6 py-8 transition-colors duration-300 dark:bg-[#131E24] sm:px-12 sm:py-10">
                     <div class="login-rise flex items-center justify-between gap-4" style="animation-delay: 160ms">
                         <span class="text-base font-extrabold uppercase tracking-tight text-[#112428] dark:text-white sm:text-lg">YUDINDO</span>
-                        <div class="flex items-center gap-2">
-                            <button
-                                type="button"
-                                x-on:click="toggleTheme()"
-                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/[0.12] text-[#112428] transition-all duration-200 hover:scale-105 hover:border-[#0E8A80]/50 dark:border-white/15 dark:text-white"
-                                :aria-label="isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
-                                :title="isDark ? 'Mode Terang' : 'Mode Gelap'"
-                            >
-                                <svg x-show="!isDark" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-                                </svg>
-                                <svg x-show="isDark" x-cloak class="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="4" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-                                </svg>
-                            </button>
-                            <span class="flex items-center gap-1.5 rounded-full border border-[#112428]/[0.12] px-3 py-1 text-[11px] font-semibold text-[#112428] dark:border-white/15 dark:text-white">
-                                <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]"></span>
-                                ID
-                            </span>
-                        </div>
+                        <x-prefs-toggles on-light />
                     </div>
 
                     <div class="login-rise mx-auto my-auto w-full max-w-[340px] py-6" style="animation-delay: 220ms">
@@ -368,7 +357,7 @@
                         {
                             tag: '02',
                             title: 'Yudindo AI Advisor',
-                            subtitle: 'Konsultasi Daya & Negosiasi Harga Hingga 20%',
+                            subtitle: 'Konsultasi Daya & Rekomendasi Produk Berkualitas',
                             image: @js(asset('images/gambaran.webp')),
                             alt: 'Showroom elektronik Yudindo Elektrik',
                         },

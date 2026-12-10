@@ -16,8 +16,8 @@ return [
     'brand' => [
         'name' => 'Yudindo Elektrik',
         'announcement' => 'Baru • Tanya Rekomendasi Produk via AI',
-        'whatsapp' => '6281234567890',
-        'whatsapp_display' => '+62 812-3456-7890',
+        'whatsapp' => '6282115668611',
+        'whatsapp_display' => '082115668611',
         'email' => 'hello@yudindoelektrik.co.id',
         'founded' => '1996',
     ],
@@ -34,7 +34,7 @@ return [
     */
 
     'admin' => [
-        'name' => env('YUDINDO_ADMIN_NAME', 'Rama Yudindo'),
+        'name' => env('YUDINDO_ADMIN_NAME', 'Admin Yudindo'),
         'email' => env('YUDINDO_ADMIN_EMAIL', 'admin@yudindo.id'),
         'password' => env('YUDINDO_ADMIN_PASSWORD', 'yudindo2026'),
     ],

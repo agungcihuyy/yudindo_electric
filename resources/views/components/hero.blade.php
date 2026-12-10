@@ -10,7 +10,7 @@
     @resize.window="placeIdle(true)"
     {{ $attributes->merge([
         'id' => 'tentang',
-        'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D]',
+        'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9]',
     ]) }}
 >
     {{-- Interactive architectural grid: canvas hover trail + ambient blue spotlight. --}}
@@ -115,23 +115,23 @@
         </a>
 
         <div data-reveal-mask class="mt-6 w-full pb-1">
-            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D]">
+            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F1F5F9]">
                 Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> josjis untuk dunia yang modern.
             </h1>
         </div>
 
-        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D]/70 sm:text-[15px]">
+        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F1F5F9]/70 sm:text-[15px]">
             Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
         <div data-reveal class="mt-7 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
-                class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
+                class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 dark:bg-[#131E24]/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
             >
                 <label for="yudindo-hero-search" class="sr-only">Cari perangkat elektronik</label>
 
-                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40 lg:inline">
+                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40 lg:inline">
                     cari-produk
                 </span>
 
@@ -147,7 +147,7 @@
                     type="search"
                     x-model="query"
                     :placeholder="placeholder"
-                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0D262D] outline-none placeholder:text-[#0D262D]/45"
+                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0D262D] dark:text-[#F1F5F9] outline-none placeholder:text-[#0D262D] dark:placeholder:text-[#F1F5F9]/45"
                 >
 
                 <button
@@ -171,7 +171,7 @@
                 </button>
             </form>
 
-            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D]/40">
+            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40">
                 Coba: <span x-text="prompts.join(' · ')"></span>
             </p>
         </div>

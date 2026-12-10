@@ -104,7 +104,7 @@
     @filter-catalog.window="applyHeroSearch($event.detail.query)"
     @shop:open-cart.window="cartDrawerOpen = true"
     @keydown.escape.window="cartDrawerOpen = false"
-    class="relative z-20 -mt-[2px] overflow-hidden bg-[#F8F8F6] py-16 sm:py-24"
+    class="relative z-20 -mt-[2px] overflow-hidden bg-[#F8F8F6] dark:bg-[#0B1215] py-16 sm:py-24"
 >
     <span id="katalog" class="sr-only" aria-hidden="true"></span>
 
@@ -118,11 +118,11 @@
     <div x-data="scrollReveal()" data-reveal-group class="container-editorial">
         <div data-reveal class="mb-12 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-8">
-                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C6F73] sm:pt-2">
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400 sm:pt-2">
                     Catalog Produk
                 </p>
 
-                <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] sm:text-4xl lg:text-[42px]">
+                <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-4xl lg:text-[42px]">
                     Koleksi <span class="font-serif italic font-semibold">Terbaik</span>
                 </h2>
             </div>
@@ -131,7 +131,7 @@
                 <div class="relative w-full sm:w-72">
                     <label for="product-search" class="sr-only">Cari produk</label>
 
-                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#5C6F73]" aria-hidden="true">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#5C6F73] dark:text-slate-400" aria-hidden="true">
                         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
                             <circle cx="11" cy="11" r="7"></circle>
                             <path d="m20 20-3.5-3.5"></path>
@@ -143,7 +143,7 @@
                         type="search"
                         x-model="query"
                         placeholder="Cari produk pilihan..."
-                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] outline-none transition placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white"
+                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 dark:bg-[#131E24]/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] dark:text-[#F1F5F9] outline-none transition placeholder:text-[#5C6F73] dark:placeholder:text-slate-400 focus:border-[#0E8A80] focus:bg-white dark:focus:bg-[#1A2830]"
                     >
                 </div>
 
@@ -153,7 +153,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'all'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'all'"
                         @click="activeCategory = 'all'"
                     >
@@ -165,7 +165,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'pendingin'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'pendingin'"
                         @click="activeCategory = 'pendingin'"
                     >
@@ -177,7 +177,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'energy'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'energy'"
                         @click="activeCategory = 'energy'"
                     >
@@ -189,7 +189,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'penerangan'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'penerangan'"
                         @click="activeCategory = 'penerangan'"
                     >
@@ -201,7 +201,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'workspace'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] hover:border-[#112428] hover:bg-white/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'workspace'"
                         @click="activeCategory = 'workspace'"
                     >
@@ -227,8 +227,8 @@
             </template>
         </div>
 
-        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#112428]/10">
-            <p class="text-xs sm:text-sm text-[#5C6F73]">
+        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#112428]/10 dark:border-white/10">
+            <p class="text-xs sm:text-sm text-[#5C6F73] dark:text-slate-400">
                 Menampilkan 6 perangkat pilihan teratas dari koleksi lengkap Yudindo Elektrik.
             </p>
 
@@ -237,14 +237,14 @@
                 class="group/btn inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#112428] hover:bg-[#0E8A80] text-white text-xs sm:text-sm font-medium shadow-[0_4px_14px_rgba(17,36,40,0.12)] transition-all duration-300"
             >
                 Lihat Semua Koleksi
-                <span class="bg-white/15 px-2 py-0.5 rounded-full font-mono text-[11px]">24+</span>
+                <span class="bg-white/15 dark:bg-[#131E24]/15 px-2 py-0.5 rounded-full font-mono text-[11px]">24+</span>
                 <span aria-hidden="true" class="group-hover/btn:translate-x-1 transition-transform">→</span>
             </a>
         </div>
 
-        <div x-cloak x-show="filteredProducts.length === 0" class="mt-12 border-t border-[#112428]/10 pt-10 text-center">
-            <p class="text-sm font-semibold text-[#112428]">Belum ada produk yang cocok.</p>
-            <p class="mt-2 text-[13px] text-[#5C6F73]">Coba kata kunci lain atau reset filter untuk melihat seluruh koleksi.</p>
+        <div x-cloak x-show="filteredProducts.length === 0" class="mt-12 border-t border-[#112428]/10 dark:border-white/10 pt-10 text-center">
+            <p class="text-sm font-semibold text-[#112428] dark:text-[#F1F5F9]">Belum ada produk yang cocok.</p>
+            <p class="mt-2 text-[13px] text-[#5C6F73] dark:text-slate-400">Coba kata kunci lain atau reset filter untuk melihat seluruh koleksi.</p>
 
             <button
                 type="button"
