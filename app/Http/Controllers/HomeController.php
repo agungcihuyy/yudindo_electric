@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
+    public function __construct(public ProductReviewStore $reviewStore) {}
+
     /**
      * Render the Yudindo Elektrik company profile and curated catalog.
      *
@@ -21,6 +24,7 @@ class HomeController extends Controller
             'products' => $this->orderedContent('yudindo.products'),
             'locations' => $this->orderedContent('yudindo.locations'),
             'brands' => config('yudindo.brands', []),
+            'productReviews' => $this->reviewStore->approved(),
         ]);
     }
 

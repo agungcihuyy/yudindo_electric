@@ -26,7 +26,9 @@
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-2"
             data-lenis-prevent
-            class="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] bg-white dark:bg-[#131E24] shadow-2xl"
+            @wheel.stop
+            @touchmove.stop
+            class="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-[28px] bg-white dark:bg-[#131E24] shadow-2xl"
         >
             <button
                 type="button"
@@ -145,6 +147,105 @@
                                 Tanya Spesifikasi &amp; Rekomendasi via AI Advisor
                             </button>
                         </div>
+                    </div>
+
+                    {{-- Bagian Ulasan & Komentar Produk (Homepage Modal) --}}
+                    <div class="border-t border-[#112428]/10 bg-[#F8F9F8] px-6 py-5 sm:px-8 md:col-span-2 dark:border-white/10 dark:bg-[#0F171B]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Ulasan Pembeli</p>
+                                <h4 class="mt-0.5 text-sm font-bold text-[#112428] dark:text-[#F1F5F9]">
+                                    Komentar &amp; Rating Produk
+                                    <span class="ml-1 rounded-full bg-[#0E8A80]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E8A80]" x-text="selectedProductReviews.length"></span>
+                                </h4>
+                            </div>
+                        </div>
+
+                        <div class="mt-3.5 space-y-2.5" x-show="selectedProductReviews.length > 0">
+                            <template x-for="rev in selectedProductReviews" :key="'home-rev-' + rev.id">
+                                <div class="rounded-2xl border border-[#112428]/10 bg-white px-4 py-3 shadow-2xs dark:border-white/10 dark:bg-[#131E24]">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="rev.customer"></span>
+                                            <span class="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
+                                                <template x-for="s in 5" :key="'hrs-' + rev.id + '-' + s">
+                                                    <svg viewBox="0 0 20 20" class="h-3 w-3" :class="s <= rev.rating ? 'text-amber-400' : 'text-[#112428]/15'" fill="currentColor">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                                    </svg>
+                                                </template>
+                                            </span>
+                                        </div>
+                                        <span class="text-[10px] text-[#5C6F73] dark:text-slate-400" x-text="rev.date || 'Baru saja'"></span>
+                                    </div>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-[#475B60] dark:text-slate-300" x-text="rev.comment"></p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <p x-show="selectedProductReviews.length === 0" class="mt-3 rounded-xl border border-dashed border-[#112428]/15 bg-white/70 px-4 py-3 text-center text-xs text-[#5C6F73] dark:border-white/15 dark:bg-white/5 dark:text-slate-400">
+                            Belum ada komentar untuk produk ini. Jadilah yang pertama memberikan ulasan!
+                        </p>
+
+                        <form @submit.prevent="submitProductReview()" class="mt-4 rounded-2xl border border-[#112428]/12 bg-white p-4 dark:border-white/10 dark:bg-[#131E24]">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#112428] dark:text-[#F1F5F9]">Tulis Komentar Anda</span>
+                                <div class="flex items-center gap-1" role="radiogroup" aria-label="Pilih rating bintang">
+                                    <template x-for="star in 5" :key="'home-star-' + star">
+                                        <button
+                                            type="button"
+                                            @click="reviewForm.rating = star"
+                                            :aria-label="'Beri rating ' + star + ' bintang'"
+                                            class="cursor-pointer p-0.5 transition-transform hover:scale-110"
+                                        >
+                                            <svg viewBox="0 0 20 20" class="h-4 w-4" :class="star <= reviewForm.rating ? 'text-amber-400' : 'text-[#112428]/20'" fill="currentColor">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                            </svg>
+                                        </button>
+                                    </template>
+                                    <span class="ml-1 font-mono text-[11px] font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="reviewForm.rating + '.0'"></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                                <div class="sm:col-span-1">
+                                    <label for="home-review-name" class="sr-only">Nama Anda</label>
+                                    <input
+                                        id="home-review-name"
+                                        type="text"
+                                        x-model="reviewForm.customer"
+                                        required
+                                        maxlength="100"
+                                        placeholder="Nama Anda"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0F171B] dark:text-[#F1F5F9]"
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label for="home-review-comment" class="sr-only">Komentar produk</label>
+                                    <input
+                                        id="home-review-comment"
+                                        type="text"
+                                        x-model="reviewForm.comment"
+                                        required
+                                        maxlength="600"
+                                        placeholder="Tulis pengalaman atau pertanyaan Anda tentang produk ini..."
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0F171B] dark:text-[#F1F5F9]"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                <p x-show="reviewError !== ''" x-text="reviewError" class="text-[11px] font-semibold text-rose-600"></p>
+                                <p x-show="reviewError === ''" class="text-[10.5px] text-[#5C6F73] dark:text-slate-400">Komentar akan tampil dan tercatat langsung di dashboard admin.</p>
+                                <button
+                                    type="submit"
+                                    :disabled="reviewSubmitting"
+                                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0E8A80] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <span x-show="!reviewSubmitting">Kirim Komentar</span>
+                                    <span x-cloak x-show="reviewSubmitting">Mengirim...</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </template>

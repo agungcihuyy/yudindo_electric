@@ -170,4 +170,49 @@ class AdminDashboardTest extends TestCase
             ->assertOk()
             ->assertJsonPath('order.status', 'Ditolak');
     }
+
+    public function test_product_comment_is_recorded_and_moderated_in_admin_dashboard(): void
+    {
+        Storage::fake('local');
+
+        $createResponse = $this->postJson(route('reviews.store'), [
+            'product_id' => 1,
+            'product' => 'Daikin Inverter 1 PK FTKQ25UVM4',
+            'customer' => 'Putu Mahendra',
+            'rating' => 5,
+            'comment' => 'AC cepat dingin, hemat listrik, dan pemasangannya sangat rapi.',
+        ]);
+
+        $createResponse->assertCreated();
+        $createResponse->assertJsonPath('review.customer', 'Putu Mahendra');
+        $createResponse->assertJsonPath('review.approved', true);
+        $reviewId = (int) $createResponse->json('review.id');
+
+        // Guest cannot toggle or delete reviews.
+        $this->patchJson(route('admin.reviews.toggle', ['reviewId' => $reviewId]))
+            ->assertRedirect(route('login'));
+
+        // Approved comment appears on both public shop page and admin dashboard.
+        $this->get('/belanja')
+            ->assertOk()
+            ->assertSee('Putu Mahendra', false)
+            ->assertSee('AC cepat dingin, hemat listrik', false);
+
+        $this->withSession($this->adminSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Putu Mahendra', false)
+            ->assertSee('AC cepat dingin, hemat listrik', false);
+
+        // Admin hides the comment.
+        $this->withSession($this->adminSession())
+            ->patchJson(route('admin.reviews.toggle', ['reviewId' => $reviewId]))
+            ->assertOk()
+            ->assertJsonPath('review.approved', false);
+
+        // Admin deletes the comment.
+        $this->withSession($this->adminSession())
+            ->deleteJson(route('admin.reviews.destroy', ['reviewId' => $reviewId]))
+            ->assertOk();
+    }
 }

@@ -1,6 +1,7 @@
 
 @props([
     'products' => collect(config('yudindo.products', []))->sortBy('sort_order')->values()->all(),
+    'reviews' => [],
 ])
 
 
@@ -99,7 +100,7 @@
 
 <section
     id="produk"
-    x-data="productCatalog(@js($catalogProducts))"
+    x-data="productCatalog(@js($catalogProducts), @js($reviews))"
     @catalog:search.window="applyHeroSearch($event.detail.query)"
     @filter-catalog.window="applyHeroSearch($event.detail.query)"
     @shop:open-cart.window="cartDrawerOpen = true"

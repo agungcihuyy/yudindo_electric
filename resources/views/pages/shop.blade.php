@@ -4,6 +4,7 @@
 @section('meta_description', 'Belanja perangkat elektronik pilihan bergaransi resmi di Yudindo Elektrik Pedungan, Denpasar Selatan. Konsultasi spesifikasi dan rekomendasi produk berkualitas via AI Advisor.')
 
 @push('head')
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
     @keyframes shop-aurora-drift {
         0%,
@@ -35,8 +36,9 @@
             products: @js($products),
             categories: @js($categories),
             whatsapp: @js($whatsapp),
+            reviews: @js($productReviews ?? []),
         })"
-        @keydown.escape.window="closeDetail(); drawerOpen = false; mobileFilterOpen = false"
+        @keydown.escape.window="closeDetail(); closeOfferModal(); drawerOpen = false; mobileFilterOpen = false"
         @shop:open-cart.window="drawerOpen = true"
         @shop:search.window="searchQuery = $event.detail?.query ?? ''; currentPage = 1"
         class="bg-[#F8F8F6] text-[#112428]"
@@ -157,12 +159,14 @@
                 <div class="border-b border-[#112428]/12 dark:border-white/10 pb-7">
                     <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-[#0E8A80]/[0.07] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80]">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                        <span>Katalog Produk</span>
+                        <span x-text="$store.prefs.lang === 'en' ? 'Product Catalog' : 'Katalog Produk'">Katalog Produk</span>
                     </div>
                     <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] dark:text-[#F1F5F9] sm:text-[34px] lg:text-[38px]">
-                        Semua Kebutuhan <span class="font-serif font-normal italic text-[#0E8A80]">Elektronik</span> Anda
+                        <span x-text="$store.prefs.lang === 'en' ? 'All Your' : 'Semua Kebutuhan'">Semua Kebutuhan</span>
+                        <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'Electronics' : 'Elektronik'">Elektronik</span>
+                        <span x-text="$store.prefs.lang === 'en' ? 'Needs' : 'Anda'">Anda</span>
                     </h2>
-                    <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm">
+                    <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Brand-new units with official warranty • Fast delivery across Denpasar from Pedungan' : 'Unit baru bergaransi resmi • Pengiriman cepat area Denpasar dari Pedungan'">
                         Unit baru bergaransi resmi &bull; Pengiriman cepat area Denpasar dari Pedungan
                     </p>
                 </div>
@@ -657,7 +661,7 @@
             }"
             @pointermove.passive="moveRecSpotlight($event)"
             @pointerleave="hideRecSpotlight()"
-            class="relative z-30 -mt-5 w-full overflow-hidden rounded-t-[30px] border-t border-[#0E8A80]/18 bg-gradient-to-b from-[#EDF5F4] via-[#F4F8F7] to-[#F8F8F6] pb-8 pt-12 shadow-[0_-18px_46px_-14px_rgba(14,138,128,0.12)] sm:-mt-6 sm:rounded-t-[42px] sm:pb-10 sm:pt-16"
+            class="relative z-30 -mt-5 w-full overflow-hidden rounded-t-[30px] border-t border-[#0E8A80]/20 bg-[#EDF4F3] pb-8 pt-12 shadow-[0_-18px_46px_-14px_rgba(14,138,128,0.12)] sm:-mt-6 sm:rounded-t-[42px] sm:pb-10 sm:pt-16"
         >
             {{-- Aksen transisi arsitektural melengkung + garis cahaya teal halus di puncak section --}}
             <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center">
@@ -667,7 +671,7 @@
 
             {{-- Background section rekomendasi: pendaran teal atmosferik lembut + spotlight kursor GPU ringan --}}
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]">
-                <div class="absolute left-1/2 top-0 h-80 w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,138,128,0.11)_0%,rgba(45,212,191,0.04)_48%,transparent_72%)]"></div>
+                <div class="absolute left-1/2 top-0 h-80 w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,138,128,0.10)_0%,rgba(45,212,191,0.04)_48%,transparent_72%)]"></div>
                 <div
                     x-ref="recSpotlight"
                     class="absolute left-0 top-0 h-[440px] w-[440px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform"
@@ -684,12 +688,14 @@
                     <div>
                         <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-white/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80] shadow-2xs">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                            <span>Pilihan Terbaik Yudindo</span>
+                            <span x-text="$store.prefs.lang === 'en' ? 'Yudindo Top Picks' : 'Pilihan Terbaik Yudindo'">Pilihan Terbaik Yudindo</span>
                         </div>
                         <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] dark:text-[#F1F5F9] sm:text-[34px] lg:text-[38px]">
-                            Jelajahi <span class="font-serif font-normal italic text-[#0E8A80]">rekomendasi</span> kami
+                            <span x-text="$store.prefs.lang === 'en' ? 'Explore our' : 'Jelajahi'">Jelajahi</span>
+                            <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'recommendations' : 'rekomendasi'">rekomendasi</span>
+                            <span x-text="$store.prefs.lang === 'en' ? '' : 'kami'">kami</span>
                         </h2>
-                        <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm">
+                        <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Most popular electronics in Denpasar with top energy efficiency & official warranty.' : 'Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik & garansi resmi.'">
                             Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik &amp; garansi resmi.
                         </p>
                     </div>
@@ -737,8 +743,9 @@
             </div>
         </section>
 
-        {{-- 5. Special Offers — Banner Horizontal Super Kompak di Responsive --}}
-        <section id="penawaran" aria-labelledby="shop-special-offers-title" class="mx-auto max-w-7xl px-3 pb-8 pt-0.5 sm:px-6 sm:pb-12 sm:pt-2">
+        {{-- 5. Special Offers — Banner Horizontal Super Kompak di Responsive (Background Senada Rekomendasi) --}}
+        <section id="penawaran" aria-labelledby="shop-special-offers-title" class="w-full bg-[#EDF4F3] pb-12 pt-1 sm:pb-16 sm:pt-2">
+            <div class="mx-auto max-w-7xl px-3 sm:px-6">
             <div class="relative overflow-hidden rounded-[15px] border border-[#0E8A80]/15 bg-gradient-to-r from-[#567C71] via-[#3E6A60] to-[#2B534B] shadow-[0_12px_28px_-14px_rgba(17,36,40,0.26)] sm:rounded-[22px] lg:rounded-[26px]">
                 {{-- Lapisan cahaya lembut atmosferik terpotong rapi di sudut banner --}}
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[22px] lg:rounded-[26px]">
@@ -803,6 +810,7 @@
                         </label>
                     </div>
                 </div>
+            </div>
             </div>
         </section>
 
@@ -1001,7 +1009,10 @@
                     x-transition:enter="transition ease-out duration-250"
                     x-transition:enter-start="opacity-0 scale-95 translate-y-2"
                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                    class="relative z-10 grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] bg-white dark:bg-[#131E24] shadow-2xl md:grid-cols-2"
+                    data-lenis-prevent
+                    @wheel.stop
+                    @touchmove.stop
+                    class="relative z-10 grid max-h-[90vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-[28px] bg-white dark:bg-[#131E24] shadow-2xl md:grid-cols-2"
                 >
                     <button
                         type="button"
@@ -1105,8 +1116,268 @@
                             </button>
                         </div>
                     </div>
+
+                    {{-- Bagian Ulasan & Komentar Produk (Full Width di Bawah Detail Modal) --}}
+                    <div class="border-t border-[#112428]/10 bg-[#F8F9F8] px-6 py-5 sm:px-8 md:col-span-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Ulasan Pembeli</p>
+                                <h4 class="mt-0.5 text-sm font-bold text-[#112428]">
+                                    Komentar &amp; Rating Produk
+                                    <span class="ml-1 rounded-full bg-[#0E8A80]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E8A80]" x-text="selectedProductReviews.length"></span>
+                                </h4>
+                            </div>
+                        </div>
+
+                        {{-- Daftar Komentar untuk Produk Ini --}}
+                        <div class="mt-3.5 space-y-2.5" x-show="selectedProductReviews.length > 0">
+                            <template x-for="rev in selectedProductReviews" :key="'prod-rev-' + rev.id">
+                                <div class="rounded-2xl border border-[#112428]/10 bg-white px-4 py-3 shadow-2xs">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-[#112428]" x-text="rev.customer"></span>
+                                            <span class="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
+                                                <template x-for="s in 5" :key="'rs-' + rev.id + '-' + s">
+                                                    <svg viewBox="0 0 20 20" class="h-3 w-3" :class="s <= rev.rating ? 'text-amber-400' : 'text-[#112428]/15'" fill="currentColor">
+                                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                                    </svg>
+                                                </template>
+                                            </span>
+                                        </div>
+                                        <span class="text-[10px] text-[#5C6F73]" x-text="rev.date || 'Baru saja'"></span>
+                                    </div>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-[#475B60]" x-text="rev.comment"></p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <p x-show="selectedProductReviews.length === 0" class="mt-3 rounded-xl border border-dashed border-[#112428]/15 bg-white/70 px-4 py-3 text-center text-xs text-[#5C6F73]">
+                            Belum ada komentar untuk produk ini. Jadilah yang pertama memberikan ulasan!
+                        </p>
+
+                        {{-- Form Tambah Komentar Produk --}}
+                        <form @submit.prevent="submitProductReview()" class="mt-4 rounded-2xl border border-[#112428]/12 bg-white p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#112428]">Tulis Komentar Anda</span>
+                                <div class="flex items-center gap-1" role="radiogroup" aria-label="Pilih rating bintang">
+                                    <template x-for="star in 5" :key="'form-star-' + star">
+                                        <button
+                                            type="button"
+                                            @click="reviewForm.rating = star"
+                                            :aria-label="'Beri rating ' + star + ' bintang'"
+                                            class="cursor-pointer p-0.5 transition-transform hover:scale-110"
+                                        >
+                                            <svg viewBox="0 0 20 20" class="h-4 w-4" :class="star <= reviewForm.rating ? 'text-amber-400' : 'text-[#112428]/20'" fill="currentColor">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                            </svg>
+                                        </button>
+                                    </template>
+                                    <span class="ml-1 font-mono text-[11px] font-bold text-[#112428]" x-text="reviewForm.rating + '.0'"></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                                <div class="sm:col-span-1">
+                                    <label for="shop-review-name" class="sr-only">Nama Anda</label>
+                                    <input
+                                        id="shop-review-name"
+                                        type="text"
+                                        x-model="reviewForm.customer"
+                                        required
+                                        maxlength="100"
+                                        placeholder="Nama Anda"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                                    >
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label for="shop-review-comment" class="sr-only">Komentar produk</label>
+                                    <input
+                                        id="shop-review-comment"
+                                        type="text"
+                                        x-model="reviewForm.comment"
+                                        required
+                                        maxlength="600"
+                                        placeholder="Tulis pengalaman atau pertanyaan Anda tentang produk ini..."
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                <p x-show="reviewError !== ''" x-text="reviewError" class="text-[11px] font-semibold text-rose-600"></p>
+                                <p x-show="reviewError === ''" class="text-[10.5px] text-[#5C6F73]">Komentar akan tampil dan tercatat langsung di dashboard admin.</p>
+                                <button
+                                    type="submit"
+                                    :disabled="reviewSubmitting"
+                                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0E8A80] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <span x-show="!reviewSubmitting">Kirim Komentar</span>
+                                    <span x-cloak x-show="reviewSubmitting">Mengirim...</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </template>
+        </div>
+
+        {{-- Modal Detail Special Offer (Sama Persis dengan Special Offers Homepage) --}}
+        <div
+            x-cloak
+            x-show="offerModalOpen"
+            x-transition.opacity.duration.200ms
+            class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shop-special-offer-modal-title"
+        >
+            <div class="absolute inset-0 bg-[#071216]/85 backdrop-blur-sm" @click="closeOfferModal()" aria-hidden="true"></div>
+
+            <div
+                x-show="offerModalOpen"
+                x-transition:enter="transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:enter-start="translate-y-4 scale-[0.98] opacity-0"
+                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                x-transition:leave="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
+                data-lenis-prevent
+                @wheel.stop
+                @touchmove.stop
+                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-[32px] border border-[#112428]/10 bg-[#F8F8F6] p-6 text-[#112428] shadow-2xl sm:p-10"
+            >
+                <button
+                    type="button"
+                    @click="closeOfferModal()"
+                    aria-label="Tutup detail penawaran"
+                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white text-[#112428] transition hover:bg-[#112428] hover:text-white"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+
+                <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                    {{-- Kolom Kiri: Panggung 3D Produk + 4 Thumbnail Sudut Pandang --}}
+                    <div class="lg:col-span-6">
+                        <div class="relative flex h-72 flex-col items-center justify-center rounded-3xl border border-[#112428]/10 bg-white p-4 sm:h-80">
+                            <span class="absolute left-4 top-4 z-10 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80]">
+                                ★ Promo Eksklusif Bulan Ini
+                            </span>
+
+                            <model-viewer
+                                x-ref="shopOfferFanViewer"
+                                src="{{ asset('models/kipas-berdiri.glb') }}"
+                                poster="{{ asset('images/kipas-stand-3d.png') }}"
+                                alt="Model 3D Kipas Angin Krisbow"
+                                camera-controls
+                                disable-zoom
+                                interaction-prompt="none"
+                                shadow-intensity="1"
+                                exposure="1.05"
+                                camera-orbit="0deg 78deg auto"
+                                class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
+                                style="--poster-color: transparent;"
+                            ></model-viewer>
+                        </div>
+
+                        <div class="mt-3.5 grid grid-cols-4 gap-2.5">
+                            <template x-for="(angle, index) in offerAngles" :key="'shop-offer-thumb-' + angle.label">
+                                <button
+                                    type="button"
+                                    @click="setOfferAngle(index, angle.deg)"
+                                    :class="offerActiveAngle === index
+                                        ? 'border-[#112428] bg-white shadow-xs'
+                                        : 'border-[#112428]/10 bg-white/60 opacity-75 hover:opacity-100'"
+                                    class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 transition-all"
+                                >
+                                    <div class="flex h-10 w-full items-center justify-center" style="perspective: 400px;">
+                                        <img
+                                            src="{{ asset('images/kipas-stand-3d.png') }}"
+                                            :alt="angle.label"
+                                            class="h-10 w-full object-contain"
+                                            :style="`transform: rotateY(${angle.deg}deg)`"
+                                            draggable="false"
+                                        >
+                                    </div>
+                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73]" x-text="angle.label"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    {{-- Kolom Kanan: Info Detail, Pemilih Ukuran & Aksi --}}
+                    <div class="lg:col-span-6">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
+                        <h3 id="shop-special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] sm:text-3xl">
+                            KIPAS ANGIN KRISBOW
+                        </h3>
+
+                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73]">
+                            Kipas berdiri 3 bilah aerodinamis dengan 3 tingkat kecepatan, osilasi merata, rangka jaring kokoh, dan garansi motor resmi.
+                        </p>
+
+                        <div class="mt-5 flex items-baseline gap-3 tabular-nums">
+                            <span class="text-3xl font-extrabold text-[#112428]" x-text="formatRupiah(selectedOfferSize.promoPrice)"></span>
+                            <span class="text-sm font-medium text-[#5C6F73]/70 line-through" x-text="formatRupiah(selectedOfferSize.normalPrice)"></span>
+                        </div>
+
+                        {{-- Pemilih Ukuran Baling-Baling --}}
+                        <div class="mt-6">
+                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73]">Pilih Ukuran Baling-Baling</p>
+                            <div class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Pilih ukuran kipas">
+                                <template x-for="(size, sIndex) in offerSizes" :key="'shop-size-' + size.label">
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        :aria-checked="offerActiveSize === sIndex ? 'true' : 'false'"
+                                        @click="offerActiveSize = sIndex"
+                                        :class="offerActiveSize === sIndex
+                                            ? 'bg-[#112428] text-white border-[#112428]'
+                                            : 'bg-white text-[#112428] border-[#112428]/15 hover:border-[#112428]'"
+                                        class="cursor-pointer rounded-full border px-5 py-2 font-mono text-xs font-semibold transition-all"
+                                        x-text="size.label"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        {{-- 2 Tombol Sejajar --}}
+                        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                            <a
+                                :href="offerWhatsappUrl"
+                                @click="recordSpecialOfferWhatsapp()"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
+                            >
+                                <span>Klaim via WhatsApp</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                @click="askOfferGeminiAi()"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white px-6 py-3.5 text-xs font-semibold text-[#112428] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                            >
+                                <span>Tanya Gemini AI ♡</span>
+                            </button>
+                        </div>
+
+                        {{-- Baris Info Jaminan & Ulasan --}}
+                        <div class="mt-6 space-y-2 border-t border-[#112428]/10 pt-5 text-xs text-[#5C6F73]">
+                            <div class="flex items-center justify-between">
+                                <span>Gratis Instalasi &amp; Garansi Resmi</span>
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#0E8A80]">✓ TERMASUK</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Ulasan Pelanggan (124)</span>
+                                <span class="font-semibold text-[#112428]">★★★★★</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 @endsection
@@ -1114,10 +1385,14 @@
 @push('scripts')
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data('shopCatalog', ({ products, categories, whatsapp }) => ({
+        Alpine.data('shopCatalog', ({ products, categories, whatsapp, reviews = [] }) => ({
             products,
             categories,
             whatsapp,
+            reviews,
+            reviewForm: { customer: '', rating: 5, comment: '' },
+            reviewSubmitting: false,
+            reviewError: '',
             searchQuery: '',
             activeCategory: 'all',
             priceMin: null,
@@ -1155,6 +1430,20 @@
             recPerPage: 4,
             offerContact: '',
             offerSubscribed: true,
+            offerModalOpen: false,
+            offerActiveAngle: 0,
+            offerActiveSize: 0,
+            offerAngles: [
+                { label: 'Tampak Depan', deg: 0 },
+                { label: 'Samping Kanan', deg: 90 },
+                { label: 'Tampak Belakang', deg: 180 },
+                { label: 'Samping Kiri', deg: 270 },
+            ],
+            offerSizes: [
+                { label: '16 Inch', promoPrice: 890000, normalPrice: 1250000 },
+                { label: '18 Inch', promoPrice: 1090000, normalPrice: 1490000 },
+                { label: '20 Inch', promoPrice: 1290000, normalPrice: 1750000 },
+            ],
             drawerOpen: false,
             addedProductId: null,
             orderingProductId: null,
@@ -1430,13 +1719,60 @@
                 this.recPage = (this.recPage + direction + total) % total;
             },
 
+            get selectedOfferSize() {
+                return this.offerSizes[this.offerActiveSize] ?? this.offerSizes[0];
+            },
+
+            get offerWhatsappUrl() {
+                const size = this.selectedOfferSize;
+                const message = `Halo Yudindo Elektrik, saya ingin klaim Special Offer Kipas Angin Krisbow (${size.label}) dengan harga promo ${this.formatRupiah(size.promoPrice)} menggunakan kode YUDINDO25.`;
+                return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
+            },
+
             claimSpecialOffer() {
-                const contact = this.offerContact.trim();
-                const contactNote = contact !== '' ? ` (kontak: ${contact})` : '';
-                const message = `Halo Yudindo, saya ingin klaim Special Offer Krisbow Fan 16 inci harga promo Rp 890.000 (kode YUDINDO25)${contactNote}.`;
+                this.offerModalOpen = true;
+                document.documentElement.classList.add('overflow-hidden');
+                document.body.classList.add('overflow-hidden');
+                window.lenis?.stop();
+            },
+
+            closeOfferModal() {
+                if (! this.offerModalOpen) {
+                    return;
+                }
+                this.offerModalOpen = false;
+                if (! this.selectedProduct) {
+                    document.documentElement.classList.remove('overflow-hidden');
+                    document.body.classList.remove('overflow-hidden');
+                    window.lenis?.start();
+                }
+            },
+
+            setOfferAngle(index, deg) {
+                this.offerActiveAngle = index;
+                const viewer = this.$refs.shopOfferFanViewer;
+                if (viewer) {
+                    viewer.cameraOrbit = `${deg}deg 78deg auto`;
+                }
+            },
+
+            recordSpecialOfferWhatsapp() {
+                const size = this.selectedOfferSize;
+                this.submitWhatsappOrder([{
+                    name: `Kipas Angin Krisbow ${size.label} (Promo YUDINDO25)`,
+                    sku: 'YD-OFFER-FAN',
+                    price: size.promoPrice,
+                    qty: 1,
+                    withInstallation: true,
+                }], size.promoPrice, 'shop_special_offer');
+                this.showCartToast('Klaim promo dicatat untuk ACC admin & membuka WhatsApp');
+            },
+
+            askOfferGeminiAi() {
+                const size = this.selectedOfferSize;
+                const message = `Halo Yudindo AI Advisor, saya tertarik dengan Special Offer Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode YUDINDO25. Bisa jelaskan spesifikasinya?`;
+                this.closeOfferModal();
                 window.dispatchEvent(new CustomEvent('advisor:ask', { detail: { message } }));
-                this.showCartToast('Kode promo YUDINDO25 siap diklaim via AI Advisor');
-                this.offerContact = '';
             },
 
             submitConsultation() {
@@ -1479,6 +1815,9 @@
                 this.selectedProduct = product;
                 this.detailVariantIndex = product.default_variant_index ?? 0;
                 this.withInstallation = false;
+                document.documentElement.classList.add('overflow-hidden');
+                document.body.classList.add('overflow-hidden');
+                window.lenis?.stop();
             },
 
             get activeDetailVariant() {
@@ -1496,6 +1835,73 @@
 
             closeDetail() {
                 this.selectedProduct = null;
+                this.reviewError = '';
+                document.documentElement.classList.remove('overflow-hidden');
+                document.body.classList.remove('overflow-hidden');
+                window.lenis?.start();
+            },
+
+            get selectedProductReviews() {
+                if (! this.selectedProduct) {
+                    return [];
+                }
+                return this.reviews.filter(
+                    (rev) => Number(rev.product_id) === Number(this.selectedProduct.id)
+                        || String(rev.product || '').toLowerCase() === String(this.selectedProduct.name || '').toLowerCase()
+                );
+            },
+
+            async submitProductReview() {
+                if (! this.selectedProduct || this.reviewSubmitting) {
+                    return;
+                }
+
+                const customer = this.reviewForm.customer.trim();
+                const comment = this.reviewForm.comment.trim();
+
+                if (customer.length < 2 || comment.length < 3) {
+                    this.reviewError = 'Mohon isi nama (min. 2 huruf) dan komentar (min. 3 huruf).';
+                    return;
+                }
+
+                this.reviewSubmitting = true;
+                this.reviewError = '';
+
+                try {
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+                    const response = await fetch('{{ route('reviews.store') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({
+                            product_id: this.selectedProduct.id,
+                            product: this.selectedProduct.name,
+                            customer,
+                            rating: Number(this.reviewForm.rating) || 5,
+                            comment,
+                        }),
+                    });
+
+                    if (! response.ok) {
+                        const err = await response.json().catch(() => ({}));
+                        this.reviewError = err.message || 'Gagal mengirim komentar. Coba lagi.';
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data.review) {
+                        this.reviews.unshift(data.review);
+                    }
+                    this.reviewForm = { customer: '', rating: 5, comment: '' };
+                    this.showCartToast('Komentar berhasil dikirim & tercatat di admin');
+                } catch {
+                    this.reviewError = 'Koneksi bermasalah. Silakan coba beberapa saat lagi.';
+                } finally {
+                    this.reviewSubmitting = false;
+                }
             },
 
             askAiAboutProduct(product) {

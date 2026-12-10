@@ -325,8 +325,12 @@ Alpine.data('heroSearch', (prompts = []) => ({
     },
 }));
 
-Alpine.data('productCatalog', (products = []) => ({
+Alpine.data('productCatalog', (products = [], reviews = []) => ({
     products,
+    reviews,
+    reviewForm: { customer: '', rating: 5, comment: '' },
+    reviewSubmitting: false,
+    reviewError: '',
     activeCategory: 'all',
     query: '',
     selected: null,
@@ -440,10 +444,77 @@ Alpine.data('productCatalog', (products = []) => ({
 
     close() {
         this.selected = null;
+        this.reviewError = '';
         document.documentElement.classList.remove('overflow-hidden');
         window.lenis?.start();
 
         this.$nextTick(() => this.lastActiveElement?.focus?.());
+    },
+
+    get selectedProductReviews() {
+        if (! this.selected) {
+            return [];
+        }
+
+        return this.reviews.filter(
+            (rev) => String(rev.product || '').toLowerCase() === String(this.selected.name || '').toLowerCase()
+        );
+    },
+
+    async submitProductReview() {
+        if (! this.selected || this.reviewSubmitting) {
+            return;
+        }
+
+        const customer = this.reviewForm.customer.trim();
+        const comment = this.reviewForm.comment.trim();
+
+        if (customer.length < 2 || comment.length < 3) {
+            this.reviewError = 'Mohon isi nama (min. 2 huruf) dan komentar (min. 3 huruf).';
+            return;
+        }
+
+        this.reviewSubmitting = true;
+        this.reviewError = '';
+
+        try {
+            const response = await fetch('/reviews', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    product_id: this.selected.id ?? null,
+                    product: this.selected.name,
+                    customer,
+                    rating: Number(this.reviewForm.rating) || 5,
+                    comment,
+                }),
+            });
+
+            if (! response.ok) {
+                const err = await response.json().catch(() => ({}));
+                this.reviewError = err.message || 'Gagal mengirim komentar. Coba lagi.';
+                return;
+            }
+
+            const data = await response.json();
+            if (data.review) {
+                this.reviews.unshift(data.review);
+            }
+            this.reviewForm = { customer: '', rating: 5, comment: '' };
+            this.cartToast = 'Komentar berhasil dikirim & tercatat di admin';
+            window.clearTimeout(this.toastTimer);
+            this.toastTimer = window.setTimeout(() => {
+                this.cartToast = '';
+            }, 2400);
+        } catch {
+            this.reviewError = 'Koneksi bermasalah. Silakan coba beberapa saat lagi.';
+        } finally {
+            this.reviewSubmitting = false;
+        }
     },
 
     isWishlisted(id) {

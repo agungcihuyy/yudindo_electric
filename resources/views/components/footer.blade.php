@@ -5,8 +5,6 @@
 @endphp
 
 <footer
-    x-data="scrollReveal()"
-    data-reveal-group
     class="relative isolate overflow-hidden bg-[#09191F] pb-10 pt-20 text-[#F8F8F6] sm:pt-28"
     style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
 >
@@ -19,7 +17,7 @@
     <div class="relative z-10 mx-auto max-w-7xl px-6">
         <div class="flex flex-col items-start justify-between gap-12 lg:flex-row lg:gap-10">
             {{-- Kolom brand: logo frameless, tagline, dan sosial media. --}}
-            <div data-reveal class="flex shrink-0 flex-col justify-between lg:w-[270px]">
+            <div class="flex shrink-0 flex-col justify-between lg:w-[270px]">
                 <div>
                     <a
                         href="{{ route('home') }}"
@@ -88,13 +86,13 @@
             <div class="mx-2 hidden w-px self-stretch bg-white/12 lg:block" aria-hidden="true"></div>
 
             {{-- 4 kolom tautan navigasi. --}}
-            <nav data-reveal class="grid w-full flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:gap-10" aria-label="Navigasi footer">
+            <nav class="grid w-full flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:gap-10" aria-label="Navigasi footer">
                 <div>
                     <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Produk</h2>
                     <ul>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Kipas & Pendingin</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Kipas &amp; Pendingin</a></li>
                         <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Energy</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lampu & Penerangan</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lampu &amp; Penerangan</a></li>
                         <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Workspace</a></li>
                     </ul>
                 </div>
@@ -155,7 +153,7 @@
         </div>
 
         {{-- Garis pemisah horizontal & baris hak cipta. --}}
-        <div data-reveal class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/12 pt-7 text-[11px] text-white/50 sm:mt-16 sm:flex-row sm:text-xs">
+        <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/12 pt-7 text-[11px] text-white/50 sm:mt-16 sm:flex-row sm:text-xs">
             <p>&copy; {{ date('Y') }} Yudindo Elektrik. Seluruh hak cipta dilindungi.</p>
 
             <div class="flex items-center gap-6">

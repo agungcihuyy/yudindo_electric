@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
 
 class ShopController extends Controller
 {
+    public function __construct(public ProductReviewStore $reviewStore) {}
+
     /**
      * Display the Yudindo Elektrik shopping catalog page.
      */
@@ -19,6 +22,7 @@ class ShopController extends Controller
             'products' => $products,
             'categories' => $this->categories(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
+            'productReviews' => $this->reviewStore->approved(),
         ]);
     }
 

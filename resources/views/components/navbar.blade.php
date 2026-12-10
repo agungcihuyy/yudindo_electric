@@ -9,13 +9,13 @@
     $links = $isShop
         ? []
         : [
-            ['id' => 'our-story', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
-            ['id' => 'produk', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
-            ['id' => 'mengapa', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
-            ['id' => 'reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
-            ['id' => 'penawaran', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
-            ['id' => 'faq', 'label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq', 'external' => ! $isHome],
-            ['id' => 'locations', 'label' => 'Lokasi', 'href' => $isHome ? '#locations' : $homeUrl.'#locations', 'external' => ! $isHome],
+            ['id' => 'our-story', 'key' => 'nav.about', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
+            ['id' => 'produk', 'key' => 'nav.shop', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
+            ['id' => 'mengapa', 'key' => 'nav.why', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
+            ['id' => 'reviews', 'key' => 'nav.reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
+            ['id' => 'penawaran', 'key' => 'nav.offers', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
+            ['id' => 'faq', 'key' => 'nav.faq', 'label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq', 'external' => ! $isHome],
+            ['id' => 'locations', 'key' => 'nav.locations', 'label' => 'Lokasi', 'href' => $isHome ? '#locations' : $homeUrl.'#locations', 'external' => ! $isHome],
         ];
 
     // Hero tidak punya item menu, tetapi tetap dipantau agar tidak ada pill aktif saat di atas.
@@ -43,7 +43,7 @@
         aria-label="Navigasi utama"
         class="pointer-events-auto relative flex transform-gpu items-center justify-between border transition-all duration-300 will-change-transform"
         :class="scrolled
-            ? 'mx-3 mt-3 max-w-6xl rounded-full border-[#112428]/10 bg-[#F8F8F6]/85 px-4 py-2.5 shadow-[0_10px_30px_rgba(17,36,40,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1215]/85 dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] sm:mx-auto sm:px-6'
+            ? 'mx-3 mt-3 max-w-6xl rounded-full border-white/60 bg-white/70 px-4 py-2.5 shadow-[0_12px_34px_rgba(17,36,40,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-[#0B1215]/75 dark:shadow-[0_12px_34px_rgba(0,0,0,0.45)] sm:mx-auto sm:px-6'
             : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8'"
     >
         {{-- Brand logo --}}
@@ -87,6 +87,7 @@
                         :class="active === '{{ $link['id'] }}'
                             ? (scrolled ? 'bg-white font-semibold text-[#112428] shadow-2xs dark:bg-white dark:text-[#112428]' : 'bg-[#112428] font-semibold text-white shadow-2xs dark:bg-[#0E8A80]')
                             : 'text-[#112428]/80 hover:text-[#112428] dark:text-slate-300 dark:hover:text-white'"
+                        x-text="$store.prefs.t('{{ $link['key'] }}')"
                     >{{ $link['label'] }}</a>
                 @endforeach
             </div>
@@ -177,7 +178,7 @@
                 rel="noopener noreferrer"
                 class="hidden items-center gap-1.5 rounded-full bg-[#112428] px-5 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors duration-300 hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E] sm:inline-flex"
             >
-                Hubungi Kami <span aria-hidden="true">&#8599;</span>
+                <span x-text="$store.prefs.t('nav.contact')">Hubungi Kami</span> <span aria-hidden="true">&#8599;</span>
             </a>
 
             <button
@@ -289,6 +290,7 @@
                         :class="active === '{{ $link['id'] }}'
                             ? 'bg-white font-semibold text-[#112428] shadow-2xs dark:bg-[#0E8A80] dark:text-white'
                             : 'text-[#112428]/80 hover:bg-white/70 hover:text-[#112428] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'"
+                        x-text="$store.prefs.t('{{ $link['key'] }}')"
                     >{{ $link['label'] }}</a>
                 @endforeach
             </div>
@@ -312,7 +314,7 @@
             @click="mobileOpen = false"
             class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E]"
         >
-            Hubungi Kami <span aria-hidden="true">&#8599;</span>
+            <span x-text="$store.prefs.t('nav.contact')">Hubungi Kami</span> <span aria-hidden="true">&#8599;</span>
         </a>
     </nav>
 </header>

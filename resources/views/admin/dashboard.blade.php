@@ -481,12 +481,15 @@
                                     :class="activeMenu === 'Ulasan Produk'
                                         ? 'bg-white border border-[#E4E4E7] shadow-2xs text-[#112428] font-semibold'
                                         : 'border border-transparent text-[#64748B] hover:bg-white/70 hover:text-[#112428]'"
-                                    class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs transition-all cursor-pointer"
+                                    class="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs transition-all cursor-pointer"
                                 >
-                                    <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Ulasan Produk' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                    </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Ulasan Produk</span>
+                                    <span class="flex items-center gap-2.5 overflow-hidden">
+                                        <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Ulasan Produk' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                        </svg>
+                                        <span x-show="!sidebarCollapsed" class="truncate">Ulasan Produk</span>
+                                    </span>
+                                    <span x-show="!sidebarCollapsed" class="rounded-md bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#112428]" x-text="reviews.length"></span>
                                 </button>
                             </li>
 
@@ -1561,25 +1564,34 @@
                 </main>
 
                 {{-- ====================================================== --}}
-                {{-- MODULE 9: ULASAN PRODUK                                --}}
+                {{-- MODULE 9: ULASAN & KOMENTAR PRODUK                     --}}
                 {{-- ====================================================== --}}
-                <main x-show="activeMenu === 'Ulasan Produk'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
-                    <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Ulasan Produk</h1>
-                        <p class="mt-1 text-xs text-[#64748B]">Moderasi ulasan pelanggan yang tampil di halaman utama Yudindo Elektrik.</p>
+                <main x-show="activeMenu === 'Ulasan Produk'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 px-4 py-6 sm:px-6">
+                    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                        <div>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Ulasan &amp; Komentar Produk</h1>
+                            <p class="mt-1 text-xs text-[#64748B]">Moderasi komentar pembeli dari halaman Shop yang tercatat otomatis ke dashboard admin.</p>
+                        </div>
+                        <span class="self-start rounded-xl border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-bold tabular-nums text-[#112428] sm:self-auto">
+                            Total Komentar: <span class="text-[#0E8A80]" x-text="reviews.length"></span>
+                        </span>
                     </div>
 
                     <div class="mt-5 space-y-3">
                         <template x-for="review in reviews" :key="review.id">
                             <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)] sm:flex-row sm:items-center">
-                                <div>
-                                    <div class="flex items-center gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-sm font-bold text-[#112428]" x-text="review.customer"></span>
                                         <span class="text-xs font-semibold text-amber-500" x-text="'★ ' + review.rating + '.0'"></span>
-                                        <span :class="review.approved ? 'bg-[#0E8A80]/10 text-[#0E8A80]' : 'bg-[#F4F4F5] text-[#64748B]'" class="rounded-full px-2 py-0.5 text-[10px] font-semibold" x-text="review.approved ? 'Disetujui' : 'Disembunyikan'"></span>
+                                        <span
+                                            x-show="review.is_server_review"
+                                            class="rounded-md bg-[#0E8A80]/15 px-2 py-0.5 text-[10px] font-bold text-[#0E8A80] dark:text-[#2DD4BF]"
+                                        >Komentar Shop</span>
+                                        <span :class="review.approved ? 'bg-[#0E8A80]/10 text-[#0E8A80] dark:text-[#2DD4BF]' : 'bg-[#F4F4F5] text-[#64748B]'" class="rounded-full px-2 py-0.5 text-[10px] font-semibold" x-text="review.approved ? 'Disetujui' : 'Disembunyikan'"></span>
                                     </div>
-                                    <p class="mt-0.5 text-[11px] font-medium text-[#64748B]" x-text="review.product"></p>
-                                    <p class="mt-1.5 text-xs text-[#112428]" x-text="'&ldquo;' + review.comment + '&rdquo;'"></p>
+                                    <p class="mt-0.5 text-[11px] font-medium text-[#64748B]" x-text="review.product + (review.date ? ' • ' + review.date : '')"></p>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-[#112428]" x-text="'&ldquo;' + review.comment + '&rdquo;'"></p>
                                 </div>
                                 <div class="flex shrink-0 items-center gap-2">
                                     <button
@@ -1588,6 +1600,13 @@
                                         class="rounded-xl border border-[#E4E4E7] px-3 py-1.5 text-xs font-semibold text-[#112428] hover:bg-[#FAFAFA] cursor-pointer"
                                         x-text="review.approved ? 'Sembunyikan' : 'Setujui'"
                                     ></button>
+                                    <button
+                                        type="button"
+                                        @click="deleteReview(review.id)"
+                                        class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
+                                    >
+                                        Hapus
+                                    </button>
                                 </div>
                             </div>
                         </template>
@@ -2093,6 +2112,7 @@
             (function () {
                 const STORAGE_KEY = 'yudindo_admin_dashboard_v1';
                 const SERVER_WHATSAPP_ORDERS = @js($whatsappOrders ?? []);
+                const SERVER_PRODUCT_REVIEWS = @js($serverReviews ?? []);
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function getDefaultState() {
@@ -2245,6 +2265,7 @@
                             }
 
                             this.mergeServerWhatsappOrders();
+                            this.mergeServerProductReviews();
 
                             this.$watch('settings', () => this.persist(), { deep: true });
                             this.$watch('categories', () => this.persist(), { deep: true });
@@ -2564,6 +2585,16 @@
                             this.orders = [...SERVER_WHATSAPP_ORDERS, ...localOnly];
                         },
 
+                        mergeServerProductReviews() {
+                            if (! Array.isArray(SERVER_PRODUCT_REVIEWS) || SERVER_PRODUCT_REVIEWS.length === 0) {
+                                return;
+                            }
+
+                            const serverIds = new Set(SERVER_PRODUCT_REVIEWS.map((item) => Number(item.id)));
+                            const localOnly = this.reviews.filter((item) => ! serverIds.has(Number(item.id)) && ! item.is_server_review);
+                            this.reviews = [...SERVER_PRODUCT_REVIEWS, ...localOnly];
+                        },
+
                         whatsappCheckoutOrders() {
                             return this.orders.filter((order) => order.is_whatsapp_order || String(order.id || '').startsWith('#WA-'));
                         },
@@ -2841,11 +2872,45 @@
                         },
 
                         toggleReviewApproval(id) {
-                            const rev = this.reviews.find((r) => r.id === id);
-                            if (rev) {
-                                rev.approved = !rev.approved;
-                                this.showToast('Status ulasan diperbarui');
+                            const rev = this.reviews.find((r) => Number(r.id) === Number(id));
+                            if (! rev) {
+                                return;
                             }
+
+                            rev.approved = ! rev.approved;
+
+                            if (rev.is_server_review) {
+                                fetch(`/dashboard/reviews/${encodeURIComponent(id)}/toggle`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                }).catch(() => {
+                                    // Keep local UI update even if offline.
+                                });
+                            }
+
+                            this.showToast('Status ulasan diperbarui');
+                        },
+
+                        deleteReview(id) {
+                            const target = this.reviews.find((r) => Number(r.id) === Number(id));
+                            this.reviews = this.reviews.filter((r) => Number(r.id) !== Number(id));
+
+                            if (target && target.is_server_review) {
+                                fetch(`/dashboard/reviews/${encodeURIComponent(id)}`, {
+                                    method: 'DELETE',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                }).catch(() => {
+                                    // Keep local deletion even if offline.
+                                });
+                            }
+
+                            this.showToast('Komentar produk dihapus');
                         },
 
                         totalOrdersValue() {
