@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateWhatsappOrderStatusRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'status' => [
+                'required',
+                'string',
+                Rule::in([
+                    'Menunggu ACC',
+                    'Diterima',
+                    'Ditolak',
+                    'In Review',
+                    'Nego -18%',
+                    'Proses Instalasi',
+                    'Terkirim',
+                    'Dibatalkan',
+                ]),
+            ],
+        ];
+    }
+}

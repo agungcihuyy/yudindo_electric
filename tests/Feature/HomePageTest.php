@@ -20,6 +20,8 @@ class HomePageTest extends TestCase
         $response->assertSee('Teknox Baterai AA');
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
+        $response->assertSee('data-nav-link="our-story"', false);
+        $response->assertSee('data-nav-link="faq"', false);
         $response->assertSee('id="scroll-progress"', false);
         $response->assertSee('data-reveal', false);
         $response->assertSee('id="our-story"', false);
@@ -39,13 +41,13 @@ class HomePageTest extends TestCase
         $response->assertSee('01 / PELAYANAN JOSJIS');
         $response->assertSee('02 / GARANSI JOSJIS');
         $response->assertSee('03 / KEBUTUHAN ANDA TERPENUHI');
-        $response->assertSee('04 / HARGA TERJANGKAU');
+        $response->assertSee('04 / PRODUK BERKUALITAS');
         $response->assertSee('Pelayanan super ramah');
         $response->assertSee('100% Produk Baru');
         $response->assertSee('Memenuhi kebutuhan Anda');
-        $response->assertSee('Harga terjangkau &amp; transparan', false);
-        $response->assertSee('Nego sesuai dengan akal sehat');
-        $response->assertSee('Nego Harga &amp; Konsultasi', false);
+        $response->assertSee('Produk berkualitas &amp; teruji', false);
+        $response->assertSee('Unit pilihan hemat daya &amp; awet digunakan', false);
+        $response->assertSee('Konsultasi Produk Berkualitas');
         $response->assertSee('x-data="whyChooseUs()"', false);
         $response->assertSee('data-why-manifesto', false);
         $response->assertSee('data-why-logo', false);
@@ -78,7 +80,8 @@ class HomePageTest extends TestCase
         $response->assertSee('x-data="reviewCarousel(', false);
         $response->assertSee('z-[9999]', false);
         $response->assertSee('Lihat Produk Terkait');
-        $response->assertSee('relative z-50 w-full bg-[#F8F8F6] mt-0 rounded-none pt-20 pb-24 sm:pt-28 sm:pb-32 overflow-hidden', false);
+        $response->assertSee('relative z-50 mt-0 w-full overflow-hidden rounded-none bg-[#F8F8F6]', false);
+        $response->assertSee('dark:bg-[#0B1215]', false);
         $response->assertSee('max-w-3xl px-6 text-center', false);
         $response->assertSee('max-w-none', false);
         $response->assertSee('-translate-x-[128%]', false);
@@ -215,7 +218,11 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('product-drawer-title', false);
-        $response->assertSee('Tanyakan via WhatsApp');
+        $response->assertSee('Pesan WhatsApp');
+        $response->assertSee('+ Keranjang');
+        $response->assertSee('Tambahkan jasa instalasi rapi teknisi Yudindo');
+        $response->assertSee('Buka Keranjang Belanja');
+        $response->assertSee('Hapus Semua');
         $response->assertSee('Konsultasi produk');
         $response->assertSee('Yudindo AI Tech Advisor');
     }
@@ -238,5 +245,23 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSeeInOrder(['Koleksi', 'Terbaik']);
+    }
+
+    public function test_home_wires_all_sections_to_language_preferences(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee("\$store.prefs.t('hero.badge')", false);
+        $response->assertSee("\$store.prefs.t('story.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('catalog.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('brands.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('why.titleLine1')", false);
+        $response->assertSee("\$store.prefs.t('reviews.readReview')", false);
+        $response->assertSee("\$store.prefs.t('offers.claimOffer')", false);
+        $response->assertSee("\$store.prefs.t('faq.titleLine1')", false);
+        $response->assertSee("\$store.prefs.t('locations.badge')", false);
+        $response->assertSee("\$store.prefs.t('footer.tagline')", false);
+        $response->assertSee("\$store.prefs.t('advisor.buttonLabel')", false);
     }
 }

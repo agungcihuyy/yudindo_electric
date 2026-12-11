@@ -234,7 +234,64 @@ class AdvisorTest extends TestCase
         $response->assertOk();
         $response->assertJsonPath('source', 'fallback');
         $response->assertJsonPath('products.0.sku', 'FAN-KRB-001');
+        $response->assertSee('Kalau nawar yang ngotak dong');
         $response->assertSee('batas maksimal negosiasi Yudindo Elektrik adalah 20%');
         $response->assertSee('360.000');
+    }
+
+    public function test_advisor_fallback_answers_general_recommendation_request(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $response = $this->postJson('/advisor/chat', [
+            'message' => 'Minta rekomendasi dong',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('source', 'fallback');
+        $response->assertJsonCount(3, 'products');
+        $response->assertSee('Kipas Angin Krisbow');
+    }
+
+    public function test_advisor_fallback_directs_discount_inquiries_to_whatsapp(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $response = $this->postJson('/advisor/chat', [
+            'message' => 'Apakah ada diskon hari ini?',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('source', 'fallback');
+        $response->assertSee('WhatsApp');
+        $response->assertSee('082115668611');
+    }
+
+    public function test_advisor_fallback_answers_who_developed_the_website(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $response = $this->postJson('/advisor/chat', [
+            'message' => 'Siapa yang develop web ini?',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('source', 'fallback');
+        $response->assertSee('Agung Pandu');
+    }
+
+    public function test_advisor_fallback_answers_exact_product_count(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $response = $this->postJson('/advisor/chat', [
+            'message' => 'Berapa ada produk di sini?',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('source', 'fallback');
+        $response->assertSee('33 produk');
+        $response->assertSee('6 produk');
+        $response->assertSee('27 produk');
     }
 }

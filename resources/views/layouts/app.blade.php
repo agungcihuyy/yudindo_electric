@@ -19,6 +19,21 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         @fonts
 
+        {{-- Anti-FOUC: apply the saved language before the stylesheet paints and keep public pages in light mode. --}}
+        <script>
+            (function () {
+                try {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute(
+                        'lang',
+                        localStorage.getItem('yudindo_lang') === 'en' ? 'en' : 'id'
+                    );
+                } catch (error) {
+                    // localStorage can be unavailable in privacy-restricted contexts.
+                }
+            })();
+        </script>
+
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
@@ -30,12 +45,14 @@
             Lewati ke konten utama
         </a>
 
-        <x-navbar />
+        @unless (request()->routeIs('admin.dashboard'))
+            <x-navbar />
+        @endunless
 
         <div
             id="scroll-progress"
-            class="fixed left-0 top-0 z-50 h-[2px] w-0 bg-[#0E8A80] transition-[width] duration-150 ease-out will-change-[width]"
-            style="width: 0%"
+            class="fixed left-0 top-0 z-50 h-[2px] w-full origin-left bg-[#0E8A80] will-change-transform"
+            style="transform: scaleX(0)"
             role="progressbar"
             aria-label="Kemajuan gulir halaman"
             aria-valuemin="0"

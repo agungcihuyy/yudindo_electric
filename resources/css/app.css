@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -37,6 +39,29 @@
     ::selection {
         background: var(--color-accent);
         color: #ffffff;
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: 0s;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+        z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+        z-index: 9999;
+    }
+
+    html.theme-vt-active,
+    html.theme-vt-active * {
+        transition: none !important;
     }
 }
 

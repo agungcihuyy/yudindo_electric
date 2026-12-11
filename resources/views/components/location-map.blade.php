@@ -4,7 +4,9 @@
     $origins = [
         'gps' => [
             'label' => 'Lokasi Anda Saat Ini',
+            'label_en' => 'Your Current Location',
             'eta' => 'Rute Tercepat',
+            'eta_en' => 'Fastest Route',
             'approach' => 'M315 245 L350 280',
             'path' => 'M350 280 L430 280 L430 375',
             'startX' => 315,
@@ -12,7 +14,9 @@
         ],
         'renon' => [
             'label' => 'Dari Denpasar / Renon',
+            'label_en' => 'From Denpasar / Renon',
             'eta' => '± 12 Menit',
+            'eta_en' => '± 12 Mins',
             'approach' => 'M630 190 L600 225',
             'path' => 'M600 225 L430 225 L430 375',
             'startX' => 630,
@@ -20,7 +24,9 @@
         ],
         'kuta' => [
             'label' => 'Dari Kuta & Seminyak',
+            'label_en' => 'From Kuta & Seminyak',
             'eta' => '± 18 Menit',
+            'eta_en' => '± 18 Mins',
             'approach' => 'M260 330 L300 355',
             'path' => 'M300 355 L360 375 L430 375',
             'startX' => 260,
@@ -28,7 +34,9 @@
         ],
         'bandara' => [
             'label' => 'Dari Bandara Ngurah Rai',
+            'label_en' => 'From Ngurah Rai Airport',
             'eta' => '± 15 Menit',
+            'eta_en' => '± 15 Mins',
             'approach' => 'M300 490 L350 465',
             'path' => 'M350 465 L455 440 L430 375',
             'startX' => 300,
@@ -36,7 +44,9 @@
         ],
         'sanur' => [
             'label' => 'Dari Sanur & Bypass',
+            'label_en' => 'From Sanur & Bypass',
             'eta' => '± 14 Menit',
+            'eta_en' => '± 14 Mins',
             'approach' => 'M648 215 L600 255',
             'path' => 'M600 255 L520 370 L430 375',
             'startX' => 648,
@@ -49,25 +59,25 @@
     id="locations"
     x-data="storeLocator(@js($origins), @js($address))"
     aria-labelledby="locations-title"
-    class="relative w-full bg-[#F8F8F6] overflow-hidden isolate pt-16 pb-0 lg:py-28 lg:min-h-[660px] lg:flex lg:items-center"
+    class="relative isolate w-full overflow-hidden bg-[#F8F8F6] pb-0 pt-16 transition-colors duration-300 dark:bg-[#0B1215] lg:flex lg:min-h-[660px] lg:items-center lg:py-28"
 >
     {{-- Kolom Konten: Headline, Pencarian Arah & Kartu Info Gerai. --}}
     <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto w-full max-w-7xl px-6">
         <div data-reveal class="max-w-xl">
             <span class="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E2F1EC] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#0F766E]">
                 <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
-                LOKASI GERAI RESMI
+                <span x-text="$store.prefs.t('locations.badge')">LOKASI GERAI RESMI</span>
             </span>
 
             <h2
                 id="locations-title"
-                class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] sm:text-5xl lg:text-[56px]"
+                class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[56px]"
             >
-                <span class="block">Kunjungi gerai</span>
+                <span class="block" x-text="$store.prefs.t('locations.titleLine1')">Kunjungi gerai</span>
                 <span class="block font-serif italic font-normal text-[#0E8A80]">Yudindo Electric.</span>
             </h2>
 
-            <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
+            <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('locations.description')">
                 Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222 — lihat langsung unit pilihan dan konsultasikan kebutuhan perangkat Anda di tempat.
             </p>
 
@@ -75,7 +85,7 @@
             <div class="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
                 {{-- Pill Titik Berangkat + Tombol GPS Instan. --}}
                 <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#EFEFED] px-4 py-3.5 transition-colors hover:bg-[#E7E7E4]">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428] dark:text-[#F1F5F9]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="12" cy="12" r="8" />
                         <circle cx="12" cy="12" r="3" fill="currentColor" />
                     </svg>
@@ -84,10 +94,10 @@
                         x-model="originPoint"
                         @change="handleOriginChange()"
                         aria-label="Pilih titik berangkat menuju gerai"
-                        class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] focus:outline-none sm:text-[13px]"
+                        class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] dark:text-[#F1F5F9] focus:outline-none sm:text-[13px]"
                     >
                         @foreach ($origins as $key => $origin)
-                            <option value="{{ $key }}">{{ $origin['label'] }}</option>
+                            <option value="{{ $key }}" x-text="$store.prefs.pick(@js($origin['label']), @js($origin['label_en']))">{{ $origin['label'] }}</option>
                         @endforeach
                     </select>
 
@@ -97,7 +107,7 @@
                         :disabled="isLocating"
                         title="Deteksi Lokasi Saya"
                         aria-label="Deteksi Lokasi Saya"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] transition-colors hover:bg-white hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60"
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -123,7 +133,7 @@
                         <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="currentColor" aria-hidden="true">
                             <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
                         </svg>
-                        <span class="truncate text-xs font-semibold text-[#112428] sm:text-[13px]">
+                        <span class="truncate text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] sm:text-[13px]">
                             Yudindo Electric, Pedungan
                         </span>
                     </div>
@@ -133,7 +143,7 @@
                         @click="copyAddress()"
                         title="Salin Alamat"
                         :aria-label="addressCopied ? 'Alamat berhasil disalin' : 'Salin Alamat'"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] transition-colors hover:bg-white hover:text-[#112428]"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
                     >
                         <span x-show="!addressCopied" class="inline-flex">
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -150,7 +160,7 @@
                     type="button"
                     @click="highlightStore()"
                     aria-label="Fokuskan ke pin toko di peta"
-                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#EFEFED] text-[#112428] transition-colors hover:bg-[#112428] hover:text-white sm:w-12"
+                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#EFEFED] text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#112428] hover:text-white sm:w-12"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9.5 6 6 6-6 6" />
@@ -165,20 +175,20 @@
                 x-text="statusMessage"
                 role="status"
                 aria-live="polite"
-                class="mt-2 text-[11px] text-[#5C6F73]"
+                class="mt-2 text-[11px] text-[#5C6F73] dark:text-slate-400"
             ></p>
 
             {{-- Kartu Ringkasan Jam Buka, Akses & Tombol Google Maps. --}}
-            <div class="mt-10 inline-flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#112428]/[0.08] bg-white/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md sm:mt-12 sm:gap-8 sm:px-6 sm:py-4">
+            <div class="mt-10 inline-flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#112428]/[0.08] dark:border-white/10 bg-white/90 dark:bg-[#131E24]/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md sm:mt-12 sm:gap-8 sm:px-6 sm:py-4">
                 <div>
-                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73]">JAM BUKA</span>
-                    <span class="mt-1 block text-xs font-bold text-[#112428] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
-                    <span class="mt-0.5 block text-[10px] font-medium text-[#0E8A80]">Kamis Tutup</span>
+                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.hoursLabel')">JAM BUKA</span>
+                    <span class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
+                    <span class="mt-0.5 block text-[10px] font-medium text-[#0E8A80]" x-text="$store.prefs.t('locations.closedDay')">Kamis Tutup</span>
                 </div>
 
                 <div>
-                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73]">AKSES LOKASI</span>
-                    <span x-text="accessText" class="mt-1 block text-xs font-bold text-[#112428] sm:text-sm"></span>
+                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.accessLabel')">AKSES LOKASI</span>
+                    <span x-text="accessText" class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] sm:text-sm"></span>
                 </div>
 
                 <a
@@ -187,6 +197,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="whitespace-nowrap rounded-xl bg-[#112428] px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0E8A80]"
+                    x-text="$store.prefs.t('locations.openMaps')"
                 >
                     BUKA MAPS ↗
                 </a>
@@ -387,11 +398,15 @@
                 },
 
                 get accessText() {
+                    const isEn = Alpine.store('prefs')?.isEn;
+
                     if (this.originPoint === 'gps' && this.userRoadKm !== null) {
-                        return `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Menit`;
+                        return isEn
+                            ? `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Mins`
+                            : `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Menit`;
                     }
 
-                    return this.currentOrigin?.eta ?? '';
+                    return (isEn ? this.currentOrigin?.eta_en : this.currentOrigin?.eta) ?? '';
                 },
 
                 get startLabel() {
@@ -399,9 +414,11 @@
                         return '';
                     }
 
+                    const base = Alpine.store('prefs')?.isEn ? 'YOUR LOCATION' : 'LOKASI ANDA';
+
                     return this.userRoadKm !== null
-                        ? `LOKASI ANDA (${this.userRoadKm.toFixed(1)} KM)`
-                        : 'LOKASI ANDA';
+                        ? `${base} (${this.userRoadKm.toFixed(1)} KM)`
+                        : base;
                 },
 
                 get mapsUrl() {
@@ -472,7 +489,9 @@
                     this.userLng = null;
                     this.userRoadKm = null;
                     this.userEtaMinutes = null;
-                    this.statusMessage = 'Izin lokasi tidak aktif — menampilkan rute dari Denpasar & Renon';
+                    this.statusMessage = Alpine.store('prefs')?.isEn
+                        ? 'Location permission disabled — showing route from Denpasar & Renon'
+                        : 'Izin lokasi tidak aktif — menampilkan rute dari Denpasar & Renon';
                 },
 
                 highlightStore() {
