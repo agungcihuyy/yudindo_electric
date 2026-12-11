@@ -86,8 +86,8 @@
                 data-error="{{ $errors->first() }}"
                 class="login-rise relative z-10 grid w-full max-w-[1060px] grid-cols-1 gap-0 overflow-hidden rounded-[28px] border border-[#112428]/[0.06] bg-white p-2.5 shadow-[0_24px_70px_rgba(17,36,40,0.16)] transition-colors duration-300 dark:border-white/10 dark:bg-[#131E24] sm:rounded-[34px] sm:p-3.5 lg:min-h-[620px] lg:grid-cols-2"
             >
-                {{-- Interactive showcase panel with diagonal right edge --}}
-                <section class="login-panel-slant relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[22px] bg-[#0B1215] p-6 text-white sm:rounded-[26px] sm:p-8 lg:min-h-full lg:pr-14">
+                {{-- Interactive showcase panel with diagonal right edge (desktop only) --}}
+                <section class="login-panel-slant relative hidden min-h-[280px] flex-col justify-between overflow-hidden rounded-[22px] bg-[#0B1215] p-6 text-white sm:rounded-[26px] sm:p-8 lg:flex lg:min-h-full lg:pr-14">
                     <template x-for="(slide, index) in slides" :key="'bg-' + index">
                         <img
                             x-show="currentSlide === index"
@@ -154,9 +154,20 @@
 
                 {{-- Login form panel --}}
                 <section class="flex flex-col justify-between rounded-[24px] bg-white px-6 py-8 transition-colors duration-300 dark:bg-[#131E24] sm:px-12 sm:py-10">
-                    <div class="login-rise flex items-center justify-between gap-4" style="animation-delay: 160ms">
+                    <div class="login-rise flex flex-wrap items-center justify-between gap-3" style="animation-delay: 160ms">
                         <span class="text-base font-extrabold uppercase tracking-tight text-[#112428] dark:text-white sm:text-lg">YUDINDO</span>
-                        <x-prefs-toggles on-light />
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex items-center gap-2.5 lg:hidden">
+                                <a href="{{ route('home') }}" class="text-xs font-medium text-[#5C6F73] transition-colors hover:text-[#112428] dark:text-slate-300 dark:hover:text-white">Beranda</a>
+                                <a
+                                    href="{{ route('shop.index') }}"
+                                    class="rounded-full border border-[#112428]/20 px-3 py-1 text-[11px] font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white dark:border-white/20 dark:text-white dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
+                                >
+                                    Lihat Katalog
+                                </a>
+                            </div>
+                            <x-prefs-toggles on-light />
+                        </div>
                     </div>
 
                     <div class="login-rise mx-auto my-auto w-full max-w-[340px] py-6" style="animation-delay: 220ms">
