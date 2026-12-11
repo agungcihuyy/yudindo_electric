@@ -68,16 +68,16 @@
             })();
         </script>
     </head>
-    <body class="min-h-screen bg-[#F4F4F1] font-sans text-[#112428] antialiased transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9]">
+    <body class="min-h-screen bg-[#F4F4F1] font-sans text-[#112428] antialiased transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1]">
         <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F4F1] p-4 transition-colors duration-300 dark:bg-[#0B1215] sm:p-6 lg:p-10">
             {{-- Full-bleed split backdrop: slanted dark atmospheric image on the left, clean light/dark canvas on the right. --}}
-            <div class="login-backdrop-slant pointer-events-none absolute inset-y-0 left-0 hidden w-[80%] overflow-hidden bg-[#0B1215] lg:block" aria-hidden="true">
+            <div class="login-backdrop-slant pointer-events-none absolute inset-y-0 left-0 hidden w-[80%] overflow-hidden bg-[#09191F] lg:block" aria-hidden="true">
                 <img
                     src="{{ asset('images/gambaran.webp') }}"
                     alt=""
                     class="h-full w-full scale-105 object-cover object-right opacity-[0.88]"
                 >
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1215]/90 via-[#0B1215]/45 to-[#0B1215]/60"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#09191F]/90 via-[#09191F]/45 to-[#09191F]/60"></div>
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,138,128,0.28),transparent_58%)]"></div>
             </div>
 
@@ -87,7 +87,7 @@
                 class="login-rise relative z-10 grid w-full max-w-[1060px] grid-cols-1 gap-0 overflow-hidden rounded-[28px] border border-[#112428]/[0.06] bg-white p-2.5 shadow-[0_24px_70px_rgba(17,36,40,0.16)] transition-colors duration-300 dark:border-white/10 dark:bg-[#131E24] sm:rounded-[34px] sm:p-3.5 lg:min-h-[620px] lg:grid-cols-2"
             >
                 {{-- Interactive showcase panel with diagonal right edge (desktop only) --}}
-                <section class="login-panel-slant relative hidden min-h-[280px] flex-col justify-between overflow-hidden rounded-[22px] bg-[#0B1215] p-6 text-white sm:rounded-[26px] sm:p-8 lg:flex lg:min-h-full lg:pr-14">
+                <section class="login-panel-slant relative hidden min-h-[280px] flex-col justify-between overflow-hidden rounded-[22px] bg-[#09191F] p-6 text-white sm:rounded-[26px] sm:p-8 lg:flex lg:min-h-full lg:pr-14">
                     <template x-for="(slide, index) in slides" :key="'bg-' + index">
                         <img
                             x-show="currentSlide === index"
@@ -99,7 +99,7 @@
                         >
                     </template>
 
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0B1215]/90 via-[#0B1215]/35 to-[#0B1215]/50" aria-hidden="true"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#09191F]/90 via-[#09191F]/35 to-[#09191F]/50" aria-hidden="true"></div>
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,138,128,0.22),transparent_55%)]" aria-hidden="true"></div>
                     <div class="login-float pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#0E8A80]/20 blur-3xl" aria-hidden="true"></div>
                     <div class="login-float pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-[#C97B3C]/20 blur-3xl" style="animation-delay: 1.2s" aria-hidden="true"></div>
@@ -213,7 +213,7 @@
                                     placeholder="Email"
                                     x-on:input="errorMsg = null"
                                     x-bind:aria-invalid="errorMsg ? 'true' : 'false'"
-                                    class="w-full rounded-xl border border-[#112428]/[0.15] bg-white px-4 py-3 text-xs text-[#112428] placeholder:text-[#5C6F73]/70 outline-none transition duration-200 focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 dark:border-white/15 dark:bg-[#0F171B] dark:text-white dark:placeholder:text-slate-400 sm:text-sm @error('email') border-[#B23A12] @enderror"
+                                    class="w-full rounded-xl border border-[#112428]/[0.15] bg-white px-4 py-3 text-xs text-[#112428] placeholder:text-[#5C6F73]/70 outline-none transition duration-200 focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 dark:border-white/15 dark:bg-[#112428] dark:text-white dark:placeholder:text-slate-400 sm:text-sm @error('email') border-[#B23A12] @enderror"
                                 >
                             </div>
 
@@ -230,7 +230,7 @@
                                         placeholder="Password"
                                         x-on:input="errorMsg = null"
                                         x-bind:aria-invalid="errorMsg ? 'true' : 'false'"
-                                        class="w-full rounded-xl border border-[#112428]/[0.15] bg-white px-4 py-3 pr-10 text-xs text-[#112428] placeholder:text-[#5C6F73]/70 outline-none transition duration-200 focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 dark:border-white/15 dark:bg-[#0F171B] dark:text-white dark:placeholder:text-slate-400 sm:text-sm @error('password') border-[#B23A12] @enderror"
+                                        class="w-full rounded-xl border border-[#112428]/[0.15] bg-white px-4 py-3 pr-10 text-xs text-[#112428] placeholder:text-[#5C6F73]/70 outline-none transition duration-200 focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 dark:border-white/15 dark:bg-[#112428] dark:text-white dark:placeholder:text-slate-400 sm:text-sm @error('password') border-[#B23A12] @enderror"
                                     >
                                     <button
                                         type="button"

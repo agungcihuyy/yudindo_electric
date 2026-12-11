@@ -95,22 +95,22 @@
 
     $themes = [
         [
-            'shell' => 'bg-[#F8F8F6] text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9]',
+            'shell' => 'bg-[#F8F8F6] text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1]',
             'body' => 'text-[#5C6F73] dark:text-slate-400',
             'accent' => 'text-[#0E8A80]',
-            'frame' => 'bg-[#EEF1EC] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
+            'frame' => 'bg-[#E6F4F2] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
         ],
         [
             'shell' => 'bg-[#0D262D] text-[#F8F8F6]',
             'body' => 'text-[#F8F8F6]/70',
             'accent' => 'text-[#2DD4BF]',
-            'frame' => 'border border-white/10 bg-[#12333B]',
+            'frame' => 'border border-white/10 bg-[#0D262D]',
         ],
         [
-            'shell' => 'bg-[#ECEFEA] text-[#112428] transition-colors duration-300 dark:bg-[#0F171B] dark:text-[#F1F5F9]',
+            'shell' => 'bg-[#E6F4F2] text-[#112428] transition-colors duration-300 dark:bg-[#112428] dark:text-[#F4F4F1]',
             'body' => 'text-[#5C6F73] dark:text-slate-400',
             'accent' => 'text-[#0E8A80]',
-            'frame' => 'bg-[#E2E7E1] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
+            'frame' => 'bg-[#E2E8F0] ring-1 ring-inset ring-[#112428]/10 dark:bg-white/5 dark:ring-white/10',
         ],
         [
             'shell' => 'bg-[#112428] text-[#F8F8F6]',
@@ -240,7 +240,7 @@
                                     <button
                                         type="button"
                                         data-advisor-message="{{ $card['cta']['message'] }}"
-                                        class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#112428] sm:mt-8 sm:px-6 sm:py-3 sm:text-sm"
+                                        class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#112428] sm:mt-8 sm:px-6 sm:py-3 sm:text-sm"
                                         @click="$dispatch('advisor:ask', { message: $store.prefs.pick(@js($card['cta']['message']), @js($card['cta']['message_en'] ?? $card['cta']['message'])) })"
                                     >
                                         <span x-text="$store.prefs.pick(@js($card['cta']['label']), @js($card['cta']['label_en'] ?? $card['cta']['label']))">{{ $card['cta']['label'] }}</span>

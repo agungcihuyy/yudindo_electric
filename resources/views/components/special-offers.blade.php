@@ -55,24 +55,23 @@
     >
         {{-- Kolom Kiri: Judul Editorial, Countdown, Harga & CTA. --}}
         <div data-reveal class="flex flex-col items-start text-left lg:col-span-5">
-            <span class="{{ $isShopCard
-                ? 'inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[#2DD4BF]'
-                : 'inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/25 bg-[#0E8A80]/20 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#2DD4BF]' }}">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
-                {{-- Ghost text mengunci lebar & tinggi badge agar efek mengetik tidak menggeser tata letak. --}}
-                <span class="relative inline-grid">
-                    <span class="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">MEGA SALE BULAN INI</span>
-                    <span class="col-start-1 row-start-1 whitespace-nowrap" x-text="typedBadge"></span>
-                </span>
-            </span>
-
             <h2
                 id="special-offers-title"
                 class="{{ $isShopCard
-                    ? 'mt-2.5 text-lg font-bold leading-[1.12] tracking-tight text-white sm:text-xl lg:text-[24px]'
-                    : 'mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]' }}"
+                    ? 'text-lg font-bold leading-[1.12] tracking-tight text-white sm:text-xl lg:text-[24px]'
+                    : 'text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]' }}"
             >
-                <span class="block"><span x-text="$store.prefs.t('offers.title1')">Special</span> <span class="font-serif italic font-semibold text-[#2DD4BF]" x-text="$store.prefs.t('offers.title2')">Offers</span></span>
+                <span class="block">
+                    {{-- Ghost text mengunci lebar & tinggi baris agar efek mengetik tidak menggeser tata letak. --}}
+                    <span class="relative inline-grid">
+                        <span class="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">
+                            <span x-text="$store.prefs.t('offers.title1')">Special</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('offers.title2')">Offers</span>
+                        </span>
+                        <span class="col-start-1 row-start-1 whitespace-nowrap" aria-label="Special Offers">
+                            <span x-text="typedTitle1">Special</span><span x-show="typedTitleSpace" aria-hidden="true">&nbsp;</span><span class="font-serif italic font-semibold text-[#2DD4BF]" x-text="typedTitle2">Offers</span><span class="ml-0.5 inline-block h-[0.82em] w-[3px] translate-y-[0.06em] animate-pulse rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>
+                        </span>
+                    </span>
+                </span>
                 <span class="block"><span x-text="$store.prefs.t('offers.title3')">Untuk</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('offers.title4')">Kenyamanan</span> <span x-text="$store.prefs.t('offers.title5')">Ruang.</span></span>
             </h2>
 
@@ -109,8 +108,8 @@
                 type="button"
                 @click="openModal()"
                 class="{{ $isShopCard
-                    ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white dark:bg-[#131E24] px-4 py-2 text-[11px] font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95'
-                    : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white dark:bg-[#131E24] px-7 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95 sm:text-[13px]' }}"
+                    ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white dark:bg-[#131E24] px-4 py-2 text-[11px] font-semibold text-[#112428] dark:text-[#F4F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#0D262D] active:scale-95'
+                    : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white dark:bg-[#131E24] px-7 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#0D262D] active:scale-95 sm:text-[13px]' }}"
             >
                 <span x-text="$store.prefs.t('offers.claimOffer')">Klaim Penawaran Ini</span>
                 <span aria-hidden="true">↗</span>
@@ -132,7 +131,7 @@
                         :aria-selected="activeAngleIndex === index ? 'true' : 'false'"
                         @click="setAngle(angle.deg)"
                         :class="activeAngleIndex === index
-                            ? '{{ $isShopCard ? 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
+                            ? '{{ $isShopCard ? 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
                             : '{{ $isShopCard ? 'text-white/75 hover:text-white text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer' : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer' }}'"
                         x-text="$store.prefs.pick(angle.label, angle.label_en)"
                     ></button>
@@ -190,7 +189,7 @@
                             type="button"
                             @click.stop="prevAngle()"
                             aria-label="Putar ke kiri 90 derajat"
-                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white"
                         >
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m14.5 6-6 6 6 6" />
@@ -203,7 +202,7 @@
                             type="button"
                             @click.stop="nextAngle()"
                             aria-label="Putar ke kanan 90 derajat"
-                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
+                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-white/80 transition hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white"
                         >
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m9.5 6 6 6-6 6" />
@@ -310,14 +309,14 @@
                 x-transition:leave-start="translate-y-0 scale-100 opacity-100"
                 x-transition:leave-end="translate-y-3 scale-[0.98] opacity-0"
                 data-lenis-prevent
-                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] p-6 text-[#112428] dark:text-[#F1F5F9] shadow-2xl sm:p-10"
+                class="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] p-6 text-[#112428] dark:text-[#F4F4F1] shadow-2xl sm:p-10"
             >
                 <button
                     type="button"
                     x-ref="modalClose"
                     @click="closeModal()"
                     aria-label="Tutup detail penawaran"
-                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] transition hover:bg-[#112428] hover:text-white"
+                    class="absolute right-5 top-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] transition hover:bg-[#112428] hover:text-white"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <path d="M6 6l12 12M18 6L6 18" />
@@ -378,7 +377,7 @@
                     {{-- Kolom Kanan: Info Detail, Pemilih Ukuran & Aksi. --}}
                     <div class="lg:col-span-6">
                         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]" x-text="$store.prefs.t('offers.modalEyebrow')">PAKET SIAP PAKAI • GARANSI RESMI</p>
-                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-3xl" x-text="$store.prefs.t('offers.modalTitle')">
+                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-3xl" x-text="$store.prefs.t('offers.modalTitle')">
                             KIPAS ANGIN KRISBOW
                         </h3>
 
@@ -387,7 +386,7 @@
                         </p>
 
                         <div class="mt-5 flex items-baseline gap-3 tabular-nums">
-                            <span class="text-3xl font-extrabold text-[#112428] dark:text-[#F1F5F9]" x-text="formatRupiah(selectedSize.promoPrice)"></span>
+                            <span class="text-3xl font-extrabold text-[#112428] dark:text-[#F4F4F1]" x-text="formatRupiah(selectedSize.promoPrice)"></span>
                             <span class="text-sm font-medium text-[#5C6F73] dark:text-slate-400/70 line-through" x-text="formatRupiah(selectedSize.normalPrice)"></span>
                         </div>
 
@@ -403,7 +402,7 @@
                                         @click="activeSize = sIndex"
                                         :class="activeSize === sIndex
                                             ? 'bg-[#112428] text-white border-[#112428]'
-                                            : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] border-[#112428]/15 dark:border-white/15 hover:border-[#112428]'"
+                                            : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] border-[#112428]/15 dark:border-white/15 hover:border-[#112428]'"
                                         class="cursor-pointer rounded-full border px-5 py-2 font-mono text-xs font-semibold transition-all"
                                         x-text="size.label"
                                     ></button>
@@ -426,7 +425,7 @@
                             <button
                                 type="button"
                                 @click="askGeminiAi()"
-                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white dark:bg-[#131E24] px-6 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white dark:bg-[#131E24] px-6 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
                             >
                                 <span x-text="$store.prefs.t('offers.askGemini')">Tanya Gemini AI ♡</span>
                             </button>
@@ -440,7 +439,7 @@
                             </div>
                             <div class="flex items-center justify-between">
                                 <span x-text="$store.prefs.t('offers.customerReviews')">Ulasan Pelanggan (124)</span>
-                                <span class="font-semibold text-[#112428] dark:text-[#F1F5F9]">★★★★★</span>
+                                <span class="font-semibold text-[#112428] dark:text-[#F4F4F1]">★★★★★</span>
                             </div>
                         </div>
                     </div>
@@ -521,15 +520,16 @@
                 fanVelocity: 0,
                 fanRaf: null,
                 fanLast: 0,
-                typedBadge: '',
-                typedBadgeIndex: 0,
-                typeBadgeTimer: null,
+                typedTitle1: 'Special',
+                typedTitle2: 'Offers',
+                typedTitleSpace: true,
+                typeTitleTimer: null,
 
                 init() {
-                    this.startBadgeTyping();
+                    this.startTitleTyping();
                     this.tick();
                     this.intervalId = window.setInterval(() => this.tick(), 30000);
-                    this.$watch('$store.prefs.lang', () => this.startBadgeTyping());
+                    this.$watch('$store.prefs.lang', () => this.startTitleTyping());
                 },
 
                 destroy() {
@@ -537,9 +537,9 @@
                         window.clearInterval(this.intervalId);
                     }
 
-                    if (this.typeBadgeTimer) {
-                        window.clearTimeout(this.typeBadgeTimer);
-                        this.typeBadgeTimer = null;
+                    if (this.typeTitleTimer) {
+                        window.clearTimeout(this.typeTitleTimer);
+                        this.typeTitleTimer = null;
                     }
 
                     if (this.copiedTimeout) {
@@ -837,63 +837,71 @@
                     return String(value).padStart(2, '0');
                 },
 
-                startBadgeTyping() {
-                    if (this.typeBadgeTimer) {
-                        window.clearTimeout(this.typeBadgeTimer);
-                        this.typeBadgeTimer = null;
+                startTitleTyping() {
+                    if (this.typeTitleTimer) {
+                        window.clearTimeout(this.typeTitleTimer);
+                        this.typeTitleTimer = null;
                     }
 
-                    const fullText = Alpine.store('prefs')?.isEn ? 'MONTHLY MEGA SALE' : 'MEGA SALE BULAN INI';
-                    const typeDelay = 70;
+                    const title1 = Alpine.store('prefs')?.t('offers.title1') || 'Special';
+                    const title2 = Alpine.store('prefs')?.t('offers.title2') || 'Offers';
+                    const fullText = `${title1} ${title2}`;
+                    const typeDelay = 85;
                     const holdDelay = 1600;
-                    const deleteDelay = 35;
+                    const deleteDelay = 45;
                     const restartDelay = 420;
 
-                    let index = 0;
-                    let deleting = false;
-
-                    this.typedBadge = '';
-                    this.typedBadgeIndex = 0;
+                    const applySlice = (length) => {
+                        const clamped = Math.max(0, Math.min(length, fullText.length));
+                        this.typedTitle1 = title1.slice(0, Math.min(clamped, title1.length));
+                        this.typedTitleSpace = clamped > title1.length;
+                        this.typedTitle2 = clamped > title1.length + 1
+                            ? title2.slice(0, clamped - title1.length - 1)
+                            : '';
+                    };
 
                     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true) {
-                        this.typedBadge = fullText;
+                        applySlice(fullText.length);
 
                         return;
                     }
 
+                    let index = 0;
+                    let deleting = false;
+
+                    applySlice(0);
+
                     const step = () => {
                         if (! deleting) {
                             index += 1;
-                            this.typedBadgeIndex = index;
-                            this.typedBadge = fullText.slice(0, index);
+                            applySlice(index);
 
                             if (index >= fullText.length) {
                                 deleting = true;
-                                this.typeBadgeTimer = window.setTimeout(step, holdDelay);
+                                this.typeTitleTimer = window.setTimeout(step, holdDelay);
 
                                 return;
                             }
 
-                            this.typeBadgeTimer = window.setTimeout(step, typeDelay);
+                            this.typeTitleTimer = window.setTimeout(step, typeDelay);
 
                             return;
                         }
 
                         index -= 1;
-                        this.typedBadgeIndex = Math.max(0, index);
-                        this.typedBadge = fullText.slice(0, Math.max(0, index));
+                        applySlice(index);
 
                         if (index <= 0) {
                             deleting = false;
-                            this.typeBadgeTimer = window.setTimeout(step, restartDelay);
+                            this.typeTitleTimer = window.setTimeout(step, restartDelay);
 
                             return;
                         }
 
-                        this.typeBadgeTimer = window.setTimeout(step, deleteDelay);
+                        this.typeTitleTimer = window.setTimeout(step, deleteDelay);
                     };
 
-                    this.typeBadgeTimer = window.setTimeout(step, restartDelay);
+                    this.typeTitleTimer = window.setTimeout(step, restartDelay);
                 },
 
                 tick() {

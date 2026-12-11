@@ -4,7 +4,6 @@
 @section('meta_description', 'Belanja perangkat elektronik pilihan bergaransi resmi di Yudindo Elektrik Pedungan, Denpasar Selatan. Konsultasi spesifikasi dan rekomendasi produk berkualitas via AI Advisor.')
 
 @push('head')
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
     @keyframes shop-aurora-drift {
         0%,
@@ -20,6 +19,11 @@
     .shop-aurora {
         animation: shop-aurora-drift 20s ease-in-out infinite;
         will-change: transform;
+    }
+
+    .shop-cv-auto {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 560px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -46,13 +50,23 @@
     >
         {{-- 1. Banner Hero Atas dengan Oversized Typography --}}
         <section id="shop-hero" class="relative h-[320px] w-full overflow-hidden bg-[#112428] sm:h-[380px] lg:h-[420px]">
-            <img
-                src="{{ asset('images/shop/bg.jpeg') }}"
-                alt="Interior ruang keluarga modern dengan perangkat elektronik Yudindo Elektrik"
-                class="h-full w-full object-cover object-center"
-                loading="eager"
-                decoding="async"
-            >
+            <picture class="block h-full w-full">
+                @if (is_file(public_path('images/shop/optimized/bg-1600.webp')))
+                    <source
+                        type="image/webp"
+                        srcset="{{ asset('images/shop/optimized/bg-960.webp') }} 960w, {{ asset('images/shop/optimized/bg-1600.webp') }} 1600w"
+                        sizes="100vw"
+                    >
+                @endif
+                <img
+                    src="{{ asset('images/shop/bg.jpeg') }}"
+                    alt="Interior ruang keluarga modern dengan perangkat elektronik Yudindo Elektrik"
+                    class="h-full w-full object-cover object-center"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                >
+            </picture>
             {{-- Lapisan gelapan tipis agar teks & navigasi kontras --}}
             <div aria-hidden="true" class="absolute inset-0 bg-black/25"></div>
             <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/75 via-white/30 to-transparent"></div>
@@ -73,6 +87,8 @@
                         src="{{ asset('images/faq-wireframe-ribbon.png') }}"
                         alt=""
                         draggable="false"
+                        loading="lazy"
+                        decoding="async"
                         class="absolute -left-8 top-[160px] w-[52vw] max-w-[540px] object-contain opacity-65 sm:left-0 sm:w-[40vw] sm:opacity-80"
                     >
 
@@ -175,6 +191,8 @@
                         src="{{ asset('images/faq-wireframe-ribbon.png') }}"
                         alt=""
                         draggable="false"
+                        loading="lazy"
+                        decoding="async"
                         class="absolute -right-8 bottom-[70px] w-[48vw] max-w-[500px] -scale-x-100 rotate-12 object-contain opacity-55 sm:right-0 sm:w-[36vw] sm:opacity-70"
                     >
                     <svg
@@ -280,16 +298,12 @@
                 <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                 {{-- Sub-Header Katalog --}}
                 <div class="border-b border-[#112428]/12 dark:border-white/10 pb-7">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-[#0E8A80]/[0.07] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                        <span x-text="$store.prefs.lang === 'en' ? 'Product Catalog' : 'Katalog Produk'">Katalog Produk</span>
-                    </div>
-                    <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] dark:text-[#F1F5F9] sm:text-[34px] lg:text-[38px]">
+                    <h2 class="text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] dark:text-[#F4F4F1] sm:text-[34px] lg:text-[38px]">
                         <span x-text="$store.prefs.lang === 'en' ? 'All Your' : 'Semua Kebutuhan'">Semua Kebutuhan</span>
                         <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'Electronics' : 'Elektronik'">Elektronik</span>
                         <span x-text="$store.prefs.lang === 'en' ? 'Needs' : 'Anda'">Anda</span>
                     </h2>
-                    <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Brand-new units with official warranty • Fast delivery across Denpasar from Pedungan' : 'Unit baru bergaransi resmi • Pengiriman cepat area Denpasar dari Pedungan'">
+                    <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Brand-new units with official warranty • Fast delivery across Denpasar from Pedungan' : 'Unit baru bergaransi resmi • Pengiriman cepat area Denpasar dari Pedungan'">
                         Unit baru bergaransi resmi &bull; Pengiriman cepat area Denpasar dari Pedungan
                     </p>
                 </div>
@@ -323,7 +337,7 @@
                                         <path d="M10 18h4" />
                                     </svg>
                                 </span>
-                                <span class="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-[#112428] dark:text-[#F1F5F9]">Filter Produk</span>
+                                <span class="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-[#112428] dark:text-[#F4F4F1]">Filter Produk</span>
                                 <span
                                     x-cloak
                                     x-show="activeFilterCount > 0"
@@ -367,7 +381,7 @@
                                     class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors"
                                     :class="activeCategory === 'all'
                                         ? 'bg-[#112428] font-bold text-white shadow-xs'
-                                        : 'font-semibold text-[#475B60] dark:text-slate-400 hover:bg-[#F4F5F4] dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white'"
+                                        : 'font-semibold text-[#5C6F73] dark:text-slate-400 hover:bg-[#F4F4F1] dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white'"
                                 >
                                     <span>Semua Produk</span>
                                     <span
@@ -384,8 +398,8 @@
                                             @click="selectCategory(category.slug)"
                                             class="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors"
                                             :class="activeCategory === category.slug
-                                                ? 'bg-[#E6F4F2] font-bold text-[#0B6F67] ring-1 ring-[#0E8A80]/30'
-                                                : 'font-medium text-[#475B60] dark:text-slate-400 hover:bg-[#F4F5F4] dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white'"
+                                                ? 'bg-[#E6F4F2] font-bold text-[#0F766E] ring-1 ring-[#0E8A80]/30'
+                                                : 'font-medium text-[#5C6F73] dark:text-slate-400 hover:bg-[#F4F4F1] dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white'"
                                         >
                                             <span x-text="category.label"></span>
                                             <span
@@ -435,7 +449,7 @@
                                             x-model.number="priceMin"
                                             @input="currentPage = 1"
                                             placeholder="Min Rp"
-                                            class="w-full rounded-xl border border-[#112428]/20 bg-[#F8F9F8] px-3 py-2 text-xs font-medium text-[#112428] placeholder:text-[#5C6F73] tabular-nums focus:border-[#0E8A80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E8A80]/15 dark:bg-[#0F171B] dark:border-white/15 dark:text-[#F1F5F9]"
+                                            class="w-full rounded-xl border border-[#112428]/20 bg-[#F8F8F6] px-3 py-2 text-xs font-medium text-[#112428] placeholder:text-[#5C6F73] tabular-nums focus:border-[#0E8A80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E8A80]/15 dark:bg-[#112428] dark:border-white/15 dark:text-[#F4F4F1]"
                                         >
                                     </div>
                                     <div>
@@ -448,7 +462,7 @@
                                             x-model.number="priceMax"
                                             @input="currentPage = 1"
                                             placeholder="Max Rp"
-                                            class="w-full rounded-xl border border-[#112428]/20 bg-[#F8F9F8] px-3 py-2 text-xs font-medium text-[#112428] placeholder:text-[#5C6F73] tabular-nums focus:border-[#0E8A80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E8A80]/15 dark:bg-[#0F171B] dark:border-white/15 dark:text-[#F1F5F9]"
+                                            class="w-full rounded-xl border border-[#112428]/20 bg-[#F8F8F6] px-3 py-2 text-xs font-medium text-[#112428] placeholder:text-[#5C6F73] tabular-nums focus:border-[#0E8A80] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E8A80]/15 dark:bg-[#112428] dark:border-white/15 dark:text-[#F4F4F1]"
                                         >
                                     </div>
                                 </div>
@@ -461,7 +475,7 @@
                                             class="text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors cursor-pointer"
                                             :class="isPricePresetActive(preset.min, preset.max)
                                                 ? 'bg-[#112428] text-white border-[#112428] shadow-xs'
-                                                : 'bg-[#F8F9F8] dark:bg-[#131E24] hover:border-[#0E8A80]/50 hover:text-[#112428] text-[#475B60] dark:text-slate-400 border-[#112428]/16 dark:border-white/10'"
+                                                : 'bg-[#F8F8F6] dark:bg-[#131E24] hover:border-[#0E8A80]/50 hover:text-[#112428] text-[#5C6F73] dark:text-slate-400 border-[#112428]/16 dark:border-white/10'"
                                             x-text="preset.label"
                                         ></button>
                                     </template>
@@ -500,8 +514,8 @@
                                         @click="minRating = option.value; currentPage = 1"
                                         class="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-left text-xs transition-colors"
                                         :class="minRating === option.value
-                                            ? 'bg-[#E6F4F2] text-[#0B6F67] font-bold ring-1 ring-[#0E8A80]/30'
-                                            : 'font-medium text-[#475B60] dark:text-slate-400 hover:bg-[#F4F5F4] dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white'"
+                                            ? 'bg-[#E6F4F2] text-[#0F766E] font-bold ring-1 ring-[#0E8A80]/30'
+                                            : 'font-medium text-[#5C6F73] dark:text-slate-400 hover:bg-[#F4F4F1] dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white'"
                                     >
                                         <template x-if="option.value > 0">
                                             <span class="flex items-center gap-0.5 shrink-0" aria-hidden="true">
@@ -509,7 +523,7 @@
                                                     <svg
                                                         viewBox="0 0 20 20"
                                                         class="h-3.5 w-3.5"
-                                                        :class="star <= option.value ? 'text-amber-400' : 'text-[#112428]/15 dark:text-[#F1F5F9]/15'"
+                                                        :class="star <= option.value ? 'text-amber-400' : 'text-[#112428]/15 dark:text-[#F4F4F1]/15'"
                                                         fill="currentColor"
                                                     >
                                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
@@ -549,7 +563,7 @@
 
                             <div x-show="open" x-collapse class="mt-3 space-y-0.5">
                                 <template x-for="brand in brandList" :key="brand">
-                                    <label class="flex items-center justify-between rounded-lg px-2 py-1.5 cursor-pointer group hover:bg-[#F4F5F4]">
+                                    <label class="flex items-center justify-between rounded-lg px-2 py-1.5 cursor-pointer group hover:bg-[#F4F4F1]">
                                         <span class="flex items-center gap-2.5">
                                             <input
                                                 type="checkbox"
@@ -558,9 +572,9 @@
                                                 @change="currentPage = 1"
                                                 class="h-3.5 w-3.5 rounded border-[#112428]/30 text-[#0E8A80] accent-[#0E8A80] focus:ring-[#0E8A80]/30"
                                             >
-                                            <span class="text-xs font-medium text-[#112428] dark:text-[#F1F5F9]/85 group-hover:text-[#0E8A80]" x-text="brand"></span>
+                                            <span class="text-xs font-medium text-[#112428] dark:text-[#F4F4F1]/85 group-hover:text-[#0E8A80]" x-text="brand"></span>
                                         </span>
-                                        <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475B60] dark:text-slate-400 tabular-nums" x-text="brandCount(brand)"></span>
+                                        <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5C6F73] dark:text-slate-400 tabular-nums" x-text="brandCount(brand)"></span>
                                     </label>
                                 </template>
                             </div>
@@ -591,7 +605,7 @@
                             </button>
 
                             <div x-show="open" x-collapse class="mt-3 space-y-1.5">
-                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-[#112428] dark:text-slate-300 transition-colors hover:bg-[#F4F5F4]">
+                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-[#112428] dark:text-slate-300 transition-colors hover:bg-[#F4F4F1]">
                                     <span class="flex items-center gap-2.5">
                                         <input
                                             type="checkbox"
@@ -601,10 +615,10 @@
                                         >
                                         <span class="font-medium">Produk Terbaru</span>
                                     </span>
-                                    <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475B60]" x-text="products.filter(p => p.is_new).length"></span>
+                                    <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5C6F73]" x-text="products.filter(p => p.is_new).length"></span>
                                 </label>
 
-                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-[#112428] dark:text-slate-300 transition-colors hover:bg-[#F4F5F4]">
+                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-[#112428] dark:text-slate-300 transition-colors hover:bg-[#F4F4F1]">
                                     <span class="flex items-center gap-2.5">
                                         <input
                                             type="checkbox"
@@ -614,7 +628,7 @@
                                         >
                                         <span class="font-medium">Paling Laris</span>
                                     </span>
-                                    <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475B60]" x-text="products.filter(p => p.popularity >= 90).length"></span>
+                                    <span class="rounded-md bg-[#112428]/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5C6F73]" x-text="products.filter(p => p.popularity >= 90).length"></span>
                                 </label>
                             </div>
                         </div>
@@ -634,9 +648,9 @@
                     <div class="w-full flex-1">
                         {{-- Info Bar --}}
                         <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/90 px-3.5 py-2.5 shadow-[0_4px_14px_-6px_rgba(17,36,40,0.06)] sm:px-4">
-                            <p class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#4E6166] dark:text-slate-400">
-                                Menampilkan <span class="font-extrabold tabular-nums text-[#112428] dark:text-[#F1F5F9]" x-text="paginatedProducts.length"></span>
-                                dari <span class="font-extrabold tabular-nums text-[#112428] dark:text-[#F1F5F9]" x-text="filteredProducts.length"></span> produk
+                            <p class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#5C6F73] dark:text-slate-400">
+                                Menampilkan <span class="font-extrabold tabular-nums text-[#112428] dark:text-[#F4F4F1]" x-text="paginatedProducts.length"></span>
+                                dari <span class="font-extrabold tabular-nums text-[#112428] dark:text-[#F4F4F1]" x-text="filteredProducts.length"></span> produk
                             </p>
 
                             <div class="flex w-full flex-nowrap items-center justify-between gap-2 lg:w-auto lg:justify-end">
@@ -660,12 +674,12 @@
                                 </button>
 
                                 <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-0">
-                                    <label for="shop-sort" class="text-[11px] font-semibold text-[#4E6166] dark:text-slate-400 sm:text-xs">Urutkan:</label>
+                                    <label for="shop-sort" class="text-[11px] font-semibold text-[#5C6F73] dark:text-slate-400 sm:text-xs">Urutkan:</label>
                                     <select
                                         id="shop-sort"
                                         x-model="sortBy"
                                         @change="currentPage = 1"
-                                        class="cursor-pointer rounded-full border border-[#112428]/18 dark:border-white/15 bg-white dark:bg-[#0B1215] px-2.5 py-1.5 text-[11px] font-bold text-[#112428] dark:text-[#F1F5F9] outline-none focus:border-[#0E8A80] sm:px-3.5 sm:text-xs"
+                                        class="cursor-pointer rounded-full border border-[#112428]/18 dark:border-white/15 bg-white dark:bg-[#0B1215] px-2.5 py-1.5 text-[11px] font-bold text-[#112428] dark:text-[#F4F4F1] outline-none focus:border-[#0E8A80] sm:px-3.5 sm:text-xs"
                                     >
                                         <option value="popular">Paling Laris</option>
                                         <option value="newest">Produk Terbaru</option>
@@ -679,7 +693,7 @@
                         {{-- Empty State --}}
                         <template x-if="filteredProducts.length === 0">
                             <div class="rounded-2xl border border-dashed border-[#112428]/15 dark:border-white/15 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-14 text-center">
-                                <p class="text-base font-bold text-[#112428] dark:text-[#F1F5F9]">Produk tidak ditemukan</p>
+                                <p class="text-base font-bold text-[#112428] dark:text-[#F4F4F1]">Produk tidak ditemukan</p>
                                 <p class="mt-1.5 text-xs text-[#5C6F73] dark:text-slate-400">
                                     Coba ubah kata kunci pencarian atau atur ulang filter kategori di sebelah kiri.
                                 </p>
@@ -699,7 +713,10 @@
                             class="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-5"
                         >
                             <template x-for="product in paginatedProducts" :key="product.id">
-                                <x-product-card />
+                                <x-product-card
+                                    imageSrc="product.card_image || product.image"
+                                    imageSrcset="product.card_srcset"
+                                />
                             </template>
                         </div>
 
@@ -712,7 +729,7 @@
                                 type="button"
                                 @click="goToPage(currentPage - 1)"
                                 :disabled="currentPage === 1"
-                                class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors hover:text-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-35"
+                                class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#112428] dark:text-[#F4F4F1] transition-colors hover:text-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                                 <span aria-hidden="true">&larr;</span> Sebelumnya
                             </button>
@@ -725,8 +742,8 @@
                                         x-text="page"
                                         class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-xs transition-colors"
                                         :class="currentPage === page
-                                            ? 'bg-[#F4F4F1] dark:bg-[#0F171B] font-bold text-[#112428] dark:text-[#F1F5F9]'
-                                            : 'font-medium text-[#5C6F73] dark:text-slate-400 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white'"
+                                            ? 'bg-[#F4F4F1] dark:bg-[#112428] font-bold text-[#112428] dark:text-[#F4F4F1]'
+                                            : 'font-medium text-[#5C6F73] dark:text-slate-400 hover:bg-[#F8F8F6] dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white'"
                                     ></button>
                                 </template>
                             </div>
@@ -735,7 +752,7 @@
                                 type="button"
                                 @click="goToPage(currentPage + 1)"
                                 :disabled="currentPage === totalPages"
-                                class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors hover:text-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-35"
+                                class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#112428] dark:text-[#F4F4F1] transition-colors hover:text-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                                 Berikutnya <span aria-hidden="true">&rarr;</span>
                             </button>
@@ -747,7 +764,7 @@
                 {{-- 4. Rekomendasi "Jelajahi rekomendasi kami" — Menyatu langsung tanpa pemisah pada kanvas #F8F8F6 --}}
                 <section
                     id="rekomendasi"
-                    class="relative z-10 w-full pb-10 pt-14 sm:pb-12 sm:pt-18"
+                    class="shop-cv-auto relative z-10 w-full pb-10 pt-14 sm:pb-12 sm:pt-18"
                 >
                     <div
                         x-data="scrollReveal"
@@ -756,16 +773,12 @@
                     >
                         <div data-reveal class="mb-7">
                             <div>
-                                <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-[#0E8A80]/[0.07] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80]">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                                    <span x-text="$store.prefs.lang === 'en' ? 'Yudindo Top Picks' : 'Pilihan Terbaik Yudindo'">Pilihan Terbaik Yudindo</span>
-                                </div>
-                                <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] sm:text-[34px] lg:text-[38px]">
+                                <h2 class="text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] sm:text-[34px] lg:text-[38px]">
                                     <span x-text="$store.prefs.lang === 'en' ? 'Explore our' : 'Jelajahi'">Jelajahi</span>
                                     <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'recommendations' : 'rekomendasi'">rekomendasi</span>
                                     <span x-text="$store.prefs.lang === 'en' ? '' : 'kami'">kami</span>
                                 </h2>
-                                <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Most popular electronics in Denpasar with top energy efficiency & official warranty.' : 'Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik & garansi resmi.'">
+                                <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5C6F73] sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Most popular electronics in Denpasar with top energy efficiency & official warranty.' : 'Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik & garansi resmi.'">
                                     Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik &amp; garansi resmi.
                                 </p>
                             </div>
@@ -922,7 +935,7 @@
             x-transition:enter-start="opacity-0 scale-90 translate-y-2"
             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
             @click="drawerOpen = true"
-            :class="cartPulse ? 'scale-105 ring-4 ring-[#0E8A80]/35 bg-[#0E8A80]' : 'bg-[#112428] hover:bg-[#0D3337]'"
+            :class="cartPulse ? 'scale-105 ring-4 ring-[#0E8A80]/35 bg-[#0E8A80]' : 'bg-[#112428] hover:bg-[#0D262D]'"
             class="fixed bottom-4 left-4 z-[55] flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 py-2 pl-2 pr-2.5 text-xs font-semibold text-white shadow-[0_14px_34px_rgba(11,30,34,0.34)] transition-[transform,background-color,box-shadow] duration-200 sm:bottom-6 sm:left-6 sm:gap-3 sm:py-2 sm:pl-2.5 sm:pr-3"
         >
             <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-white shadow-xs">
@@ -977,7 +990,7 @@
                 <div class="flex items-center justify-between border-b border-[#112428]/10 dark:border-white/10 px-6 py-5">
                     <div>
                         <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0E8A80]">Yudindo Elektrik</p>
-                        <h2 id="cart-drawer-title" class="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#112428] dark:text-[#F1F5F9]">
+                        <h2 id="cart-drawer-title" class="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]">
                             Ringkasan Daftar Pesanan
                         </h2>
                     </div>
@@ -995,7 +1008,7 @@
                         type="button"
                         @click="drawerOpen = false"
                         aria-label="Tutup keranjang"
-                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/5"
+                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/5"
                     >
                         &times;
                     </button>
@@ -1013,7 +1026,7 @@
                         <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
                             <div class="flex items-start justify-between gap-3 rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] dark:bg-[#0B1215] p-3.5">
                                 <div class="min-w-0 flex-1">
-                                    <p class="line-clamp-1 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9]" x-text="item.name"></p>
+                                    <p class="line-clamp-1 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1]" x-text="item.name"></p>
                                     <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80]" x-text="formatRupiah(item.price)"></p>
                                     <template x-if="item.withInstallation">
                                         <span class="mt-1 inline-block rounded-full bg-white dark:bg-[#131E24] px-2 py-0.5 text-[10px] font-medium text-[#5C6F73] dark:text-slate-400">
@@ -1026,7 +1039,7 @@
                                     <button
                                         type="button"
                                         @click="updateQty(index, -1)"
-                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F1F5F9] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
+                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F4F4F1] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
                                     >
                                         &minus;
                                     </button>
@@ -1034,7 +1047,7 @@
                                     <button
                                         type="button"
                                         @click="updateQty(index, 1)"
-                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F1F5F9] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
+                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F4F4F1] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
                                     >
                                         +
                                     </button>
@@ -1047,7 +1060,7 @@
                 <div class="border-t border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-5">
                     <div class="mb-4 flex items-center justify-between text-sm">
                         <span class="font-medium text-[#5C6F73] dark:text-slate-400">Estimasi Total</span>
-                        <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F1F5F9]" x-text="formatRupiah(totalPrice)"></span>
+                        <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="formatRupiah(totalPrice)"></span>
                     </div>
 
                     <a
@@ -1099,15 +1112,16 @@
                         type="button"
                         @click="closeDetail()"
                         aria-label="Tutup detail produk"
-                        class="absolute right-4 top-4 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
+                        class="absolute right-4 top-4 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] hover:bg-[#F4F4F1] dark:hover:bg-white/5"
                     >
                         &times;
                     </button>
 
-                    <div class="relative min-h-[260px] overflow-hidden bg-[#F4F4F1] dark:bg-[#0F171B] md:min-h-full">
+                    <div class="relative min-h-[260px] overflow-hidden bg-[#F4F4F1] dark:bg-[#112428] md:min-h-full">
                         <img
-                            :src="selectedProduct.image"
+                            :src="selectedProduct.card_image_lg || selectedProduct.image"
                             :alt="selectedProduct.name"
+                            decoding="async"
                             class="h-full w-full object-cover object-center"
                         >
                     </div>
@@ -1115,16 +1129,16 @@
                     <div class="flex flex-col justify-between p-6 sm:p-8">
                         <div>
                             <span
-                                class="inline-block rounded-full bg-[#F4F4F1] dark:bg-[#0F171B] px-3 py-1 text-[10px] font-semibold text-[#112428] dark:text-[#F1F5F9]"
+                                class="inline-block rounded-full bg-[#F4F4F1] dark:bg-[#112428] px-3 py-1 text-[10px] font-semibold text-[#112428] dark:text-[#F4F4F1]"
                                 x-text="selectedProduct.category_label"
                             ></span>
-                            <h3 class="mt-3 text-xl font-semibold tracking-[-0.025em] text-[#112428] dark:text-[#F1F5F9]" x-text="selectedProduct.name"></h3>
+                            <h3 class="mt-3 text-xl font-semibold tracking-[-0.025em] text-[#112428] dark:text-[#F4F4F1]" x-text="selectedProduct.name"></h3>
                             <div class="mt-1 flex items-baseline gap-2.5">
                                 <p class="text-lg font-bold tabular-nums tracking-[-0.02em] text-[#0E8A80]" x-text="formatRupiah(detailPrice)"></p>
                                 <p
                                     x-cloak
                                     x-show="detailOriginalPrice && detailOriginalPrice > detailPrice"
-                                    class="text-xs text-[#8C9B9E] line-through tabular-nums"
+                                    class="text-xs text-[#94A3B8] line-through tabular-nums"
                                     x-text="formatRupiah(detailOriginalPrice)"
                                 ></p>
                             </div>
@@ -1158,14 +1172,14 @@
                                 <template x-for="(val, key) in selectedProduct.specs" :key="key">
                                     <div class="flex justify-between gap-3">
                                         <dt class="text-[#5C6F73] dark:text-slate-400" x-text="key"></dt>
-                                        <dd class="text-right font-semibold text-[#112428] dark:text-[#F1F5F9]" x-text="val"></dd>
+                                        <dd class="text-right font-semibold text-[#112428] dark:text-[#F4F4F1]" x-text="val"></dd>
                                     </div>
                                 </template>
                             </dl>
 
                             <label class="mt-4 flex cursor-pointer items-center gap-2 rounded-xl border border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-3 py-2.5 text-xs">
                                 <input type="checkbox" x-model="withInstallation" class="h-3.5 w-3.5 accent-[#0E8A80]">
-                                <span class="font-medium text-[#112428] dark:text-[#F1F5F9]">Tambahkan jasa instalasi rapi teknisi Yudindo</span>
+                                <span class="font-medium text-[#112428] dark:text-[#F4F4F1]">Tambahkan jasa instalasi rapi teknisi Yudindo</span>
                             </label>
                         </div>
 
@@ -1174,7 +1188,7 @@
                                 <button
                                     type="button"
                                     @click="addToOrder(selectedProduct, true, activeDetailVariant)"
-                                    class="cursor-pointer rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] px-4 py-2.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/5"
+                                    class="cursor-pointer rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] px-4 py-2.5 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/5"
                                 >
                                     + Keranjang
                                 </button>
@@ -1191,7 +1205,7 @@
                             <button
                                 type="button"
                                 @click="askAiAboutProduct(selectedProduct); closeDetail()"
-                                class="w-full cursor-pointer rounded-full bg-[#EFF3F1] dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#E2F1EC]"
+                                class="w-full cursor-pointer rounded-full bg-[#E6F4F2] dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#E2F1EC]"
                             >
                                 Tanya Spesifikasi &amp; Rekomendasi via AI Advisor
                             </button>
@@ -1199,7 +1213,7 @@
                     </div>
 
                     {{-- Bagian Ulasan & Komentar Produk (Full Width di Bawah Detail Modal) --}}
-                    <div class="border-t border-[#112428]/10 bg-[#F8F9F8] px-6 py-5 sm:px-8 md:col-span-2">
+                    <div class="border-t border-[#112428]/10 bg-[#F8F8F6] px-6 py-5 sm:px-8 md:col-span-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Ulasan Pembeli</p>
@@ -1227,7 +1241,7 @@
                                         </div>
                                         <span class="text-[10px] text-[#5C6F73]" x-text="rev.date || 'Baru saja'"></span>
                                     </div>
-                                    <p class="mt-1.5 text-xs leading-relaxed text-[#475B60]" x-text="rev.comment"></p>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-[#5C6F73]" x-text="rev.comment"></p>
                                 </div>
                             </template>
                         </div>
@@ -1267,7 +1281,7 @@
                                         required
                                         maxlength="100"
                                         placeholder="Nama Anda"
-                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F8F6] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
                                     >
                                 </div>
                                 <div class="sm:col-span-2">
@@ -1279,7 +1293,7 @@
                                         required
                                         maxlength="600"
                                         placeholder="Tulis pengalaman atau pertanyaan Anda tentang produk ini..."
-                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F8F6] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none"
                                     >
                                 </div>
                             </div>
@@ -1485,10 +1499,10 @@
             onlyNew: false,
             onlyBestSeller: false,
             pricePresets: [
-                { label: 'Di bawah 1 Jt', min: 0, max: 1000000 },
-                { label: '1 Jt – 5 Jt', min: 1000000, max: 5000000 },
-                { label: '5 Jt – 10 Jt', min: 5000000, max: 10000000 },
-                { label: '> 10 Jt', min: 10000000, max: null },
+                { label: 'Di bawah 50rb', min: 0, max: 50000 },
+                { label: '50rb – 150rb', min: 50000, max: 150000 },
+                { label: '150rb – 250rb', min: 150000, max: 250000 },
+                { label: '> 250rb', min: 250000, max: null },
             ],
             ratingOptions: [
                 { label: 'Semua Rating', value: 0 },
@@ -1559,7 +1573,13 @@
                 }));
 
                 this.updateRecPerPage();
-                window.addEventListener('resize', () => this.updateRecPerPage());
+                let resizeTimer = null;
+                window.addEventListener('resize', () => {
+                    if (resizeTimer) {
+                        window.clearTimeout(resizeTimer);
+                    }
+                    resizeTimer = window.setTimeout(() => this.updateRecPerPage(), 120);
+                }, { passive: true });
 
                 this.$watch('cart', (value) => {
                     try {
@@ -1826,7 +1846,19 @@
                 return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
             },
 
+            ensureModelViewerLoaded() {
+                if (window.__yudindoModelViewerLoading || customElements.get('model-viewer')) {
+                    return;
+                }
+                window.__yudindoModelViewerLoading = true;
+                const script = document.createElement('script');
+                script.type = 'module';
+                script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+                document.head.appendChild(script);
+            },
+
             claimSpecialOffer() {
+                this.ensureModelViewerLoaded();
                 this.offerModalOpen = true;
                 document.documentElement.classList.add('overflow-hidden');
                 document.body.classList.add('overflow-hidden');

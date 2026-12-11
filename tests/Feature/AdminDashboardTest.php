@@ -215,4 +215,110 @@ class AdminDashboardTest extends TestCase
             ->deleteJson(route('admin.reviews.destroy', ['reviewId' => $reviewId]))
             ->assertOk();
     }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    private function staffSession(): array
+    {
+        return [
+            'yudindo.admin' => [
+                'name' => 'Pegawai Yudindo',
+                'email' => 'pegawai@yudindo.id',
+                'role' => 'pegawai',
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+    }
+
+    public function test_staff_can_login_with_configured_credentials(): void
+    {
+        $this->post('/login', [
+            'email' => 'pegawai@yudindo.id',
+            'password' => 'pegawai2026',
+        ])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('yudindo.admin.role', 'pegawai');
+    }
+
+    public function test_staff_sees_only_operational_dashboard_menus_and_not_admin_only_modules(): void
+    {
+        $response = $this->withSession($this->staffSession())->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Selamat datang, Pegawai Yudindo');
+        $response->assertSee('Akses Pegawai');
+        $response->assertSee('Manajemen Produk');
+        $response->assertSee('Semua Produk');
+        $response->assertSee('Stok Menipis');
+        $response->assertSee('Manajemen Stok');
+        $response->assertSee('Pesanan');
+        $response->assertSee('Pelanggan');
+        $response->assertSee('Ulasan Produk');
+        $response->assertSee('Hanya Lihat');
+
+        // Admin-only modules and sensitive actions must not be rendered for staff.
+        $response->assertDontSee('Manajemen Pegawai');
+        $response->assertDontSee('+ Tambah Pegawai');
+        $response->assertDontSee('>Kategori Produk<', false);
+        $response->assertDontSee('>Brand / Merek<', false);
+        $response->assertDontSee('Promo &amp; Diskon', false);
+        $response->assertDontSee('>Pengaturan Toko<', false);
+        $response->assertDontSee('Reset Data Demo');
+        $response->assertDontSee('Ringkasan Pendapatan per Kategori');
+        $response->assertDontSee('+ Tambah Produk');
+    }
+
+    public function test_staff_can_update_order_status_but_is_forbidden_from_admin_only_endpoints(): void
+    {
+        Storage::fake('local');
+
+        $orderResponse = $this->postJson(route('checkout.whatsapp.store'), [
+            'items' => [
+                [
+                    'name' => 'Kipas Angin Krisbow (16 Inch)',
+                    'sku' => 'FAN-KRB-001',
+                    'price' => 450000,
+                    'qty' => 1,
+                    'withInstallation' => false,
+                ],
+            ],
+            'total' => 450000,
+            'customer' => 'Pelanggan Gerai',
+            'source' => 'shop_cart',
+        ]);
+
+        $orderId = (string) $orderResponse->json('order.id');
+
+        $reviewResponse = $this->postJson(route('reviews.store'), [
+            'product_id' => 1,
+            'product' => 'Kipas Angin Krisbow',
+            'customer' => 'Made Adi',
+            'rating' => 5,
+            'comment' => 'Angin kencang dan tidak berisik.',
+        ]);
+
+        $reviewId = (int) $reviewResponse->json('review.id');
+
+        // Staff CAN approve/update order status.
+        $this->withSession($this->staffSession())
+            ->patchJson(route('admin.orders.status', ['orderId' => $orderId]), [
+                'status' => 'Diterima',
+            ])
+            ->assertOk()
+            ->assertJsonPath('order.status', 'Diterima');
+
+        // Staff CANNOT delete orders or moderate/delete reviews.
+        $this->withSession($this->staffSession())
+            ->deleteJson(route('admin.orders.destroy', ['orderId' => $orderId]))
+            ->assertForbidden();
+
+        $this->withSession($this->staffSession())
+            ->patchJson(route('admin.reviews.toggle', ['reviewId' => $reviewId]))
+            ->assertForbidden();
+
+        $this->withSession($this->staffSession())
+            ->deleteJson(route('admin.reviews.destroy', ['reviewId' => $reviewId]))
+            ->assertForbidden();
+    }
 }

@@ -123,7 +123,7 @@
                     Catalog Produk
                 </p>
 
-                <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-4xl lg:text-[42px]">
+                <h2 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-4xl lg:text-[42px]">
                     <span x-text="$store.prefs.t('catalog.titlePrefix')">Koleksi</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('catalog.titleAccent')">Terbaik</span>
                 </h2>
             </div>
@@ -145,7 +145,7 @@
                         x-model="query"
                         :placeholder="$store.prefs.t('catalog.searchPlaceholder')"
                         placeholder="Cari produk pilihan..."
-                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 dark:bg-[#131E24]/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] dark:text-[#F1F5F9] outline-none transition placeholder:text-[#5C6F73] dark:placeholder:text-slate-400 focus:border-[#0E8A80] focus:bg-white dark:focus:bg-[#1A2830]"
+                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 dark:bg-[#131E24]/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] dark:text-[#F4F4F1] outline-none transition placeholder:text-[#5C6F73] dark:placeholder:text-slate-400 focus:border-[#0E8A80] focus:bg-white dark:focus:bg-[#0D262D]"
                     >
                 </div>
 
@@ -155,7 +155,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'all'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'all'"
                         @click="activeCategory = 'all'"
                         x-text="$store.prefs.t('catalog.categoryAll')"
@@ -168,7 +168,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'pendingin'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'pendingin'"
                         @click="activeCategory = 'pendingin'"
                         x-text="$store.prefs.t('catalog.categoryPendingin')"
@@ -181,7 +181,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'energy'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'energy'"
                         @click="activeCategory = 'energy'"
                         x-text="$store.prefs.t('catalog.categoryEnergy')"
@@ -194,7 +194,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'penerangan'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'penerangan'"
                         @click="activeCategory = 'penerangan'"
                         x-text="$store.prefs.t('catalog.categoryPenerangan')"
@@ -207,7 +207,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'workspace'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F1F5F9] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
                         :aria-pressed="activeCategory === 'workspace'"
                         @click="activeCategory = 'workspace'"
                         x-text="$store.prefs.t('catalog.categoryWorkspace')"
@@ -250,7 +250,7 @@
         </div>
 
         <div x-cloak x-show="filteredProducts.length === 0" class="mt-12 border-t border-[#112428]/10 dark:border-white/10 pt-10 text-center">
-            <p class="text-sm font-semibold text-[#112428] dark:text-[#F1F5F9]" x-text="$store.prefs.t('catalog.emptyTitle')">Belum ada produk yang cocok.</p>
+            <p class="text-sm font-semibold text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.t('catalog.emptyTitle')">Belum ada produk yang cocok.</p>
             <p class="mt-2 text-[13px] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('catalog.emptySubtitle')">Coba kata kunci lain atau reset filter untuk melihat seluruh koleksi.</p>
 
             <button

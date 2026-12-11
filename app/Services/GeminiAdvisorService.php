@@ -345,7 +345,7 @@ TEXT;
         $totalCount = $homeCount + $shopCount;
 
         return [
-            'answer' => "Saat ini Yudindo Elektrik memiliki total {$totalCount} produk elektronik:\n• {$homeCount} produk pilihan unggulan di halaman Beranda.\n• {$shopCount} produk katalog lengkap di halaman Belanja (AC Inverter, Smart TV 4K, Kulkas & Pendingin, Mesin Cuci, Air Purifier & Kipas, Home Audio, dan Aksesoris Listrik).\n\nBerikut beberapa produk pilihan kami:",
+            'answer' => "Saat ini Yudindo Elektrik memiliki total {$totalCount} produk elektronik:\n• {$homeCount} produk pilihan unggulan di halaman Beranda.\n• {$shopCount} produk katalog lengkap di halaman Belanja (Peralatan Dapur, Lampu & Pencahayaan, Home Audio, TV Digital & Antena, dan Kelistrikan & Perkakas).\n\nBerikut beberapa produk pilihan kami:",
             'products' => $this->serializeProducts($products->take(3)),
             'source' => 'fallback',
         ];

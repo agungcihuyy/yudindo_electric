@@ -32,7 +32,7 @@
         >
             <button
                 type="button"
-                class="absolute right-4 top-4 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
+                class="absolute right-4 top-4 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
                 aria-label="Tutup detail produk"
                 @click="close()"
             >
@@ -43,7 +43,7 @@
 
             <template x-if="selected !== null">
                 <div class="grid md:grid-cols-2">
-                    <div class="relative min-h-[260px] overflow-hidden bg-[#F4F4F1] dark:bg-[#0F171B] md:min-h-full">
+                    <div class="relative min-h-[260px] overflow-hidden bg-[#F4F4F1] dark:bg-[#112428] md:min-h-full">
                         <img
                             :src="selected.detail_image || selected.image"
                             :srcset="selected.detail_srcset"
@@ -57,13 +57,13 @@
                     <div class="flex flex-col justify-between p-6 sm:p-8">
                         <div>
                             <span
-                                class="inline-block rounded-full bg-[#F4F4F1] dark:bg-[#0F171B] px-3 py-1 text-[10px] font-semibold uppercase text-[#112428] dark:text-[#F1F5F9]"
+                                class="inline-block rounded-full bg-[#F4F4F1] dark:bg-[#112428] px-3 py-1 text-[10px] font-semibold uppercase text-[#112428] dark:text-[#F4F4F1]"
                                 x-text="selected.category_label"
                             ></span>
 
                             <h2
                                 id="product-drawer-title"
-                                class="mt-3 text-xl font-semibold tracking-[-0.025em] text-[#112428] dark:text-[#F1F5F9]"
+                                class="mt-3 text-xl font-semibold tracking-[-0.025em] text-[#112428] dark:text-[#F4F4F1]"
                                 x-text="selected.name"
                             ></h2>
 
@@ -72,7 +72,7 @@
                                 <p
                                     x-cloak
                                     x-show="detailOriginalPrice && detailOriginalPrice > detailPrice"
-                                    class="text-xs text-[#8C9B9E] line-through tabular-nums"
+                                    class="text-xs text-[#94A3B8] line-through tabular-nums"
                                     x-text="formatPrice(detailOriginalPrice)"
                                 ></p>
                             </div>
@@ -108,7 +108,7 @@
                                     <template x-for="spec in selected.specs" :key="spec">
                                         <div class="flex items-start justify-between gap-3">
                                             <dt class="text-[#5C6F73] dark:text-slate-400" x-text="spec.includes(':') ? spec.split(':')[0] : $store.prefs.t('drawer.specFallback')"></dt>
-                                            <dd class="text-right font-semibold text-[#112428] dark:text-[#F1F5F9]" x-text="spec.includes(':') ? spec.split(':').slice(1).join(':').trim() : spec"></dd>
+                                            <dd class="text-right font-semibold text-[#112428] dark:text-[#F4F4F1]" x-text="spec.includes(':') ? spec.split(':').slice(1).join(':').trim() : spec"></dd>
                                         </div>
                                     </template>
                                 </dl>
@@ -116,7 +116,7 @@
 
                             <label class="mt-4 flex cursor-pointer items-center gap-2 rounded-xl border border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-3 py-2.5 text-xs">
                                 <input type="checkbox" x-model="withInstallation" class="h-3.5 w-3.5 accent-[#0E8A80]">
-                                <span class="font-medium text-[#112428] dark:text-[#F1F5F9]" x-text="$store.prefs.t('drawer.addInstallation')">Tambahkan jasa instalasi rapi teknisi Yudindo</span>
+                                <span class="font-medium text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.t('drawer.addInstallation')">Tambahkan jasa instalasi rapi teknisi Yudindo</span>
                             </label>
                         </div>
 
@@ -125,7 +125,7 @@
                                 <button
                                     type="button"
                                     @click="addToCart(selected, true, activeDetailVariant)"
-                                    class="cursor-pointer rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] px-4 py-2.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
+                                    class="cursor-pointer rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] px-4 py-2.5 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
                                     x-text="$store.prefs.t('drawer.addToCartBtn')"
                                 >
                                     + Keranjang
@@ -144,7 +144,7 @@
                             <button
                                 type="button"
                                 @click="askProduct(selected)"
-                                class="w-full cursor-pointer rounded-full bg-[#EFF3F1] dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#E2F1EC]"
+                                class="w-full cursor-pointer rounded-full bg-[#E6F4F2] dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#E2F1EC]"
                                 x-text="$store.prefs.t('drawer.askAiBtn')"
                             >
                                 Tanya Spesifikasi &amp; Rekomendasi via AI Advisor
@@ -153,11 +153,11 @@
                     </div>
 
                     {{-- Bagian Ulasan & Komentar Produk (Homepage Modal) --}}
-                    <div class="border-t border-[#112428]/10 bg-[#F8F9F8] px-6 py-5 sm:px-8 md:col-span-2 dark:border-white/10 dark:bg-[#0F171B]">
+                    <div class="border-t border-[#112428]/10 bg-[#F8F8F6] px-6 py-5 sm:px-8 md:col-span-2 dark:border-white/10 dark:bg-[#112428]">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]" x-text="$store.prefs.t('drawer.reviewsEyebrow')">Ulasan Pembeli</p>
-                                <h4 class="mt-0.5 text-sm font-bold text-[#112428] dark:text-[#F1F5F9]">
+                                <h4 class="mt-0.5 text-sm font-bold text-[#112428] dark:text-[#F4F4F1]">
                                     <span x-text="$store.prefs.t('drawer.reviewsTitle')">Komentar &amp; Rating Produk</span>
                                     <span class="ml-1 rounded-full bg-[#0E8A80]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E8A80]" x-text="selectedProductReviews.length"></span>
                                 </h4>
@@ -169,7 +169,7 @@
                                 <div class="rounded-2xl border border-[#112428]/10 bg-white px-4 py-3 shadow-2xs dark:border-white/10 dark:bg-[#131E24]">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="text-xs font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="rev.customer"></span>
+                                            <span class="text-xs font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="rev.customer"></span>
                                             <span class="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
                                                 <template x-for="s in 5" :key="'hrs-' + rev.id + '-' + s">
                                                     <svg viewBox="0 0 20 20" class="h-3 w-3" :class="s <= rev.rating ? 'text-amber-400' : 'text-[#112428]/15'" fill="currentColor">
@@ -180,7 +180,7 @@
                                         </div>
                                         <span class="text-[10px] text-[#5C6F73] dark:text-slate-400" x-text="rev.date || 'Baru saja'"></span>
                                     </div>
-                                    <p class="mt-1.5 text-xs leading-relaxed text-[#475B60] dark:text-slate-300" x-text="rev.comment"></p>
+                                    <p class="mt-1.5 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-300" x-text="rev.comment"></p>
                                 </div>
                             </template>
                         </div>
@@ -191,7 +191,7 @@
 
                         <form @submit.prevent="submitProductReview()" class="mt-4 rounded-2xl border border-[#112428]/12 bg-white p-4 dark:border-white/10 dark:bg-[#131E24]">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="$store.prefs.t('drawer.writeReview')">Tulis Komentar Anda</span>
+                                <span class="text-xs font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.t('drawer.writeReview')">Tulis Komentar Anda</span>
                                 <div class="flex items-center gap-1" role="radiogroup" aria-label="Pilih rating bintang">
                                     <template x-for="star in 5" :key="'home-star-' + star">
                                         <button
@@ -205,7 +205,7 @@
                                             </svg>
                                         </button>
                                     </template>
-                                    <span class="ml-1 font-mono text-[11px] font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="reviewForm.rating + '.0'"></span>
+                                    <span class="ml-1 font-mono text-[11px] font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="reviewForm.rating + '.0'"></span>
                                 </div>
                             </div>
 
@@ -220,7 +220,7 @@
                                         maxlength="100"
                                         :placeholder="$store.prefs.t('drawer.namePlaceholder')"
                                         placeholder="Nama Anda"
-                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0F171B] dark:text-[#F1F5F9]"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F8F6] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#112428] dark:text-[#F4F4F1]"
                                     >
                                 </div>
                                 <div class="sm:col-span-2">
@@ -233,7 +233,7 @@
                                         maxlength="600"
                                         :placeholder="$store.prefs.t('drawer.commentPlaceholder')"
                                         placeholder="Tulis pengalaman atau pertanyaan Anda tentang produk ini..."
-                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F9F8] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0F171B] dark:text-[#F1F5F9]"
+                                        class="w-full rounded-xl border border-[#112428]/16 bg-[#F8F8F6] px-3 py-2 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#112428] dark:text-[#F4F4F1]"
                                     >
                                 </div>
                             </div>
@@ -314,7 +314,7 @@
             <div class="flex items-center justify-between border-b border-[#112428]/10 dark:border-white/10 px-6 py-5">
                 <div>
                     <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0E8A80]" x-text="$store.prefs.t('drawer.cartEyebrow')">Keranjang Belanja</p>
-                    <h2 id="home-cart-drawer-title" class="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#112428] dark:text-[#F1F5F9]" x-text="$store.prefs.t('drawer.cartTitle')">
+                    <h2 id="home-cart-drawer-title" class="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.t('drawer.cartTitle')">
                         Ringkasan Daftar Pesanan
                     </h2>
                 </div>
@@ -334,7 +334,7 @@
                         type="button"
                         @click="cartDrawerOpen = false"
                         :aria-label="$store.prefs.t('drawer.closeCart')"
-                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
+                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 dark:border-white/10 text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#F4F4F1] dark:hover:bg-white/10"
                     >
                         &times;
                     </button>
@@ -352,7 +352,7 @@
                     <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
                         <div class="flex items-start justify-between gap-3 rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] dark:bg-[#0B1215] p-3.5">
                             <div class="min-w-0 flex-1">
-                                <p class="line-clamp-1 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9]" x-text="item.name"></p>
+                                <p class="line-clamp-1 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1]" x-text="item.name"></p>
                                 <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80]" x-text="formatPrice(item.price)"></p>
                                 <template x-if="item.withInstallation">
                                     <span class="mt-1 inline-block rounded-full bg-white dark:bg-[#131E24] px-2 py-0.5 text-[10px] font-medium text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('drawer.installationTag')">
@@ -365,7 +365,7 @@
                                 <button
                                     type="button"
                                     @click="updateCartQty(index, -1)"
-                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F1F5F9] hover:bg-[#F4F4F1] dark:hover:bg-white/10"
+                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F4F4F1] hover:bg-[#F4F4F1] dark:hover:bg-white/10"
                                 >
                                     &minus;
                                 </button>
@@ -373,7 +373,7 @@
                                 <button
                                     type="button"
                                     @click="updateCartQty(index, 1)"
-                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F1F5F9] hover:bg-[#F4F4F1] dark:hover:bg-white/10"
+                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 dark:border-white/15 bg-white dark:bg-[#131E24] text-xs font-bold text-[#112428] dark:text-[#F4F4F1] hover:bg-[#F4F4F1] dark:hover:bg-white/10"
                                 >
                                     +
                                 </button>
@@ -386,7 +386,7 @@
             <div class="border-t border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-5">
                 <div class="mb-4 flex items-center justify-between text-sm">
                     <span class="font-medium text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('drawer.estimatedTotal')">Estimasi Total</span>
-                    <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F1F5F9]" x-text="formatPrice(totalCartPrice)"></span>
+                    <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="formatPrice(totalCartPrice)"></span>
                 </div>
 
                 <a

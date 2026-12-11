@@ -63,7 +63,7 @@
     x-effect="document.body.style.overflow = lightboxOpen ? 'hidden' : ''"
     {{ $attributes->merge([
         'id' => 'our-story',
-        'class' => 'relative z-20 isolate transform-gpu mt-0 flex min-h-[680px] overflow-hidden bg-[#0E1E23] pt-16 pb-48 text-[#F8F8F6] sm:pt-20 sm:pb-60 lg:min-h-[760px]',
+        'class' => 'relative z-20 isolate transform-gpu mt-0 flex min-h-[680px] overflow-hidden bg-[#112428] pt-16 pb-48 text-[#F8F8F6] sm:pt-20 sm:pb-60 lg:min-h-[760px]',
     ]) }}
     style="clip-path: ellipse(160% 103% at 50% 103%); -webkit-clip-path: ellipse(160% 103% at 50% 103%);"
     @scroll.window.passive="handlePageScroll()"
@@ -88,8 +88,8 @@
             >
         </template>
 
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B191E]/95 via-[#0E1F24]/75 to-[#0E1F24]/45"></div>
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#091519]/75 via-transparent to-[#0D1D22]/60 shadow-[inset_0_16px_32px_rgba(5,12,15,0.65)]"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B191E]/95 via-[#112428]/75 to-[#112428]/45"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B191E]/75 via-transparent to-[#112428]/60 shadow-[inset_0_16px_32px_rgba(5,12,15,0.65)]"></div>
     </div>
 
     {{-- Multi-stop smoky mist: progressive blur, soft grey haze, then a warm alabaster dissolve. --}}
@@ -107,7 +107,7 @@
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-b from-transparent to-[#F8F8F6]"></div>
 
     {{-- Dark-mode cap overrides the light dissolve so the story joins the dark canvas. --}}
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-64 bg-gradient-to-b from-transparent via-[#0B1215]/80 to-[#0B1215] dark:block"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-64 bg-gradient-to-b from-transparent via-[#09191F]/80 to-[#09191F] dark:block"></div>
 
     <div
         x-data="scrollReveal()"

@@ -9,7 +9,7 @@
     @foreach ($floatingCards as $index => $card)
         <figure
             @class([
-                'pointer-events-none absolute hidden w-[124px] rounded-2xl border border-white bg-white dark:bg-[#131E24]/80 p-2 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.35)] backdrop-blur-sm sm:w-[148px]',
+                'pointer-events-none absolute hidden w-[124px] rounded-2xl border border-white bg-white dark:bg-[#131E24]/80 p-2 shadow-[0_20px_50px_-28px_rgba(17,36,40,0.35)] backdrop-blur-sm sm:w-[148px]',
                 'md:block' => $index % 2 === 0,
                 'lg:block' => $index % 2 === 1,
                 'left-[2%] top-[18%]' => $index === 0,
@@ -37,7 +37,7 @@
     <div class="container-editorial relative z-10 flex min-h-[calc(100svh-72px)] flex-col items-center justify-center pb-40 pt-20 text-center">
         <p class="eyebrow">Yudindo Elektrik · Sejak {{ $brand['founded'] ?? '1996' }}</p>
 
-        <h1 class="display-hero mt-8 max-w-4xl text-[#0F172A] dark:text-[#F1F5F9]">
+        <h1 class="display-hero mt-8 max-w-4xl text-[#112428] dark:text-[#F4F4F1]">
             Solusi <span class="hero-accent">lengkap</span> elektronik untuk hunian &amp; kerja modern.
         </h1>
 
@@ -46,7 +46,7 @@
         </p>
 
         <div x-data="heroSearch(@js($prompts))" class="mt-10 w-full max-w-2xl">
-            <form @submit.prevent="submit('catalog')" class="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#131E24] p-2 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.4)]">
+            <form @submit.prevent="submit('catalog')" class="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#131E24] p-2 shadow-[0_20px_50px_-32px_rgba(17,36,40,0.4)]">
                 <label for="hero-search" class="sr-only">Cari perangkat elektronik</label>
                 <span class="pointer-events-none pl-3 text-[#64748B] dark:text-slate-400" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -59,12 +59,12 @@
                     type="search"
                     x-model="query"
                     :placeholder="placeholder"
-                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0F172A] dark:text-[#F1F5F9] outline-none placeholder:text-[#64748B] dark:placeholder:text-slate-400"
+                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#112428] dark:text-[#F4F4F1] outline-none placeholder:text-[#64748B] dark:placeholder:text-slate-400"
                 >
-                <button type="submit" class="shrink-0 rounded-full bg-[#18181B] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#2563EB]">
+                <button type="submit" class="shrink-0 rounded-full bg-[#18181B] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#0E8A80]">
                     Cari
                 </button>
-                <button type="button" @click="submit('ai')" class="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#E2E8F0] dark:border-white/10 px-4 py-2.5 text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] transition hover:border-[#18181B] sm:inline-flex">
+                <button type="button" @click="submit('ai')" class="hidden shrink-0 items-center gap-1.5 rounded-full border border-[#E2E8F0] dark:border-white/10 px-4 py-2.5 text-[11px] font-semibold text-[#112428] dark:text-[#F4F4F1] transition hover:border-[#18181B] sm:inline-flex">
                     Tanya AI
                     <span aria-hidden="true">✦</span>
                 </button>
@@ -79,5 +79,5 @@
         </div>
     </div>
 
-    <x-curved-divider fill="#F8FAFC" position="bottom" />
+    <x-curved-divider fill="#F8F8F6" position="bottom" />
 </section>

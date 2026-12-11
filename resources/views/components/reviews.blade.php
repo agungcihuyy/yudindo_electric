@@ -124,7 +124,7 @@
 >
     {{-- Header editorial rata tengah. --}}
     <div x-data="scrollReveal()" data-reveal-group class="mx-auto max-w-3xl px-6 text-center">
-        <!-- <span data-reveal class="inline-flex items-center gap-2 rounded-full bg-[#EFECE6] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73] dark:text-slate-400">
+        <!-- <span data-reveal class="inline-flex items-center gap-2 rounded-full bg-[#E6F4F2] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C6F73] dark:text-slate-400">
             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
             CERITA PELANGGAN
         </span> -->
@@ -132,7 +132,7 @@
         <h2
             id="reviews-title"
             data-reveal
-            class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[52px]"
+            class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[52px]"
         >
             <span class="block"><span x-text="$store.prefs.t('reviews.titlePart1')">Pengalaman</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart2')">Nyata dari</span></span>
             <span class="block"><span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart3')">Pelanggan</span> <span x-text="$store.prefs.t('reviews.titlePart4')">Kami.</span></span>
@@ -198,7 +198,7 @@
 
                             <button
                                 type="button"
-                                class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
+                                class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:bg-[#0D262D]"
                                 :tabindex="Math.abs(getOffset(index)) > 3 ? -1 : 0"
                                 @click.stop="handleReviewButton(index)"
                                 x-text="$store.prefs.t('reviews.readReview')"
@@ -221,7 +221,7 @@
         <div data-reveal class="mt-6 flex w-full items-center justify-center gap-4">
             <button
                 type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
+                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                 aria-label="Ulasan sebelumnya"
                 @click="prev()"
             >
@@ -232,7 +232,7 @@
 
             <button
                 type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
+                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                 aria-label="Ulasan berikutnya"
                 @click="next()"
             >
@@ -315,8 +315,8 @@
                             <p class="mt-4 text-sm leading-7 text-[#5C6F73] dark:text-slate-400 sm:text-base" x-text="$store.prefs.pick(activeReview.full, activeReview.full_en)"></p>
 
                             <div class="mt-5 flex flex-wrap items-center gap-2">
-                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="activeReview.product"></span>
-                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="$store.prefs.t('reviews.officialWarranty')">GARANSI RESMI</span>
+                                <span class="rounded-full bg-[#E6F4F2] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="activeReview.product"></span>
+                                <span class="rounded-full bg-[#E6F4F2] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="$store.prefs.t('reviews.officialWarranty')">GARANSI RESMI</span>
                             </div>
 
                             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -331,7 +331,7 @@
 
                                 <button
                                     type="button"
-                                    class="cursor-pointer rounded-full border border-[#112428]/20 bg-white px-6 py-3 text-xs font-semibold text-[#112428] transition hover:border-[#112428] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
+                                    class="cursor-pointer rounded-full border border-[#112428]/20 bg-white px-6 py-3 text-xs font-semibold text-[#112428] transition hover:border-[#112428] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:bg-[#0D262D]"
                                     @click="closeDetail()"
                                     x-text="$store.prefs.t('reviews.closeBtn')"
                                 >

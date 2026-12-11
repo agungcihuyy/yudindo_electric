@@ -59,7 +59,7 @@
         {{-- Bagian 1 — Kotak Foto Produk Membulat --}}
         <div
             @click="{{ $detailAction }}"
-            class="relative cursor-pointer overflow-hidden bg-[#E3E7E6] ring-1 ring-inset ring-[#112428]/[0.06] {{ $imageBoxClasses }}"
+            class="relative cursor-pointer overflow-hidden bg-[#E2E8F0] ring-1 ring-inset ring-[#112428]/[0.06] {{ $imageBoxClasses }}"
         >
             <img
                 :src="{{ $imageSrc }}"
@@ -86,7 +86,7 @@
             <span
                 x-cloak
                 x-show="product.service_badge"
-                class="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center gap-1 truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#0E8A80] shadow-2xs dark:bg-[#1A252C]/95 sm:bottom-3 sm:left-3 sm:px-3 sm:py-1 sm:text-[11px]"
+                class="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center gap-1 truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#0E8A80] shadow-2xs dark:bg-[#0D262D]/95 sm:bottom-3 sm:left-3 sm:px-3 sm:py-1 sm:text-[11px]"
             >
                 <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 6 9 17l-5-5" />
@@ -107,14 +107,14 @@
                     <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
                     </svg>
-                    <span class="font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
+                    <span class="font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
                     <span class="text-[#5C6F73] dark:text-slate-400" x-text="'(' + (product.reviews_count ?? 0) + ')'"></span>
                 </div>
             </div>
 
             <h3
                 @click="{{ $detailAction }}"
-                class="mt-1 line-clamp-1 cursor-pointer text-xs font-bold leading-snug text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F1F5F9] sm:text-[15px] lg:text-base"
+                class="mt-1 line-clamp-1 cursor-pointer text-xs font-bold leading-snug text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[15px] lg:text-base"
                 x-text="product.name"
             ></h3>
 
@@ -134,7 +134,7 @@
                         @click.stop="selectedVariantIdx = vIdx"
                         :class="selectedVariantIdx === vIdx
                             ? 'bg-[#E6F4F2] border border-[#0E8A80] text-[#0E8A80] font-bold dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]'
-                            : 'bg-[#F4F5F4] border border-transparent text-[#5C6F73] hover:text-[#112428] dark:bg-white/5 dark:text-slate-400 dark:hover:text-white'"
+                            : 'bg-[#F4F4F1] border border-transparent text-[#5C6F73] hover:text-[#112428] dark:bg-white/5 dark:text-slate-400 dark:hover:text-white'"
                         class="font-mono text-[8.5px] sm:text-[10.5px] px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full transition-colors cursor-pointer"
                         x-text="variant.label"
                     ></button>
@@ -149,11 +149,11 @@
             <span
                 x-cloak
                 x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
-                class="block truncate text-[9px] text-[#8C9B9E] line-through tabular-nums dark:text-slate-500 sm:text-[11px]"
+                class="block truncate text-[9px] text-[#94A3B8] line-through tabular-nums dark:text-slate-500 sm:text-[11px]"
                 x-text="{{ $formatFn }}(currentOriginalPrice)"
             ></span>
             <span
-                class="block truncate text-[12.5px] font-extrabold leading-tight tabular-nums text-[#112428] dark:text-[#F1F5F9] sm:text-base lg:text-[17px]"
+                class="block truncate text-[12.5px] font-extrabold leading-tight tabular-nums text-[#112428] dark:text-[#F4F4F1] sm:text-base lg:text-[17px]"
                 x-text="{{ $formatFn }}(currentPrice)"
             ></span>
         </div>

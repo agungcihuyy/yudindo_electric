@@ -1,3 +1,20 @@
+@php
+    $dashboardUser = $dashboardUser ?? [
+        'name' => (string) session('yudindo.admin.name', config('yudindo.admin.name', 'Admin Yudindo')),
+        'email' => (string) session('yudindo.admin.email', config('yudindo.admin.email', 'admin@yudindo.id')),
+        'role' => (string) session('yudindo.admin.role', 'admin'),
+        'is_admin' => ((string) session('yudindo.admin.role', 'admin')) === 'admin',
+    ];
+    $isAdmin = (bool) ($dashboardUser['is_admin'] ?? true);
+    $userName = (string) ($dashboardUser['name'] ?? 'Admin Yudindo');
+    $userEmail = (string) ($dashboardUser['email'] ?? 'admin@yudindo.id');
+    $userRoleLabel = $isAdmin ? 'Admin' : 'Pegawai';
+    $userInitials = collect(explode(' ', trim($userName)))
+        ->filter()
+        ->take(2)
+        ->map(fn (string $part): string => strtoupper(substr($part, 0, 1)))
+        ->implode('') ?: ($isAdmin ? 'AY' : 'PY');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
     <head>
@@ -6,7 +23,7 @@
         <meta name="robots" content="noindex, nofollow">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Admin Dashboard — Yudindo Elektrik</title>
+        <title>{{ $isAdmin ? 'Admin Dashboard' : 'Dashboard Pegawai' }} — Yudindo Elektrik</title>
 
         <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -69,7 +86,7 @@
 
             .dashboard-shell thead tr {
                 background-color: #EEF2F6;
-                color: #1E293B;
+                color: #0D262D;
             }
 
             .dark .dashboard-shell thead tr {
@@ -78,7 +95,7 @@
             }
 
             .dark .dashboard-shell .rounded-2xl.border-\[\#E4E4E7\].bg-white {
-                border-color: #1E293B;
+                border-color: #0D262D;
                 box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
             }
 
@@ -129,16 +146,16 @@
 
             /* Dark mode theme overrides for dashboard surfaces, borders, and typography */
             .dark .dashboard-shell {
-                background-color: #0B1215;
-                color: #F1F5F9;
+                background-color: #09191F;
+                color: #F4F4F1;
             }
             .dark .dashboard-shell aside {
-                background-color: #0F171B !important;
-                border-color: #1E293B !important;
+                background-color: #112428 !important;
+                border-color: #0D262D !important;
             }
             .dark .dashboard-shell header {
                 background-color: rgba(15, 23, 27, 0.95) !important;
-                border-color: #1E293B !important;
+                border-color: #0D262D !important;
             }
             .dark .dashboard-shell .bg-white {
                 background-color: #131E24 !important;
@@ -150,37 +167,37 @@
             }
             .dark .dashboard-shell .bg-\[\#FBFBFB\],
             .dark .dashboard-shell .bg-\[\#FAFAFA\],
-            .dark .dashboard-shell .bg-\[\#F8FAFC\] {
-                background-color: #0F171B !important;
+            .dark .dashboard-shell .bg-\[\#F8F8F6\] {
+                background-color: #112428 !important;
             }
             .dark .dashboard-shell .bg-\[\#F4F4F5\],
             .dark .dashboard-shell .bg-\[\#E4E4E7\] {
-                background-color: #1E293B !important;
+                background-color: #0D262D !important;
             }
             .dark .dashboard-shell .border-\[\#E4E4E7\],
             .dark .dashboard-shell .border-\[\#CBD5E1\],
             .dark .dashboard-shell .border-\[\#E2E8F0\] {
-                border-color: #1E293B !important;
+                border-color: #0D262D !important;
             }
             .dark .dashboard-shell .divide-\[\#E4E4E7\] > :not(:last-child) {
-                border-color: #1E293B !important;
+                border-color: #0D262D !important;
             }
             .dark .dashboard-shell .text-\[\#112428\] {
-                color: #F1F5F9 !important;
+                color: #F4F4F1 !important;
             }
             .dark .dashboard-shell .text-\[\#64748B\] {
                 color: #94A3B8 !important;
             }
             .dark .dashboard-shell .hover\:bg-\[\#FAFAFA\]:hover,
             .dark .dashboard-shell .hover\:bg-white\/70:hover {
-                background-color: #1A2830 !important;
+                background-color: #0D262D !important;
             }
             .dark .dashboard-shell input,
             .dark .dashboard-shell select,
             .dark .dashboard-shell textarea {
-                background-color: #0F171B;
-                border-color: #1E293B;
-                color: #F1F5F9;
+                background-color: #112428;
+                border-color: #0D262D;
+                color: #F4F4F1;
             }
             .dark .dashboard-shell input::placeholder,
             .dark .dashboard-shell textarea::placeholder {
@@ -188,7 +205,7 @@
             }
         </style>
     </head>
-    <body class="min-h-screen overflow-x-hidden bg-[#F1F5F7] font-sans text-[#112428] antialiased transition-colors duration-300 selection:bg-[#0E8A80] selection:text-white dark:bg-[#0B1215] dark:text-[#F1F5F9]">
+    <body class="min-h-screen overflow-x-hidden bg-[#F1F5F7] font-sans text-[#112428] antialiased transition-colors duration-300 selection:bg-[#0E8A80] selection:text-white dark:bg-[#0B1215] dark:text-[#F4F4F1]">
         <div
             x-data="adminDashboard()"
             @keydown.window="handleGlobalKeydown($event)"
@@ -355,31 +372,54 @@
                                     x-transition:leave="transition ease-in duration-100"
                                     x-transition:leave-start="opacity-100"
                                     x-transition:leave-end="opacity-0"
-                                    class="relative ml-4 mt-1 space-y-0.5 border-l border-[#E4E4E7] pl-3"
+                                    class="relative ml-4 mt-1.5 space-y-1 border-l border-[#CBD5E1] pl-3 dark:border-[#1E3640]"
                                 >
                                     <button
                                         type="button"
                                         @click="selectMenu('Manajemen Produk', 'all')"
-                                        :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'all' ? 'text-[#112428] font-semibold bg-white/80' : 'text-[#64748B] hover:text-[#112428]'"
-                                        class="relative flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] transition-colors cursor-pointer"
+                                        :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'all'
+                                            ? 'border-[#0E8A80]/30 bg-[#0E8A80]/10 font-semibold text-[#0E8A80] shadow-2xs dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]'
+                                            : 'border-transparent text-[#64748B] hover:border-[#E4E4E7] hover:bg-[#F8FAFC] hover:text-[#112428] dark:hover:border-[#1E3640] dark:hover:bg-[#0D262D] dark:hover:text-[#F4F4F1]'"
+                                        class="relative flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] transition-all cursor-pointer"
                                     >
-                                        <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#E4E4E7]"></span>
-                                        <span x-text="$store.prefs.pick('Semua Produk', 'All Products')">Semua Produk</span>
-                                        <span class="tabular-nums text-[10px] text-[#64748B]" x-text="products.length"></span>
+                                        <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#CBD5E1] dark:bg-[#1E3640]"></span>
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0E8A80]"></span>
+                                            <span class="truncate" x-text="$store.prefs.pick('Semua Produk', 'All Products')">Semua Produk</span>
+                                        </span>
+                                        <span
+                                            :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'all'
+                                                ? 'bg-[#0E8A80] text-white'
+                                                : 'bg-[#F1F5F7] text-[#475569] dark:bg-[#0D262D] dark:text-slate-300'"
+                                            class="ml-2 shrink-0 rounded-md px-1.5 py-0.5 tabular-nums text-[10px] font-semibold"
+                                            x-text="products.length"
+                                        ></span>
                                     </button>
                                     <button
                                         type="button"
                                         @click="selectMenu('Manajemen Produk', 'low_stock')"
-                                        :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'low_stock' ? 'text-[#112428] font-semibold bg-white/80' : 'text-[#64748B] hover:text-[#112428]'"
-                                        class="relative flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] transition-colors cursor-pointer"
+                                        :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'low_stock'
+                                            ? 'border-[#F43F5E]/35 bg-[#F43F5E]/10 font-semibold text-[#E11D48] shadow-2xs dark:border-[#FB7185]/35 dark:bg-[#F43F5E]/20 dark:text-[#FDA4AF]'
+                                            : 'border-transparent text-[#64748B] hover:border-[#F43F5E]/25 hover:bg-[#FFF1F2] hover:text-[#E11D48] dark:hover:border-[#FB7185]/25 dark:hover:bg-[#F43F5E]/10 dark:hover:text-[#FDA4AF]'"
+                                        class="relative flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] transition-all cursor-pointer"
                                     >
-                                        <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#E4E4E7]"></span>
-                                        <span x-text="$store.prefs.pick('Stok Menipis', 'Low Stock')">Stok Menipis</span>
-                                        <span class="rounded bg-[#F43F5E]/10 px-1.5 py-0.2 tabular-nums text-[10px] font-semibold text-[#F43F5E]" x-text="lowStockCount()"></span>
+                                        <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#CBD5E1] dark:bg-[#1E3640]"></span>
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F43F5E]"></span>
+                                            <span class="truncate" x-text="$store.prefs.pick('Stok Menipis', 'Low Stock')">Stok Menipis</span>
+                                        </span>
+                                        <span
+                                            :class="activeMenu === 'Manajemen Produk' && productFilterMode === 'low_stock'
+                                                ? 'bg-[#E11D48] text-white'
+                                                : 'bg-[#F43F5E]/12 text-[#E11D48] dark:bg-[#F43F5E]/20 dark:text-[#FDA4AF]'"
+                                            class="ml-2 shrink-0 rounded-md px-1.5 py-0.5 tabular-nums text-[10px] font-semibold"
+                                            x-text="lowStockCount()"
+                                        ></span>
                                     </button>
                                 </div>
                             </li>
 
+                            @if ($isAdmin)
                             {{-- 3. Kategori Produk --}}
                             <li x-show="menuMatches('Kategori Produk')">
                                 <button
@@ -413,6 +453,8 @@
                                     <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Brand / Merek')">Brand / Merek</span>
                                 </button>
                             </li>
+
+                            @endif
 
                             {{-- 5. Manajemen Stok --}}
                             <li x-show="menuMatches('Manajemen Stok')">
@@ -490,6 +532,7 @@
                                 </button>
                             </li>
 
+                            @if ($isAdmin)
                             {{-- 7b. Pegawai --}}
                             <li x-show="menuMatches('Pegawai') || menuMatches('Manajemen Pegawai')">
                                 <button
@@ -527,6 +570,8 @@
                                 </button>
                             </li>
 
+                            @endif
+
                             {{-- 9. Ulasan Produk --}}
                             <li x-show="menuMatches('Ulasan Produk')">
                                 <button
@@ -547,6 +592,7 @@
                                 </button>
                             </li>
 
+                            @if ($isAdmin)
                             {{-- 10. Laporan --}}
                             <li x-show="menuMatches('Laporan')">
                                 <button
@@ -563,9 +609,11 @@
                                     <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Laporan')">Laporan</span>
                                 </button>
                             </li>
+                            @endif
                         </ul>
                     </div>
 
+                    @if ($isAdmin)
                     {{-- SUPPORT & SYSTEM --}}
                     <div>
                         <p x-show="!sidebarCollapsed" class="mb-2 px-2 text-[10px] font-semibold tracking-wider text-[#64748B] uppercase">
@@ -591,20 +639,24 @@
                             </li>
                         </ul>
                     </div>
+                    @endif
                 </nav>
 
-                {{-- Admin Profile Card --}}
+                {{-- Profile Card --}}
                 <div class="border-t border-[#E4E4E7] p-3">
                     <div
                         :class="sidebarCollapsed ? 'justify-center p-1.5' : 'gap-2.5 p-2.5'"
                         class="flex items-center rounded-xl border border-[#E4E4E7] bg-white transition-colors"
                     >
                         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-xs font-bold text-white">
-                            AY
+                            {{ $userInitials }}
                         </div>
                         <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
-                            <p class="truncate text-xs font-semibold text-[#112428]">Admin Yudindo</p>
-                            <p class="truncate text-[11px] text-[#64748B]">{{ session('yudindo.admin.email', 'admin@yudindo.id') }}</p>
+                            <div class="flex items-center gap-1.5">
+                                <p class="truncate text-xs font-semibold text-[#112428]">{{ $userName }}</p>
+                                <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider {{ $isAdmin ? 'bg-[#0E8A80]/15 text-[#0E8A80]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300' }}">{{ $userRoleLabel }}</span>
+                            </div>
+                            <p class="truncate text-[11px] text-[#64748B]">{{ $userEmail }}</p>
                         </div>
                     </div>
                 </div>
@@ -679,6 +731,7 @@
                             </div>
                         </div>
 
+                        @if ($isAdmin)
                         {{-- Quick Settings (Desktop) --}}
                         <button
                             type="button"
@@ -691,6 +744,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </button>
+                        @endif
 
                         {{-- View public site --}}
                         <a
@@ -735,10 +789,21 @@
                     {{-- Greeting Header --}}
                     <div class="dash-rise flex flex-col justify-between gap-4 px-4 pt-5 pb-4 sm:flex-row sm:items-center sm:px-6 sm:pt-6 sm:pb-5">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Selamat datang, Admin Yudindo 👋', 'Welcome back, Admin Yudindo 👋')">Selamat datang, Admin Yudindo 👋</h1>
-                            <p class="mt-1 text-xs text-[#64748B]" x-text="$store.prefs.pick('Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.', 'Here is your overview of electronics sales performance, WhatsApp order approvals, active staff, and Pedungan store stock.')">
-                                Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.
-                            </p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick(@js('Selamat datang, ' . $userName . ' 👋'), @js('Welcome back, ' . $userName . ' 👋'))">Selamat datang, {{ $userName }} 👋</h1>
+                                @if (! $isAdmin)
+                                    <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Akses Pegawai</span>
+                                @endif
+                            </div>
+                            @if ($isAdmin)
+                                <p class="mt-1 text-xs text-[#64748B]" x-text="$store.prefs.pick('Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.', 'Here is your overview of electronics sales performance, WhatsApp order approvals, active staff, and Pedungan store stock.')">
+                                    Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.
+                                </p>
+                            @else
+                                <p class="mt-1 text-xs text-[#64748B]" x-text="$store.prefs.pick('Pantau pesanan aktif, konfirmasi pesanan WhatsApp, pelanggan, dan ketersediaan stok gerai Pedungan.', 'Monitor active orders, WhatsApp order approvals, customers, and Pedungan store stock availability.')">
+                                    Pantau pesanan aktif, konfirmasi pesanan WhatsApp, pelanggan, dan ketersediaan stok gerai Pedungan.
+                                </p>
+                            @endif
                         </div>
 
                         <div class="flex items-center gap-2.5">
@@ -751,14 +816,16 @@
                                 <option value="Hari ini" x-text="$store.prefs.pick('Hari ini', 'Today')">Hari ini</option>
                             </select>
 
-                            <button
-                                type="button"
-                                @click="openProductModal()"
-                                class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
-                                x-text="$store.prefs.pick('+ Tambah Produk', '+ Add Product')"
-                            >
-                                + Tambah Produk
-                            </button>
+                            @if ($isAdmin)
+                                <button
+                                    type="button"
+                                    @click="openProductModal()"
+                                    class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
+                                    x-text="$store.prefs.pick('+ Tambah Produk', '+ Add Product')"
+                                >
+                                    + Tambah Produk
+                                </button>
+                            @endif
                         </div>
                     </div>
 
@@ -766,8 +833,8 @@
                     <div class="grid grid-cols-1 gap-5 px-4 pb-8 sm:px-6 xl:grid-cols-12">
                         {{-- Left-Center Column --}}
                         <div class="space-y-5 xl:col-span-8">
-                            {{-- 3 KPI Cards with Mini Sparkline SVG --}}
-                            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            {{-- KPI Cards with Mini Sparkline SVG --}}
+                            <div class="grid grid-cols-1 gap-4 {{ $isAdmin ? 'md:grid-cols-3' : 'md:grid-cols-2' }}">
                                 {{-- KPI 1: Pesanan Aktif --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 60ms">
                                     <div>
@@ -787,6 +854,7 @@
                                     </svg>
                                 </div>
 
+                                @if ($isAdmin)
                                 {{-- KPI 2: Pendapatan Minggu Ini --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#112428] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 120ms">
                                     <div>
@@ -805,6 +873,7 @@
                                         <path d="M2 40 C16 36, 22 30, 34 26 C46 22, 54 24, 66 14 C74 8, 80 10, 86 5" stroke="#0E8A80" stroke-width="2" stroke-linecap="round" />
                                     </svg>
                                 </div>
+                                @endif
 
                                 {{-- KPI 3: Produk Berkualitas & Pegawai Aktif --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 180ms">
@@ -853,10 +922,10 @@
                                     <div class="relative min-w-0 flex-1 overflow-hidden">
                                         {{-- Subtle Horizontal Background Gridlines --}}
                                         <div class="pointer-events-none absolute inset-x-0 top-4 bottom-8 flex flex-col justify-between">
-                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
-                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
-                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
-                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F4F4F1] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F4F4F1] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F4F4F1] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F4F4F1] dark:border-slate-800/70"></div>
                                             <div class="border-b border-[#E2E8F0] dark:border-slate-700/80"></div>
                                         </div>
 
@@ -888,7 +957,7 @@
                                                         <div
                                                             :style="'height: ' + chartBarHeightPct(bar.units) + '%'"
                                                             :class="activeChartDate() === bar.date
-                                                                ? 'bg-gradient-to-b from-[#1E293B] via-[#112428] to-[#0B171B] shadow-[0_8px_20px_rgba(17,36,40,0.22)] dark:from-[#14B8A6] dark:via-[#0E8A80] dark:to-[#0F766E]'
+                                                                ? 'bg-gradient-to-b from-[#0D262D] via-[#112428] to-[#0B171B] shadow-[0_8px_20px_rgba(17,36,40,0.22)] dark:from-[#14B8A6] dark:via-[#0E8A80] dark:to-[#0F766E]'
                                                                 : 'bg-gradient-to-b from-[#E5E7EB]/90 to-[#F3F4F6]/65 group-hover:from-[#D1D5DB] group-hover:to-[#E5E7EB] dark:from-[#1E2F38] dark:to-[#131E24] dark:group-hover:from-[#29404C]'"
                                                             class="relative w-full rounded-xl transition-all duration-200"
                                                         >
@@ -991,13 +1060,13 @@
                                         </button>
                                     </div>
 
-                                    <div x-show="whatsappCheckoutOrders().length === 0" class="mt-3 flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-8 text-center text-xs text-[#64748B]" x-text="$store.prefs.pick('Belum ada pesanan baru dari Checkout via WhatsApp. Pesanan baru akan muncul di sini untuk di-ACC.', 'No new WhatsApp checkout orders yet. Incoming orders will appear here for approval.')">
+                                    <div x-show="whatsappCheckoutOrders().length === 0" class="mt-3 flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8F8F6] px-4 py-8 text-center text-xs text-[#64748B]" x-text="$store.prefs.pick('Belum ada pesanan baru dari Checkout via WhatsApp. Pesanan baru akan muncul di sini untuk di-ACC.', 'No new WhatsApp checkout orders yet. Incoming orders will appear here for approval.')">
                                         Belum ada pesanan baru dari Checkout via WhatsApp. Pesanan baru akan muncul di sini untuk di-ACC.
                                     </div>
 
                                     <div x-show="whatsappCheckoutOrders().length > 0" class="mt-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
                                         <template x-for="waOrder in whatsappCheckoutOrders().slice(0, 6)" :key="'acc-' + waOrder.id">
-                                            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 transition-colors hover:border-[#0E8A80]/45">
+                                            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8F8F6] p-3 transition-colors hover:border-[#0E8A80]/45">
                                                 <div class="flex items-start justify-between gap-2">
                                                     <div class="min-w-0">
                                                         <div class="flex flex-wrap items-center gap-1.5">
@@ -1023,7 +1092,7 @@
                                                             :disabled="waOrder.status === 'Diterima'"
                                                             :class="waOrder.status === 'Diterima'
                                                                 ? 'bg-[#0E8A80]/20 text-[#0E8A80] cursor-default'
-                                                                : 'bg-[#0E8A80] text-white hover:bg-[#0B6F67] cursor-pointer shadow-xs'"
+                                                                : 'bg-[#0E8A80] text-white hover:bg-[#0F766E] cursor-pointer shadow-xs'"
                                                             class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10.5px] font-bold transition-colors"
                                                         >
                                                             <span>&#10003;</span>
@@ -1202,7 +1271,7 @@
                                                                 type="button"
                                                                 x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
                                                                 @click="approveOrder(order.id)"
-                                                                class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0B6F67] cursor-pointer"
+                                                                class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
                                                             >
                                                                 Terima
                                                             </button>
@@ -1249,18 +1318,95 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Manajemen Produk', 'Product Management')">Manajemen Produk</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola katalog unit elektronik berkualitas Yudindo Elektrik dan ketersediaan stok gerai Pedungan.</p>
                         </div>
-                        <button type="button" @click="openProductModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
-                            + Tambah Produk
+                        @if ($isAdmin)
+                            <button type="button" @click="openProductModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
+                                + Tambah Produk
+                            </button>
+                        @endif
+                    </div>
+
+                    {{-- Interactive Stat-Filter Boxes: Semua Produk & Stok Menipis --}}
+                    <div class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                        <button
+                            type="button"
+                            @click="productFilterMode = 'all'"
+                            :class="productFilterMode === 'all'
+                                ? 'border-[#0E8A80] bg-[#0E8A80]/[0.06] ring-2 ring-[#0E8A80]/20 dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]/20'
+                                : 'border-[#CBD5E1] bg-white hover:border-[#0E8A80]/50 dark:border-[#1E3640] dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/40'"
+                            class="dash-card-hover flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left shadow-[0_2px_10px_-2px_rgba(17,36,40,0.06)] cursor-pointer"
+                        >
+                            <div class="flex min-w-0 items-center gap-3.5">
+                                <div
+                                    :class="productFilterMode === 'all'
+                                        ? 'bg-[#0E8A80] text-white shadow-xs'
+                                        : 'bg-[#0E8A80]/10 text-[#0E8A80] dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]'"
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
+                                >
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-sm font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Semua Produk', 'All Products')">Semua Produk</span>
+                                        <span x-show="productFilterMode === 'all'" class="rounded-full bg-[#0E8A80]/15 px-2 py-0.5 text-[10px] font-semibold text-[#0E8A80] dark:text-[#2DD4BF]">Aktif</span>
+                                    </div>
+                                    <p class="mt-0.5 truncate text-[11px] text-[#64748B]" x-text="$store.prefs.pick('Seluruh unit aktif di katalog gerai', 'All active units in store catalog')">Seluruh unit aktif di katalog gerai</p>
+                                </div>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <span class="block text-2xl font-extrabold leading-none tabular-nums text-[#112428] dark:text-[#F4F4F1]" x-text="products.length"></span>
+                                <span class="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">SKU</span>
+                            </div>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="productFilterMode = 'low_stock'"
+                            :class="productFilterMode === 'low_stock'
+                                ? 'border-[#E11D48] bg-[#F43F5E]/[0.07] ring-2 ring-[#F43F5E]/20 dark:border-[#FB7185] dark:bg-[#F43F5E]/15 dark:ring-[#FB7185]/20'
+                                : 'border-[#CBD5E1] bg-white hover:border-[#F43F5E]/50 dark:border-[#1E3640] dark:bg-[#131E24] dark:hover:border-[#FB7185]/40'"
+                            class="dash-card-hover flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left shadow-[0_2px_10px_-2px_rgba(17,36,40,0.06)] cursor-pointer"
+                        >
+                            <div class="flex min-w-0 items-center gap-3.5">
+                                <div
+                                    :class="productFilterMode === 'low_stock'
+                                        ? 'bg-[#E11D48] text-white shadow-xs'
+                                        : 'bg-[#F43F5E]/10 text-[#E11D48] dark:bg-[#F43F5E]/20 dark:text-[#FDA4AF]'"
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors"
+                                >
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-sm font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Stok Menipis (≤5)', 'Low Stock (≤5)')">Stok Menipis (≤5)</span>
+                                        <span x-show="productFilterMode === 'low_stock'" class="rounded-full bg-[#F43F5E]/15 px-2 py-0.5 text-[10px] font-semibold text-[#E11D48] dark:text-[#FDA4AF]">Aktif</span>
+                                    </div>
+                                    <p class="mt-0.5 truncate text-[11px] text-[#64748B]" x-text="$store.prefs.pick('Unit yang perlu segera direstok', 'Units requiring immediate restock')">Unit yang perlu segera direstok</p>
+                                </div>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <span class="block text-2xl font-extrabold leading-none tabular-nums text-[#E11D48] dark:text-[#FDA4AF]" x-text="lowStockCount()"></span>
+                                <span class="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">Perlu Restok</span>
+                            </div>
                         </button>
                     </div>
 
-                    <div class="mt-5 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#F4F4F5] p-1">
-                                <button type="button" @click="productFilterMode = 'all'" :class="productFilterMode === 'all' ? 'bg-[#112428] text-white dark:bg-[#0E8A80]' : 'text-[#64748B]'" class="rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">Semua Produk</button>
-                                <button type="button" @click="productFilterMode = 'low_stock'" :class="productFilterMode === 'low_stock' ? 'bg-[#112428] text-white dark:bg-[#0E8A80]' : 'text-[#64748B]'" class="rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">Stok Menipis (≤5)</button>
+                    <div class="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
+                        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                            <p class="text-xs font-medium text-[#64748B]">
+                                Menampilkan <span class="font-bold tabular-nums text-[#112428]" x-text="filteredProducts().length"></span>
+                                <span x-text="productFilterMode === 'low_stock' ? 'produk dengan stok menipis (≤5 unit)' : 'produk di katalog'"></span>
+                            </p>
+                            <div class="relative w-full sm:w-72">
+                                <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                                </svg>
+                                <input x-model="productSearch" type="text" placeholder="Cari SKU, nama produk, brand..." class="w-full rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] py-2 pl-9 pr-3 text-xs focus:border-[#0E8A80] focus:outline-none">
                             </div>
-                            <input x-model="productSearch" type="text" placeholder="Cari SKU, nama produk, brand..." class="w-full rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs sm:w-64 focus:border-[#0E8A80] focus:outline-none">
                         </div>
 
                         <div class="mt-4 overflow-x-auto">
@@ -1288,17 +1434,27 @@
                                                 <span :class="product.stock <= 5 ? 'bg-[#F43F5E]/10 text-[#F43F5E]' : 'bg-[#0E8A80]/10 text-[#0E8A80]'" class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums" x-text="product.stock + ' unit'"></span>
                                             </td>
                                             <td class="px-3 py-3 text-right space-x-1.5">
-                                                <button type="button" @click="openProductModal(product)" class="rounded-lg border border-[#E4E4E7] px-2.5 py-1 text-[11px] font-medium text-[#112428] hover:bg-[#FAFAFA] cursor-pointer">Edit</button>
-                                                <button type="button" @click="deleteProduct(product.id)" class="rounded-lg border border-[#F43F5E]/30 px-2.5 py-1 text-[11px] font-medium text-[#F43F5E] hover:bg-[#F43F5E]/10 cursor-pointer">Hapus</button>
+                                                @if ($isAdmin)
+                                                    <button type="button" @click="openProductModal(product)" class="rounded-lg border border-[#E4E4E7] px-2.5 py-1 text-[11px] font-medium text-[#112428] hover:bg-[#FAFAFA] cursor-pointer">Edit</button>
+                                                    <button type="button" @click="deleteProduct(product.id)" class="rounded-lg border border-[#F43F5E]/30 px-2.5 py-1 text-[11px] font-medium text-[#F43F5E] hover:bg-[#F43F5E]/10 cursor-pointer">Hapus</button>
+                                                @else
+                                                    <span class="inline-flex rounded-lg bg-[#F1F5F7] px-2.5 py-1 text-[11px] font-medium text-[#64748B] dark:bg-[#0D262D] dark:text-slate-400">Hanya Lihat</span>
+                                                @endif
                                             </td>
                                         </tr>
                                     </template>
+                                    <tr x-show="filteredProducts().length === 0">
+                                        <td colspan="7" class="px-3 py-8 text-center text-xs text-[#64748B]">
+                                            Tidak ada produk yang sesuai dengan filter atau pencarian saat ini.
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </main>
 
+                @if ($isAdmin)
                 {{-- ====================================================== --}}
                 {{-- MODULE 3: KATEGORI PRODUK                              --}}
                 {{-- ====================================================== --}}
@@ -1363,6 +1519,8 @@
                         </template>
                     </div>
                 </main>
+
+                @endif
 
                 {{-- ====================================================== --}}
                 {{-- MODULE 5: MANAJEMEN STOK                               --}}
@@ -1475,7 +1633,7 @@
                                                     <button
                                                         type="button"
                                                         @click="approveOrder(order.id)"
-                                                        class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0B6F67] cursor-pointer"
+                                                        class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0F766E] cursor-pointer"
                                                     >
                                                         Terima
                                                     </button>
@@ -1486,7 +1644,9 @@
                                                     >
                                                         Tolak
                                                     </button>
-                                                    <button type="button" @click="deleteOrder(order.id)" class="ml-1 text-[11px] font-semibold text-[#F43F5E] hover:underline cursor-pointer">Hapus</button>
+                                                    @if ($isAdmin)
+                                                        <button type="button" @click="deleteOrder(order.id)" class="ml-1 text-[11px] font-semibold text-[#F43F5E] hover:underline cursor-pointer">Hapus</button>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
@@ -1531,6 +1691,7 @@
                     </div>
                 </main>
 
+                @if ($isAdmin)
                 {{-- ====================================================== --}}
                 {{-- MODULE 7B: PEGAWAI                                     --}}
                 {{-- ====================================================== --}}
@@ -1629,6 +1790,8 @@
                     </div>
                 </main>
 
+                @endif
+
                 {{-- ====================================================== --}}
                 {{-- MODULE 9: ULASAN & KOMENTAR PRODUK                     --}}
                 {{-- ====================================================== --}}
@@ -1659,6 +1822,7 @@
                                     <p class="mt-0.5 text-[11px] font-medium text-[#64748B]" x-text="review.product + (review.date ? ' • ' + review.date : '')"></p>
                                     <p class="mt-1.5 text-xs leading-relaxed text-[#112428]" x-text="'&ldquo;' + review.comment + '&rdquo;'"></p>
                                 </div>
+                                @if ($isAdmin)
                                 <div class="flex shrink-0 items-center gap-2">
                                     <button
                                         type="button"
@@ -1674,11 +1838,13 @@
                                         Hapus
                                     </button>
                                 </div>
+                                @endif
                             </div>
                         </template>
                     </div>
                 </main>
 
+                @if ($isAdmin)
                 {{-- ====================================================== --}}
                 {{-- MODULE 10: LAPORAN PENJUALAN LENGKAP                   --}}
                 {{-- ====================================================== --}}
@@ -1770,7 +1936,7 @@
 
                                 <div class="mt-4 space-y-2.5">
                                     <template x-for="bucket in reportStatusBreakdown()" :key="bucket.label">
-                                        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] px-3.5 py-2.5">
+                                        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-[#F8F8F6] px-3.5 py-2.5">
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="bucket.dotClass"></span>
                                                 <div class="min-w-0">
@@ -1785,15 +1951,15 @@
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 border-t border-[#E4E4E7] pt-3.5 text-center">
-                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                <div class="rounded-xl bg-[#F8F8F6] p-2">
                                     <p class="text-[10px] font-semibold text-[#64748B]">Pegawai Aktif</p>
                                     <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#112428]" x-text="activeEmployeesCount() + '/' + employees.length"></p>
                                 </div>
-                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                <div class="rounded-xl bg-[#F8F8F6] p-2">
                                     <p class="text-[10px] font-semibold text-[#64748B]">Pelanggan</p>
                                     <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#112428]" x-text="customers.length"></p>
                                 </div>
-                                <div class="rounded-xl bg-[#F8FAFC] p-2">
+                                <div class="rounded-xl bg-[#F8F8F6] p-2">
                                     <p class="text-[10px] font-semibold text-[#64748B]">Stok Menipis</p>
                                     <p class="mt-0.5 text-sm font-extrabold tabular-nums text-[#F43F5E]" x-text="lowStockCount() + ' unit'"></p>
                                 </div>
@@ -1868,7 +2034,7 @@
                                     </tr>
                                 </tbody>
                                 <tfoot>
-                                    <tr class="border-t-2 border-[#CBD5E1] bg-[#F8FAFC]">
+                                    <tr class="border-t-2 border-[#CBD5E1] bg-[#F8F8F6]">
                                         <td colspan="4" class="px-3 py-3 text-xs font-bold text-[#112428]" x-text="'Total Ditampilkan (' + reportFilteredOrders().length + ' transaksi)'"></td>
                                         <td class="px-3 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Grand Total</td>
                                         <td class="px-3 py-3 text-right text-sm font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(reportFilteredOrders().reduce((s, o) => s + Number(o.total || 0), 0))"></td>
@@ -1937,6 +2103,7 @@
                         </div>
                     </div>
                 </main>
+                @endif
             </div>
 
             {{-- ====================================================== --}}
@@ -2265,6 +2432,12 @@
 
                     return {
                         activeMenu: 'Dashboard',
+                        isAdmin: @js($isAdmin),
+                        userRole: @js($dashboardUser['role']),
+                        allowedMenus: @js($isAdmin
+                            ? ['Dashboard', 'Manajemen Produk', 'Kategori Produk', 'Brand / Merek', 'Manajemen Stok', 'Pesanan', 'Pelanggan', 'Pegawai', 'Promo & Diskon', 'Ulasan Produk', 'Laporan', 'Pengaturan Toko']
+                            : ['Dashboard', 'Manajemen Produk', 'Manajemen Stok', 'Pesanan', 'Pelanggan', 'Ulasan Produk']
+                        ),
                         isDark: document.documentElement.classList.contains('dark'),
                         sidebarCollapsed: false,
                         mobileSidebarOpen: false,
@@ -2403,12 +2576,20 @@
                             this.showToast(this.isDark ? 'Mode gelap diaktifkan' : 'Mode terang diaktifkan');
                         },
 
+                        canAccessMenu(menu) {
+                            return this.isAdmin || this.allowedMenus.includes(menu);
+                        },
+
                         menuMatches(label) {
                             const q = this.sidebarSearch.trim().toLowerCase();
                             return !q || label.toLowerCase().includes(q);
                         },
 
                         selectMenu(menu, productMode = null) {
+                            if (!this.canAccessMenu(menu)) {
+                                this.showToast('Menu ini hanya dapat diakses oleh Admin.');
+                                return;
+                            }
                             this.activeMenu = menu;
                             if (productMode) {
                                 this.productFilterMode = productMode;

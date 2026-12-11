@@ -1,4 +1,4 @@
-@props(['fill' => '#F8FAFC', 'position' => 'top'])
+@props(['fill' => '#F8F8F6', 'position' => 'top'])
 
 <div @class([
     'pointer-events-none absolute inset-x-0 w-full leading-none',

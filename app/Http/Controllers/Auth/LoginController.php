@@ -32,19 +32,33 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $adminEmail = (string) config('yudindo.admin.email');
-        $adminPassword = (string) config('yudindo.admin.password');
+        $accounts = [
+            [
+                'role' => 'admin',
+                'name' => (string) config('yudindo.admin.name'),
+                'email' => (string) config('yudindo.admin.email'),
+                'password' => (string) config('yudindo.admin.password'),
+            ],
+            [
+                'role' => 'pegawai',
+                'name' => (string) config('yudindo.staff.name'),
+                'email' => (string) config('yudindo.staff.email'),
+                'password' => (string) config('yudindo.staff.password'),
+            ],
+        ];
 
-        $emailMatches = strcasecmp($credentials['email'], $adminEmail) === 0;
-        $passwordMatches = hash_equals($adminPassword, $credentials['password']);
+        foreach ($accounts as $account) {
+            $emailMatches = strcasecmp($credentials['email'], $account['email']) === 0;
+            $passwordMatches = hash_equals($account['password'], $credentials['password']);
 
-        if (! $emailMatches || ! $passwordMatches) {
-            throw ValidationException::withMessages([
-                'email' => 'Email atau password admin tidak sesuai.',
-            ]);
+            if ($emailMatches && $passwordMatches) {
+                return $this->authenticate($request, $account['name'], $account['email'], $account['role']);
+            }
         }
 
-        return $this->authenticate($request);
+        throw ValidationException::withMessages([
+            'email' => 'Email atau password tidak sesuai.',
+        ]);
     }
 
     /**
@@ -54,18 +68,24 @@ class LoginController extends Controller
     {
         abort_if(app()->isProduction(), 404);
 
-        return $this->authenticate($request);
+        return $this->authenticate(
+            $request,
+            (string) config('yudindo.admin.name'),
+            (string) config('yudindo.admin.email'),
+            'admin',
+        );
     }
 
     /**
-     * Start the database-free admin session.
+     * Start the database-free dashboard session for admin or staff.
      */
-    private function authenticate(Request $request): RedirectResponse
+    private function authenticate(Request $request, string $name, string $email, string $role = 'admin'): RedirectResponse
     {
         $request->session()->regenerate();
         $request->session()->put('yudindo.admin', [
-            'name' => (string) config('yudindo.admin.name'),
-            'email' => (string) config('yudindo.admin.email'),
+            'name' => $name,
+            'email' => $email,
+            'role' => $role,
             'logged_in_at' => now()->toIso8601String(),
         ]);
 

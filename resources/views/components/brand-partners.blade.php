@@ -25,7 +25,7 @@
 
         <h2
             id="brand-partners-title"
-            class="text-base font-normal tracking-[-0.015em] text-[#112428] dark:text-[#F1F5F9]/85 sm:text-xl"
+            class="text-base font-normal tracking-[-0.015em] text-[#112428] dark:text-[#F4F4F1]/85 sm:text-xl"
         >
             <span x-text="$store.prefs.t('brands.titlePrefix')">Dipercaya sebagai mitra resmi</span>
             <span class="font-serif italic text-[1.15em] font-normal text-[#0E8A80]" x-text="$store.prefs.t('brands.titleAccent')">merek elektronik terkemuka</span>

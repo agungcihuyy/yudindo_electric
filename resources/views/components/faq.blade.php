@@ -59,7 +59,7 @@
     id="faq"
     x-data="{ activeFaq: 3 }"
     aria-labelledby="faq-title"
-    class="relative isolate overflow-hidden bg-[#F8F8F6] py-24 text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9] sm:py-32 lg:pb-44"
+    class="relative isolate overflow-hidden bg-[#F8F8F6] py-24 text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1] sm:py-32 lg:pb-44"
 >
     {{-- Wireframe menempel di tepi kiri halaman dan memanjang hingga hampir menyentuh isian FAQ. --}}
     <img
@@ -75,7 +75,7 @@
         <div data-reveal class="lg:col-span-5">
             <h2
                 id="faq-title"
-                class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-4xl lg:text-[42px]"
+                class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-4xl lg:text-[42px]"
             >
                 <span class="block" x-text="$store.prefs.t('faq.titleLine1')">Pertanyaan yang</span>
                 <span class="block" x-text="$store.prefs.t('faq.titleLine2')">sering diajukan</span>
@@ -90,7 +90,7 @@
                     href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.') }}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0E8A80] px-4 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors hover:bg-[#0D9488]"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0E8A80] px-4 py-2.5 text-xs font-medium text-white shadow-2xs transition-colors hover:bg-[#0E8A80]"
                 >
                     <span x-text="$store.prefs.t('faq.contactTeam')">Hubungi Tim Kami</span>
                     <span aria-hidden="true">›</span>
@@ -99,7 +99,7 @@
                 <button
                     type="button"
                     @click="$dispatch('advisor:ask', { message: $store.prefs.isEn ? 'Hi, please help me pick electronic product specs that fit my room and power capacity.' : 'Halo, bantu saya memilih spesifikasi produk elektronik yang sesuai dengan kebutuhan ruang dan daya listrik saya.' })"
-                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white dark:bg-[#131E24] py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] dark:text-[#F1F5F9] shadow-2xs transition-colors hover:bg-[#F3F4F0]"
+                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white dark:bg-[#131E24] py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] dark:text-[#F4F4F1] shadow-2xs transition-colors hover:bg-[#F4F4F1]"
                 >
                     <span class="flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -130,7 +130,7 @@
                         class="group flex w-full cursor-pointer items-center justify-between gap-6 text-left"
                     >
                         <span
-                            class="text-sm font-semibold text-[#112428] dark:text-[#F1F5F9] transition-colors group-hover:text-[#0E8A80] sm:text-[15px]"
+                            class="text-sm font-semibold text-[#112428] dark:text-[#F4F4F1] transition-colors group-hover:text-[#0E8A80] sm:text-[15px]"
                             x-text="$store.prefs.pick(@js($faq['question']), @js($faq['question_en']))"
                         >
                             {{ $faq['question'] }}
@@ -138,7 +138,7 @@
 
                         <span
                             class="shrink-0 text-lg font-normal leading-none transition-colors"
-                            :class="activeFaq === {{ $index }} ? 'text-[#0E8A80]' : 'text-[#112428] dark:text-[#F1F5F9]/70'"
+                            :class="activeFaq === {{ $index }} ? 'text-[#0E8A80]' : 'text-[#112428] dark:text-[#F4F4F1]/70'"
                             x-text="activeFaq === {{ $index }} ? '−' : '+'"
                             aria-hidden="true"
                         ></span>

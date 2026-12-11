@@ -165,7 +165,7 @@
                 <span
                     x-cloak
                     x-show="cartCount > 0"
-                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6] dark:ring-[#0B1215]"
+                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6] dark:ring-[#09191F]"
                     x-text="cartCount"
                 ></span>
             </button>
@@ -235,7 +235,7 @@
         >
             <form
                 @submit.prevent="submitNavSearch(); mobileSearchOpen = false"
-                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-[#0F171B]/95"
+                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-[#112428]/95"
             >
                 <label for="navbar-mobile-product-search" class="sr-only">Cari produk elektronik</label>
                 <input
@@ -273,7 +273,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
         aria-label="Navigasi seluler"
-        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0F171B]/95 sm:mx-auto lg:hidden"
+        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#112428]/95 sm:mx-auto lg:hidden"
     >
         @if (count($links) > 0)
             <div class="grid grid-cols-2 gap-1.5">

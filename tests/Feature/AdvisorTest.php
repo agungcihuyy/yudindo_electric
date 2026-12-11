@@ -290,8 +290,8 @@ class AdvisorTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('source', 'fallback');
-        $response->assertSee('33 produk');
+        $response->assertSee('24 produk');
         $response->assertSee('6 produk');
-        $response->assertSee('27 produk');
+        $response->assertSee('18 produk');
     }
 }

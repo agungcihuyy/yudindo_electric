@@ -34,13 +34,13 @@ Route::patch('/dashboard/orders/{orderId}/status', [WhatsappOrderController::cla
     ->middleware('admin.auth')
     ->name('admin.orders.status');
 Route::delete('/dashboard/orders/{orderId}', [WhatsappOrderController::class, 'destroy'])
-    ->middleware('admin.auth')
+    ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.orders.destroy');
 Route::patch('/dashboard/reviews/{reviewId}/toggle', [ProductReviewController::class, 'toggleApproval'])
-    ->middleware('admin.auth')
+    ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.reviews.toggle');
 Route::delete('/dashboard/reviews/{reviewId}', [ProductReviewController::class, 'destroy'])
-    ->middleware('admin.auth')
+    ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.reviews.destroy');
 
 Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
