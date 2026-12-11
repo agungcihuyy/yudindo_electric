@@ -19,7 +19,7 @@
 >
     {{-- Header Rata Tengah Minimalis & Elegan. --}}
     <div data-reveal class="mx-auto mb-7 max-w-3xl px-6 text-center sm:mb-9">
-        <p class="mb-2 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#5C6F73] dark:text-slate-400/75">
+        <p class="mb-2 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#5C6F73] dark:text-slate-400/75" x-text="$store.prefs.t('brands.eyebrow')">
             MITRA &amp; EKOSISTEM RESMI
         </p>
 
@@ -27,7 +27,9 @@
             id="brand-partners-title"
             class="text-base font-normal tracking-[-0.015em] text-[#112428] dark:text-[#F1F5F9]/85 sm:text-xl"
         >
-            Dipercaya sebagai mitra resmi <span class="font-serif italic text-[1.15em] font-normal text-[#0E8A80]">merek elektronik terkemuka</span> di Indonesia
+            <span x-text="$store.prefs.t('brands.titlePrefix')">Dipercaya sebagai mitra resmi</span>
+            <span class="font-serif italic text-[1.15em] font-normal text-[#0E8A80]" x-text="$store.prefs.t('brands.titleAccent')">merek elektronik terkemuka</span>
+            <span x-text="$store.prefs.t('brands.titleSuffix')">di Indonesia</span>
         </h2>
     </div>
 

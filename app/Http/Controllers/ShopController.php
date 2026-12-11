@@ -16,14 +16,118 @@ class ShopController extends Controller
     {
         $products = array_map(function (array $product): array {
             return $this->enrichProductForCard($product);
-        }, $this->catalogProducts());
+        }, self::catalogItems());
 
         return view('pages.shop', [
             'products' => $products,
+            'recommendations' => $this->homepageRecommendations($products),
             'categories' => $this->categories(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
             'productReviews' => $this->reviewStore->approved(),
         ]);
+    }
+
+    /**
+     * Build the recommendation list starting with the curated homepage products
+     * (using optimized WebP thumbnails to avoid decoding multi-megapixel originals)
+     * plus top-rated shop items so every carousel page (2/3/4 cols) is evenly filled.
+     *
+     * @param  array<int, array<string, mixed>>  $shopProducts
+     * @return array<int, array<string, mixed>>
+     */
+    private function homepageRecommendations(array $shopProducts = []): array
+    {
+        $homeItems = collect(config('yudindo.products', []))
+            ->sortBy('sort_order')
+            ->values()
+            ->map(function (array $product, int $index): array {
+                $rawImage = (string) ($product['image'] ?? '');
+                $fallbackImage = preg_match('#^https?://#i', $rawImage) === 1 ? $rawImage : asset($rawImage);
+                $cardImage = $fallbackImage;
+                $cardSrcset = null;
+
+                if (preg_match('#^https?://#i', $rawImage) !== 1 && $rawImage !== '') {
+                    $directory = pathinfo($rawImage, PATHINFO_DIRNAME);
+                    $basename = pathinfo($rawImage, PATHINFO_FILENAME);
+                    $variants = [];
+
+                    foreach ([480, 960] as $width) {
+                        $relative = $directory.'/optimized/'.$basename.'-'.$width.'.webp';
+
+                        if (is_file(public_path($relative))) {
+                            $variants[$width] = asset($relative);
+                        }
+                    }
+
+                    if ($variants !== []) {
+                        $cardImage = $variants[480] ?? reset($variants);
+                        $cardSrcset = collect($variants)
+                            ->map(fn (string $url, int $width): string => $url.' '.$width.'w')
+                            ->implode(', ');
+                    }
+                }
+
+                $specsMap = [];
+                foreach ((array) ($product['specs'] ?? []) as $specIndex => $spec) {
+                    $specText = (string) $spec;
+                    if (str_contains($specText, ':')) {
+                        [$label, $value] = array_map('trim', explode(':', $specText, 2));
+                        $specsMap[$label] = $value;
+                    } else {
+                        $specsMap['Keunggulan '.($specIndex + 1)] = $specText;
+                    }
+                }
+
+                return [
+                    'id' => 1001 + $index,
+                    'sku' => $product['sku'] ?? ('HOME-'.($index + 1)),
+                    'name' => $product['name'] ?? '',
+                    'slug' => $product['slug'] ?? '',
+                    'brand' => $product['brand'] ?? 'Yudindo',
+                    'category' => $product['category'] ?? 'pendingin',
+                    'category_label' => strtoupper((string) ($product['category_label'] ?? 'PRODUK')),
+                    'price' => (int) ($product['price'] ?? 0),
+                    'original_price' => isset($product['original_price']) ? (int) $product['original_price'] : null,
+                    'discount_label' => $product['discount_label'] ?? '',
+                    'service_badge' => $product['service_badge'] ?? 'Garansi Resmi',
+                    'rating' => 5.0,
+                    'reviews_count' => 0,
+                    'variants' => array_values((array) ($product['variants'] ?? [])),
+                    'default_variant_index' => (int) ($product['default_variant_index'] ?? 0),
+                    'highlight' => $product['highlight'] ?? ($product['description'] ?? ''),
+                    'description' => $product['description'] ?? '',
+                    'specs' => $specsMap,
+                    'warranty' => 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik',
+                    'badge' => $product['tag'] ?? 'READY STOK',
+                    'ready_pedungan' => true,
+                    'negotiable' => false,
+                    'popularity' => 100 - $index,
+                    'is_new' => true,
+                    'image' => $fallbackImage,
+                    'card_image' => $cardImage,
+                    'card_srcset' => $cardSrcset,
+                    'tags' => array_values(array_filter([
+                        $product['highlight'] ?? null,
+                        $product['category_label'] ?? null,
+                        $product['tag'] ?? null,
+                    ])),
+                ];
+            })
+            ->all();
+
+        $extraItems = collect($shopProducts)
+            ->sortByDesc('popularity')
+            ->take(6)
+            ->map(function (array $product): array {
+                $product['card_image'] = $product['image'] ?? '';
+                $product['card_srcset'] = null;
+
+                return $product;
+            })
+            ->values()
+            ->all();
+
+        return array_merge($homeItems, $extraItems);
     }
 
     /**
@@ -119,6 +223,8 @@ class ShopController extends Controller
             ];
         }
 
+        $product['rating'] = 5.0;
+        $product['reviews_count'] = 0;
         $product['variants'] = $variants;
         $product['default_variant_index'] = $defaultIndex;
 
@@ -140,6 +246,14 @@ class ShopController extends Controller
             ['slug' => 'home-audio', 'label' => 'Home Audio'],
             ['slug' => 'aksesoris-listrik', 'label' => 'Aksesoris Listrik'],
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function catalogItems(): array
+    {
+        return (new self(app(ProductReviewStore::class)))->catalogProducts();
     }
 
     /**

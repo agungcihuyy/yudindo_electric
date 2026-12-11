@@ -3,11 +3,18 @@
         [
             'index' => '01',
             'eyebrow' => 'PELAYANAN JOSJIS',
+            'eyebrow_en' => 'EXCELLENT SERVICE',
             'title' => 'Pelayanan super ramah',
+            'title_en' => 'Warm & attentive service',
             'description' => 'Pelayanan Yudindo Elektrik tidak hanya menjual perangkat, tetapi juga memberikan pengalaman konsultasi yang menyenangkan. Tim kami siap membantu Anda memilih perangkat yang sesuai dengan kebutuhan dan preferensi Anda.',
+            'description_en' => 'Yudindo Elektrik does more than sell electronics—we deliver a pleasant, honest consultation experience. Our team helps you pick devices tailored to your needs and preferences.',
             'points' => [
                 'Konsultasi personal & ramah',
                 '3S (Service, Support, Satisfaction) dijamin',
+            ],
+            'points_en' => [
+                'Personal & friendly consultation',
+                '3S (Service, Support, Satisfaction) guaranteed',
             ],
             'image' => '../images/chose/ramah.jpeg',
             'alt' => 'Perangkat kerja modern di meja studio',
@@ -15,11 +22,18 @@
         [
             'index' => '02',
             'eyebrow' => 'GARANSI JOSJIS',
+            'eyebrow_en' => 'OFFICIAL WARRANTY',
             'title' => '100% Produk Baru & Garansi Resmi Pabrikan',
+            'title_en' => '100% Brand-New & Official Manufacturer Warranty',
             'description' => 'Semua unit berasal langsung dari distributor resmi dengan segel utuh dan kelengkapan yang diperiksa satu per satu. Tidak ada barang rekondisi atau komponen pengganti yang disembunyikan.',
+            'description_en' => 'Every unit comes directly from authorized distributors with intact factory seals and individually checked accessories. No refurbished stock or hidden replacement parts.',
             'points' => [
                 'Garansi resmi pabrikan',
                 'Segel & kelengkapan terverifikasi',
+            ],
+            'points_en' => [
+                'Official manufacturer warranty',
+                'Verified factory seals & accessories',
             ],
             'image' => '../images/chose/garansi.jpeg',
             'alt' => 'Detail perangkat elektronik di showroom resmi',
@@ -27,11 +41,18 @@
         [
             'index' => '03',
             'eyebrow' => 'KEBUTUHAN ANDA TERPENUHI',
+            'eyebrow_en' => 'TAILORED TO YOUR NEEDS',
             'title' => 'Memenuhi kebutuhan Anda',
+            'title_en' => 'Built around your needs',
             'description' => 'Segala jenis kebutuhan Anda, baik untuk ruang kerja maupun hunian, kami pastikan terpenuhi dengan solusi yang tepat dan efisien. Tim teknisi kami siap melakukan instalasi dan konfigurasi sesuai permintaan Anda.',
+            'description_en' => 'Whether for your workspace or home, we deliver accurate and efficient solutions. Our technicians are ready to handle installation and setup to your exact specifications.',
             'points' => [
                 'Kebutuhan ruang kerja terpenuhi',
                 'Keinginan barang elektronik terpenuhi',
+            ],
+            'points_en' => [
+                'Complete workspace equipment solutions',
+                'Home & lifestyle electronics fulfilled',
             ],
             'image' => '../images/chose/jempol.webp',
             'alt' => 'Teknisi memasang perangkat elektronik dengan rapi di lokasi',
@@ -39,17 +60,26 @@
         [
             'index' => '04',
             'eyebrow' => 'PRODUK BERKUALITAS',
+            'eyebrow_en' => 'QUALITY PRODUCTS',
             'title' => 'Produk berkualitas & teruji',
+            'title_en' => 'Curated & tested quality',
             'description' => 'Setiap perangkat elektronik di Yudindo Elektrik dipilih melalui kurasi ketat untuk daya tahan, efisiensi listrik, dan performa optimal jangka panjang bagi hunian maupun ruang kerja Anda.',
+            'description_en' => 'Every device at Yudindo Elektrik passes strict curation for durability, energy efficiency, and long-term performance for your home or workspace.',
             'points' => [
                 'Unit pilihan hemat daya & awet digunakan',
                 'Melewati pengecekan kualitas sebelum pengiriman',
+            ],
+            'points_en' => [
+                'Energy-efficient & long-lasting curated units',
+                'Quality-checked prior to delivery',
             ],
             'image' => '../images/chose/nego.jpeg',
             'alt' => 'Kurasi perangkat elektronik berkualitas Yudindo Elektrik',
             'cta' => [
                 'label' => 'Konsultasi Produk Berkualitas',
+                'label_en' => 'Consult Quality Products',
                 'message' => 'Saya ingin konsultasi rekomendasi produk elektronik berkualitas untuk ruang kerja dan hunian saya.',
+                'message_en' => 'I would like to consult on quality electronics recommendations for my home and workspace.',
             ],
         ],
     ],
@@ -132,14 +162,15 @@
                 class="mx-auto max-w-4xl font-serif text-3xl font-normal leading-[1.16] tracking-tight text-[#EAE8DF] transition delay-100 duration-[800ms] ease-out sm:text-5xl lg:text-[54px]"
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
-                <span class="block">Kenapa Harus Yudindo Elektrik?</span>
-                <span class="block">"Kami tidak pernah meragukan pelanggan</span>
-                <span class="block">Meskipun permintaannya aneh aneh".</span>
+                <span class="block" x-text="$store.prefs.t('why.titleLine1')">Kenapa Harus Yudindo Elektrik?</span>
+                <span class="block" x-text="$store.prefs.t('why.titleLine2')">"Kami tidak pernah meragukan pelanggan</span>
+                <span class="block" x-text="$store.prefs.t('why.titleLine3')">Meskipun permintaannya aneh aneh".</span>
             </h2>
 
             <p
                 class="mx-auto mt-7 max-w-xl text-xs font-normal leading-relaxed text-[#EAE8DF]/60 transition delay-200 duration-[800ms] ease-out sm:text-[13px]"
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
+                x-text="$store.prefs.t('why.subtitle')"
             >
                 Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan Anda,beberapa hal yang menjadikan kami pilihan terbaik untuk kebutuhan elektronik Anda.
             </p>
@@ -164,23 +195,30 @@
                     <div data-why-card-surface class="w-full origin-top transform-gpu will-change-transform">
                         <div class="mx-auto grid min-h-[460px] w-full max-w-7xl grid-cols-1 items-center gap-6 px-6 py-8 sm:gap-8 sm:px-10 sm:py-14 lg:min-h-[540px] lg:grid-cols-12 lg:gap-12 lg:py-20">
                             <div class="lg:col-span-6">
-                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] {{ $theme['accent'] }}">
+                                <p
+                                    class="font-mono text-[11px] uppercase tracking-[0.18em] {{ $theme['accent'] }}"
+                                    x-text="$store.prefs.pick(@js($card['index'] . ' / ' . $card['eyebrow']), @js($card['index'] . ' / ' . ($card['eyebrow_en'] ?? $card['eyebrow'])))"
+                                >
                                     {{ $card['index'] }} / {{ $card['eyebrow'] }}
                                 </p>
 
                                 <h3
                                     id="why-card-title-{{ $loop->iteration }}"
                                     class="mt-4 max-w-xl text-2xl font-bold leading-[1.08] tracking-tight sm:mt-5 sm:text-4xl lg:text-[44px]"
+                                    x-text="$store.prefs.pick(@js($card['title']), @js($card['title_en'] ?? $card['title']))"
                                 >
                                     {{ $card['title'] }}
                                 </h3>
 
-                                <p class="mt-4 max-w-lg text-[13px] leading-relaxed sm:mt-5 sm:text-base {{ $theme['body'] }}">
+                                <p
+                                    class="mt-4 max-w-lg text-[13px] leading-relaxed sm:mt-5 sm:text-base {{ $theme['body'] }}"
+                                    x-text="$store.prefs.pick(@js($card['description']), @js($card['description_en'] ?? $card['description']))"
+                                >
                                     {{ $card['description'] }}
                                 </p>
 
                                 <ul class="mt-5 grid gap-2.5 sm:mt-7 sm:gap-3">
-                                    @foreach ($card['points'] as $point)
+                                    @foreach ($card['points'] as $pointIndex => $point)
                                         <li class="flex items-start gap-3 text-xs leading-5 sm:text-sm sm:leading-6 {{ $theme['body'] }}">
                                             <svg
                                                 viewBox="0 0 20 20"
@@ -193,7 +231,7 @@
                                                 <circle cx="10" cy="10" r="8.25"></circle>
                                                 <path d="m6.5 10.2 2.3 2.3 4.8-5" stroke-linecap="round" stroke-linejoin="round"></path>
                                             </svg>
-                                            {{ $point }}
+                                            <span x-text="$store.prefs.pick(@js($point), @js($card['points_en'][$pointIndex] ?? $point))">{{ $point }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -203,9 +241,9 @@
                                         type="button"
                                         data-advisor-message="{{ $card['cta']['message'] }}"
                                         class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#112428] sm:mt-8 sm:px-6 sm:py-3 sm:text-sm"
-                                        @click="$dispatch('advisor:ask', { message: $el.dataset.advisorMessage })"
+                                        @click="$dispatch('advisor:ask', { message: $store.prefs.pick(@js($card['cta']['message']), @js($card['cta']['message_en'] ?? $card['cta']['message'])) })"
                                     >
-                                        {{ $card['cta']['label'] }}
+                                        <span x-text="$store.prefs.pick(@js($card['cta']['label']), @js($card['cta']['label_en'] ?? $card['cta']['label']))">{{ $card['cta']['label'] }}</span>
                                         <span aria-hidden="true">↗</span>
                                     </button>
                                 @endif

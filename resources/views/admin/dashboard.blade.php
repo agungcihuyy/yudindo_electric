@@ -82,12 +82,46 @@
                 box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
             }
 
+            /* Smooth dark / light mode fallback transition & silky sidebar width transition */
+            .dashboard-shell,
+            .dashboard-shell header,
+            .dashboard-shell .rounded-2xl,
+            .dashboard-shell .rounded-xl,
+            .dashboard-shell .rounded-lg,
+            .dashboard-shell input,
+            .dashboard-shell select,
+            .dashboard-shell textarea,
+            .dashboard-shell button,
+            .dashboard-shell a,
+            .dashboard-shell table,
+            .dashboard-shell tr,
+            .dashboard-shell th,
+            .dashboard-shell td {
+                transition:
+                    background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    color 260ms ease,
+                    box-shadow 340ms ease;
+            }
+
+            .dashboard-shell aside {
+                transition:
+                    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 340ms ease;
+                will-change: width, transform;
+            }
+
             @@media (prefers-reduced-motion: reduce) {
                 .dash-rise {
                     animation: none !important;
                 }
                 .dash-card-hover,
-                .dash-card-hover:hover {
+                .dash-card-hover:hover,
+                .dashboard-shell,
+                .dashboard-shell * {
                     transition: none !important;
                     transform: none !important;
                 }
@@ -172,15 +206,15 @@
             {{-- Left Sidebar --}}
             <aside
                 :class="[
-                    sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-[250px]',
+                    sidebarCollapsed ? 'lg:w-[84px]' : 'lg:w-[250px]',
                     mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                 ]"
-                class="fixed inset-y-0 left-0 z-50 flex w-[250px] shrink-0 flex-col border-r border-[#CBD5E1] bg-white shadow-[2px_0_14px_rgba(17,36,40,0.04)] transition-all duration-200 lg:static"
+                class="fixed inset-y-0 left-0 z-50 flex w-[250px] shrink-0 flex-col overflow-hidden border-r border-[#CBD5E1] bg-white shadow-[2px_0_14px_rgba(17,36,40,0.04)] lg:static"
             >
                 {{-- Header Brand Sidebar --}}
                 <div
-                    :class="sidebarCollapsed ? 'flex-col justify-center gap-2 py-2.5 px-2' : 'h-14 flex-row justify-between px-4'"
-                    class="flex items-center border-b border-[#E4E4E7] transition-all duration-200"
+                    :class="sidebarCollapsed ? 'justify-center gap-1.5 px-2' : 'justify-between px-4'"
+                    class="flex h-14 shrink-0 flex-row items-center border-b border-[#E4E4E7] transition-[padding,gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 >
                     <button
                         type="button"
@@ -204,12 +238,12 @@
                             <img
                                 src="{{ asset('images/favicon.png') }}"
                                 alt="Yudindo Elektrik"
-                                class="h-8 w-8 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:hidden"
+                                class="h-7 w-7 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:hidden"
                             >
                             <img
                                 src="{{ asset('images/footer.png') }}"
                                 alt="Yudindo Elektrik"
-                                class="hidden h-8 w-8 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:block"
+                                class="hidden h-7 w-7 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105 dark:block"
                             >
                         </span>
                     </button>
@@ -217,11 +251,12 @@
                     <button
                         type="button"
                         @click="sidebarCollapsed = !sidebarCollapsed"
-                        class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#64748B] transition-colors hover:border-[#0E8A80]/50 hover:text-[#112428] lg:flex cursor-pointer"
-                        :title="sidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'"
-                        :aria-label="sidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'"
+                        :class="sidebarCollapsed ? 'h-6 w-6' : 'h-7 w-7'"
+                        class="hidden shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#64748B] transition-[width,height,border-color,color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#0E8A80]/50 hover:text-[#112428] lg:flex cursor-pointer"
+                        :title="sidebarCollapsed ? ($store.prefs.isEn ? 'Expand sidebar' : 'Perluas sidebar') : ($store.prefs.isEn ? 'Collapse sidebar' : 'Ciutkan sidebar')"
+                        :aria-label="sidebarCollapsed ? ($store.prefs.isEn ? 'Expand sidebar' : 'Perluas sidebar') : ($store.prefs.isEn ? 'Collapse sidebar' : 'Ciutkan sidebar')"
                     >
-                        <svg class="h-3.5 w-3.5 transition-transform" :class="sidebarCollapsed ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" :class="sidebarCollapsed ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
@@ -239,7 +274,16 @@
                 </div>
 
                 {{-- Quick Search Sidebar --}}
-                <div x-show="!sidebarCollapsed" class="px-3 pt-3 pb-1">
+                <div
+                    x-show="!sidebarCollapsed"
+                    x-transition:enter="transition ease-out duration-250 delay-100"
+                    x-transition:enter-start="opacity-0 -translate-y-1"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-120"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="px-3 pt-3 pb-1"
+                >
                     <div class="relative flex items-center">
                         <svg class="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#64748B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -248,6 +292,7 @@
                             x-ref="sidebarSearchInput"
                             x-model="sidebarSearch"
                             type="text"
+                            :placeholder="$store.prefs.pick('Cari menu...', 'Search menu...')"
                             placeholder="Cari menu..."
                             class="w-full rounded-xl border border-[#E4E4E7] bg-white py-1.5 pl-8 pr-11 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
                         >
@@ -258,7 +303,7 @@
                 </div>
 
                 {{-- Navigation Groups --}}
-                <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-3">
+                <nav class="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-3">
                     {{-- MAIN NAVIGATION --}}
                     <div>
                         <p x-show="!sidebarCollapsed" class="mb-2 px-2 text-[10px] font-semibold tracking-wider text-[#64748B] uppercase">
@@ -296,13 +341,22 @@
                                         <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Manajemen Produk' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
                                         </svg>
-                                        <span x-show="!sidebarCollapsed" class="truncate">Manajemen Produk</span>
+                                        <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Manajemen Produk')">Manajemen Produk</span>
                                     </span>
                                     <span x-show="!sidebarCollapsed" class="rounded-md bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#112428]" x-text="products.length"></span>
                                 </button>
 
                                 {{-- Tree-line submenu --}}
-                                <div x-show="!sidebarCollapsed" class="relative ml-4 mt-1 space-y-0.5 border-l border-[#E4E4E7] pl-3">
+                                <div
+                                    x-show="!sidebarCollapsed"
+                                    x-transition:enter="transition ease-out duration-250 delay-100"
+                                    x-transition:enter-start="opacity-0 -translate-y-1"
+                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                    x-transition:leave="transition ease-in duration-100"
+                                    x-transition:leave-start="opacity-100"
+                                    x-transition:leave-end="opacity-0"
+                                    class="relative ml-4 mt-1 space-y-0.5 border-l border-[#E4E4E7] pl-3"
+                                >
                                     <button
                                         type="button"
                                         @click="selectMenu('Manajemen Produk', 'all')"
@@ -310,7 +364,7 @@
                                         class="relative flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] transition-colors cursor-pointer"
                                     >
                                         <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#E4E4E7]"></span>
-                                        <span>Semua Produk</span>
+                                        <span x-text="$store.prefs.pick('Semua Produk', 'All Products')">Semua Produk</span>
                                         <span class="tabular-nums text-[10px] text-[#64748B]" x-text="products.length"></span>
                                     </button>
                                     <button
@@ -320,7 +374,7 @@
                                         class="relative flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] transition-colors cursor-pointer"
                                     >
                                         <span class="absolute -left-3 top-1/2 h-px w-2.5 bg-[#E4E4E7]"></span>
-                                        <span>Stok Menipis</span>
+                                        <span x-text="$store.prefs.pick('Stok Menipis', 'Low Stock')">Stok Menipis</span>
                                         <span class="rounded bg-[#F43F5E]/10 px-1.5 py-0.2 tabular-nums text-[10px] font-semibold text-[#F43F5E]" x-text="lowStockCount()"></span>
                                     </button>
                                 </div>
@@ -339,7 +393,7 @@
                                     <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Kategori Produk' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Kategori Produk</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Kategori Produk')">Kategori Produk</span>
                                 </button>
                             </li>
 
@@ -356,7 +410,7 @@
                                     <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Brand / Merek' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Brand / Merek</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Brand / Merek')">Brand / Merek</span>
                                 </button>
                             </li>
 
@@ -374,7 +428,7 @@
                                         <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Manajemen Stok' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                         </svg>
-                                        <span x-show="!sidebarCollapsed" class="truncate">Manajemen Stok</span>
+                                        <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Manajemen Stok')">Manajemen Stok</span>
                                     </span>
                                     <span x-show="!sidebarCollapsed && lowStockCount() > 0" class="h-2 w-2 rounded-full bg-[#F43F5E]"></span>
                                 </button>
@@ -394,7 +448,7 @@
                                         <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Pesanan' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                         </svg>
-                                        <span x-show="!sidebarCollapsed" class="truncate">Pesanan</span>
+                                        <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Pesanan')">Pesanan</span>
                                     </span>
                                     <span x-show="!sidebarCollapsed" class="flex items-center gap-1">
                                         <span
@@ -432,7 +486,7 @@
                                     <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Pelanggan' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Pelanggan</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Pelanggan')">Pelanggan</span>
                                 </button>
                             </li>
 
@@ -450,7 +504,7 @@
                                         <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Pegawai' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
-                                        <span x-show="!sidebarCollapsed" class="truncate">Pegawai</span>
+                                        <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Pegawai')">Pegawai</span>
                                     </span>
                                     <span x-show="!sidebarCollapsed" class="rounded-md bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#112428]" x-text="employees.length"></span>
                                 </button>
@@ -469,7 +523,7 @@
                                     <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Promo & Diskon' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Promo &amp; Diskon</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Promo & Diskon')">Promo &amp; Diskon</span>
                                 </button>
                             </li>
 
@@ -487,7 +541,7 @@
                                         <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Ulasan Produk' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                                         </svg>
-                                        <span x-show="!sidebarCollapsed" class="truncate">Ulasan Produk</span>
+                                        <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Ulasan Produk')">Ulasan Produk</span>
                                     </span>
                                     <span x-show="!sidebarCollapsed" class="rounded-md bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#112428]" x-text="reviews.length"></span>
                                 </button>
@@ -506,7 +560,7 @@
                                     <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Laporan' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Laporan</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Laporan')">Laporan</span>
                                 </button>
                             </li>
                         </ul>
@@ -532,7 +586,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Pengaturan Toko</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Pengaturan Toko')">Pengaturan Toko</span>
                                 </button>
                             </li>
                         </ul>
@@ -578,7 +632,7 @@
                         <div class="flex min-w-0 items-center gap-1.5 text-xs">
                             <span class="hidden text-[#64748B] sm:inline">Overview</span>
                             <span class="hidden text-[#CBD5E1] sm:inline">/</span>
-                            <span class="truncate font-semibold text-[#112428]" x-text="activeMenu"></span>
+                            <span class="truncate font-semibold text-[#112428]" x-text="menuLabel(activeMenu)"></span>
                         </div>
                     </div>
 
@@ -608,7 +662,7 @@
                                 class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[#E4E4E7] bg-white p-3 shadow-lg"
                             >
                                 <div class="mb-2 flex items-center justify-between px-1">
-                                    <span class="text-xs font-semibold text-[#112428]">Notifikasi Gerai Pedungan</span>
+                                    <span class="text-xs font-semibold text-[#112428]" x-text="$store.prefs.pick('Notifikasi Gerai Pedungan', 'Pedungan Store Notifications')">Notifikasi Gerai Pedungan</span>
                                     <span class="rounded-full bg-[#0E8A80]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0E8A80]">Live</span>
                                 </div>
                                 <div class="space-y-2">
@@ -648,7 +702,7 @@
                                 <circle cx="12" cy="12" r="9" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
                             </svg>
-                            <span class="hidden sm:inline">Lihat Situs</span>
+                            <span class="hidden sm:inline" x-text="$store.prefs.t('ui.openSite')">Lihat Situs</span>
                         </a>
 
                         {{-- Logout --}}
@@ -662,7 +716,7 @@
                                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
-                                <span class="hidden sm:inline">Logout</span>
+                                <span class="hidden sm:inline" x-text="$store.prefs.t('nav.logout')">Logout</span>
                             </button>
                         </form>
                     </div>
@@ -681,8 +735,8 @@
                     {{-- Greeting Header --}}
                     <div class="dash-rise flex flex-col justify-between gap-4 px-4 pt-5 pb-4 sm:flex-row sm:items-center sm:px-6 sm:pt-6 sm:pb-5">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Selamat datang, Admin Yudindo 👋</h1>
-                            <p class="mt-1 text-xs text-[#64748B]">
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Selamat datang, Admin Yudindo 👋', 'Welcome back, Admin Yudindo 👋')">Selamat datang, Admin Yudindo 👋</h1>
+                            <p class="mt-1 text-xs text-[#64748B]" x-text="$store.prefs.pick('Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.', 'Here is your overview of electronics sales performance, WhatsApp order approvals, active staff, and Pedungan store stock.')">
                                 Berikut ringkasan performa penjualan unit elektronik, ACC pesanan WhatsApp, pegawai aktif, dan stok gerai Pedungan.
                             </p>
                         </div>
@@ -692,115 +746,19 @@
                                 x-model="dashboardPeriod"
                                 class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
                             >
-                                <option value="Minggu ini">Minggu ini</option>
-                                <option value="Bulan ini">Bulan ini</option>
-                                <option value="Hari ini">Hari ini</option>
+                                <option value="Minggu ini" x-text="$store.prefs.pick('Minggu ini', 'This week')">Minggu ini</option>
+                                <option value="Bulan ini" x-text="$store.prefs.pick('Bulan ini', 'This month')">Bulan ini</option>
+                                <option value="Hari ini" x-text="$store.prefs.pick('Hari ini', 'Today')">Hari ini</option>
                             </select>
 
                             <button
                                 type="button"
                                 @click="openProductModal()"
                                 class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
+                                x-text="$store.prefs.pick('+ Tambah Produk', '+ Add Product')"
                             >
                                 + Tambah Produk
                             </button>
-                        </div>
-                    </div>
-
-                    {{-- Antrean ACC Pesanan WhatsApp (Tampil Menonjol di Dashboard) --}}
-                    <div class="px-4 pb-5 sm:px-6">
-                        <div class="rounded-2xl border border-[#0E8A80]/35 bg-white p-5 shadow-[0_6px_22px_-8px_rgba(14,138,128,0.18)] dark:border-[#0E8A80]/30 dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)]">
-                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0E8A80] text-white shadow-xs">
-                                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <h2 class="text-sm font-extrabold tracking-tight text-[#112428] sm:text-base">Persetujuan (ACC) Pesanan WhatsApp</h2>
-                                            <span
-                                                x-show="pendingAccCount() > 0"
-                                                class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300"
-                                                x-text="pendingAccCount() + ' Menunggu ACC'"
-                                            ></span>
-                                            <span
-                                                x-show="pendingAccCount() === 0"
-                                                class="inline-flex items-center gap-1 rounded-full bg-[#0E8A80]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#0E8A80]"
-                                            >Semua Terproses</span>
-                                        </div>
-                                        <p class="mt-0.5 text-xs text-[#64748B]">
-                                            Pesanan yang masuk dari tombol Checkout via WhatsApp (082115668611) dapat langsung di-ACC (Diterima) atau Ditolak di sini.
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    @click="selectMenu('Pesanan')"
-                                    class="shrink-0 self-start rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-xs font-bold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] sm:self-auto cursor-pointer"
-                                >
-                                    Kelola Semua Pesanan &rarr;
-                                </button>
-                            </div>
-
-                            <div x-show="whatsappCheckoutOrders().length === 0" class="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-5 text-center text-xs text-[#64748B]">
-                                Belum ada pesanan baru dari Checkout via WhatsApp. Saat pelanggan menekan <strong class="text-[#112428]">Checkout via WhatsApp Admin</strong> di halaman Shop, pesanan akan otomatis muncul di sini untuk di-ACC.
-                            </div>
-
-                            <div x-show="whatsappCheckoutOrders().length > 0" class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
-                                <template x-for="waOrder in whatsappCheckoutOrders().slice(0, 6)" :key="'acc-' + waOrder.id">
-                                    <div class="flex flex-col justify-between gap-3 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 transition-colors hover:border-[#0E8A80]/50">
-                                        <div class="flex items-start justify-between gap-3">
-                                            <div class="min-w-0">
-                                                <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span class="font-mono text-xs font-extrabold text-[#112428]" x-text="waOrder.id"></span>
-                                                    <span class="rounded-md bg-[#0E8A80]/12 px-2 py-0.5 text-[10px] font-bold text-[#0E8A80]">WhatsApp</span>
-                                                    <span
-                                                        :class="orderStatusBadge(waOrder.status)"
-                                                        class="rounded-full px-2.5 py-0.5 text-[10px] font-bold"
-                                                        x-text="waOrder.status"
-                                                    ></span>
-                                                </div>
-                                                <p class="mt-1.5 text-xs font-bold text-[#112428]" x-text="waOrder.product"></p>
-                                                <p class="mt-0.5 text-[11px] text-[#64748B]" x-text="waOrder.customer + ' • ' + waOrder.date + (waOrder.time ? ' ' + waOrder.time : '')"></p>
-                                            </div>
-                                            <p class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(waOrder.total)"></p>
-                                        </div>
-
-                                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
-                                            <span class="text-[11px] font-medium text-[#64748B]" x-text="waOrder.with_installation ? '+ Termasuk Jasa Instalasi Rapi' : 'Pengiriman / Ambil di Gerai'"></span>
-                                            <div class="flex items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    @click="approveOrder(waOrder.id)"
-                                                    :disabled="waOrder.status === 'Diterima'"
-                                                    :class="waOrder.status === 'Diterima'
-                                                        ? 'bg-[#0E8A80]/20 text-[#0E8A80] cursor-default'
-                                                        : 'bg-[#0E8A80] text-white hover:bg-[#0B6F67] cursor-pointer shadow-xs'"
-                                                    class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors"
-                                                >
-                                                    <span>&#10003;</span>
-                                                    <span x-text="waOrder.status === 'Diterima' ? 'Diterima' : 'Terima (ACC)'"></span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    @click="rejectOrder(waOrder.id)"
-                                                    :disabled="waOrder.status === 'Ditolak'"
-                                                    :class="waOrder.status === 'Ditolak'
-                                                        ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 cursor-default'
-                                                        : 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer'"
-                                                    class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors"
-                                                >
-                                                    <span>&#10005;</span>
-                                                    <span x-text="waOrder.status === 'Ditolak' ? 'Ditolak' : 'Tolak'"></span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
                         </div>
                     </div>
 
@@ -813,9 +771,9 @@
                                 {{-- KPI 1: Pesanan Aktif --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 60ms">
                                     <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Pesanan Aktif</p>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Pesanan Aktif', 'Active Orders')">Pesanan Aktif</p>
                                         <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="currentPeriodMetrics().activeOrders + pendingAccCount()"></p>
-                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="pendingAccCount() > 0 ? (pendingAccCount() + ' menunggu ACC WA') : currentPeriodMetrics().activeOrdersDelta"></p>
+                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="pendingAccCount() > 0 ? (pendingAccCount() + ($store.prefs.isEn ? ' awaiting WA approval' : ' menunggu ACC WA')) : currentPeriodMetrics().activeOrdersDelta"></p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -832,7 +790,7 @@
                                 {{-- KPI 2: Pendapatan Minggu Ini --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#112428] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 120ms">
                                     <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="dashboardPeriod === 'Bulan ini' ? 'Pendapatan Bulan Ini' : (dashboardPeriod === 'Hari ini' ? 'Pendapatan Hari Ini' : 'Pendapatan Minggu Ini')"></p>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="revenueHeadingLabel()"></p>
                                         <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="currentPeriodMetrics().revenue"></p>
                                         <p class="mt-1.5 text-[11px] font-semibold text-[#0E8A80]" x-text="currentPeriodMetrics().revenueDelta"></p>
                                     </div>
@@ -851,9 +809,9 @@
                                 {{-- KPI 3: Produk Berkualitas & Pegawai Aktif --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 180ms">
                                     <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Produk Berkualitas</p>
-                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="products.length + ' Unit'"></p>
-                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="activeEmployeesCount() + ' pegawai aktif siap bantu'"></p>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Produk Berkualitas', 'Curated Products')">Produk Berkualitas</p>
+                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="products.length + ($store.prefs.isEn ? ' Units' : ' Unit')"></p>
+                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="activeEmployeesCount() + ($store.prefs.isEn ? ' active staff ready' : ' pegawai aktif siap bantu')"></p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -872,9 +830,9 @@
                             <div class="rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
-                                        <h2 class="text-sm font-semibold text-[#112428]">Tren Volume Penjualan</h2>
+                                        <h2 class="text-sm font-semibold text-[#112428]" x-text="$store.prefs.pick('Tren Volume Penjualan', 'Sales Volume Trend')">Tren Volume Penjualan</h2>
                                         <div class="mt-2 flex items-baseline gap-2.5">
-                                            <span class="text-3xl font-extrabold tracking-tight tabular-nums text-[#112428]" x-text="currentPeriodMetrics().totalUnits + ' Unit'"></span>
+                                            <span class="text-3xl font-extrabold tracking-tight tabular-nums text-[#112428]" x-text="currentPeriodMetrics().totalUnits + ($store.prefs.isEn ? ' Units' : ' Unit')"></span>
                                             <span class="text-xs font-semibold text-[#0E8A80]" x-text="currentPeriodMetrics().unitsDelta"></span>
                                         </div>
                                     </div>
@@ -883,159 +841,266 @@
                                         x-model="dashboardPeriod"
                                         class="rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1.5 text-xs font-medium text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
                                     >
-                                        <option value="Minggu ini">Minggu ini</option>
-                                        <option value="Bulan ini">Bulan ini</option>
-                                        <option value="Hari ini">Hari ini</option>
+                                        <option value="Minggu ini" x-text="$store.prefs.pick('Minggu ini', 'This week')">Minggu ini</option>
+                                        <option value="Bulan ini" x-text="$store.prefs.pick('Bulan ini', 'This month')">Bulan ini</option>
+                                        <option value="Hari ini" x-text="$store.prefs.pick('Hari ini', 'Today')">Hari ini</option>
                                     </select>
                                 </div>
 
-                                {{-- Interactive Vertical Bar + Trend Line Chart (Jelas di Light & Dark Mode) --}}
-                                <div class="relative mt-8 pt-8">
-                                    {{-- Dashed Horizontal Gridlines --}}
-                                    <div class="pointer-events-none absolute inset-x-0 top-8 bottom-7 flex flex-col justify-between">
-                                        <div class="border-b border-dashed border-[#CBD5E1]/90 dark:border-slate-700/80"></div>
-                                        <div class="border-b border-dashed border-[#CBD5E1]/90 dark:border-slate-700/80"></div>
-                                        <div class="border-b border-dashed border-[#CBD5E1]/90 dark:border-slate-700/80"></div>
-                                        <div class="border-b border-dashed border-[#CBD5E1]/90 dark:border-slate-700/80"></div>
+                                {{-- Scrollable / Draggable Date-Based Bar Chart (Ticket Volume Trend Style) --}}
+                                <div class="relative mt-6 flex items-stretch gap-3">
+                                    {{-- Left/Main Scrollable Bar Area --}}
+                                    <div class="relative min-w-0 flex-1 overflow-hidden">
+                                        {{-- Subtle Horizontal Background Gridlines --}}
+                                        <div class="pointer-events-none absolute inset-x-0 top-4 bottom-8 flex flex-col justify-between">
+                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#F1F5F9] dark:border-slate-800/70"></div>
+                                            <div class="border-b border-[#E2E8F0] dark:border-slate-700/80"></div>
+                                        </div>
+
+                                        {{-- Active Bar Horizontal Dashed Reference Line --}}
+                                        <div
+                                            class="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[#64748B]/75 transition-[bottom] duration-200 dark:border-[#2DD4BF]/60"
+                                            :style="'bottom: ' + activeChartLineBottomPx() + 'px'"
+                                        ></div>
+
+                                        {{-- Draggable & Horizontally Scrollable Bars --}}
+                                        <div
+                                            x-ref="chartScroller"
+                                            @mousedown="startChartDrag($event)"
+                                            @mousemove="moveChartDrag($event)"
+                                            @mouseup="endChartDrag()"
+                                            @mouseleave="endChartDrag()"
+                                            @wheel.prevent="wheelChart($event)"
+                                            class="no-scrollbar relative z-20 flex h-56 select-none items-end gap-2.5 overflow-x-auto pb-1 pt-6 sm:gap-3 cursor-grab active:cursor-grabbing"
+                                        >
+                                            <template x-for="bar in currentChartData()" :key="bar.date">
+                                                <div
+                                                    @mouseenter="hoveredChartDay = bar.date"
+                                                    @mouseleave="hoveredChartDay = null"
+                                                    @click="if (!chartMoved) selectedChartDay = bar.date"
+                                                    class="group relative flex h-full w-[52px] shrink-0 flex-col items-center justify-end sm:w-[58px]"
+                                                >
+                                                    {{-- Bar Track --}}
+                                                    <div class="relative flex h-44 w-full items-end justify-center">
+                                                        <div
+                                                            :style="'height: ' + chartBarHeightPct(bar.units) + '%'"
+                                                            :class="activeChartDate() === bar.date
+                                                                ? 'bg-gradient-to-b from-[#1E293B] via-[#112428] to-[#0B171B] shadow-[0_8px_20px_rgba(17,36,40,0.22)] dark:from-[#14B8A6] dark:via-[#0E8A80] dark:to-[#0F766E]'
+                                                                : 'bg-gradient-to-b from-[#E5E7EB]/90 to-[#F3F4F6]/65 group-hover:from-[#D1D5DB] group-hover:to-[#E5E7EB] dark:from-[#1E2F38] dark:to-[#131E24] dark:group-hover:from-[#29404C]'"
+                                                            class="relative w-full rounded-xl transition-all duration-200"
+                                                        >
+                                                            {{-- Speech-Bubble Tooltip Pill + Active Dot (Matches Reference) --}}
+                                                            <div
+                                                                x-show="activeChartDate() === bar.date"
+                                                                x-transition.opacity.duration.150ms
+                                                                class="pointer-events-none absolute -top-2.5 left-1/2 z-30 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[#112428] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white shadow-md dark:bg-[#0E8A80]"
+                                                                x-text="bar.date + ' : ' + bar.units"
+                                                            ></div>
+                                                            <span
+                                                                x-show="activeChartDate() === bar.date"
+                                                                class="pointer-events-none absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#112428] ring-2 ring-white dark:bg-[#2DD4BF] dark:ring-[#131E24]"
+                                                            ></span>
+                                                        </div>
+                                                    </div>
+
+                                                    {{-- Date Label --}}
+                                                    <span
+                                                        :class="activeChartDate() === bar.date ? 'font-bold text-[#112428] dark:text-[#2DD4BF]' : 'font-medium text-[#64748B] dark:text-slate-400'"
+                                                        class="mt-2.5 whitespace-nowrap text-[10.5px] tabular-nums"
+                                                        x-text="bar.date"
+                                                    ></span>
+                                                </div>
+                                            </template>
+                                        </div>
                                     </div>
 
-                                    {{-- Garis Grafik Tren SVG Overlay (Area + Polyline + Titik Data) --}}
-                                    <svg
-                                        class="pointer-events-none absolute inset-x-0 top-8 z-20 h-44 w-full overflow-visible"
-                                        viewBox="0 0 700 176"
-                                        preserveAspectRatio="none"
-                                        aria-hidden="true"
-                                    >
-                                        <defs>
-                                            <linearGradient id="chartTrendFill" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.28" />
-                                                <stop offset="100%" stop-color="#14B8A6" stop-opacity="0" />
-                                            </linearGradient>
-                                        </defs>
-                                        <path
-                                            :d="chartAreaPath()"
-                                            fill="url(#chartTrendFill)"
-                                        />
-                                        <polyline
-                                            :points="chartLinePoints()"
-                                            fill="none"
-                                            class="stroke-[#0E8A80] dark:stroke-[#2DD4BF]"
-                                            stroke-width="2.75"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            vector-effect="non-scaling-stroke"
-                                        />
-                                    </svg>
-
-                                    <div class="relative z-10 grid h-52 grid-cols-7 items-end gap-2.5 sm:gap-4">
-                                        <template x-for="bar in currentChartData()" :key="bar.day">
-                                            <div
-                                                @mouseenter="hoveredChartDay = bar.day"
-                                                @mouseleave="hoveredChartDay = null"
-                                                @click="selectedChartDay = bar.day"
-                                                class="group relative flex h-full flex-col items-center justify-end cursor-pointer"
-                                            >
-                                                {{-- Floating Tooltip Pill --}}
-                                                <div
-                                                    x-show="(hoveredChartDay ?? selectedChartDay) === bar.day"
-                                                    x-transition.opacity.duration.150ms
-                                                    class="absolute -top-8 z-30 whitespace-nowrap rounded-lg bg-[#112428] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white shadow-md dark:bg-[#0E8A80]"
-                                                    x-text="bar.day + ' : ' + bar.units + ' Unit'"
-                                                ></div>
-
-                                                {{-- Bar Track --}}
-                                                <div class="relative flex h-44 w-full items-end justify-center">
-                                                    <div
-                                                        :style="'height: ' + Math.max(14, Math.round((bar.units / maxChartUnits()) * 100)) + '%'"
-                                                        :class="(hoveredChartDay ?? selectedChartDay) === bar.day
-                                                            ? 'bg-[#112428] dark:bg-[#14B8A6] shadow-[0_6px_16px_rgba(14,138,128,0.28)]'
-                                                            : 'bg-[#E2E8F0] group-hover:bg-[#CBD5E1] dark:bg-[#233944] dark:group-hover:bg-[#2F4B58]'"
-                                                        class="relative w-full max-w-[44px] rounded-t-xl transition-all duration-200"
-                                                    >
-                                                        {{-- Data point node aligned with trend line --}}
-                                                        <span
-                                                            :class="(hoveredChartDay ?? selectedChartDay) === bar.day
-                                                                ? 'h-3.5 w-3.5 border-[#112428] bg-white ring-4 ring-[#0E8A80]/25 dark:border-[#2DD4BF] dark:bg-[#0B1215] dark:ring-[#2DD4BF]/30'
-                                                                : 'h-2.5 w-2.5 border-[#0E8A80] bg-white dark:border-[#2DD4BF] dark:bg-[#0F171B]'"
-                                                            class="absolute -top-1.5 left-1/2 z-30 -translate-x-1/2 rounded-full border-2 transition-all duration-200"
-                                                        ></span>
-                                                    </div>
-                                                </div>
-
-                                                {{-- Day Label --}}
-                                                <span
-                                                    :class="(hoveredChartDay ?? selectedChartDay) === bar.day ? 'font-bold text-[#112428] dark:text-[#2DD4BF]' : 'font-medium text-[#64748B] dark:text-slate-400'"
-                                                    class="mt-2.5 text-[11px]"
-                                                    x-text="bar.day"
-                                                ></span>
-                                            </div>
+                                    {{-- Right-Side Y-Axis Scale Labels --}}
+                                    <div class="flex w-9 shrink-0 flex-col justify-between pt-4 pb-8 text-right text-[10.5px] font-medium tabular-nums text-[#94A3B8] dark:text-slate-500">
+                                        <template x-for="tick in chartAxisTicks()" :key="tick">
+                                            <span x-text="tick"></span>
                                         </template>
                                     </div>
                                 </div>
+                                <p class="mt-2 text-right text-[10px] text-[#94A3B8]" x-text="$store.prefs.pick('Geser grafik ke kiri/kanan untuk melihat tanggal lainnya', 'Drag or scroll horizontally to view more dates')">Geser grafik ke kiri/kanan untuk melihat tanggal lainnya</p>
                             </div>
                         </div>
 
-                        {{-- Right Column: Update Terbaru --}}
-                        <div class="xl:col-span-4">
-                            <div class="flex h-full flex-col rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
-                                <div class="flex items-center justify-between">
-                                    <h2 class="text-sm font-semibold text-[#112428]">Update Terbaru</h2>
-                                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAFAFA] text-[#64748B]">
+                        {{-- Right Column: Aktivitas Terkini (Matches left column height on desktop, never shifts across tabs) --}}
+                        <div class="xl:col-span-4 xl:relative">
+                            <div x-data="{ panelTab: 'konfirmasi' }" class="flex h-[520px] flex-col overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)] xl:absolute xl:inset-0 xl:h-auto">
+                                <div class="flex shrink-0 items-center justify-between gap-2">
+                                    <div>
+                                        <h2 class="text-sm font-semibold text-[#112428]" x-text="$store.prefs.pick('Aktivitas Terkini', 'Recent Activity')">Aktivitas Terkini</h2>
+                                        <p class="text-[11px] text-[#64748B]" x-text="$store.prefs.pick('Konfirmasi pesanan & update terbaru gerai', 'Order approvals & latest store updates')">Konfirmasi pesanan &amp; update terbaru gerai</p>
+                                    </div>
+                                    <span
+                                        x-show="pendingAccCount() > 0"
+                                        class="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                                        x-text="pendingAccCount() + ($store.prefs.isEn ? ' Pending' : ' Menunggu ACC')"
+                                    ></span>
+                                    <span
+                                        x-show="pendingAccCount() === 0"
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAFAFA] text-[#64748B]"
+                                    >
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                                         </svg>
                                     </span>
                                 </div>
 
-                                {{-- 3 Time Filter Tabs --}}
-                                <div class="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#F4F4F5] p-1">
-                                    <template x-for="tab in ['Hari Ini', 'Kemarin', 'Minggu Ini']" :key="tab">
+                                {{-- Panel Switcher: Konfirmasi Pesanan & Update Terbaru --}}
+                                <div class="mt-3 grid shrink-0 grid-cols-2 gap-1.5 rounded-xl bg-[#F4F4F5] p-1">
+                                    <button
+                                        type="button"
+                                        @click="panelTab = 'konfirmasi'"
+                                        :class="panelTab === 'konfirmasi' ? 'bg-[#112428] text-white font-semibold' : 'text-[#64748B] hover:text-[#112428]'"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
+                                    >
+                                        <span x-text="$store.prefs.pick('Konfirmasi Pesanan', 'Order Approvals')">Konfirmasi Pesanan</span>
+                                        <span
+                                            x-show="pendingAccCount() > 0"
+                                            class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[10px] font-bold text-white tabular-nums"
+                                            x-text="pendingAccCount()"
+                                        ></span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="panelTab = 'aktivitas'"
+                                        :class="panelTab === 'aktivitas' ? 'bg-[#112428] text-white font-semibold' : 'text-[#64748B] hover:text-[#112428]'"
+                                        class="rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
+                                        x-text="$store.prefs.pick('Update Terbaru', 'Latest Updates')"
+                                    >
+                                        Update Terbaru
+                                    </button>
+                                </div>
+
+                                {{-- Tab 1: Persetujuan (ACC) Pesanan WhatsApp --}}
+                                <div x-show="panelTab === 'konfirmasi'" class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
+                                    <div class="flex shrink-0 items-center justify-between gap-2">
+                                        <h3 class="text-xs font-bold text-[#112428]" x-text="$store.prefs.pick('Persetujuan (ACC) Pesanan WhatsApp', 'WhatsApp Order Approvals')">Persetujuan (ACC) Pesanan WhatsApp</h3>
                                         <button
                                             type="button"
-                                            @click="activityTab = tab"
-                                            :class="activityTab === tab ? 'bg-[#112428] text-white font-semibold' : 'text-[#64748B] hover:text-[#112428]'"
-                                            class="rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
-                                            x-text="tab"
-                                        ></button>
-                                    </template>
-                                </div>
+                                            @click="selectMenu('Pesanan')"
+                                            class="text-[11px] font-semibold text-[#0E8A80] hover:underline cursor-pointer"
+                                            x-text="$store.prefs.pick('Kelola Semua →', 'Manage All →')"
+                                        >
+                                            Kelola Semua &rarr;
+                                        </button>
+                                    </div>
 
-                                {{-- Activity Search --}}
-                                <div class="mt-3">
-                                    <input
-                                        x-model="activitySearch"
-                                        type="text"
-                                        placeholder="Cari aktivitas..."
-                                        class="w-full rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
-                                    >
-                                    <p class="mt-2 text-[11px] font-medium text-[#64748B]">
-                                        <span class="tabular-nums font-semibold text-[#112428]" x-text="filteredActivities().length"></span>
-                                        <span x-text="activityTab === 'Hari Ini' ? ' aktivitas baru hari ini' : (activityTab === 'Kemarin' ? ' aktivitas kemarin' : ' aktivitas minggu ini')"></span>
-                                    </p>
-                                </div>
+                                    <div x-show="whatsappCheckoutOrders().length === 0" class="mt-3 flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-8 text-center text-xs text-[#64748B]" x-text="$store.prefs.pick('Belum ada pesanan baru dari Checkout via WhatsApp. Pesanan baru akan muncul di sini untuk di-ACC.', 'No new WhatsApp checkout orders yet. Incoming orders will appear here for approval.')">
+                                        Belum ada pesanan baru dari Checkout via WhatsApp. Pesanan baru akan muncul di sini untuk di-ACC.
+                                    </div>
 
-                                {{-- Vertical Timeline --}}
-                                <div class="mt-4 max-h-[360px] flex-1 space-y-4 overflow-y-auto pr-1">
-                                    <template x-for="item in filteredActivities()" :key="item.id">
-                                        <div class="flex items-start gap-3">
-                                            <span
-                                                :class="item.tone === 'teal'
-                                                    ? 'bg-[#0E8A80]/10 text-[#0E8A80]'
-                                                    : (item.tone === 'rose' ? 'bg-[#F43F5E]/10 text-[#F43F5E]' : 'bg-[#112428]/8 text-[#112428]')"
-                                                class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
-                                                x-text="item.badge"
-                                            ></span>
-                                            <div class="min-w-0 flex-1">
-                                                <div class="flex items-center justify-between gap-2">
-                                                    <p class="truncate text-xs font-semibold text-[#112428]" x-text="item.title"></p>
-                                                    <span class="shrink-0 text-[10px] tabular-nums text-[#64748B]" x-text="item.time"></span>
+                                    <div x-show="whatsappCheckoutOrders().length > 0" class="mt-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
+                                        <template x-for="waOrder in whatsappCheckoutOrders().slice(0, 6)" :key="'acc-' + waOrder.id">
+                                            <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 transition-colors hover:border-[#0E8A80]/45">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div class="min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <span class="font-mono text-[11px] font-extrabold text-[#112428]" x-text="waOrder.id"></span>
+                                                            <span
+                                                                :class="orderStatusBadge(waOrder.status)"
+                                                                class="rounded-full px-2 py-0.5 text-[9.5px] font-bold"
+                                                                x-text="waOrder.status"
+                                                            ></span>
+                                                        </div>
+                                                        <p class="mt-1 line-clamp-1 text-xs font-bold text-[#112428]" x-text="waOrder.product"></p>
+                                                        <p class="mt-0.5 text-[10.5px] text-[#64748B]" x-text="waOrder.customer + ' • ' + waOrder.date + (waOrder.time ? ' ' + waOrder.time : '')"></p>
+                                                    </div>
+                                                    <p class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(waOrder.total)"></p>
                                                 </div>
-                                                <p class="mt-0.5 text-[11px] leading-relaxed text-[#64748B]" x-text="item.detail"></p>
+
+                                                <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
+                                                    <span class="truncate text-[10px] font-medium text-[#64748B]" x-text="waOrder.with_installation ? '+ Instalasi Rapi' : 'Ambil / Kirim'"></span>
+                                                    <div class="flex shrink-0 items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            @click="approveOrder(waOrder.id)"
+                                                            :disabled="waOrder.status === 'Diterima'"
+                                                            :class="waOrder.status === 'Diterima'
+                                                                ? 'bg-[#0E8A80]/20 text-[#0E8A80] cursor-default'
+                                                                : 'bg-[#0E8A80] text-white hover:bg-[#0B6F67] cursor-pointer shadow-xs'"
+                                                            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10.5px] font-bold transition-colors"
+                                                        >
+                                                            <span>&#10003;</span>
+                                                            <span x-text="waOrder.status === 'Diterima' ? 'Diterima' : 'ACC'"></span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            @click="rejectOrder(waOrder.id)"
+                                                            :disabled="waOrder.status === 'Ditolak'"
+                                                            :class="waOrder.status === 'Ditolak'
+                                                                ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 cursor-default'
+                                                                : 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer'"
+                                                            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10.5px] font-bold transition-colors"
+                                                        >
+                                                            <span>&#10005;</span>
+                                                            <span x-text="waOrder.status === 'Ditolak' ? 'Ditolak' : 'Tolak'"></span>
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                {{-- Tab 2: Update Terbaru Timeline --}}
+                                <div x-cloak x-show="panelTab === 'aktivitas'" class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
+                                    {{-- 3 Time Filter Tabs --}}
+                                    <div class="grid shrink-0 grid-cols-3 gap-1.5 rounded-xl bg-[#F4F4F5] p-1">
+                                        <template x-for="tab in ['Hari Ini', 'Kemarin', 'Minggu Ini']" :key="tab">
+                                            <button
+                                                type="button"
+                                                @click="activityTab = tab"
+                                                :class="activityTab === tab ? 'bg-[#112428] text-white font-semibold' : 'text-[#64748B] hover:text-[#112428]'"
+                                                class="rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
+                                                x-text="translateActivityTab(tab)"
+                                            ></button>
+                                        </template>
+                                    </div>
+
+                                    {{-- Activity Search --}}
+                                    <div class="mt-3 shrink-0">
+                                        <input
+                                            x-model="activitySearch"
+                                            type="text"
+                                            :placeholder="$store.prefs.pick('Cari aktivitas...', 'Search activity...')"
+                                            placeholder="Cari aktivitas..."
+                                            class="w-full rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
+                                        >
+                                        <p class="mt-2 text-[11px] font-medium text-[#64748B]">
+                                            <span class="tabular-nums font-semibold text-[#112428]" x-text="filteredActivities().length"></span>
+                                            <span x-text="activityCountSuffix()"></span>
+                                        </p>
+                                    </div>
+
+                                    {{-- Vertical Timeline --}}
+                                    <div class="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+                                        <template x-for="item in filteredActivities()" :key="item.id">
+                                            <div class="flex items-start gap-3">
+                                                <span
+                                                    :class="item.tone === 'teal'
+                                                        ? 'bg-[#0E8A80]/10 text-[#0E8A80]'
+                                                        : (item.tone === 'rose' ? 'bg-[#F43F5E]/10 text-[#F43F5E]' : 'bg-[#112428]/8 text-[#112428]')"
+                                                    class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+                                                    x-text="item.badge"
+                                                ></span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <p class="truncate text-xs font-semibold text-[#112428]" x-text="item.title"></p>
+                                                        <span class="shrink-0 text-[10px] tabular-nums text-[#64748B]" x-text="item.time"></span>
+                                                    </div>
+                                                    <p class="mt-0.5 text-[11px] leading-relaxed text-[#64748B]" x-text="item.detail"></p>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <div x-show="filteredActivities().length === 0" class="py-8 text-center text-xs text-[#64748B]">
+                                            Tidak ada aktivitas yang cocok.
                                         </div>
-                                    </template>
-                                    <div x-show="filteredActivities().length === 0" class="py-8 text-center text-xs text-[#64748B]">
-                                        Tidak ada aktivitas yang cocok.
                                     </div>
                                 </div>
                             </div>
@@ -1046,14 +1111,15 @@
                             <div class="rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
                                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                     <div>
-                                        <h2 class="text-base font-bold text-[#112428]">Monitoring Pesanan &amp; Pengiriman</h2>
-                                        <p class="text-xs text-[#64748B]">Pantau persetujuan pesanan WhatsApp, pengiriman unit, dan jadwal teknisi Pedungan.</p>
+                                        <h2 class="text-base font-bold text-[#112428]" x-text="$store.prefs.pick('Monitoring Pesanan & Pengiriman', 'Order & Delivery Monitoring')">Monitoring Pesanan &amp; Pengiriman</h2>
+                                        <p class="text-xs text-[#64748B]" x-text="$store.prefs.pick('Pantau persetujuan pesanan WhatsApp, pengiriman unit, dan jadwal teknisi Pedungan.', 'Track WhatsApp order approvals, unit deliveries, and Pedungan technician schedules.')">Pantau persetujuan pesanan WhatsApp, pengiriman unit, dan jadwal teknisi Pedungan.</p>
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-2">
                                         <input
                                             x-model="orderSearch"
                                             type="text"
+                                            :placeholder="$store.prefs.pick('Cari pesanan...', 'Search orders...')"
                                             placeholder="Cari pesanan..."
                                             class="w-48 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1.5 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
                                         >
@@ -1062,13 +1128,13 @@
                                             x-model="orderStatusFilter"
                                             class="rounded-xl border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
                                         >
-                                            <option value="all">Filter: Semua Status</option>
-                                            <option value="Menunggu ACC">Menunggu ACC</option>
-                                            <option value="Diterima">Diterima</option>
-                                            <option value="Ditolak">Ditolak</option>
+                                            <option value="all" x-text="$store.prefs.pick('Filter: Semua Status', 'Filter: All Statuses')">Filter: Semua Status</option>
+                                            <option value="Menunggu ACC" x-text="$store.prefs.pick('Menunggu ACC', 'Pending Approval')">Menunggu ACC</option>
+                                            <option value="Diterima" x-text="$store.prefs.pick('Diterima', 'Approved')">Diterima</option>
+                                            <option value="Ditolak" x-text="$store.prefs.pick('Ditolak', 'Rejected')">Ditolak</option>
                                             <option value="In Review">In Review</option>
-                                            <option value="Proses Instalasi">Proses Instalasi</option>
-                                            <option value="Terkirim">Terkirim</option>
+                                            <option value="Proses Instalasi" x-text="$store.prefs.pick('Proses Instalasi', 'Installing')">Proses Instalasi</option>
+                                            <option value="Terkirim" x-text="$store.prefs.pick('Terkirim', 'Delivered')">Terkirim</option>
                                         </select>
 
                                         <button
@@ -1180,7 +1246,7 @@
                 <main x-show="activeMenu === 'Manajemen Produk'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Manajemen Produk</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Manajemen Produk', 'Product Management')">Manajemen Produk</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola katalog unit elektronik berkualitas Yudindo Elektrik dan ketersediaan stok gerai Pedungan.</p>
                         </div>
                         <button type="button" @click="openProductModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
@@ -1239,7 +1305,7 @@
                 <main x-show="activeMenu === 'Kategori Produk'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Kategori Produk</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Kategori Produk', 'Product Categories')">Kategori Produk</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Atur pengelompokan unit elektronik untuk etalase Yudindo Elektrik.</p>
                         </div>
                         <button type="button" @click="openCategoryModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
@@ -1272,7 +1338,7 @@
                 <main x-show="activeMenu === 'Brand / Merek'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Brand / Merek</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Brand / Merek', 'Brands')">Brand / Merek</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Daftar mitra merek elektronik resmi bergaransi di gerai Pedungan.</p>
                         </div>
                         <button type="button" @click="openBrandModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
@@ -1304,7 +1370,7 @@
                 <main x-show="activeMenu === 'Manajemen Stok'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Manajemen Stok Gerai Pedungan</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Manajemen Stok Gerai Pedungan', 'Pedungan Store Inventory')">Manajemen Stok Gerai Pedungan</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Pantau ketersediaan unit dan lakukan restok cepat untuk barang menipis.</p>
                         </div>
                         <span class="rounded-xl border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-semibold tabular-nums text-[#112428]">
@@ -1353,7 +1419,7 @@
                 <main x-show="activeMenu === 'Pesanan'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Pesanan &amp; Jadwal Teknisi</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Pesanan & Jadwal Teknisi', 'Orders & Technician Schedule')">Pesanan &amp; Jadwal Teknisi</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola seluruh pesanan masuk, persetujuan WhatsApp, dan status pengiriman Denpasar.</p>
                         </div>
                         <button type="button" @click="openOrderModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
@@ -1437,7 +1503,7 @@
                 <main x-show="activeMenu === 'Pelanggan'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Data Pelanggan Denpasar</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Data Pelanggan Denpasar', 'Denpasar Customers')">Data Pelanggan Denpasar</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Riwayat transaksi dan kontak pelanggan aktif Yudindo Elektrik.</p>
                         </div>
                         <button type="button" @click="openCustomerModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
@@ -1471,7 +1537,7 @@
                 <main x-show="activeMenu === 'Pegawai'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Manajemen Pegawai</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Manajemen Pegawai', 'Staff Management')">Manajemen Pegawai</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola data teknisi instalasi, admin operasional, dan staf gerai Yudindo Elektrik Pedungan.</p>
                         </div>
                         <button type="button" @click="openEmployeeModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
@@ -1531,7 +1597,7 @@
                 <main x-show="activeMenu === 'Promo & Diskon'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6 space-y-5">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Promo &amp; Diskon</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Promo & Diskon', 'Promos & Discounts')">Promo &amp; Diskon</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola kode voucher dan promo spesial untuk pelanggan Yudindo Elektrik.</p>
                         </div>
                         <button type="button" @click="openPromoModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
@@ -1569,7 +1635,7 @@
                 <main x-show="activeMenu === 'Ulasan Produk'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 px-4 py-6 sm:px-6">
                     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Ulasan &amp; Komentar Produk</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Ulasan & Komentar Produk', 'Product Reviews & Comments')">Ulasan &amp; Komentar Produk</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Moderasi komentar pembeli dari halaman Shop yang tercatat otomatis ke dashboard admin.</p>
                         </div>
                         <span class="self-start rounded-xl border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-bold tabular-nums text-[#112428] sm:self-auto">
@@ -1620,7 +1686,7 @@
                     {{-- Header Laporan + Filter Periode & Ekspor --}}
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Laporan Penjualan &amp; Kategori</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Laporan Penjualan & Kategori', 'Sales & Category Reports')">Laporan Penjualan &amp; Kategori</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Ringkasan omzet, status pesanan WhatsApp &amp; gerai, performa kategori, serta rincian transaksi siap unduh.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -1673,7 +1739,7 @@
                         <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)] lg:col-span-7">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="text-sm font-bold text-[#112428]">Ringkasan Pendapatan per Kategori</h2>
+                                    <h2 class="text-sm font-bold text-[#112428]" x-text="$store.prefs.pick('Ringkasan Pendapatan per Kategori', 'Revenue Summary by Category')">Ringkasan Pendapatan per Kategori</h2>
                                     <p class="mt-0.5 text-[11px] text-[#64748B]">Kontribusi estimasi penjualan dari masing-masing kategori produk.</p>
                                 </div>
                                 <span class="rounded-full bg-[#0E8A80]/12 px-2.5 py-1 text-[10px] font-bold text-[#0E8A80]" x-text="categories.length + ' Kategori'"></span>
@@ -1699,7 +1765,7 @@
 
                         <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)] lg:col-span-5">
                             <div>
-                                <h2 class="text-sm font-bold text-[#112428]">Distribusi Status Pesanan</h2>
+                                <h2 class="text-sm font-bold text-[#112428]" x-text="$store.prefs.pick('Distribusi Status Pesanan', 'Order Status Distribution')">Distribusi Status Pesanan</h2>
                                 <p class="mt-0.5 text-[11px] text-[#64748B]">Perbandingan jumlah &amp; nilai transaksi berdasarkan status saat ini.</p>
 
                                 <div class="mt-4 space-y-2.5">
@@ -1739,7 +1805,7 @@
                     <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]">
                         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                             <div>
-                                <h2 class="text-sm font-bold text-[#112428]">Rincian Transaksi Penjualan</h2>
+                                <h2 class="text-sm font-bold text-[#112428]" x-text="$store.prefs.pick('Rincian Transaksi Penjualan', 'Sales Transaction Details')">Rincian Transaksi Penjualan</h2>
                                 <p class="mt-0.5 text-[11px] text-[#64748B]">Daftar lengkap seluruh pesanan masuk beserta sumber dan status akhir.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -1819,7 +1885,7 @@
                 <main x-show="activeMenu === 'Pengaturan Toko'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="max-w-3xl space-y-5">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]">Pengaturan Toko</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Pengaturan Toko', 'Store Settings')">Pengaturan Toko</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Informasi operasional gerai Yudindo Elektrik yang tersimpan di browser Anda.</p>
                         </div>
 
@@ -2205,8 +2271,12 @@
                         sidebarSearch: '',
                         notificationsOpen: false,
                         dashboardPeriod: 'Minggu ini',
-                        selectedChartDay: 'Sel',
+                        selectedChartDay: '05 Des',
                         hoveredChartDay: null,
+                        chartDragging: false,
+                        chartMoved: false,
+                        chartDragStartX: 0,
+                        chartScrollStartLeft: 0,
                         activityTab: 'Hari Ini',
                         activitySearch: '',
                         orderSearch: '',
@@ -2397,31 +2467,49 @@
                         currentChartData() {
                             const datasets = {
                                 'Minggu ini': [
-                                    { day: 'Min', units: 14 },
-                                    { day: 'Sen', units: 19 },
-                                    { day: 'Sel', units: 28 },
-                                    { day: 'Rab', units: 22 },
-                                    { day: 'Kam', units: 9 },
-                                    { day: 'Jum', units: 24 },
-                                    { day: 'Sab', units: 26 },
+                                    { date: '28 Nov', units: 16 },
+                                    { date: '29 Nov', units: 22 },
+                                    { date: '30 Nov', units: 18 },
+                                    { date: '01 Des', units: 26 },
+                                    { date: '02 Des', units: 15 },
+                                    { date: '03 Des', units: 24 },
+                                    { date: '04 Des', units: 21 },
+                                    { date: '05 Des', units: 28 },
+                                    { date: '06 Des', units: 19 },
+                                    { date: '07 Des', units: 25 },
+                                    { date: '08 Des', units: 34 },
+                                    { date: '09 Des', units: 29 },
+                                    { date: '10 Des', units: 23 },
+                                    { date: '11 Des', units: 31 },
                                 ],
                                 'Bulan ini': [
-                                    { day: 'Min', units: 58 },
-                                    { day: 'Sen', units: 74 },
-                                    { day: 'Sel', units: 96 },
-                                    { day: 'Rab', units: 82 },
-                                    { day: 'Kam', units: 41 },
-                                    { day: 'Jum', units: 92 },
-                                    { day: 'Sab', units: 105 },
+                                    { date: '28 Nov', units: 52 },
+                                    { date: '29 Nov', units: 68 },
+                                    { date: '30 Nov', units: 59 },
+                                    { date: '01 Des', units: 84 },
+                                    { date: '02 Des', units: 61 },
+                                    { date: '03 Des', units: 76 },
+                                    { date: '04 Des', units: 70 },
+                                    { date: '05 Des', units: 96 },
+                                    { date: '06 Des', units: 72 },
+                                    { date: '07 Des', units: 88 },
+                                    { date: '08 Des', units: 112 },
+                                    { date: '09 Des', units: 94 },
+                                    { date: '10 Des', units: 82 },
+                                    { date: '11 Des', units: 105 },
                                 ],
                                 'Hari ini': [
-                                    { day: 'Min', units: 2 },
-                                    { day: 'Sen', units: 4 },
-                                    { day: 'Sel', units: 7 },
-                                    { day: 'Rab', units: 5 },
-                                    { day: 'Kam', units: 1 },
-                                    { day: 'Jum', units: 4 },
-                                    { day: 'Sab', units: 5 },
+                                    { date: '01 Des', units: 3 },
+                                    { date: '02 Des', units: 5 },
+                                    { date: '03 Des', units: 4 },
+                                    { date: '04 Des', units: 6 },
+                                    { date: '05 Des', units: 8 },
+                                    { date: '06 Des', units: 5 },
+                                    { date: '07 Des', units: 7 },
+                                    { date: '08 Des', units: 9 },
+                                    { date: '09 Des', units: 6 },
+                                    { date: '10 Des', units: 4 },
+                                    { date: '11 Des', units: 7 },
                                 ],
                             };
                             return datasets[this.dashboardPeriod] ?? datasets['Minggu ini'];
@@ -2431,15 +2519,100 @@
                             return Math.max(...this.currentChartData().map((d) => d.units), 1);
                         },
 
+                        chartAxisMax() {
+                            const max = this.maxChartUnits();
+                            const step = max <= 12 ? 4 : (max <= 40 ? 10 : 30);
+
+                            return Math.ceil(max / step) * step;
+                        },
+
+                        chartAxisTicks() {
+                            const top = this.chartAxisMax();
+
+                            return [top, Math.round(top * 0.75), Math.round(top * 0.5), Math.round(top * 0.25), 0];
+                        },
+
+                        chartBarHeightPct(units) {
+                            return Math.max(12, Math.round((units / this.chartAxisMax()) * 100));
+                        },
+
+                        activeChartDate() {
+                            const data = this.currentChartData();
+                            const target = this.hoveredChartDay ?? this.selectedChartDay;
+
+                            if (data.some((bar) => bar.date === target)) {
+                                return target;
+                            }
+
+                            return data[Math.min(4, data.length - 1)]?.date ?? '';
+                        },
+
+                        activeChartLineBottomPx() {
+                            const data = this.currentChartData();
+                            const active = data.find((bar) => bar.date === this.activeChartDate()) ?? data[0];
+                            if (! active) {
+                                return 32;
+                            }
+
+                            const pct = this.chartBarHeightPct(active.units);
+
+                            return Math.round(32 + (pct / 100) * 176);
+                        },
+
+                        startChartDrag(event) {
+                            const scroller = this.$refs.chartScroller;
+                            if (! scroller) {
+                                return;
+                            }
+
+                            this.chartDragging = true;
+                            this.chartMoved = false;
+                            this.chartDragStartX = event.pageX;
+                            this.chartScrollStartLeft = scroller.scrollLeft;
+                        },
+
+                        moveChartDrag(event) {
+                            if (! this.chartDragging) {
+                                return;
+                            }
+
+                            const scroller = this.$refs.chartScroller;
+                            if (! scroller) {
+                                return;
+                            }
+
+                            const delta = event.pageX - this.chartDragStartX;
+                            if (Math.abs(delta) > 4) {
+                                this.chartMoved = true;
+                                scroller.scrollLeft = this.chartScrollStartLeft - delta;
+                            }
+                        },
+
+                        endChartDrag() {
+                            this.chartDragging = false;
+                            window.setTimeout(() => {
+                                this.chartMoved = false;
+                            }, 50);
+                        },
+
+                        wheelChart(event) {
+                            const scroller = this.$refs.chartScroller;
+                            if (! scroller) {
+                                return;
+                            }
+
+                            scroller.scrollLeft += Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+                        },
+
                         chartCoords() {
                             const data = this.currentChartData();
-                            const max = this.maxChartUnits();
+                            const max = this.chartAxisMax();
                             const width = 700;
                             const height = 176;
                             const step = width / Math.max(data.length, 1);
 
                             return data.map((bar, idx) => {
-                                const pct = Math.max(14, Math.round((bar.units / max) * 100));
+                                const pct = Math.max(12, Math.round((bar.units / max) * 100));
                                 const x = Math.round((idx + 0.5) * step);
                                 const y = Math.round(height - (pct / 100) * height);
                                 return { x, y };
@@ -2601,6 +2774,65 @@
 
                         pendingAccCount() {
                             return this.orders.filter((order) => order.status === 'Menunggu ACC').length;
+                        },
+
+                        menuLabel(name) {
+                            if (! Alpine.store('prefs')?.isEn) {
+                                return name;
+                            }
+
+                            const map = {
+                                'Dashboard': 'Dashboard',
+                                'Manajemen Produk': 'Product Management',
+                                'Kategori Produk': 'Categories',
+                                'Brand / Merek': 'Brands',
+                                'Manajemen Stok': 'Inventory',
+                                'Pesanan': 'Orders',
+                                'Pelanggan': 'Customers',
+                                'Pegawai': 'Staff',
+                                'Promo & Diskon': 'Promos & Discounts',
+                                'Ulasan Produk': 'Product Reviews',
+                                'Laporan': 'Reports',
+                                'Pengaturan Toko': 'Store Settings',
+                            };
+
+                            return map[name] ?? name;
+                        },
+
+                        translateActivityTab(tab) {
+                            if (! Alpine.store('prefs')?.isEn) {
+                                return tab;
+                            }
+
+                            return {
+                                'Hari Ini': 'Today',
+                                'Kemarin': 'Yesterday',
+                                'Minggu Ini': 'This Week',
+                            }[tab] ?? tab;
+                        },
+
+                        activityCountSuffix() {
+                            if (Alpine.store('prefs')?.isEn) {
+                                return this.activityTab === 'Hari Ini'
+                                    ? ' new activities today'
+                                    : (this.activityTab === 'Kemarin' ? ' activities yesterday' : ' activities this week');
+                            }
+
+                            return this.activityTab === 'Hari Ini'
+                                ? ' aktivitas baru hari ini'
+                                : (this.activityTab === 'Kemarin' ? ' aktivitas kemarin' : ' aktivitas minggu ini');
+                        },
+
+                        revenueHeadingLabel() {
+                            if (Alpine.store('prefs')?.isEn) {
+                                return this.dashboardPeriod === 'Bulan ini'
+                                    ? 'Monthly Revenue'
+                                    : (this.dashboardPeriod === 'Hari ini' ? "Today's Revenue" : 'Weekly Revenue');
+                            }
+
+                            return this.dashboardPeriod === 'Bulan ini'
+                                ? 'Pendapatan Bulan Ini'
+                                : (this.dashboardPeriod === 'Hari ini' ? 'Pendapatan Hari Ini' : 'Pendapatan Minggu Ini');
                         },
 
                         approveOrder(orderId) {

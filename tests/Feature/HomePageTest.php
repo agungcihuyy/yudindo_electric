@@ -246,4 +246,22 @@ class HomePageTest extends TestCase
         $response->assertOk();
         $response->assertSeeInOrder(['Koleksi', 'Terbaik']);
     }
+
+    public function test_home_wires_all_sections_to_language_preferences(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee("\$store.prefs.t('hero.badge')", false);
+        $response->assertSee("\$store.prefs.t('story.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('catalog.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('brands.eyebrow')", false);
+        $response->assertSee("\$store.prefs.t('why.titleLine1')", false);
+        $response->assertSee("\$store.prefs.t('reviews.readReview')", false);
+        $response->assertSee("\$store.prefs.t('offers.claimOffer')", false);
+        $response->assertSee("\$store.prefs.t('faq.titleLine1')", false);
+        $response->assertSee("\$store.prefs.t('locations.badge')", false);
+        $response->assertSee("\$store.prefs.t('footer.tagline')", false);
+        $response->assertSee("\$store.prefs.t('advisor.buttonLabel')", false);
+    }
 }

@@ -3,86 +3,114 @@
         [
             'name' => 'Ayu Carmenita',
             'role' => 'Artis',
+            'role_en' => 'Artist',
             'city' => 'Denpasar',
             'rating' => '5.0',
             'product' => 'Kipas Angin Krisbow',
             'product_short' => 'Kipas Angin',
+            'product_short_en' => 'Electric Fan',
             'quote' => 'Kipas anginnya sangat senyap dan dinginnya merata. Instalasi kabel rapi sekali, tidak ada pipa yang terlihat mengganggu fasad.',
+            'quote_en' => 'The fan is remarkably quiet and cools the whole room evenly. Cabling was super neat with nothing cluttering the wall.',
             'full' => 'Saya pasang Kipas Angin Krisbow di studio kerja yang menghadap barat. Tim Yudindo datang tepat waktu, mengukur ulang titik pemasangan, lalu merapikan seluruh jalur pipa dan kabel di balik plafon. Unit Kipas Angin Krisbow ini benar-benar senyap, dan suhu ruangan stabil tanpa tagihan listrik yang melonjak. Setelah dua minggu, teknisi masih mengecek lewat WhatsApp—pelayanan purna jualnya serius.',
+            'full_en' => 'I installed the Krisbow Fan in my west-facing work studio. The Yudindo team arrived on time, measured the mounting spots, and hid all cables cleanly behind the ceiling. The unit runs whisper-quiet and keeps the room cool without spiking our electricity bill. Two weeks later, the technician still checked in via WhatsApp—genuinely reliable after-sales care.',
             'image' => '/images/reviewer/carmen.jpeg',
             'alt' => 'Studio kerja minimalis dengan Kipas Angin Krisbow dan perangkat elektronik tertata rapi',
         ],
         [
             'name' => 'Ian Sopian',
             'role' => 'Influencer',
+            'role_en' => 'Influencer',
             'city' => 'Tabanan',
             'rating' => '5.0',
             'product' => 'Lampu Philips"',
             'product_short' => 'Lampu LED',
+            'product_short_en' => 'LED Lamp',
             'quote' => 'Lampunya sangat menyenangkan dan memberikan cahaya yang nyaman..',
+            'quote_en' => 'The lamp is awesome and casts a very comfortable light.',
             'full' => 'Lampunya sangat menyenangkan dan memberikan cahaya yang nyaman, tidak terlalu terang dan tidak terlalu redup. Saya sangat senang dengan produk ini dan merekomendasikannya kepada siapa pun yang mencari lampu berkualitas tinggi.',
+            'full_en' => 'The lamp gives off a super comfortable glow—neither too harsh nor too dim. I am very happy with this product and recommend it to anyone looking for high-quality lighting.',
             'image' => '/images/reviewer/ian_baju_sma.jpeg',
             'alt' => 'Ruang keluarga dengan sofa dan televisi sebagai pusat hiburan',
         ],
         [
-        'name' => 'Surya Dipa',
-        'role' => 'Body Builder',
-        'city' => 'Jimbaran',
-        'rating' => '5.0',
-        'product' => 'Kipas Angin Krisbow',
-        'product_short' => 'Kipas Angin',
-        'quote' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.',
-        'full' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.Kafe kami buka setiap hari dan panas dari dapur sering merambat ke area duduk. Tim Yudindo mensurvei tata ruang, menyarankan dua unit Kipas Angin Krisbow, lalu memasangnya di luar jam sibuk. Pipa dan kabel disembunyikan di balik plafon, jadi tampilan interior tetap bersih. Suhu kini stabil, tagihan listrik masih terkendali, dan tim datang lagi untuk pengecekan rutin tanpa saya harus menagih.',
-        'image' => '/images/reviewer/surya.jpeg',
-        'alt' => 'Interior kafe dengan meja kayu dan pencahayaan hangat',
+            'name' => 'Surya Dipa',
+            'role' => 'Body Builder',
+            'role_en' => 'Body Builder',
+            'city' => 'Jimbaran',
+            'rating' => '5.0',
+            'product' => 'Kipas Angin Krisbow',
+            'product_short' => 'Kipas Angin',
+            'product_short_en' => 'Electric Fan',
+            'quote' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.',
+            'quote_en' => 'Two fans were installed in our cafe without disrupting operations. Stable airflow, tidy cables, and guests love staying longer.',
+            'full' => 'Dua unit Kipas Angin dipasang di area kafe tanpa mengganggu operasional. Suhu stabil, kabel rapi, dan pelanggan betah berlama-lama.Kafe kami buka setiap hari dan panas dari dapur sering merambat ke area duduk. Tim Yudindo mensurvei tata ruang, menyarankan dua unit Kipas Angin Krisbow, lalu memasangnya di luar jam sibuk. Pipa dan kabel disembunyikan di balik plafon, jadi tampilan interior tetap bersih. Suhu kini stabil, tagihan listrik masih terkendali, dan tim datang lagi untuk pengecekan rutin tanpa saya harus menagih.',
+            'full_en' => 'Our cafe is open daily and kitchen heat often drifts into the seating area. The Yudindo team surveyed our layout, recommended two Krisbow fans, and installed them off-peak. Cables were tucked away neatly so the interior stays clean, airflow is steady, and power bills remain under control.',
+            'image' => '/images/reviewer/surya.jpeg',
+            'alt' => 'Interior kafe dengan meja kayu dan pencahayaan hangat',
         ],
         [
             'name' => 'Loudy Oka',
             'role' => 'Mahasiswa',
+            'role_en' => 'Student',
             'city' => 'Sibang Kaja',
             'rating' => '5.0',
             'product' => 'Stop Kontak Terminal Kuningan',
             'product_short' => 'Stop Kontak Kuningan',
+            'product_short_en' => 'Brass Power Strip',
             'quote' => 'Stop kontak ini sangat praktis dan mudah digunakan. Desainnya elegan dan kualitasnya terjamin.',
+            'quote_en' => 'This power strip is super practical and easy to use. Sleek design with dependable build quality.',
             'full' => 'Stop kontak ini sangat praktis dan mudah digunakan. Desainnya elegan dan kualitasnya terjamin,saya pakai main 24 jam nonstop masih aman boskuu.',
+            'full_en' => 'Very practical and reliable power strip. Sleek design and solid brass terminals—I run my setup 24/7 and it stays completely safe and cool.',
             'image' => '/images/reviewer/lody.png',
             'alt' => 'Meja kerja dengan laptop dan pencahayaan alami',
         ],
         [
             'name' => 'Ihsan Adji',
             'role' => 'Driver',
+            'role_en' => 'Driver',
             'city' => 'Jember',
             'rating' => '5.0',
             'product' => 'Kipas Angin TD',
             'product_short' => 'Kipas Angin TD',
+            'product_short_en' => 'TD Electric Fan',
             'quote' => 'Kipas angin ini sangat efisien dan menghasilkan udara yang sejuk. Desainnya sederhana dan kualitasnya terjamin.',
+            'quote_en' => 'Very energy-efficient fan with a refreshing breeze. Simple design and solid build quality.',
             'full' => 'Kipas angin ini sangat efisien dan menghasilkan udara yang sejuk. Desainnya sederhana dan kualitasnya terjamin,saya sebagai mahasiswa merasa sangat puas dengan produk ini.',
+            'full_en' => 'This fan is very efficient and delivers cool airflow. Simple, durable design—I am genuinely satisfied with its everyday performance.',
             'image' => '/images/reviewer/ihsan.png',
             'alt' => 'Meja editing dengan monitor dan perangkat kerja modern',
         ],
         [
             'name' => 'Seto Rawon',
             'role' => 'Sound Horeg',
+            'role_en' => 'Audio Crew',
             'city' => 'Kediri',
             'rating' => '4.9',
             'product' => 'Baterai Teknox',
             'product_short' => 'Baterai Teknox',
+            'product_short_en' => 'Teknox Battery',
             'quote' => 'Baterai ini sangat josjis le dan tahan lama. wes pokok e pakek horegan mantep parah.',
+            'quote_en' => 'These batteries are super reliable and long-lasting. Holds up great even for heavy sound gear use.',
             'full' => 'Baterai ini sangat josjis le dan tahan lama. wes pokok e pakek horegan mantep parah,saya sebagai pengusaha sound horeg merasa sangat puas dengan produk ini josjis.',
+            'full_en' => 'Long-lasting and dependable batteries! Running sound equipment demands steady power, and Teknox batteries perform really well.',
             'image' => '/images/reviewer/seto.png',
             'alt' => 'Ruang keluarga terang dengan penataan minimalis dan udara segar',
         ],
         [
-        'name' => 'Asa Tyara',
-        'role' => 'Model',
-        'city' => 'Jakarta',
-        'rating' => '4.9',
-        'product' => 'Lampu Orenchi',
-        'product_short' => 'Lampu Orenchi',
-        'quote' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin.',
-        'full' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin,saya sebagai model merasa sangat puas dengan produk ini yang dimana saya gunakan untuk keperluan profesional.',
-        'image' => '/images/reviewer/download (2).jpeg',
-        'alt' => 'Ruang kerja kreatif dengan perangkat audio dan meja kayu',
+            'name' => 'Asa Tyara',
+            'role' => 'Model',
+            'role_en' => 'Model',
+            'city' => 'Jakarta',
+            'rating' => '4.9',
+            'product' => 'Lampu Orenchi',
+            'product_short' => 'Lampu Orenchi',
+            'product_short_en' => 'Orenchi Lamp',
+            'quote' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin.',
+            'quote_en' => 'This lamp delivers comfortable lighting with a gorgeous color temperature. Elegant design and guaranteed quality.',
+            'full' => 'Lampu ini memberikan cahaya yang nyaman dan menghasilkan efek suhu warna yang indah. Desainnya elegan dan kualitasnya terjamin,saya sebagai model merasa sangat puas dengan produk ini yang dimana saya gunakan untuk keperluan profesional.',
+            'full_en' => 'Comfortable light with a flattering color temperature and elegant build. As a model, I use it for my professional setup and could not be happier.',
+            'image' => '/images/reviewer/download (2).jpeg',
+            'alt' => 'Ruang kerja kreatif dengan perangkat audio dan meja kayu',
         ],
     ],
 ])
@@ -106,11 +134,11 @@
             data-reveal
             class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[52px]"
         >
-            <span class="block">Pengalaman <span class="font-serif italic font-semibold">Nyata dari</span></span>
-            <span class="block"><span class="font-serif italic font-semibold">Pelanggan</span> Kami.</span>
+            <span class="block"><span x-text="$store.prefs.t('reviews.titlePart1')">Pengalaman</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart2')">Nyata dari</span></span>
+            <span class="block"><span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart3')">Pelanggan</span> <span x-text="$store.prefs.t('reviews.titlePart4')">Kami.</span></span>
         </h2>
 
-        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm">
+        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('reviews.subtitle')">
             Cerita nyata dari pelanggan yang telah merasakan kualitas produk, pemasangan rapi, dan pendampingan tim Yudindo Elektrik di rumah maupun ruang kerja mereka.
         </p>
     </div>
@@ -161,11 +189,11 @@
                                 </span>
                             </div>
 
-                            <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-white/80" x-text="review.quote"></p>
+                            <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-white/80" x-text="$store.prefs.pick(review.quote, review.quote_en)"></p>
 
                             <div class="mt-3.5 flex flex-wrap items-center gap-2">
-                                <span class="whitespace-nowrap rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-xs" x-text="review.product_short"></span>
-                                <span class="whitespace-nowrap rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-xs" x-text="review.role + ' • ' + review.city"></span>
+                                <span class="whitespace-nowrap rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-xs" x-text="$store.prefs.pick(review.product_short, review.product_short_en)"></span>
+                                <span class="whitespace-nowrap rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-xs" x-text="$store.prefs.pick(review.role, review.role_en) + ' • ' + review.city"></span>
                             </div>
 
                             <button
@@ -173,6 +201,7 @@
                                 class="mt-4 w-full cursor-pointer rounded-full bg-white py-3 text-center text-xs font-semibold text-[#112428] shadow-xs transition-transform hover:bg-[#F8F8F6] active:scale-95 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
                                 :tabindex="Math.abs(getOffset(index)) > 3 ? -1 : 0"
                                 @click.stop="handleReviewButton(index)"
+                                x-text="$store.prefs.t('reviews.readReview')"
                             >
                                 Baca Ulasan
                             </button>
@@ -265,9 +294,9 @@
 
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-8">
                                 <div>
-                                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-white/65">ULASAN PELANGGAN</p>
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-white/65" x-text="$store.prefs.t('reviews.modalEyebrow')">ULASAN PELANGGAN</p>
                                     <h2 id="review-modal-title" class="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl" x-text="activeReview.name"></h2>
-                                    <p class="mt-1 text-xs text-white/70" x-text="activeReview.role + ' • ' + activeReview.city"></p>
+                                    <p class="mt-1 text-xs text-white/70" x-text="$store.prefs.pick(activeReview.role, activeReview.role_en) + ' • ' + activeReview.city"></p>
                                 </div>
 
                                 <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/65 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
@@ -283,11 +312,11 @@
                                 <span class="ml-1 text-xs font-semibold text-[#5C6F73] dark:text-slate-400" x-text="activeReview.rating + ' / 5'"></span>
                             </div>
 
-                            <p class="mt-4 text-sm leading-7 text-[#5C6F73] dark:text-slate-400 sm:text-base" x-text="activeReview.full"></p>
+                            <p class="mt-4 text-sm leading-7 text-[#5C6F73] dark:text-slate-400 sm:text-base" x-text="$store.prefs.pick(activeReview.full, activeReview.full_en)"></p>
 
                             <div class="mt-5 flex flex-wrap items-center gap-2">
                                 <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="activeReview.product"></span>
-                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300">GARANSI RESMI</span>
+                                <span class="rounded-full bg-[#EFECE6] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C6F73] dark:bg-white/10 dark:text-slate-300" x-text="$store.prefs.t('reviews.officialWarranty')">GARANSI RESMI</span>
                             </div>
 
                             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -296,7 +325,7 @@
                                     class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
                                     @click="viewRelatedProduct()"
                                 >
-                                    Lihat Produk Terkait
+                                    <span x-text="$store.prefs.t('reviews.viewRelatedProduct')">Lihat Produk Terkait</span>
                                     <span aria-hidden="true">↗</span>
                                 </button>
 
@@ -304,6 +333,7 @@
                                     type="button"
                                     class="cursor-pointer rounded-full border border-[#112428]/20 bg-white px-6 py-3 text-xs font-semibold text-[#112428] transition hover:border-[#112428] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F1F5F9] dark:hover:bg-[#1A2830]"
                                     @click="closeDetail()"
+                                    x-text="$store.prefs.t('reviews.closeBtn')"
                                 >
                                     Tutup
                                 </button>

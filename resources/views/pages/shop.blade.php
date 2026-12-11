@@ -34,6 +34,7 @@
     <div
         x-data="shopCatalog({
             products: @js($products),
+            recommendations: @js($recommendations ?? []),
             categories: @js($categories),
             whatsapp: @js($whatsapp),
             reviews: @js($productReviews ?? []),
@@ -64,94 +65,216 @@
 
         {{-- 2. Overlapping Main Catalog Container (Full-Width Edge-to-Edge) --}}
         <section class="relative z-20 -mt-10 w-full sm:-mt-14">
-            <div
-                x-data="{
-                    rafId: null,
-                    pointerX: 0,
-                    pointerY: 0,
-                    pointerTarget: null,
-                    moveSpotlight(e) {
-                        if (e.pointerType === 'touch') return;
-                        this.pointerX = e.clientX;
-                        this.pointerY = e.clientY;
-                        this.pointerTarget = e.currentTarget;
-                        if (this.rafId) return;
-                        this.rafId = window.requestAnimationFrame(() => {
-                            this.rafId = null;
-                            if (!this.pointerTarget) return;
-                            const spot = this.$refs.catalogSpotlight;
-                            const grid = this.$refs.catalogGridGlow;
-                            const pattern = this.$refs.catalogGridPattern;
-                            const rect = this.pointerTarget.getBoundingClientRect();
-                            const x = this.pointerX - rect.left;
-                            const y = this.pointerY - rect.top;
-                            if (spot) {
-                                spot.style.opacity = '1';
-                                spot.style.transform = `translate3d(${x - 260}px, ${y - 260}px, 0)`;
-                            }
-                            if (grid && pattern) {
-                                const tx = x - 300;
-                                const ty = y - 300;
-                                const px = -(((tx % 44) + 44) % 44);
-                                const py = -(((ty % 44) + 44) % 44);
-                                grid.style.opacity = '1';
-                                grid.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-                                pattern.style.transform = `translate3d(${px}px, ${py}px, 0)`;
-                            }
-                        });
-                    },
-                    hideSpotlight() {
-                        if (this.rafId) {
-                            window.cancelAnimationFrame(this.rafId);
-                            this.rafId = null;
-                        }
-                        this.pointerTarget = null;
-                        if (this.$refs.catalogSpotlight) {
-                            this.$refs.catalogSpotlight.style.opacity = '0';
-                        }
-                        if (this.$refs.catalogGridGlow) {
-                            this.$refs.catalogGridGlow.style.opacity = '0';
-                        }
-                    }
-                }"
-                @pointermove.passive="moveSpotlight($event)"
-                @pointerleave="hideSpotlight()"
-                class="relative w-full overflow-hidden rounded-t-[28px] border-t border-[#112428]/[0.08] bg-[#F8F8F6] pb-16 pt-7 shadow-[0_-12px_40px_rgba(17,36,40,0.06)] sm:rounded-t-[36px] sm:pb-20 sm:pt-9"
-            >
-                {{-- Background katalog: warna #F8F8F6 senada homepage + grid interaktif & spotlight GPU 60fps --}}
-                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]">
-                    {{-- Grid arsitektural dasar yang sangat halus --}}
-                    <div
-                        class="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,36,40,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(17,36,40,0.035)_1px,transparent_1px)] [background-size:44px_44px]"
-                        style="mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, black 45%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, black 45%, transparent 100%);"
-                    ></div>
-
-                    {{-- Grid garis teal interaktif yang menyala mengikuti kursor (100% GPU translate3d tanpa repaint mask full-page) --}}
-                    <div
-                        x-ref="catalogGridGlow"
-                        class="absolute left-0 top-0 h-[600px] w-[600px] overflow-hidden opacity-0 transition-opacity duration-300 will-change-transform"
-                        style="mask-image: radial-gradient(circle at center, black 0%, transparent 75%); -webkit-mask-image: radial-gradient(circle at center, black 0%, transparent 75%);"
+            <div class="relative w-full overflow-hidden rounded-t-[28px] border-t border-[#112428]/[0.08] bg-[#F8F8F6] pb-16 pt-7 shadow-[0_-12px_40px_rgba(17,36,40,0.06)] sm:rounded-t-[36px] sm:pb-20 sm:pt-9">
+                {{-- Background katalog: beragam desain wireframe (ribbon FAQ + beberapa wireframe geometris 3D SVG) yang memenuhi latar #F8F8F6 --}}
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none [contain:strict]">
+                    {{-- 1. Kiri Atas: Wireframe Ribbon (desain FAQ) --}}
+                    <img
+                        src="{{ asset('images/faq-wireframe-ribbon.png') }}"
+                        alt=""
+                        draggable="false"
+                        class="absolute -left-8 top-[160px] w-[52vw] max-w-[540px] object-contain opacity-65 sm:left-0 sm:w-[40vw] sm:opacity-80"
                     >
-                        <div
-                            x-ref="catalogGridPattern"
-                            class="absolute left-0 top-0 h-[644px] w-[644px] bg-[linear-gradient(to_right,rgba(14,138,128,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(14,138,128,0.18)_1px,transparent_1px)] [background-size:44px_44px] will-change-transform"
-                        ></div>
-                    </div>
 
-                    {{-- Spotlight kursor interaktif berbasis transform GPU (60fps tanpa repaint berat) --}}
-                    <div
-                        x-ref="catalogSpotlight"
-                        class="absolute left-0 top-0 h-[520px] w-[520px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform"
-                        style="background: radial-gradient(circle, rgba(14,138,128,0.14) 0%, rgba(56,189,248,0.06) 45%, transparent 72%);"
-                    ></div>
+                    {{-- 2. Kanan Atas: 3D Wireframe Orbital Torus / Elliptical Mesh --}}
+                    <svg
+                        viewBox="0 0 520 520"
+                        fill="none"
+                        class="absolute -right-24 top-[40px] w-[320px] opacity-45 sm:-right-16 sm:w-[440px] lg:w-[520px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.28" stroke-width="1">
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(-24 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(-12 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(0 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(12 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(24 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(36 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(48 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(60 260 260)" />
+                            <ellipse cx="260" cy="260" rx="220" ry="82" transform="rotate(72 260 260)" />
+                        </g>
+                        <g stroke="#112428" stroke-opacity="0.12" stroke-width="0.9">
+                            <circle cx="260" cy="260" r="140" />
+                            <circle cx="260" cy="260" r="185" stroke-dasharray="4 6" />
+                            <circle cx="260" cy="260" r="228" />
+                        </g>
+                    </svg>
 
-                    {{-- Pendaran radial teal statis yang ringan (tanpa filter blur berat) --}}
-                    <div class="absolute -right-24 -top-24 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(14,138,128,0.11)_0%,rgba(45,212,191,0.04)_45%,transparent_72%)]"></div>
-                    <div class="absolute -left-32 top-1/3 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.09)_0%,transparent_70%)]"></div>
-                    <div class="absolute -right-20 bottom-8 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(14,138,128,0.08)_0%,transparent_70%)]"></div>
+                    {{-- 3. Kanan Tengah: 3D Wireframe Geodesic Sphere / Meridian Globe --}}
+                    <svg
+                        viewBox="0 0 460 460"
+                        fill="none"
+                        class="absolute -right-28 top-[34%] w-[300px] opacity-40 sm:-right-20 sm:w-[400px] lg:w-[470px]"
+                    >
+                        <g stroke="#112428" stroke-opacity="0.18" stroke-width="1">
+                            <circle cx="230" cy="230" r="190" />
+                            <ellipse cx="230" cy="230" rx="152" ry="190" />
+                            <ellipse cx="230" cy="230" rx="108" ry="190" />
+                            <ellipse cx="230" cy="230" rx="60" ry="190" />
+                            <ellipse cx="230" cy="230" rx="18" ry="190" />
+                        </g>
+                        <g stroke="#0E8A80" stroke-opacity="0.22" stroke-width="1">
+                            <ellipse cx="230" cy="230" rx="190" ry="145" />
+                            <ellipse cx="230" cy="230" rx="190" ry="96" />
+                            <ellipse cx="230" cy="230" rx="190" ry="48" />
+                            <line x1="40" y1="230" x2="420" y2="230" />
+                        </g>
+                    </svg>
 
-                    {{-- Gradasi pudar bawah agar grid & pendaran katalog menyatu mulus ke section rekomendasi --}}
-                    <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#F8F8F6]"></div>
+                    {{-- 4. Kiri Tengah: Wireframe Parametric Wave Mesh --}}
+                    <svg
+                        viewBox="0 0 640 360"
+                        fill="none"
+                        class="absolute -left-24 top-[44%] w-[360px] opacity-45 sm:-left-12 sm:w-[500px] lg:w-[620px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.26" stroke-width="1">
+                            <path d="M-20 70 C 120 10, 260 170, 420 110 C 510 76, 580 40, 660 85" />
+                            <path d="M-20 96 C 125 36, 265 196, 425 136 C 515 102, 585 66, 660 111" />
+                            <path d="M-20 122 C 130 62, 270 222, 430 162 C 520 128, 590 92, 660 137" />
+                            <path d="M-20 148 C 135 88, 275 248, 435 188 C 525 154, 595 118, 660 163" />
+                            <path d="M-20 174 C 140 114, 280 274, 440 214 C 530 180, 600 144, 660 189" />
+                            <path d="M-20 200 C 145 140, 285 300, 445 240 C 535 206, 605 170, 660 215" />
+                            <path d="M-20 226 C 150 166, 290 326, 450 266 C 540 232, 610 196, 660 241" />
+                            <path d="M-20 252 C 155 192, 295 352, 455 292 C 545 258, 615 222, 660 267" />
+                        </g>
+                        <g stroke="#112428" stroke-opacity="0.12" stroke-width="0.9">
+                            <path d="M60 44 L95 232" />
+                            <path d="M145 58 L180 248" />
+                            <path d="M230 98 L265 288" />
+                            <path d="M315 124 L350 310" />
+                            <path d="M405 110 L440 295" />
+                            <path d="M495 82 L530 265" />
+                        </g>
+                    </svg>
+
+                    {{-- 5. Kiri Bawah (Area Rekomendasi): Wireframe Twisted Helix / Architectural Curve --}}
+                    <svg
+                        viewBox="0 0 560 420"
+                        fill="none"
+                        class="absolute -left-20 bottom-[220px] w-[320px] opacity-45 sm:-left-10 sm:w-[440px] lg:w-[540px]"
+                    >
+                        <g stroke="#112428" stroke-opacity="0.16" stroke-width="1">
+                            <path d="M-20 340 Q 140 60, 320 220 T 580 90" />
+                            <path d="M-20 315 Q 150 95, 330 205 T 580 120" />
+                            <path d="M-20 290 Q 160 130, 340 190 T 580 150" />
+                            <path d="M-20 265 Q 170 165, 350 175 T 580 180" />
+                            <path d="M-20 240 Q 180 200, 360 160 T 580 210" />
+                            <path d="M-20 215 Q 190 235, 370 145 T 580 240" />
+                        </g>
+                        <g stroke="#0E8A80" stroke-opacity="0.24" stroke-width="1">
+                            <path d="M-20 185 Q 190 270, 375 130 T 580 275" />
+                            <path d="M-20 155 Q 200 305, 385 115 T 580 305" />
+                            <path d="M-20 125 Q 210 340, 395 100 T 580 335" />
+                            <circle cx="290" cy="190" r="110" stroke-dasharray="3 6" />
+                            <circle cx="290" cy="190" r="158" />
+                        </g>
+                    </svg>
+
+                    {{-- 6. Kanan Bawah (Area Rekomendasi & Special Offers): Wireframe Ribbon Mirrored + Concentric Arcs --}}
+                    <img
+                        src="{{ asset('images/faq-wireframe-ribbon.png') }}"
+                        alt=""
+                        draggable="false"
+                        class="absolute -right-8 bottom-[70px] w-[48vw] max-w-[500px] -scale-x-100 rotate-12 object-contain opacity-55 sm:right-0 sm:w-[36vw] sm:opacity-70"
+                    >
+                    <svg
+                        viewBox="0 0 420 420"
+                        fill="none"
+                        class="absolute bottom-[-80px] left-1/2 w-[340px] -translate-x-1/2 opacity-30 sm:w-[460px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.24" stroke-width="1">
+                            <circle cx="210" cy="210" r="70" />
+                            <circle cx="210" cy="210" r="110" />
+                            <circle cx="210" cy="210" r="150" stroke-dasharray="5 5" />
+                            <circle cx="210" cy="210" r="190" />
+                        </g>
+                    </svg>
+
+                    {{-- 7. Tengah Atas: 3D Wireframe Isometric Prism / Cube Lattice --}}
+                    <svg
+                        viewBox="0 0 420 340"
+                        fill="none"
+                        class="absolute left-[26%] top-[18px] w-[260px] opacity-35 sm:w-[360px] lg:w-[420px]"
+                    >
+                        <g stroke="#112428" stroke-opacity="0.14" stroke-width="1">
+                            <polygon points="210,30 350,110 210,190 70,110" />
+                            <polygon points="210,70 350,150 210,230 70,150" />
+                            <polygon points="210,110 350,190 210,270 70,190" />
+                            <line x1="210" y1="30" x2="210" y2="270" />
+                            <line x1="70" y1="110" x2="70" y2="190" />
+                            <line x1="350" y1="110" x2="350" y2="190" />
+                        </g>
+                        <g stroke="#0E8A80" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="3 5">
+                            <line x1="140" y1="70" x2="280" y2="230" />
+                            <line x1="280" y1="70" x2="140" y2="230" />
+                            <polygon points="210,50 315,110 210,170 105,110" />
+                        </g>
+                    </svg>
+
+                    {{-- 8. Kanan Tengah Atas: Wireframe Hyperbolic Saddle Mesh --}}
+                    <svg
+                        viewBox="0 0 460 360"
+                        fill="none"
+                        class="absolute right-[8%] top-[18%] w-[260px] opacity-35 sm:w-[360px] lg:w-[440px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.24" stroke-width="1">
+                            <line x1="40" y1="40" x2="420" y2="320" />
+                            <line x1="90" y1="30" x2="380" y2="330" />
+                            <line x1="150" y1="25" x2="330" y2="335" />
+                            <line x1="210" y1="25" x2="270" y2="335" />
+                            <line x1="270" y1="25" x2="210" y2="335" />
+                            <line x1="330" y1="25" x2="150" y2="335" />
+                            <line x1="380" y1="30" x2="90" y2="330" />
+                            <line x1="420" y1="40" x2="40" y2="320" />
+                        </g>
+                        <g stroke="#112428" stroke-opacity="0.12" stroke-width="0.9">
+                            <path d="M40 40 Q 230 180, 420 40" />
+                            <path d="M40 320 Q 230 180, 420 320" />
+                            <path d="M40 40 Q 170 180, 40 320" />
+                            <path d="M420 40 Q 290 180, 420 320" />
+                        </g>
+                    </svg>
+
+                    {{-- 9. Kiri Tengah Atas: Wireframe Concentric Diamond Lattice --}}
+                    <svg
+                        viewBox="0 0 380 380"
+                        fill="none"
+                        class="absolute -left-16 top-[25%] w-[240px] opacity-35 sm:w-[320px] lg:w-[380px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.24" stroke-width="1">
+                            <polygon points="190,20 360,190 190,360 20,190" />
+                            <polygon points="190,60 320,190 190,320 60,190" />
+                            <polygon points="190,100 280,190 190,280 100,190" />
+                            <polygon points="190,140 240,190 190,240 140,190" />
+                        </g>
+                        <g stroke="#112428" stroke-opacity="0.13" stroke-width="0.9" stroke-dasharray="4 5">
+                            <line x1="190" y1="20" x2="190" y2="360" />
+                            <line x1="20" y1="190" x2="360" y2="190" />
+                        </g>
+                    </svg>
+
+                    {{-- 10. Kanan Tengah Bawah: 3D Wireframe Vortex Funnel / Cone Rings --}}
+                    <svg
+                        viewBox="0 0 460 400"
+                        fill="none"
+                        class="absolute -right-12 top-[58%] w-[280px] opacity-40 sm:w-[380px] lg:w-[460px]"
+                    >
+                        <g stroke="#0E8A80" stroke-opacity="0.25" stroke-width="1">
+                            <ellipse cx="230" cy="70" rx="190" ry="48" />
+                            <ellipse cx="230" cy="120" rx="154" ry="39" />
+                            <ellipse cx="230" cy="170" rx="120" ry="30" />
+                            <ellipse cx="230" cy="220" rx="88" ry="22" />
+                            <ellipse cx="230" cy="270" rx="58" ry="15" />
+                            <ellipse cx="230" cy="316" rx="30" ry="8" />
+                        </g>
+                        <g stroke="#112428" stroke-opacity="0.14" stroke-width="0.9">
+                            <line x1="40" y1="70" x2="200" y2="316" />
+                            <line x1="420" y1="70" x2="260" y2="316" />
+                            <line x1="110" y1="108" x2="215" y2="322" />
+                            <line x1="350" y1="108" x2="245" y2="322" />
+                            <line x1="230" y1="22" x2="230" y2="324" stroke-dasharray="3 5" />
+                        </g>
+                    </svg>
                 </div>
 
                 <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
@@ -620,197 +743,155 @@
                     </div>
                 </div>
                 </div>
-            </div>
-        </section>
 
-        {{-- 4. Rekomendasi "Jelajahi rekomendasi kami" — Center-Focused Carousel ala Editorial Showcase --}}
-        <section
-            id="rekomendasi"
-            x-data="{
-                recRafId: null,
-                recPointerX: 0,
-                recPointerY: 0,
-                recPointerTarget: null,
-                moveRecSpotlight(e) {
-                    if (e.pointerType === 'touch') return;
-                    this.recPointerX = e.clientX;
-                    this.recPointerY = e.clientY;
-                    this.recPointerTarget = e.currentTarget;
-                    if (this.recRafId) return;
-                    this.recRafId = window.requestAnimationFrame(() => {
-                        this.recRafId = null;
-                        const target = this.$refs.recSpotlight;
-                        if (!target || !this.recPointerTarget) return;
-                        const rect = this.recPointerTarget.getBoundingClientRect();
-                        const x = this.recPointerX - rect.left;
-                        const y = this.recPointerY - rect.top;
-                        target.style.opacity = '1';
-                        target.style.transform = `translate3d(${x - 220}px, ${y - 220}px, 0)`;
-                    });
-                },
-                hideRecSpotlight() {
-                    if (this.recRafId) {
-                        window.cancelAnimationFrame(this.recRafId);
-                        this.recRafId = null;
-                    }
-                    this.recPointerTarget = null;
-                    if (this.$refs.recSpotlight) {
-                        this.$refs.recSpotlight.style.opacity = '0';
-                    }
-                }
-            }"
-            @pointermove.passive="moveRecSpotlight($event)"
-            @pointerleave="hideRecSpotlight()"
-            class="relative z-30 -mt-5 w-full overflow-hidden rounded-t-[30px] border-t border-[#0E8A80]/20 bg-[#EDF4F3] pb-8 pt-12 shadow-[0_-18px_46px_-14px_rgba(14,138,128,0.12)] sm:-mt-6 sm:rounded-t-[42px] sm:pb-10 sm:pt-16"
-        >
-            {{-- Aksen transisi arsitektural melengkung + garis cahaya teal halus di puncak section --}}
-            <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center">
-                <div class="h-px w-full max-w-5xl bg-gradient-to-r from-transparent via-[#0E8A80]/25 to-transparent"></div>
-                <div class="-mt-[1.5px] h-[3px] w-24 rounded-full bg-gradient-to-r from-transparent via-[#0E8A80]/75 to-transparent"></div>
-            </div>
-
-            {{-- Background section rekomendasi: pendaran teal atmosferik lembut + spotlight kursor GPU ringan --}}
-            <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]">
-                <div class="absolute left-1/2 top-0 h-80 w-[860px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,138,128,0.10)_0%,rgba(45,212,191,0.04)_48%,transparent_72%)]"></div>
-                <div
-                    x-ref="recSpotlight"
-                    class="absolute left-0 top-0 h-[440px] w-[440px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform"
-                    style="background: radial-gradient(circle, rgba(14,138,128,0.09) 0%, transparent 70%);"
-                ></div>
-            </div>
-
-            <div
-                x-data="scrollReveal"
-                data-reveal-group
-                class="relative mx-auto max-w-7xl px-4 sm:px-6"
-            >
-                <div data-reveal class="mb-7">
-                    <div>
-                        <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-white/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80] shadow-2xs">
-                            <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
-                            <span x-text="$store.prefs.lang === 'en' ? 'Yudindo Top Picks' : 'Pilihan Terbaik Yudindo'">Pilihan Terbaik Yudindo</span>
+                {{-- 4. Rekomendasi "Jelajahi rekomendasi kami" — Menyatu langsung tanpa pemisah pada kanvas #F8F8F6 --}}
+                <section
+                    id="rekomendasi"
+                    class="relative z-10 w-full pb-10 pt-14 sm:pb-12 sm:pt-18"
+                >
+                    <div
+                        x-data="scrollReveal"
+                        data-reveal-group
+                        class="mx-auto max-w-7xl px-5 sm:px-8"
+                    >
+                        <div data-reveal class="mb-7">
+                            <div>
+                                <div class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80]/20 bg-[#0E8A80]/[0.07] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0E8A80]">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
+                                    <span x-text="$store.prefs.lang === 'en' ? 'Yudindo Top Picks' : 'Pilihan Terbaik Yudindo'">Pilihan Terbaik Yudindo</span>
+                                </div>
+                                <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] sm:text-[34px] lg:text-[38px]">
+                                    <span x-text="$store.prefs.lang === 'en' ? 'Explore our' : 'Jelajahi'">Jelajahi</span>
+                                    <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'recommendations' : 'rekomendasi'">rekomendasi</span>
+                                    <span x-text="$store.prefs.lang === 'en' ? '' : 'kami'">kami</span>
+                                </h2>
+                                <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Most popular electronics in Denpasar with top energy efficiency & official warranty.' : 'Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik & garansi resmi.'">
+                                    Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik &amp; garansi resmi.
+                                </p>
+                            </div>
                         </div>
-                        <h2 class="mt-3 text-[26px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#112428] dark:text-[#F1F5F9] sm:text-[34px] lg:text-[38px]">
-                            <span x-text="$store.prefs.lang === 'en' ? 'Explore our' : 'Jelajahi'">Jelajahi</span>
-                            <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'recommendations' : 'rekomendasi'">rekomendasi</span>
-                            <span x-text="$store.prefs.lang === 'en' ? '' : 'kami'">kami</span>
-                        </h2>
-                        <p class="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#4E6166] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.lang === 'en' ? 'Most popular electronics in Denpasar with top energy efficiency & official warranty.' : 'Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik & garansi resmi.'">
-                            Perangkat paling diminati pelanggan Denpasar dengan efisiensi daya terbaik &amp; garansi resmi.
-                        </p>
-                    </div>
-                </div>
 
-                {{-- Carousel Kartu Rekomendasi dengan Tombol Previous & Next di Kiri-Kanan Kartu --}}
-                <div data-reveal style="--reveal-delay: 110ms" class="relative">
-                    <button
-                        type="button"
-                        @click="scrollRecommendations(-1)"
-                        aria-label="Geser rekomendasi ke kiri"
-                        class="absolute left-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-left-3 sm:h-11 sm:w-11 lg:-left-5"
-                    >
-                        <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m15 18-6-6 6-6" />
-                        </svg>
-                    </button>
+                        {{-- Carousel Kartu Rekomendasi dengan Tombol Previous & Next di Kiri-Kanan Kartu --}}
+                        <div data-reveal style="--reveal-delay: 110ms" class="relative">
+                            <button
+                                type="button"
+                                @click="scrollRecommendations(-1)"
+                                aria-label="Geser rekomendasi ke kiri"
+                                class="absolute left-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-left-3 sm:h-11 sm:w-11 lg:-left-5"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m15 18-6-6 6-6" />
+                                </svg>
+                            </button>
 
-                    <button
-                        type="button"
-                        @click="scrollRecommendations(1)"
-                        aria-label="Geser rekomendasi ke kanan"
-                        class="absolute right-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-right-3 sm:h-11 sm:w-11 lg:-right-5"
-                    >
-                        <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m9 18 6-6-6-6" />
-                        </svg>
-                    </button>
+                            <button
+                                type="button"
+                                @click="scrollRecommendations(1)"
+                                aria-label="Geser rekomendasi ke kanan"
+                                class="absolute right-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#112428]/14 bg-white/95 text-[#112428] shadow-[0_8px_22px_rgba(17,36,40,0.14)] transition-[transform,color,background-color,border-color] duration-200 hover:scale-105 hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white active:scale-95 sm:-right-3 sm:h-11 sm:w-11 lg:-right-5"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 sm:h-[18px] sm:w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m9 18 6-6-6-6" />
+                                </svg>
+                            </button>
 
-                    <div class="overflow-hidden py-8 -my-8 -mx-4">
-                        <div
-                            class="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                            :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
-                        >
-                            <template x-for="pageIndex in Array.from({ length: recTotalPages }, (_, i) => i)" :key="'rec-page-' + pageIndex">
-                                <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5 px-4">
-                                    <template x-for="product in recommendationsForPage(pageIndex)" :key="'rec-' + pageIndex + '-' + product.id">
-                                        <x-product-card :soft-shadow="true" :compact="true" />
+                            <div class="overflow-hidden py-8 -my-8 -mx-4 [contain:layout_paint]">
+                                <div
+                                    class="flex transform-gpu transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden]"
+                                    :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
+                                >
+                                    <template x-for="(pageProducts, pageIndex) in recommendationPages" :key="'rec-page-' + pageIndex">
+                                        <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5 px-4 [contain:layout_style]">
+                                            <template x-for="product in pageProducts" :key="'rec-' + product.id">
+                                                <x-product-card
+                                                    :soft-shadow="true"
+                                                    :compact="true"
+                                                    imageSrc="product.card_image || product.image"
+                                                    imageSrcset="product.card_srcset"
+                                                />
+                                            </template>
+                                        </div>
                                     </template>
                                 </div>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- 5. Special Offers — Banner Horizontal Super Kompak di Responsive (Background Senada Rekomendasi) --}}
-        <section id="penawaran" aria-labelledby="shop-special-offers-title" class="w-full bg-[#EDF4F3] pb-12 pt-1 sm:pb-16 sm:pt-2">
-            <div class="mx-auto max-w-7xl px-3 sm:px-6">
-            <div class="relative overflow-hidden rounded-[15px] border border-[#0E8A80]/15 bg-gradient-to-r from-[#567C71] via-[#3E6A60] to-[#2B534B] shadow-[0_12px_28px_-14px_rgba(17,36,40,0.26)] sm:rounded-[22px] lg:rounded-[26px]">
-                {{-- Lapisan cahaya lembut atmosferik terpotong rapi di sudut banner --}}
-                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[22px] lg:rounded-[26px]">
-                    <div class="h-full w-full bg-[radial-gradient(ellipse_55%_120%_at_34%_45%,rgba(255,255,255,0.16)_0%,rgba(45,212,191,0.06)_45%,transparent_75%)]"></div>
-                </div>
-
-                {{-- Konten Horizontal: Sangat Ringkas di Mobile (< lg) & Lega di Desktop --}}
-                <div class="relative z-10 flex flex-col items-stretch gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-7 lg:py-4 lg:pl-6 lg:pr-9">
-                    {{-- Grup Foto Produk + Judul (Sejajar Horizontal Ringkas di Mobile) --}}
-                    <div class="flex items-center gap-2.5 sm:gap-3.5 lg:gap-6">
-                        <div class="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px] lg:h-[132px] lg:w-[132px]">
-                            <img
-                                src="{{ asset('images/kipas-stand-3d.png') }}"
-                                alt="Krisbow Stand Fan 16 Inch Special Offer"
-                                x-on:error="$event.target.src = 'https://placehold.co/240x320/2B534B/FFFFFF?text=Krisbow+Fan'"
-                                loading="lazy"
-                                decoding="async"
-                                class="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_6px_12px_rgba(7,22,24,0.34)]"
-                            />
-                        </div>
-
-                        <div class="min-w-0 text-left lg:max-w-[290px] lg:shrink-0">
-                            <h2 id="shop-special-offers-title" class="text-[14px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[19px] lg:text-[31px]">
-                                <span>Special Offers</span>
-                                <br>
-                                <span class="font-semibold text-white/95">Diskon hingga 25%</span>
-                            </h2>
-                            <div class="mt-0.5 flex items-baseline gap-1.5 sm:mt-1 sm:gap-2">
-                                <span class="text-[11px] font-bold tabular-nums text-white sm:text-xs lg:text-[15px]">Rp 890.000</span>
-                                <span class="text-[9.5px] tabular-nums text-white/55 line-through sm:text-[11px] lg:text-xs">Rp 1.250.000</span>
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    {{-- Garis Pemisah Vertikal Halus --}}
-                    <div aria-hidden="true" class="hidden h-16 w-px shrink-0 bg-white/25 lg:block"></div>
+                {{-- 5. Special Offers — Banner Horizontal Super Kompak di Responsive --}}
+                <section id="penawaran" aria-labelledby="shop-special-offers-title" class="relative z-10 w-full pb-2 pt-1 sm:pb-4 sm:pt-2">
+                    <div class="mx-auto max-w-7xl px-3 sm:px-6">
+                        <div class="relative overflow-hidden rounded-[15px] border border-[#0E8A80]/15 bg-gradient-to-r from-[#567C71] via-[#3E6A60] to-[#2B534B] shadow-[0_12px_28px_-14px_rgba(17,36,40,0.26)] sm:rounded-[22px] lg:rounded-[26px]">
+                            {{-- Lapisan cahaya lembut atmosferik terpotong rapi di sudut banner --}}
+                            <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px] sm:rounded-[22px] lg:rounded-[26px]">
+                                <div class="h-full w-full bg-[radial-gradient(ellipse_55%_120%_at_34%_45%,rgba(255,255,255,0.16)_0%,rgba(45,212,191,0.06)_45%,transparent_75%)]"></div>
+                            </div>
 
-                    {{-- Sisi Kanan: Tombol Pill Putih "Klaim Promo Ini" + Info Kode Promo --}}
-                    <div class="w-full lg:max-w-[440px] lg:flex-1">
-                        <button
-                            type="button"
-                            @click="claimSpecialOffer()"
-                            class="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] bg-white p-1 pl-3 text-left shadow-[0_6px_16px_rgba(7,22,24,0.14)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(7,22,24,0.20)] active:scale-[0.99] sm:rounded-[14px] sm:p-1.5 sm:pl-4 lg:rounded-[16px] lg:pl-5"
-                        >
-                            <span class="text-[11px] font-bold tracking-[-0.01em] text-[#112428] sm:text-xs lg:text-sm">
-                                Klaim Promo Ini
-                            </span>
-                            <span class="inline-flex h-7 shrink-0 items-center justify-center rounded-[8px] bg-[#163D36] px-2.5 text-white transition-colors duration-200 group-hover:bg-[#0E8A80] sm:h-9 sm:rounded-[10px] sm:px-3.5 lg:h-10 lg:rounded-[12px] lg:px-4">
-                                <svg viewBox="0 0 24 24" class="h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" fill="currentColor" aria-hidden="true">
-                                    <path d="M21.426 2.574a1.25 1.25 0 0 0-1.3-.278L2.88 9.21a1.25 1.25 0 0 0 .095 2.35l6.43 2.025 2.025 6.43a1.25 1.25 0 0 0 2.35.095l6.914-17.246a1.25 1.25 0 0 0-.268-1.29ZM11.77 12.23l-1.263 4.01-1.084-3.443 5.207-5.207-2.86 4.64Z" />
-                                </svg>
-                            </span>
-                        </button>
+                            {{-- Konten Horizontal: Sangat Ringkas di Mobile (< lg) & Lega di Desktop --}}
+                            <div class="relative z-10 flex flex-col items-stretch gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-7 lg:py-4 lg:pl-6 lg:pr-9">
+                                {{-- Grup Foto Produk + Judul (Sejajar Horizontal Ringkas di Mobile) --}}
+                                <div class="flex items-center gap-2.5 sm:gap-3.5 lg:gap-6">
+                                    <div class="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px] lg:h-[132px] lg:w-[132px]">
+                                        <img
+                                            src="{{ asset('images/kipas-stand-3d.png') }}"
+                                            alt="Krisbow Stand Fan 16 Inch Special Offer"
+                                            x-on:error="$event.target.src = 'https://placehold.co/240x320/2B534B/FFFFFF?text=Krisbow+Fan'"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_6px_12px_rgba(7,22,24,0.34)]"
+                                        />
+                                    </div>
 
-                        <label class="mt-1.5 flex cursor-pointer items-center gap-1.5 text-[9.5px] leading-snug text-white/90 sm:mt-2 sm:gap-2 sm:text-[11px] lg:text-xs">
-                            <input
-                                type="checkbox"
-                                x-model="offerSubscribed"
-                                class="h-3 w-3 shrink-0 rounded border-white/50 bg-white accent-[#163D36] sm:h-3.5 sm:w-3.5"
-                            >
-                            <span>Gunakan kode <strong class="font-mono font-semibold text-white">YUDINDO25</strong> untuk promo eksklusif &amp; info produk terbaru.</span>
-                        </label>
+                                    <div class="min-w-0 text-left lg:max-w-[290px] lg:shrink-0">
+                                        <h2 id="shop-special-offers-title" class="text-[14px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[19px] lg:text-[31px]">
+                                            <span>Special Offers</span>
+                                            <br>
+                                            <span class="font-semibold text-white/95" x-text="$store.prefs.lang === 'en' ? 'Up to 25% Off' : 'Diskon hingga 25%'">Diskon hingga 25%</span>
+                                        </h2>
+                                        <div class="mt-0.5 flex items-baseline gap-1.5 sm:mt-1 sm:gap-2">
+                                            <span class="text-[11px] font-bold tabular-nums text-white sm:text-xs lg:text-[15px]">Rp 890.000</span>
+                                            <span class="text-[9.5px] tabular-nums text-white/55 line-through sm:text-[11px] lg:text-xs">Rp 1.250.000</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Garis Pemisah Vertikal Halus --}}
+                                <div aria-hidden="true" class="hidden h-16 w-px shrink-0 bg-white/25 lg:block"></div>
+
+                                {{-- Sisi Kanan: Tombol Pill Putih "Klaim Promo Ini" + Info Kode Promo --}}
+                                <div class="w-full lg:max-w-[440px] lg:flex-1">
+                                    <button
+                                        type="button"
+                                        @click="claimSpecialOffer()"
+                                        class="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] bg-white p-1 pl-3 text-left shadow-[0_6px_16px_rgba(7,22,24,0.14)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(7,22,24,0.20)] active:scale-[0.99] sm:rounded-[14px] sm:p-1.5 sm:pl-4 lg:rounded-[16px] lg:pl-5"
+                                    >
+                                        <span class="text-[11px] font-bold tracking-[-0.01em] text-[#112428] sm:text-xs lg:text-sm" x-text="$store.prefs.lang === 'en' ? 'Claim This Offer' : 'Klaim Promo Ini'">
+                                            Klaim Promo Ini
+                                        </span>
+                                        <span class="inline-flex h-7 shrink-0 items-center justify-center rounded-[8px] bg-[#163D36] px-2.5 text-white transition-colors duration-200 group-hover:bg-[#0E8A80] sm:h-9 sm:rounded-[10px] sm:px-3.5 lg:h-10 lg:rounded-[12px] lg:px-4">
+                                            <svg viewBox="0 0 24 24" class="h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" fill="currentColor" aria-hidden="true">
+                                                <path d="M21.426 2.574a1.25 1.25 0 0 0-1.3-.278L2.88 9.21a1.25 1.25 0 0 0 .095 2.35l6.43 2.025 2.025 6.43a1.25 1.25 0 0 0 2.35.095l6.914-17.246a1.25 1.25 0 0 0-.268-1.29ZM11.77 12.23l-1.263 4.01-1.084-3.443 5.207-5.207-2.86 4.64Z" />
+                                            </svg>
+                                        </span>
+                                    </button>
+
+                                    <label class="mt-1.5 flex cursor-pointer items-center gap-1.5 text-[9.5px] leading-snug text-white/90 sm:mt-2 sm:gap-2 sm:text-[11px] lg:text-xs">
+                                        <input
+                                            type="checkbox"
+                                            x-model="offerSubscribed"
+                                            class="h-3 w-3 shrink-0 rounded border-white/50 bg-white accent-[#163D36] sm:h-3.5 sm:w-3.5"
+                                        >
+                                        <span>
+                                            <span x-text="$store.prefs.lang === 'en' ? 'Use code' : 'Gunakan kode'">Gunakan kode</span>
+                                            <strong class="font-mono font-semibold text-white">YUDINDO25</strong>
+                                            <span x-text="$store.prefs.lang === 'en' ? 'for exclusive promos & latest product updates.' : 'untuk promo eksklusif & info produk terbaru.'">untuk promo eksklusif &amp; info produk terbaru.</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                </section>
             </div>
         </section>
 
@@ -1385,8 +1466,9 @@
 @push('scripts')
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data('shopCatalog', ({ products, categories, whatsapp, reviews = [] }) => ({
+        Alpine.data('shopCatalog', ({ products, recommendations = [], categories, whatsapp, reviews = [] }) => ({
             products,
+            recommendations,
             categories,
             whatsapp,
             reviews,
@@ -1606,13 +1688,28 @@
             },
 
             get visibleRecommendations() {
+                if (Array.isArray(this.recommendations) && this.recommendations.length > 0) {
+                    return this.recommendations;
+                }
+
                 return [...this.products]
                     .sort((a, b) => b.popularity - a.popularity)
                     .slice(0, 8);
             },
 
+            get recommendationPages() {
+                const items = this.visibleRecommendations;
+                const pages = [];
+
+                for (let i = 0; i < items.length; i += this.recPerPage) {
+                    pages.push(items.slice(i, i + this.recPerPage));
+                }
+
+                return pages;
+            },
+
             get recTotalPages() {
-                return Math.max(1, Math.ceil(this.visibleRecommendations.length / this.recPerPage));
+                return Math.max(1, this.recommendationPages.length);
             },
 
             get paginatedRecommendations() {

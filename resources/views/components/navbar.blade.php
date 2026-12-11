@@ -300,7 +300,7 @@
             <p class="text-[11px] leading-snug text-[#5C6F73] dark:text-slate-400">
                 <span class="font-semibold text-[#112428] dark:text-white">Pedungan, Denpasar Selatan</span>
                 <span aria-hidden="true"> &bull; </span>
-                <span>Buka 16.00&ndash;23.00 WITA</span>
+                <span x-text="$store.prefs.t('ui.openHoursShort')">Buka 16.00&ndash;23.00 WITA</span>
             </p>
             <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
         </div>

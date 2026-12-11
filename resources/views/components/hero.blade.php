@@ -111,16 +111,18 @@
             class="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/20 bg-[#0D9488]/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0D9488] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0D9488]/15"
         >
             <span class="h-1.5 w-1.5 rounded-full bg-[#0D9488]" aria-hidden="true"></span>
-            Yudindo Elektrik hadir sejak 2025
+            <span x-text="$store.prefs.t('hero.badge')">Yudindo Elektrik hadir sejak 2025</span>
         </a>
 
         <div data-reveal-mask class="mt-6 w-full pb-1">
             <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F1F5F9]">
-                Solusi <span class="font-serif font-normal italic tracking-[-0.02em]">elektronik</span> josjis untuk dunia yang modern.
+                <span x-text="$store.prefs.t('hero.headlinePrefix')">Solusi</span>
+                <span class="font-serif font-normal italic tracking-[-0.02em]" x-text="$store.prefs.t('hero.headlineAccent')">elektronik</span>
+                <span x-text="$store.prefs.t('hero.headlineSuffix')">josjis untuk dunia yang modern.</span>
             </h1>
         </div>
 
-        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F1F5F9]/70 sm:text-[15px]">
+        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F1F5F9]/70 sm:text-[15px]" x-text="$store.prefs.t('hero.subtitle')">
             Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
@@ -129,9 +131,9 @@
                 @submit.prevent="submit('catalog')"
                 class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 dark:bg-[#131E24]/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
             >
-                <label for="yudindo-hero-search" class="sr-only">Cari perangkat elektronik</label>
+                <label for="yudindo-hero-search" class="sr-only" x-text="$store.prefs.t('hero.searchLabel')">Cari perangkat elektronik</label>
 
-                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40 lg:inline">
+                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40 lg:inline" x-text="$store.prefs.t('hero.searchTag')">
                     cari-produk
                 </span>
 
@@ -154,9 +156,9 @@
                     type="button"
                     @click="submit('ai')"
                     class="hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 text-[11px] font-semibold text-[#0D9488] transition duration-300 hover:bg-[#0D9488]/10 sm:inline-flex"
-                    aria-label="Tanya Yudindo AI"
+                    :aria-label="$store.prefs.t('hero.askAiLabel')"
                 >
-                    Tanya AI
+                    <span x-text="$store.prefs.t('hero.askAi')">Tanya AI</span>
                     <span aria-hidden="true">✦</span>
                 </button>
 
@@ -165,14 +167,14 @@
                     class="group relative shrink-0 rounded-full bg-gradient-to-r from-[#5EEAD4] via-[#0D9488] to-[#0F766E] p-[1px] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(13,148,136,0.8)] active:translate-y-0"
                 >
                     <span class="flex items-center gap-2 rounded-full bg-[#0D9488] px-5 py-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:bg-[#0F766E]">
-                        Cari
+                        <span x-text="$store.prefs.t('hero.searchBtn')">Cari</span>
                         <span aria-hidden="true">↗</span>
                     </span>
                 </button>
             </form>
 
             <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40">
-                Coba: <span x-text="prompts.join(' · ')"></span>
+                <span x-text="$store.prefs.t('hero.tryLabel')">Coba:</span> <span x-text="activePrompts.join(' · ')"></span>
             </p>
         </div>
     </div>
@@ -267,8 +269,17 @@
                 reduceMotion: false,
                 staticAura: false,
 
+                get activePrompts() {
+                    return Alpine.store('prefs')?.isEn
+                        ? ['Electric fan', 'LED lamp', 'AA batteries']
+                        : this.prompts;
+                },
+
                 get placeholder() {
-                    return this.prompts[this.placeholderIndex % this.prompts.length] ?? 'Cari perangkat elektronik';
+                    const list = this.activePrompts;
+
+                    return list[this.placeholderIndex % list.length]
+                        ?? (Alpine.store('prefs')?.isEn ? 'Search electronic devices' : 'Cari perangkat elektronik');
                 },
 
                 init() {

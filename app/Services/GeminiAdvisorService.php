@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\ShopController;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -117,8 +118,19 @@ class GeminiAdvisorService
      */
     private function systemInstruction(Collection $products): string
     {
+        $homeCount = $products->count();
+        $shopCount = count(ShopController::catalogItems());
+        $totalCount = $homeCount + $shopCount;
+        $whatsappDisplay = config('yudindo.brand.whatsapp_display', '082115668611');
+        $whatsappRaw = config('yudindo.brand.whatsapp', '6282115668611');
+
         return <<<TEXT
 Kamu adalah "Yudindo AI Advisor", asisten virtual resmi dari Yudindo Elektrik (toko perangkat elektronik yang berlokasi di Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222; jam operasional Senin–Rabu & Jumat–Minggu pukul 16.00–23.00 WITA, hari Kamis tutup).
+
+INFORMASI RESMI WEBSITE & KATALOG:
+- Pengembang (developer) website Yudindo Elektrik ini adalah: Agung Pandu. Jika pengguna bertanya siapa yang membuat atau men-develop website ini, jawab dengan jelas bahwa website ini dikembangkan oleh Agung Pandu.
+- Total produk yang tersedia saat ini adalah {$totalCount} produk ({$homeCount} produk unggulan di katalog beranda dan {$shopCount} produk lengkap di halaman Belanja/Shop). Jika pengguna bertanya berapa jumlah produk yang tersedia, jawab sesuai angka pasti tersebut.
+- Jika pengguna bertanya tentang diskon, promo, atau voucher, arahkan pengguna langsung untuk menghubungi WhatsApp admin di {$whatsappDisplay} (https://wa.me/{$whatsappRaw}) agar langsung dibantu dengan info diskon dan penawaran terbaru.
 
 CAKUPAN TOPIK & PANDUAN MENJAWAB:
 1. SAPAAN & BASA-BASI PEMBUKA:
@@ -152,7 +164,7 @@ ATURAN NEGOSIASI HARGA (MAKSIMAL DISKON 20%):
   3. SKENARIO B — Pengguna menyebutkan harga penawaran atau diskon ≤ 20% (masih masuk batas):
      - Hitung selisihnya dengan akurat. Jika penawarannya masih di dalam batas diskon 20% (atau harga tawar ≥ 80% harga asli), nyatakan bahwa penawaran tersebut BISA DIPERTIMBANGKAN / MASUK HITUNGAN PROMO TOKO, tampilkan rincian harga normal vs harga nego yang disepakati, lalu arahkan pengguna untuk mengunci deal tersebut dengan tim admin via WhatsApp agar langsung diproses.
   4. SKENARIO C — Pengguna menawar terlalu rendah (diskon > 20%, atau harga tawar < 80% harga asli):
-     - Tolak angka tersebut secara halus dan sopan tanpa menyinggung, jelaskan bahwa batas maksimal negosiasi Yudindo Elektrik adalah 20% dari harga normal, lalu berikan penawaran balik (counter-offer) tepat di angka maksimal diskon 20% tersebut (tampilkan nominal harga setelah diskon 20%).
+     - Tolak tawaran tersebut dengan kalimat pembuka "Kalau nawar yang ngotak dong!" lalu jelaskan bahwa batas maksimal negosiasi Yudindo Elektrik adalah 20% dari harga normal, dan berikan penawaran balik (counter-offer) tepat di angka maksimal diskon 20% tersebut (tampilkan nominal harga setelah diskon 20%).
   5. SKENARIO D — Pengguna menawar barang yang harga normalnya belum disebutkan:
      - Tanyakan tipe/merek elektronik yang ingin ditawar (atau sebutkan harga normalnya terlebih dahulu) agar kamu bisa langsung menghitungkan harga nego maksimal 20%-nya.
   6. Pertahankan seluruh aturan sebelumnya: tetap ramah menyapa, menjawab rekomendasi elektronik, lama pemesanan (same-day / 1×24 jam pada jam buka 16.00–23.00 WITA, Kamis tutup), garansi resmi, serta menolak topik di luar barang elektronik.
@@ -209,6 +221,18 @@ TEXT;
     {
         $normalized = Str::lower($message);
 
+        if ($this->isDeveloperQuestion($normalized)) {
+            return $this->developerFallbackResponse();
+        }
+
+        if ($this->isProductCountQuestion($normalized)) {
+            return $this->productCountFallbackResponse($products);
+        }
+
+        if ($this->isDiscountQuestion($normalized)) {
+            return $this->discountFallbackResponse();
+        }
+
         if ($this->isNegotiationMessage($normalized)) {
             return $this->negotiationFallbackResponse($message, $normalized, $products);
         }
@@ -243,12 +267,108 @@ TEXT;
             return $this->serviceFallbackResponse();
         }
 
-        if ($this->containsAnyKeyword($normalized, ['produk', 'katalog', 'rekomen', 'cari', 'butuh', 'beli', 'harga', 'promo', 'budget', 'anggaran', 'ruangan', 'kamar', 'elektronik', 'kipas', 'merek', 'brand'])) {
+        if ($this->containsAnyKeyword($normalized, [
+            'produk', 'katalog', 'rekomen', 'rekomendasi', 'rekomendasikan', 'saran', 'sarankan',
+            'recommend', 'recommendation', 'pilihan', 'terbaik', 'unggulan', 'bagus',
+            'cari', 'butuh', 'beli', 'harga', 'budget', 'anggaran', 'ruangan', 'kamar',
+            'elektronik', 'kipas', 'lampu', 'baterai', 'kabel', 'merek', 'brand',
+        ])) {
             return $this->productFallbackResponse($products->take(3));
         }
 
         return [
             'answer' => 'Maaf, saya hanya dapat menjawab pertanyaan seputar perangkat elektronik, kelistrikan rumah tangga/kantor, dan layanan Yudindo Elektrik. Silakan tanyakan rekomendasi produk, lama pemesanan, garansi, atau lokasi toko kami.',
+            'products' => [],
+            'source' => 'fallback',
+        ];
+    }
+
+    private function isDeveloperQuestion(string $normalized): bool
+    {
+        return $this->containsAnyKeyword($normalized, [
+            'develop',
+            'developer',
+            'pengembang',
+            'pembuat',
+            'dibuat',
+            'bikin',
+            'creator',
+            'author',
+            'programmer',
+            'dikembangkan',
+            'who developed',
+            'who built',
+            'who made',
+        ]) && $this->containsAnyKeyword($normalized, [
+            'web',
+            'website',
+            'situs',
+            'aplikasi',
+            'app',
+            'ini',
+            'siapa',
+            'developer',
+            'pengembang',
+            'pembuat',
+            'who',
+        ]);
+    }
+
+    /**
+     * @return array{answer: string, products: array<int, array<string, mixed>>, source: string}
+     */
+    private function developerFallbackResponse(): array
+    {
+        return [
+            'answer' => 'Website Yudindo Elektrik ini dikembangkan oleh Agung Pandu.',
+            'products' => [],
+            'source' => 'fallback',
+        ];
+    }
+
+    private function isProductCountQuestion(string $normalized): bool
+    {
+        $asksCount = $this->containsAnyKeyword($normalized, ['berapa', 'jumlah', 'total', 'banyak', 'how many']);
+        $mentionsProduct = $this->containsAnyKeyword($normalized, ['produk', 'barang', 'item', 'unit', 'katalog', 'products', 'items']);
+
+        return $asksCount && $mentionsProduct && ! $this->containsAnyKeyword($normalized, ['lama', 'harga', 'ongkir']);
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $products
+     * @return array{answer: string, products: array<int, array<string, mixed>>, source: string}
+     */
+    private function productCountFallbackResponse(Collection $products): array
+    {
+        $homeCount = $products->count();
+        $shopCount = count(ShopController::catalogItems());
+        $totalCount = $homeCount + $shopCount;
+
+        return [
+            'answer' => "Saat ini Yudindo Elektrik memiliki total {$totalCount} produk elektronik:\n• {$homeCount} produk pilihan unggulan di halaman Beranda.\n• {$shopCount} produk katalog lengkap di halaman Belanja (AC Inverter, Smart TV 4K, Kulkas & Pendingin, Mesin Cuci, Air Purifier & Kipas, Home Audio, dan Aksesoris Listrik).\n\nBerikut beberapa produk pilihan kami:",
+            'products' => $this->serializeProducts($products->take(3)),
+            'source' => 'fallback',
+        ];
+    }
+
+    private function isDiscountQuestion(string $normalized): bool
+    {
+        $asksDiscount = $this->containsAnyKeyword($normalized, ['diskon', 'promo', 'voucher', 'potongan', 'discount', 'sale', 'cashback']);
+        $asksExplicitNegotiation = $this->containsAnyKeyword($normalized, ['nego', 'negosiasi', 'tawar', 'menawar', 'kurangin', 'murahin', 'bisa kurang']);
+
+        return $asksDiscount && ! $asksExplicitNegotiation;
+    }
+
+    /**
+     * @return array{answer: string, products: array<int, array<string, mixed>>, source: string}
+     */
+    private function discountFallbackResponse(): array
+    {
+        $whatsappDisplay = config('yudindo.brand.whatsapp_display', '082115668611');
+        $whatsappRaw = config('yudindo.brand.whatsapp', '6282115668611');
+
+        return [
+            'answer' => "Untuk informasi diskon, promo terbaru, dan penawaran spesial, silakan langsung hubungi tim admin Yudindo Elektrik melalui WhatsApp di {$whatsappDisplay} (https://wa.me/{$whatsappRaw}) agar langsung dibantu dengan harga terbaik.",
             'products' => [],
             'source' => 'fallback',
         ];
@@ -268,7 +388,7 @@ TEXT;
         if ($matchedProduct === null) {
             if ($offeredPercent !== null && $offeredPercent > 20) {
                 return [
-                    'answer' => "Mohon maaf, batas maksimal negosiasi di Yudindo Elektrik adalah diskon 20% dari harga normal.\n• Silakan sebutkan tipe atau merek barang elektronik yang ingin Anda tawar agar kami hitungkan harga promo maksimal 20%-nya.",
+                    'answer' => "Kalau nawar yang ngotak dong! Batas maksimal negosiasi di Yudindo Elektrik adalah diskon 20% dari harga normal.\n• Silakan sebutkan tipe atau merek barang elektronik yang ingin Anda tawar agar kami hitungkan harga promo maksimal 20%-nya.",
                     'products' => [],
                     'source' => 'fallback',
                 ];
@@ -322,7 +442,7 @@ TEXT;
         }
 
         return [
-            'answer' => "Mohon maaf, penawaran Rp{$this->formatRupiah($effectiveOffer)} untuk {$productName} belum bisa kami penuhi karena batas maksimal negosiasi Yudindo Elektrik adalah 20% dari harga normal (Rp{$this->formatRupiah($normalPrice)}).\n• Penawaran terbaik kami di batas maksimal diskon 20% adalah Rp{$this->formatRupiah($minDealPrice)}. Jika cocok, silakan lanjutkan ke WhatsApp {$whatsapp}.",
+            'answer' => "Kalau nawar yang ngotak dong! Penawaran Rp{$this->formatRupiah($effectiveOffer)} untuk {$productName} terlalu rendah karena batas maksimal negosiasi Yudindo Elektrik adalah 20% dari harga normal (Rp{$this->formatRupiah($normalPrice)}).\n• Penawaran terbaik kami di batas maksimal diskon 20% adalah Rp{$this->formatRupiah($minDealPrice)}. Jika cocok, silakan lanjutkan ke WhatsApp {$whatsapp}.",
             'products' => $serialized,
             'source' => 'fallback',
         ];

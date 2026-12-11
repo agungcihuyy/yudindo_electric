@@ -3,11 +3,17 @@
         [
             'id' => 'riset-konsep',
             'card_phase' => 'JAN 2024 • RISET',
+            'card_phase_en' => 'JAN 2024 • RESEARCH',
             'card_title' => 'Riset & Konsep Kurasi',
+            'card_title_en' => 'Research & Curation Concept',
             'phase' => 'Awal 2025 • Fase Perintisan',
+            'phase_en' => 'Early 2025 • Pioneering Phase',
             'title' => 'LAHIRNYA YUDINDO ELEKTRIK',
+            'title_en' => 'THE BIRTH OF YUDINDO ELEKTRIK',
             'description' => 'Ide Yudindo Elektrik dimulai dari satu pertanyaan sederhana: bagaimana memilih perangkat kerja yang benar-benar sesuai kebutuhan? Kami meriset ruang kerja, memetakan merek yang punya dukungan resmi, lalu menyusun prinsip kurasi yang jujur dan mudah dipahami.',
+            'description_en' => 'Yudindo Elektrik began with one simple question: how do you choose work devices that truly fit your needs? We researched workspaces, mapped brands with official support, and built an honest, easy-to-understand curation standard.',
             'detail' => 'Catatan awal kurasi: daftar merek, standar garansi, dan kriteria uji durabilitas yang menjadi fondasi Yudindo Elektrik.',
+            'detail_en' => 'Early curation notes: partner brand list, warranty standards, and durability testing criteria that form Yudindo Elektrik’s foundation.',
             'image' => '../images/gambaran.webp',
             'card_image' => '../images/gambaran.webp',
             'alt' => 'Suasana showroom perangkat elektronik saat fase riset Yudindo Elektrik',
@@ -15,11 +21,17 @@
         [
             'id' => 'gerai-perdana',
             'card_phase' => 'MEI 2024 • PEMBUKAAN',
+            'card_phase_en' => 'MAY 2024 • GRAND OPENING',
             'card_title' => 'Pembukaan Gerai Perdana',
+            'card_title_en' => 'First Store Opening',
             'phase' => 'Maret 2025 • Fase Pembukaan',
+            'phase_en' => 'March 2025 • Opening Phase',
             'title' => 'GERAI PERTAMA DIBUKA',
+            'title_en' => 'FIRST STORE OPENED',
             'description' => 'Setelah bulanan riset, gerai pertama Yudindo Elektrik membuka pintu dengan satu komitmen: setiap rekomendasi harus bisa dipertanggungjawabkan. Pelanggan datang bukan hanya untuk melihat harga, tetapi untuk berdiskusi dan membandingkan pilihan dengan tenang.',
+            'description_en' => 'After months of research, the first Yudindo Elektrik store opened with one commitment: every recommendation must be accountable. Customers visit not only to check prices, but to discuss and compare options comfortably.',
             'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambut pelanggan.',
+            'detail_en' => 'First-day store documentation: organized display shelves, consultation area, and a team ready to welcome customers.',
             'image' => '../images/perdana.jpg',
             'card_image' => '../images/perdana.jpg',
             'alt' => 'Suasana gerai elektronik saat pembukaan pertama Yudindo Elektrik',
@@ -27,11 +39,17 @@
         [
             'id' => 'standar-instalasi',
             'card_phase' => 'JUN 2024 • OPERASIONAL',
+            'card_phase_en' => 'JUN 2024 • OPERATIONS',
             'card_title' => 'Karyawan Pertama',
+            'card_title_en' => 'First Team Members',
             'phase' => 'Juni 2025 • Fase Operasional',
+            'phase_en' => 'June 2025 • Operational Phase',
             'title' => 'KARYAWAN PERTAMA',
+            'title_en' => 'FIRST TEAM MEMBERS',
             'description' => 'Tim Yudindo Elektrik kini lengkap dengan teknisi yang terlatih. Setiap instalasi dilakukan dengan standar presisi: penempatan perangkat yang ergonomis, kerapian kabel, uji fungsi menyeluruh, dan edukasi pelanggan agar bisa memanfaatkan perangkat secara optimal.',
+            'description_en' => 'Yudindo Elektrik grew with trained technicians on board. Every installation follows strict precision standards: ergonomic placement, neat cabling, full functional testing, and customer walkthroughs.',
             'detail' => 'Checklist instalasi Yudindo Elektrik: penempatan perangkat, kerapian kabel, uji fungsi, dan edukasi pelanggan.',
+            'detail_en' => 'Yudindo Elektrik installation checklist: device placement, cable neatness, functional testing, and customer guidance.',
             'image' => '../images/karyawan.png',
             'card_image' => '../images/karyawan.png',
             'alt' => 'Teknisi Yudindo Elektrik melakukan instalasi perangkat di ruang kerja',
@@ -96,7 +114,7 @@
         data-reveal-group
         class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 sm:pb-20 lg:pb-24"
     >
-        <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12">
+        <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12" x-text="$store.prefs.t('story.eyebrow')">
             OUR STORY — PERJALANAN YUDINDO ELEKTRIK
         </div>
 
@@ -113,20 +131,20 @@
                         >
                             <div class="mb-4 h-1 w-10 rounded-full bg-[#2DD4BF]" aria-hidden="true"></div>
 
-                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#CBD5E1]" x-text="item.phase"></p>
+                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#CBD5E1]" x-text="$store.prefs.pick(item.phase, item.phase_en)"></p>
 
                             <h2
                                 class="mt-4 text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-[#F8F8F6] sm:text-5xl lg:text-6xl"
-                                x-text="item.title"
+                                x-text="$store.prefs.pick(item.title, item.title_en)"
                             ></h2>
 
-                            <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base" x-text="item.description"></p>
+                            <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base" x-text="$store.prefs.pick(item.description, item.description_en)"></p>
 
                             <div class="mt-7 flex flex-wrap items-center gap-3">
                                 <button
                                     type="button"
                                     class="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E8A80] text-white transition hover:bg-[#0F766E]"
-                                    :aria-label="`Lihat foto penuh: ${item.title}`"
+                                    :aria-label="`${$store.prefs.t('story.viewFullPhoto')}: ${$store.prefs.pick(item.title, item.title_en)}`"
                                     @click="openLightbox()"
                                 >
                                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,6 +158,7 @@
                                     type="button"
                                     class="rounded-full border border-white/30 px-5 py-2.5 text-xs uppercase tracking-widest text-[#F8F8F6] transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
                                     @click="openLightbox()"
+                                    x-text="$store.prefs.t('story.viewFullPhoto')"
                                 >
                                     Lihat Foto Penuh
                                 </button>
@@ -192,8 +211,8 @@
                                             aria-hidden="true"
                                         ></div>
 
-                                        <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="item.card_phase"></p>
-                                        <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="item.card_title"></p>
+                                        <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300" x-text="$store.prefs.pick(item.card_phase, item.card_phase_en)"></p>
+                                        <p class="mt-1 text-base font-bold uppercase leading-tight text-white sm:text-lg md:text-base lg:text-lg" x-text="$store.prefs.pick(item.card_title, item.card_title_en)"></p>
                                     </div>
                                 </button>
                             </template>
@@ -285,9 +304,9 @@
                     >
 
                     <div class="shrink-0 p-5 sm:p-6">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="activeItem.card_phase"></p>
-                        <h3 id="timeline-lightbox-title" class="mt-2 text-2xl font-extrabold uppercase leading-tight text-[#F8F8F6] sm:text-3xl" x-text="activeItem.title"></h3>
-                        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base" x-text="activeItem.detail"></p>
+                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="$store.prefs.pick(activeItem.card_phase, activeItem.card_phase_en)"></p>
+                        <h3 id="timeline-lightbox-title" class="mt-2 text-2xl font-extrabold uppercase leading-tight text-[#F8F8F6] sm:text-3xl" x-text="$store.prefs.pick(activeItem.title, activeItem.title_en)"></h3>
+                        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base" x-text="$store.prefs.pick(activeItem.detail, activeItem.detail_en)"></p>
                     </div>
                 </div>
             </template>

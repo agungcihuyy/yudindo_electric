@@ -11,10 +11,10 @@
     $fanPoster = asset('images/kipas-stand-3d.png');
 
     $angles = [
-        ['label' => 'Tampak Depan', 'deg' => 0],
-        ['label' => 'Samping Kanan', 'deg' => 90],
-        ['label' => 'Tampak Belakang', 'deg' => 180],
-        ['label' => 'Samping Kiri', 'deg' => 270],
+        ['label' => 'Tampak Depan', 'label_en' => 'Front View', 'deg' => 0],
+        ['label' => 'Samping Kanan', 'label_en' => 'Right Side', 'deg' => 90],
+        ['label' => 'Tampak Belakang', 'label_en' => 'Back View', 'deg' => 180],
+        ['label' => 'Samping Kiri', 'label_en' => 'Left Side', 'deg' => 270],
     ];
 
     $sizes = [
@@ -72,20 +72,20 @@
                     ? 'mt-2.5 text-lg font-bold leading-[1.12] tracking-tight text-white sm:text-xl lg:text-[24px]'
                     : 'mt-5 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[52px]' }}"
             >
-                <span class="block">Special <span class="font-serif italic font-semibold text-[#2DD4BF]">Offers</span></span>
-                <span class="block">Untuk <span class="font-serif italic font-semibold">Kenyamanan</span> Ruang.</span>
+                <span class="block"><span x-text="$store.prefs.t('offers.title1')">Special</span> <span class="font-serif italic font-semibold text-[#2DD4BF]" x-text="$store.prefs.t('offers.title2')">Offers</span></span>
+                <span class="block"><span x-text="$store.prefs.t('offers.title3')">Untuk</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('offers.title4')">Kenyamanan</span> <span x-text="$store.prefs.t('offers.title5')">Ruang.</span></span>
             </h2>
 
             <p class="{{ $isShopCard
                 ? 'mt-1.5 max-w-md text-[11px] font-medium leading-snug text-white/75'
-                : 'mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm' }}">
+                : 'mt-4 max-w-md text-xs font-medium leading-relaxed text-white/75 sm:text-sm' }}" x-text="$store.prefs.t('offers.description')">
                 Krisbow Industiral fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
             </p>
 
             <div class="{{ $isShopCard ? 'mt-2.5 flex flex-wrap items-center gap-1.5' : 'mt-5 flex flex-wrap items-center gap-3' }}">
                 <span class="{{ $isShopCard
                     ? 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85'
-                    : 'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85' }}">
+                    : 'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85' }}" x-text="$store.prefs.t('offers.bundleBadge')">
                     PAKET UNGGULAN • HEMAT RP 360.000
                 </span>
 
@@ -112,7 +112,7 @@
                     ? 'mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white dark:bg-[#131E24] px-4 py-2 text-[11px] font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_8px_20px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95'
                     : 'mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white dark:bg-[#131E24] px-7 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-300 hover:bg-[#F8F8F6] dark:hover:bg-[#1A2830] active:scale-95 sm:text-[13px]' }}"
             >
-                <span>Klaim Penawaran Ini</span>
+                <span x-text="$store.prefs.t('offers.claimOffer')">Klaim Penawaran Ini</span>
                 <span aria-hidden="true">↗</span>
             </button>
         </div>
@@ -134,7 +134,7 @@
                         :class="activeAngleIndex === index
                             ? '{{ $isShopCard ? 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-[10px] px-2.5 py-1 rounded-full transition-all cursor-pointer shadow-xs' : 'bg-white dark:bg-[#131E24] text-[#112428] dark:text-[#F1F5F9] font-semibold text-xs px-4 py-1.5 rounded-full transition-all cursor-pointer shadow-xs' }}'
                             : '{{ $isShopCard ? 'text-white/75 hover:text-white text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer' : 'text-white/75 hover:text-white text-xs px-4 py-1.5 rounded-full transition-colors cursor-pointer' }}'"
-                        x-text="angle.label"
+                        x-text="$store.prefs.pick(angle.label, angle.label_en)"
                     ></button>
                 </template>
             </div>
@@ -273,14 +273,14 @@
     <div class="{{ $isShopCard
         ? 'relative z-10 mt-4 flex items-center justify-between gap-4 text-[10px] text-white/65 sm:mt-5'
         : 'relative z-10 mx-auto mt-14 flex max-w-7xl items-center justify-between gap-6 px-6 text-[11px] text-white/65 sm:mt-16' }}">
-        <span class="shrink-0">📍 Denpasar &amp; Pengiriman Nasional</span>
+        <span class="shrink-0" x-text="$store.prefs.t('offers.shippingNote')">📍 Denpasar &amp; Pengiriman Nasional</span>
         <span class="h-[1px] flex-1 bg-white/15 dark:bg-[#131E24]/15" aria-hidden="true"></span>
         <button
             type="button"
             @click="copyVoucher()"
             class="shrink-0 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] dark:bg-[#131E24]/[0.06] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
         >
-            <span x-text="voucherCopied ? 'TERSALIN ✓' : 'KODE: ' + voucher"></span>
+            <span x-text="voucherCopied ? $store.prefs.t('offers.copied') : $store.prefs.t('offers.codePrefix') + voucher"></span>
         </button>
     </div>
 
@@ -328,7 +328,7 @@
                     {{-- Kolom Kiri: Kotak Panggung 3D Produk + 4 Thumbnail Sudut Pandang. --}}
                     <div class="lg:col-span-6">
                         <div class="relative flex h-72 flex-col items-center justify-center rounded-3xl border border-[#112428]/10 dark:border-white/10 bg-white dark:bg-[#131E24] p-4 sm:h-80">
-                            <span class="absolute left-4 top-4 z-10 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80]">
+                            <span class="absolute left-4 top-4 z-10 rounded-full bg-[#E2F1EC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80]" x-text="$store.prefs.t('offers.modalBadge')">
                                 ★ Promo Eksklusif Bulan Ini
                             </span>
 
@@ -369,7 +369,7 @@
                                             draggable="false"
                                         >
                                     </div>
-                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73] dark:text-slate-400" x-text="angle.label"></span>
+                                    <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.pick(angle.label, angle.label_en)"></span>
                                 </button>
                             </template>
                         </div>
@@ -377,12 +377,12 @@
 
                     {{-- Kolom Kanan: Info Detail, Pemilih Ukuran & Aksi. --}}
                     <div class="lg:col-span-6">
-                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
-                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-3xl">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]" x-text="$store.prefs.t('offers.modalEyebrow')">PAKET SIAP PAKAI • GARANSI RESMI</p>
+                        <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-3xl" x-text="$store.prefs.t('offers.modalTitle')">
                             KIPAS ANGIN KRISBOW
                         </h3>
 
-                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73] dark:text-slate-400">
+                        <p class="mt-3 text-sm leading-relaxed text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('offers.modalDesc')">
                             Kipas berdiri 3 bilah aerodinamis dengan 3 tingkat kecepatan, osilasi merata, rangka jaring kokoh, dan garansi motor resmi.
                         </p>
 
@@ -393,7 +393,7 @@
 
                         {{-- Pemilih Ukuran Baling-Baling. --}}
                         <div class="mt-6">
-                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73] dark:text-slate-400">Pilih Ukuran Baling-Baling</p>
+                            <p class="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('offers.selectSize')">Pilih Ukuran Baling-Baling</p>
                             <div class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Pilih ukuran kipas">
                                 <template x-for="(size, sIndex) in sizes" :key="size.label">
                                     <button
@@ -419,7 +419,7 @@
                                 rel="noopener noreferrer"
                                 class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
                             >
-                                <span>Klaim via WhatsApp</span>
+                                <span x-text="$store.prefs.t('offers.claimWhatsapp')">Klaim via WhatsApp</span>
                                 <span aria-hidden="true">↗</span>
                             </a>
 
@@ -428,18 +428,18 @@
                                 @click="askGeminiAi()"
                                 class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white dark:bg-[#131E24] px-6 py-3.5 text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
                             >
-                                <span>Tanya Gemini AI ♡</span>
+                                <span x-text="$store.prefs.t('offers.askGemini')">Tanya Gemini AI ♡</span>
                             </button>
                         </div>
 
                         {{-- Baris Info Jaminan & Ulasan. --}}
                         <div class="mt-6 space-y-2 border-t border-[#112428]/10 dark:border-white/10 pt-5 text-xs text-[#5C6F73] dark:text-slate-400">
                             <div class="flex items-center justify-between">
-                                <span>Gratis Instalasi &amp; Garansi Resmi</span>
-                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#0E8A80]">✓ TERMASUK</span>
+                                <span x-text="$store.prefs.t('offers.freeInstall')">Gratis Instalasi &amp; Garansi Resmi</span>
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#0E8A80]" x-text="$store.prefs.t('offers.included')">✓ TERMASUK</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span>Ulasan Pelanggan (124)</span>
+                                <span x-text="$store.prefs.t('offers.customerReviews')">Ulasan Pelanggan (124)</span>
                                 <span class="font-semibold text-[#112428] dark:text-[#F1F5F9]">★★★★★</span>
                             </div>
                         </div>
@@ -529,6 +529,7 @@
                     this.startBadgeTyping();
                     this.tick();
                     this.intervalId = window.setInterval(() => this.tick(), 30000);
+                    this.$watch('$store.prefs.lang', () => this.startBadgeTyping());
                 },
 
                 destroy() {
@@ -562,6 +563,10 @@
                 },
 
                 get countdownLabel() {
+                    if (Alpine.store('prefs')?.isEn) {
+                        return `ENDS IN ${this.pad(this.remaining.days)}D : ${this.pad(this.remaining.hours)}H : ${this.pad(this.remaining.minutes)}M`;
+                    }
+
                     return `BERAKHIR ${this.pad(this.remaining.days)}H : ${this.pad(this.remaining.hours)}J : ${this.pad(this.remaining.minutes)}M`;
                 },
 
@@ -838,7 +843,7 @@
                         this.typeBadgeTimer = null;
                     }
 
-                    const fullText = 'MEGA SALE BULAN INI';
+                    const fullText = Alpine.store('prefs')?.isEn ? 'MONTHLY MEGA SALE' : 'MEGA SALE BULAN INI';
                     const typeDelay = 70;
                     const holdDelay = 1600;
                     const deleteDelay = 35;

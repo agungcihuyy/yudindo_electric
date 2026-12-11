@@ -4,7 +4,9 @@
     $origins = [
         'gps' => [
             'label' => 'Lokasi Anda Saat Ini',
+            'label_en' => 'Your Current Location',
             'eta' => 'Rute Tercepat',
+            'eta_en' => 'Fastest Route',
             'approach' => 'M315 245 L350 280',
             'path' => 'M350 280 L430 280 L430 375',
             'startX' => 315,
@@ -12,7 +14,9 @@
         ],
         'renon' => [
             'label' => 'Dari Denpasar / Renon',
+            'label_en' => 'From Denpasar / Renon',
             'eta' => '± 12 Menit',
+            'eta_en' => '± 12 Mins',
             'approach' => 'M630 190 L600 225',
             'path' => 'M600 225 L430 225 L430 375',
             'startX' => 630,
@@ -20,7 +24,9 @@
         ],
         'kuta' => [
             'label' => 'Dari Kuta & Seminyak',
+            'label_en' => 'From Kuta & Seminyak',
             'eta' => '± 18 Menit',
+            'eta_en' => '± 18 Mins',
             'approach' => 'M260 330 L300 355',
             'path' => 'M300 355 L360 375 L430 375',
             'startX' => 260,
@@ -28,7 +34,9 @@
         ],
         'bandara' => [
             'label' => 'Dari Bandara Ngurah Rai',
+            'label_en' => 'From Ngurah Rai Airport',
             'eta' => '± 15 Menit',
+            'eta_en' => '± 15 Mins',
             'approach' => 'M300 490 L350 465',
             'path' => 'M350 465 L455 440 L430 375',
             'startX' => 300,
@@ -36,7 +44,9 @@
         ],
         'sanur' => [
             'label' => 'Dari Sanur & Bypass',
+            'label_en' => 'From Sanur & Bypass',
             'eta' => '± 14 Menit',
+            'eta_en' => '± 14 Mins',
             'approach' => 'M648 215 L600 255',
             'path' => 'M600 255 L520 370 L430 375',
             'startX' => 648,
@@ -56,18 +66,18 @@
         <div data-reveal class="max-w-xl">
             <span class="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E2F1EC] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#0F766E]">
                 <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
-                LOKASI GERAI RESMI
+                <span x-text="$store.prefs.t('locations.badge')">LOKASI GERAI RESMI</span>
             </span>
 
             <h2
                 id="locations-title"
                 class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[56px]"
             >
-                <span class="block">Kunjungi gerai</span>
+                <span class="block" x-text="$store.prefs.t('locations.titleLine1')">Kunjungi gerai</span>
                 <span class="block font-serif italic font-normal text-[#0E8A80]">Yudindo Electric.</span>
             </h2>
 
-            <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm">
+            <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('locations.description')">
                 Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222 — lihat langsung unit pilihan dan konsultasikan kebutuhan perangkat Anda di tempat.
             </p>
 
@@ -87,7 +97,7 @@
                         class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] dark:text-[#F1F5F9] focus:outline-none sm:text-[13px]"
                     >
                         @foreach ($origins as $key => $origin)
-                            <option value="{{ $key }}">{{ $origin['label'] }}</option>
+                            <option value="{{ $key }}" x-text="$store.prefs.pick(@js($origin['label']), @js($origin['label_en']))">{{ $origin['label'] }}</option>
                         @endforeach
                     </select>
 
@@ -171,13 +181,13 @@
             {{-- Kartu Ringkasan Jam Buka, Akses & Tombol Google Maps. --}}
             <div class="mt-10 inline-flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#112428]/[0.08] dark:border-white/10 bg-white/90 dark:bg-[#131E24]/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md sm:mt-12 sm:gap-8 sm:px-6 sm:py-4">
                 <div>
-                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400">JAM BUKA</span>
+                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.hoursLabel')">JAM BUKA</span>
                     <span class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
-                    <span class="mt-0.5 block text-[10px] font-medium text-[#0E8A80]">Kamis Tutup</span>
+                    <span class="mt-0.5 block text-[10px] font-medium text-[#0E8A80]" x-text="$store.prefs.t('locations.closedDay')">Kamis Tutup</span>
                 </div>
 
                 <div>
-                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400">AKSES LOKASI</span>
+                    <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.accessLabel')">AKSES LOKASI</span>
                     <span x-text="accessText" class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] sm:text-sm"></span>
                 </div>
 
@@ -187,6 +197,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="whitespace-nowrap rounded-xl bg-[#112428] px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0E8A80]"
+                    x-text="$store.prefs.t('locations.openMaps')"
                 >
                     BUKA MAPS ↗
                 </a>
@@ -387,11 +398,15 @@
                 },
 
                 get accessText() {
+                    const isEn = Alpine.store('prefs')?.isEn;
+
                     if (this.originPoint === 'gps' && this.userRoadKm !== null) {
-                        return `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Menit`;
+                        return isEn
+                            ? `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Mins`
+                            : `${this.userRoadKm.toFixed(1)} KM • ± ${this.userEtaMinutes} Menit`;
                     }
 
-                    return this.currentOrigin?.eta ?? '';
+                    return (isEn ? this.currentOrigin?.eta_en : this.currentOrigin?.eta) ?? '';
                 },
 
                 get startLabel() {
@@ -399,9 +414,11 @@
                         return '';
                     }
 
+                    const base = Alpine.store('prefs')?.isEn ? 'YOUR LOCATION' : 'LOKASI ANDA';
+
                     return this.userRoadKm !== null
-                        ? `LOKASI ANDA (${this.userRoadKm.toFixed(1)} KM)`
-                        : 'LOKASI ANDA';
+                        ? `${base} (${this.userRoadKm.toFixed(1)} KM)`
+                        : base;
                 },
 
                 get mapsUrl() {
@@ -472,7 +489,9 @@
                     this.userLng = null;
                     this.userRoadKm = null;
                     this.userEtaMinutes = null;
-                    this.statusMessage = 'Izin lokasi tidak aktif — menampilkan rute dari Denpasar & Renon';
+                    this.statusMessage = Alpine.store('prefs')?.isEn
+                        ? 'Location permission disabled — showing route from Denpasar & Renon'
+                        : 'Izin lokasi tidak aktif — menampilkan rute dari Denpasar & Renon';
                 },
 
                 highlightStore() {

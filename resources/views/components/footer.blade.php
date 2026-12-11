@@ -35,7 +35,7 @@
                         />
                     </a>
 
-                    <p class="mt-4 max-w-[230px] text-xs leading-relaxed text-white/60 sm:text-[13px]">
+                    <p class="mt-4 max-w-[230px] text-xs leading-relaxed text-white/60 sm:text-[13px]" x-text="$store.prefs.t('footer.tagline')">
                         Perangkat elektronik presisi untuk hunian &amp; ruang kerja modern.
                     </p>
                 </div>
@@ -88,51 +88,52 @@
             {{-- 4 kolom tautan navigasi. --}}
             <nav class="grid w-full flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:gap-10" aria-label="Navigasi footer">
                 <div>
-                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Produk</h2>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colProducts')">Produk</h2>
                     <ul>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Kipas &amp; Pendingin</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Energy</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lampu &amp; Penerangan</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Workspace</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodCooling')">Kipas &amp; Pendingin</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodEnergy')">Energy</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodLighting')">Lampu &amp; Penerangan</a></li>
+                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodWorkspace')">Workspace</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Layanan</h2>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colServices')">Layanan</h2>
                     <ul>
-                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Instalasi Rapi</a></li>
-                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Pengadaan Kantor</a></li>
-                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Konsultasi Daya</a></li>
-                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Garansi &amp; Servis</a></li>
+                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcInstall')">Instalasi Rapi</a></li>
+                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcOffice')">Pengadaan Kantor</a></li>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcPower')">Konsultasi Daya</a></li>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWarranty')">Garansi &amp; Servis</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Perusahaan</h2>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colCompany')">Perusahaan</h2>
                     <ul>
-                        <li><a href="#our-story" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Tentang Kami</a></li>
+                        <li><a href="#our-story" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.compAbout')">Tentang Kami</a></li>
                         <li>
                             <a href="#penawaran" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">
-                                Penawaran Spesial
-                                <span class="ml-1.5 inline-flex items-center rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/20 px-2 py-0.5 text-[10px] font-semibold text-[#2DD4BF]">Promo</span>
+                                <span x-text="$store.prefs.t('footer.compOffers')">Penawaran Spesial</span>
+                                <span class="ml-1.5 inline-flex items-center rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/20 px-2 py-0.5 text-[10px] font-semibold text-[#2DD4BF]" x-text="$store.prefs.t('footer.compPromoBadge')">Promo</span>
                             </a>
                         </li>
-                        <li><a href="#brand-partners" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Mitra Merek</a></li>
-                        <li><a href="#locations" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Lokasi Gerai</a></li>
+                        <li><a href="#brand-partners" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.compPartners')">Mitra Merek</a></li>
+                        <li><a href="#locations" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.compLocations')">Lokasi Gerai</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]">Bantuan</h2>
+                    <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colHelp')">Bantuan</h2>
                     <ul>
-                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">FAQ</a></li>
-                        <li><a href="#reviews" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]">Ulasan Pelanggan</a></li>
+                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.helpFaq')">FAQ</a></li>
+                        <li><a href="#reviews" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.helpReviews')">Ulasan Pelanggan</a></li>
                         <li>
                             <button
                                 type="button"
                                 x-data
                                 @click="$dispatch('advisor:open')"
                                 class="block w-full py-1 text-left text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]"
+                                x-text="$store.prefs.t('footer.helpAi')"
                             >
                                 Tanya Gemini AI
                             </button>
@@ -143,6 +144,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]"
+                                x-text="$store.prefs.t('footer.helpWhatsapp')"
                             >
                                 Hubungi WhatsApp
                             </a>
@@ -154,12 +156,12 @@
 
         {{-- Garis pemisah horizontal & baris hak cipta. --}}
         <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/12 pt-7 text-[11px] text-white/50 sm:mt-16 sm:flex-row sm:text-xs">
-            <p>&copy; {{ date('Y') }} Yudindo Elektrik. Seluruh hak cipta dilindungi.</p>
+            <p>&copy; {{ date('Y') }} <span x-text="$store.prefs.t('footer.copyright')">Yudindo Elektrik. Seluruh hak cipta dilindungi.</span></p>
 
             <div class="flex items-center gap-6">
-                <a href="#main" class="transition-colors hover:text-white">Kebijakan Privasi</a>
-                <a href="#main" class="transition-colors hover:text-white">Syarat &amp; Ketentuan</a>
-                <a href="#faq" class="transition-colors hover:text-white">Jaminan Garansi</a>
+                <a href="#main" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.privacy')">Kebijakan Privasi</a>
+                <a href="#main" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.terms')">Syarat &amp; Ketentuan</a>
+                <a href="#faq" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.warranty')">Jaminan Garansi</a>
             </div>
         </div>
     </div>

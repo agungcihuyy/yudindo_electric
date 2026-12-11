@@ -45,6 +45,177 @@ const translations = {
             openSite: 'Lihat Situs',
             mainNav: 'Navigasi utama',
             mobileNav: 'Navigasi seluler',
+            skipToContent: 'Lewati ke konten utama',
+            openHoursShort: 'Buka 16.00–23.00 WITA',
+        },
+        hero: {
+            badge: 'Yudindo Elektrik hadir sejak 2025',
+            headlinePrefix: 'Solusi',
+            headlineAccent: 'elektronik',
+            headlineSuffix: 'josjis untuk dunia yang modern.',
+            subtitle: 'Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.',
+            searchTag: 'cari-produk',
+            searchLabel: 'Cari perangkat elektronik',
+            askAi: 'Tanya AI',
+            askAiLabel: 'Tanya Yudindo AI',
+            searchBtn: 'Cari',
+            tryLabel: 'Coba:',
+        },
+        story: {
+            eyebrow: 'OUR STORY — PERJALANAN YUDINDO ELEKTRIK',
+            viewFullPhoto: 'Lihat Foto Penuh',
+            prevMilestone: 'Milestone sebelumnya',
+            nextMilestone: 'Milestone berikutnya',
+            closeFullPhoto: 'Tutup foto penuh',
+        },
+        catalog: {
+            eyebrow: 'Catalog Produk',
+            titlePrefix: 'Koleksi',
+            titleAccent: 'Terbaik',
+            searchLabel: 'Cari produk',
+            searchPlaceholder: 'Cari produk pilihan...',
+            categoryAll: 'Semua Kategori',
+            categoryPendingin: 'Kipas & Pendingin',
+            categoryEnergy: 'Energy',
+            categoryPenerangan: 'Lampu & Penerangan',
+            categoryWorkspace: 'Workspace',
+            showingNote: 'Menampilkan 6 perangkat pilihan teratas dari koleksi lengkap Yudindo Elektrik.',
+            viewAll: 'Lihat Semua Koleksi',
+            emptyTitle: 'Belum ada produk yang cocok.',
+            emptySubtitle: 'Coba kata kunci lain atau reset filter untuk melihat seluruh koleksi.',
+            resetFilter: 'Reset filter',
+            addToCart: 'Keranjang',
+            added: 'Ditambah',
+            savePrefix: 'HEMAT',
+        },
+        drawer: {
+            closeProduct: 'Tutup detail produk',
+            selectVariant: 'Pilih Jenis / Varian',
+            specFallback: 'Spesifikasi',
+            addInstallation: 'Tambahkan jasa instalasi rapi teknisi Yudindo',
+            addToCartBtn: '+ Keranjang',
+            orderWhatsapp: 'Pesan WhatsApp',
+            askAiBtn: 'Tanya Spesifikasi & Rekomendasi via AI Advisor',
+            reviewsEyebrow: 'Ulasan Pembeli',
+            reviewsTitle: 'Komentar & Rating Produk',
+            justNow: 'Baru saja',
+            noReviews: 'Belum ada komentar untuk produk ini. Jadilah yang pertama memberikan ulasan!',
+            writeReview: 'Tulis Komentar Anda',
+            namePlaceholder: 'Nama Anda',
+            commentPlaceholder: 'Tulis pengalaman atau pertanyaan Anda tentang produk ini...',
+            reviewNote: 'Komentar akan tampil dan tercatat langsung di dashboard admin.',
+            submitReview: 'Kirim Komentar',
+            submittingReview: 'Mengirim...',
+            cartEyebrow: 'Keranjang Belanja',
+            cartTitle: 'Ringkasan Daftar Pesanan',
+            clearAll: 'Hapus Semua',
+            closeCart: 'Tutup keranjang',
+            emptyCart: 'Keranjang belanja Anda masih kosong. Pilih produk dari katalog untuk mulai memesan.',
+            installationTag: '+ Jasa Instalasi Rapi',
+            estimatedTotal: 'Estimasi Total',
+            checkoutWhatsapp: 'Checkout via WhatsApp Admin',
+        },
+        brands: {
+            eyebrow: 'MITRA & EKOSISTEM RESMI',
+            titlePrefix: 'Dipercaya sebagai mitra resmi',
+            titleAccent: 'merek elektronik terkemuka',
+            titleSuffix: 'di Indonesia',
+        },
+        why: {
+            titleLine1: 'Kenapa Harus Yudindo Elektrik?',
+            titleLine2: '"Kami tidak pernah meragukan pelanggan',
+            titleLine3: 'Meskipun permintaannya aneh aneh".',
+            subtitle: 'Yudindo Elektrik memadukan kurasi perangkat berteknologi tinggi dengan pemahaman mendalam terhadap kebutuhan Anda, beberapa hal yang menjadikan kami pilihan terbaik untuk kebutuhan elektronik Anda.',
+        },
+        reviews: {
+            titlePart1: 'Pengalaman',
+            titlePart2: 'Nyata dari',
+            titlePart3: 'Pelanggan',
+            titlePart4: 'Kami.',
+            subtitle: 'Cerita nyata dari pelanggan yang telah merasakan kualitas produk, pemasangan rapi, dan pendampingan tim Yudindo Elektrik di rumah maupun ruang kerja mereka.',
+            readReview: 'Baca Ulasan',
+            prevReview: 'Ulasan sebelumnya',
+            nextReview: 'Ulasan berikutnya',
+            closeReview: 'Tutup detail ulasan',
+            modalEyebrow: 'ULASAN PELANGGAN',
+            officialWarranty: 'GARANSI RESMI',
+            viewRelatedProduct: 'Lihat Produk Terkait',
+            closeBtn: 'Tutup',
+        },
+        offers: {
+            badge: 'MEGA SALE BULAN INI',
+            title1: 'Special',
+            title2: 'Offers',
+            title3: 'Untuk',
+            title4: 'Kenyamanan',
+            title5: 'Ruang.',
+            description: 'Krisbow Industrial fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.',
+            bundleBadge: 'PAKET UNGGULAN • HEMAT RP 360.000',
+            claimOffer: 'Klaim Penawaran Ini',
+            shippingNote: '📍 Denpasar & Pengiriman Nasional',
+            codePrefix: 'KODE: ',
+            copied: 'TERSALIN ✓',
+            modalBadge: '★ Promo Eksklusif Bulan Ini',
+            modalEyebrow: 'PAKET SIAP PAKAI • GARANSI RESMI',
+            modalTitle: 'KIPAS ANGIN KRISBOW',
+            modalDesc: 'Kipas berdiri 3 bilah aerodinamis dengan 3 tingkat kecepatan, osilasi merata, rangka jaring kokoh, dan garansi motor resmi.',
+            selectSize: 'Pilih Ukuran Baling-Baling',
+            claimWhatsapp: 'Klaim via WhatsApp',
+            askGemini: 'Tanya Gemini AI ♡',
+            freeInstall: 'Gratis Instalasi & Garansi Resmi',
+            included: '✓ TERMASUK',
+            customerReviews: 'Ulasan Pelanggan (124)',
+        },
+        faq: {
+            titleLine1: 'Pertanyaan yang',
+            titleLine2: 'sering diajukan',
+            subtitle: 'Punya pertanyaan lebih lanjut? Hubungi tim konsultan kami atau jadwalkan diskusi langsung bersama spesialis produk.',
+            contactTeam: 'Hubungi Tim Kami',
+            consultAdvisor: 'Konsultasi Advisor ›',
+        },
+        locations: {
+            badge: 'LOKASI GERAI RESMI',
+            titleLine1: 'Kunjungi gerai',
+            description: 'Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222 — lihat langsung unit pilihan dan konsultasikan kebutuhan perangkat Anda di tempat.',
+            hoursLabel: 'JAM BUKA',
+            closedDay: 'Kamis Tutup',
+            accessLabel: 'AKSES LOKASI',
+            openMaps: 'BUKA MAPS ↗',
+        },
+        footer: {
+            tagline: 'Perangkat elektronik presisi untuk hunian & ruang kerja modern.',
+            colProducts: 'Produk',
+            colServices: 'Layanan',
+            colCompany: 'Perusahaan',
+            colHelp: 'Bantuan',
+            prodCooling: 'Kipas & Pendingin',
+            prodEnergy: 'Energy',
+            prodLighting: 'Lampu & Penerangan',
+            prodWorkspace: 'Workspace',
+            svcInstall: 'Instalasi Rapi',
+            svcOffice: 'Pengadaan Kantor',
+            svcPower: 'Konsultasi Daya',
+            svcWarranty: 'Garansi & Servis',
+            compAbout: 'Tentang Kami',
+            compOffers: 'Penawaran Spesial',
+            compPromoBadge: 'Promo',
+            compPartners: 'Mitra Merek',
+            compLocations: 'Lokasi Gerai',
+            helpFaq: 'FAQ',
+            helpReviews: 'Ulasan Pelanggan',
+            helpAi: 'Tanya Gemini AI',
+            helpWhatsapp: 'Hubungi WhatsApp',
+            copyright: 'Yudindo Elektrik. Seluruh hak cipta dilindungi.',
+            privacy: 'Kebijakan Privasi',
+            terms: 'Syarat & Ketentuan',
+            warranty: 'Jaminan Garansi',
+        },
+        advisor: {
+            title: 'Konsultasi produk',
+            placeholder: 'Tanya produk, lama pesan, atau garansi…',
+            disclaimer: 'Yudindo AI Advisor · Jawaban tidak seperti AI live',
+            buttonLabel: 'Tanya Advisor',
+            typing: 'Advisor sedang mengetik',
         },
     },
     en: {
@@ -78,6 +249,177 @@ const translations = {
             openSite: 'View Site',
             mainNav: 'Main navigation',
             mobileNav: 'Mobile navigation',
+            skipToContent: 'Skip to main content',
+            openHoursShort: 'Open 16.00–23.00 WITA',
+        },
+        hero: {
+            badge: 'Yudindo Elektrik serving since 2025',
+            headlinePrefix: 'Smart',
+            headlineAccent: 'electronics',
+            headlineSuffix: 'solutions for modern living.',
+            subtitle: 'From electric fans to workspace essentials, we help you choose the right gear with official warranty, neat installation, and after-sales care.',
+            searchTag: 'find-product',
+            searchLabel: 'Search electronic devices',
+            askAi: 'Ask AI',
+            askAiLabel: 'Ask Yudindo AI',
+            searchBtn: 'Search',
+            tryLabel: 'Try:',
+        },
+        story: {
+            eyebrow: 'OUR STORY — THE YUDINDO ELEKTRIK JOURNEY',
+            viewFullPhoto: 'View Full Photo',
+            prevMilestone: 'Previous milestone',
+            nextMilestone: 'Next milestone',
+            closeFullPhoto: 'Close full photo',
+        },
+        catalog: {
+            eyebrow: 'Product Catalog',
+            titlePrefix: 'Curated',
+            titleAccent: 'Collection',
+            searchLabel: 'Search products',
+            searchPlaceholder: 'Search curated products...',
+            categoryAll: 'All Categories',
+            categoryPendingin: 'Fans & Cooling',
+            categoryEnergy: 'Energy',
+            categoryPenerangan: 'Lamps & Lighting',
+            categoryWorkspace: 'Workspace',
+            showingNote: 'Showing 6 top-rated devices from the complete Yudindo Elektrik catalog.',
+            viewAll: 'View Full Collection',
+            emptyTitle: 'No matching products found.',
+            emptySubtitle: 'Try another keyword or reset the filter to browse the entire collection.',
+            resetFilter: 'Reset filter',
+            addToCart: 'Add to Cart',
+            added: 'Added',
+            savePrefix: 'SAVE',
+        },
+        drawer: {
+            closeProduct: 'Close product details',
+            selectVariant: 'Select Type / Variant',
+            specFallback: 'Specification',
+            addInstallation: 'Add neat technician installation by Yudindo',
+            addToCartBtn: '+ Add to Cart',
+            orderWhatsapp: 'Order via WhatsApp',
+            askAiBtn: 'Ask Specs & Recommendations via AI Advisor',
+            reviewsEyebrow: 'Customer Reviews',
+            reviewsTitle: 'Comments & Product Ratings',
+            justNow: 'Just now',
+            noReviews: 'No comments for this product yet. Be the first to leave a review!',
+            writeReview: 'Write Your Review',
+            namePlaceholder: 'Your Name',
+            commentPlaceholder: 'Share your experience or questions about this product...',
+            reviewNote: 'Reviews will appear here and sync directly to the admin dashboard.',
+            submitReview: 'Submit Review',
+            submittingReview: 'Sending...',
+            cartEyebrow: 'Shopping Cart',
+            cartTitle: 'Order Summary',
+            clearAll: 'Clear All',
+            closeCart: 'Close cart',
+            emptyCart: 'Your shopping cart is empty. Pick products from the catalog to start ordering.',
+            installationTag: '+ Neat Installation Service',
+            estimatedTotal: 'Estimated Total',
+            checkoutWhatsapp: 'Checkout via Admin WhatsApp',
+        },
+        brands: {
+            eyebrow: 'OFFICIAL PARTNERS & ECOSYSTEM',
+            titlePrefix: 'Trusted as an official partner of',
+            titleAccent: 'leading electronics brands',
+            titleSuffix: 'in Indonesia',
+        },
+        why: {
+            titleLine1: 'Why Choose Yudindo Elektrik?',
+            titleLine2: '"We never doubt our customers,',
+            titleLine3: 'even when their requests are unconventional."',
+            subtitle: 'Yudindo Elektrik combines high-tech product curation with a deep understanding of your needs—here is what makes us the best choice for your electronics.',
+        },
+        reviews: {
+            titlePart1: 'Real',
+            titlePart2: 'Stories from',
+            titlePart3: 'Our',
+            titlePart4: 'Customers.',
+            subtitle: 'Honest stories from customers who have experienced our product quality, neat installation, and after-sales support at home and at work.',
+            readReview: 'Read Review',
+            prevReview: 'Previous review',
+            nextReview: 'Next review',
+            closeReview: 'Close review details',
+            modalEyebrow: 'CUSTOMER REVIEW',
+            officialWarranty: 'OFFICIAL WARRANTY',
+            viewRelatedProduct: 'View Related Product',
+            closeBtn: 'Close',
+        },
+        offers: {
+            badge: 'MONTHLY MEGA SALE',
+            title1: 'Special',
+            title2: 'Offers',
+            title3: 'For',
+            title4: 'Everyday',
+            title5: 'Comfort.',
+            description: 'Krisbow 16-inch aluminum industrial fan, 90W power consumption, 220V voltage.',
+            bundleBadge: 'FEATURED BUNDLE • SAVE RP 360,000',
+            claimOffer: 'Claim This Offer',
+            shippingNote: '📍 Denpasar & Nationwide Shipping',
+            codePrefix: 'CODE: ',
+            copied: 'COPIED ✓',
+            modalBadge: '★ Exclusive Monthly Promo',
+            modalEyebrow: 'READY-TO-USE BUNDLE • OFFICIAL WARRANTY',
+            modalTitle: 'KRISBOW ELECTRIC FAN',
+            modalDesc: '3-blade aerodynamic stand fan with 3 speed levels, wide oscillation, sturdy safety grille, and official motor warranty.',
+            selectSize: 'Select Blade Size',
+            claimWhatsapp: 'Claim via WhatsApp',
+            askGemini: 'Ask Gemini AI ♡',
+            freeInstall: 'Free Installation & Official Warranty',
+            included: '✓ INCLUDED',
+            customerReviews: 'Customer Reviews (124)',
+        },
+        faq: {
+            titleLine1: 'Frequently asked',
+            titleLine2: 'questions',
+            subtitle: 'Have more questions? Reach out to our consultant team or schedule a direct chat with our product specialists.',
+            contactTeam: 'Contact Our Team',
+            consultAdvisor: 'Consult Advisor ›',
+        },
+        locations: {
+            badge: 'OFFICIAL STORE LOCATION',
+            titleLine1: 'Visit our store',
+            description: 'Jl. Pulau Belitung, Pedungan, South Denpasar, Denpasar City, Bali 80222 — see our curated units in person and consult your needs on-site.',
+            hoursLabel: 'OPENING HOURS',
+            closedDay: 'Closed Thursday',
+            accessLabel: 'STORE ACCESS',
+            openMaps: 'OPEN MAPS ↗',
+        },
+        footer: {
+            tagline: 'Precision electronics for modern homes & workspaces.',
+            colProducts: 'Products',
+            colServices: 'Services',
+            colCompany: 'Company',
+            colHelp: 'Support',
+            prodCooling: 'Fans & Cooling',
+            prodEnergy: 'Energy',
+            prodLighting: 'Lamps & Lighting',
+            prodWorkspace: 'Workspace',
+            svcInstall: 'Neat Installation',
+            svcOffice: 'Office Procurement',
+            svcPower: 'Power Consultation',
+            svcWarranty: 'Warranty & Service',
+            compAbout: 'About Us',
+            compOffers: 'Special Offers',
+            compPromoBadge: 'Promo',
+            compPartners: 'Brand Partners',
+            compLocations: 'Store Location',
+            helpFaq: 'FAQ',
+            helpReviews: 'Customer Reviews',
+            helpAi: 'Ask Gemini AI',
+            helpWhatsapp: 'Contact WhatsApp',
+            copyright: 'Yudindo Elektrik. All rights reserved.',
+            privacy: 'Privacy Policy',
+            terms: 'Terms & Conditions',
+            warranty: 'Warranty Guarantee',
+        },
+        advisor: {
+            title: 'Product consultation',
+            placeholder: 'Ask about products, order time, or warranty…',
+            disclaimer: 'Yudindo AI Advisor · Simulated instant responses',
+            buttonLabel: 'Ask Advisor',
+            typing: 'Advisor is typing',
         },
     },
 };
@@ -131,12 +473,62 @@ const translate = (key) => {
         .reduce((value, part) => (value && typeof value === 'object' ? value[part] : undefined), dictionary) ?? key;
 };
 
+const toggleThemeWithTransition = (applyFn) => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+
+    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+        return applyFn(next);
+    }
+
+    const activeEl = document.activeElement?.matches?.('[data-theme-toggle]')
+        ? document.activeElement
+        : document.querySelector('[data-theme-toggle]');
+    const trigger = activeEl?.getBoundingClientRect?.();
+    const hasTriggerRect = trigger && trigger.width > 0 && trigger.height > 0;
+    const x = hasTriggerRect ? trigger.left + trigger.width / 2 : window.innerWidth - 48;
+    const y = hasTriggerRect ? trigger.top + trigger.height / 2 : 28;
+    const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+    );
+
+    document.documentElement.classList.add('theme-vt-active');
+
+    const transition = document.startViewTransition(() => {
+        applyFn(next);
+    });
+
+    transition.ready.then(() => {
+        document.documentElement.animate(
+            {
+                clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+            },
+            {
+                duration: 680,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+            },
+        );
+    }).catch(() => {
+        // Ignore view transition animation errors if interrupted.
+    });
+
+    transition.finished.finally(() => {
+        document.documentElement.classList.remove('theme-vt-active');
+    });
+
+    return next;
+};
+
 window.yudindoPrefs = {
     theme: currentTheme,
     lang: currentLanguage,
     setTheme: applyTheme,
     setLang: applyLanguage,
-    toggleTheme: () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark'),
+    toggleTheme: () => toggleThemeWithTransition((next) => applyTheme(next)),
     translate,
 };
 
@@ -470,7 +862,9 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         const comment = this.reviewForm.comment.trim();
 
         if (customer.length < 2 || comment.length < 3) {
-            this.reviewError = 'Mohon isi nama (min. 2 huruf) dan komentar (min. 3 huruf).';
+            this.reviewError = Alpine.store('prefs')?.isEn
+                ? 'Please enter your name (min. 2 characters) and comment (min. 3 characters).'
+                : 'Mohon isi nama (min. 2 huruf) dan komentar (min. 3 huruf).';
             return;
         }
 
@@ -505,13 +899,17 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
                 this.reviews.unshift(data.review);
             }
             this.reviewForm = { customer: '', rating: 5, comment: '' };
-            this.cartToast = 'Komentar berhasil dikirim & tercatat di admin';
+            this.cartToast = Alpine.store('prefs')?.isEn
+                ? 'Review submitted & synced to admin'
+                : 'Komentar berhasil dikirim & tercatat di admin';
             window.clearTimeout(this.toastTimer);
             this.toastTimer = window.setTimeout(() => {
                 this.cartToast = '';
             }, 2400);
         } catch {
-            this.reviewError = 'Koneksi bermasalah. Silakan coba beberapa saat lagi.';
+            this.reviewError = Alpine.store('prefs')?.isEn
+                ? 'Connection issue. Please try again shortly.'
+                : 'Koneksi bermasalah. Silakan coba beberapa saat lagi.';
         } finally {
             this.reviewSubmitting = false;
         }
@@ -577,7 +975,9 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
             this.addedProductSku = null;
         }, 900);
 
-        this.cartToast = `${product.name} ditambahkan ke keranjang`;
+        this.cartToast = Alpine.store('prefs')?.isEn
+            ? `${product.name} added to cart`
+            : `${product.name} ditambahkan ke keranjang`;
         window.clearTimeout(this.toastTimer);
         this.toastTimer = window.setTimeout(() => {
             this.cartToast = '';
@@ -665,7 +1065,9 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         }));
 
         this.submitWhatsappOrder(items, this.totalCartPrice, 'home_cart');
-        this.cartToast = 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
+        this.cartToast = Alpine.store('prefs')?.isEn
+            ? 'Order recorded for admin approval & opening WhatsApp'
+            : 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
         window.clearTimeout(this.toastTimer);
         this.toastTimer = window.setTimeout(() => {
             this.cartToast = '';
@@ -688,7 +1090,9 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
             qty: 1,
             withInstallation: Boolean(this.withInstallation),
         }], unitPrice, 'home_direct');
-        this.cartToast = 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
+        this.cartToast = Alpine.store('prefs')?.isEn
+            ? 'Order recorded for admin approval & opening WhatsApp'
+            : 'Pesanan dicatat untuk ACC admin & membuka WhatsApp';
         window.clearTimeout(this.toastTimer);
         this.toastTimer = window.setTimeout(() => {
             this.cartToast = '';
@@ -722,6 +1126,14 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     },
 
     stockLabel(status) {
+        if (Alpine.store('prefs')?.isEn) {
+            return {
+                in_stock: 'In stock',
+                low_stock: 'Low stock',
+                preorder: 'Pre-order',
+            }[status] ?? 'Contact us';
+        }
+
         return {
             in_stock: 'Tersedia',
             low_stock: 'Stok terbatas',
@@ -730,7 +1142,8 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     },
 }));
 
-Alpine.data('advisorChat', () => ({
+Alpine.data('advisorChat', (whatsapp = '6282115668611') => ({
+    whatsapp,
     open: false,
     message: '',
     loading: false,
@@ -738,20 +1151,57 @@ Alpine.data('advisorChat', () => ({
     suggestionMoved: false,
     suggestionStartX: 0,
     suggestionScrollLeft: 0,
-    suggestions: [
-        'Rekomendasi kipas angin hemat listrik untuk kamar',
-        'Rekomendasi produk elektronik berkualitas & hemat daya?',
-        'Berapa lama proses pemesanan & pengiriman?',
-        'Bagaimana ketentuan garansi resmi & instalasi?',
-        'Dimana alamat toko dan jam buka Yudindo Elektrik?',
-    ],
+    suggestionsByLang: {
+        id: [
+            'Rekomendasi kipas angin hemat listrik untuk kamar',
+            'Rekomendasi produk elektronik berkualitas & hemat daya?',
+            'Berapa lama proses pemesanan & pengiriman?',
+            'Bagaimana ketentuan garansi resmi & instalasi?',
+            'Dimana alamat toko dan jam buka Yudindo Elektrik?',
+        ],
+        en: [
+            'Energy-saving fan recommendations for a bedroom',
+            'Best quality & power-efficient electronics recommendations?',
+            'How long does ordering & delivery take?',
+            'What are the official warranty & installation terms?',
+            'Where is Yudindo Elektrik located and what are the opening hours?',
+        ],
+    },
     messages: [
         {
             role: 'assistant',
+            isGreeting: true,
             text: 'Halo! Selamat datang di Yudindo Elektrik. Saya Yudindo AI Advisor. Tanyakan seputar rekomendasi barang elektronik, lama pemesanan, garansi resmi, atau lokasi toko kami.',
             products: [],
         },
     ],
+
+    get suggestions() {
+        const lang = Alpine.store('prefs')?.lang === 'en' ? 'en' : 'id';
+
+        return this.suggestionsByLang[lang];
+    },
+
+    greetingText() {
+        return Alpine.store('prefs')?.lang === 'en'
+            ? 'Hello! Welcome to Yudindo Elektrik. I am Yudindo AI Advisor. Ask me about product recommendations, delivery times, official warranty, or our store location.'
+            : 'Halo! Selamat datang di Yudindo Elektrik. Saya Yudindo AI Advisor. Tanyakan seputar rekomendasi barang elektronik, lama pemesanan, garansi resmi, atau lokasi toko kami.';
+    },
+
+    resetChat() {
+        this.messages = [this.messages[0]];
+        this.message = '';
+        this.$nextTick(() => this.scrollToLatest());
+    },
+
+    productWhatsappUrl(product) {
+        const price = this.formatPrice(product.price ?? 0);
+        const text = Alpine.store('prefs')?.isEn
+            ? `Hello Yudindo Elektrik, I am interested in ${product.name} (${price}) recommended by Yudindo AI Advisor.`
+            : `Halo Yudindo Elektrik, saya tertarik dengan ${product.name} (${price}) dari rekomendasi Yudindo AI Advisor.`;
+
+        return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(text)}`;
+    },
 
     get canSend() {
         return this.message.trim().length > 0 && !this.loading;
@@ -1081,6 +1531,14 @@ Alpine.store('prefs', {
         });
     },
 
+    get isEn() {
+        return this.lang === 'en';
+    },
+
+    pick(idText, enText) {
+        return this.lang === 'en' ? (enText ?? idText) : idText;
+    },
+
     t(key) {
         const dictionary = translations[this.lang] ?? translations.id;
 
@@ -1098,7 +1556,9 @@ Alpine.store('prefs', {
     },
 
     toggleTheme() {
-        this.theme = applyTheme(this.theme === 'dark' ? 'light' : 'dark');
+        toggleThemeWithTransition((next) => {
+            this.theme = applyTheme(next);
+        });
     },
 });
 

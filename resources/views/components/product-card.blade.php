@@ -48,7 +48,7 @@
         get discountText() {
             if (this.currentOriginalPrice && this.currentOriginalPrice > this.currentPrice) {
                 const pct = Math.round(((this.currentOriginalPrice - this.currentPrice) / this.currentOriginalPrice) * 100);
-                return `HEMAT ${pct}%`;
+                return `${$store.prefs.t('catalog.savePrefix')} ${pct}%`;
             }
             return product.discount_label || '';
         },
@@ -107,8 +107,8 @@
                     <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
                     </svg>
-                    <span class="font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="Number(product.rating || 4.8).toFixed(1)"></span>
-                    <span class="text-[#5C6F73] dark:text-slate-400" x-text="'(' + (product.reviews_count || 24) + ')'"></span>
+                    <span class="font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
+                    <span class="text-[#5C6F73] dark:text-slate-400" x-text="'(' + (product.reviews_count ?? 0) + ')'"></span>
                 </div>
             </div>
 
@@ -172,12 +172,12 @@
                 <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
             </svg>
             @if ($addedCheck)
-                <span x-show="!({{ $addedCheck }})">{{ $ctaLabel }}</span>
+                <span x-show="!({{ $addedCheck }})" x-text="$store.prefs.t('catalog.addToCart')">{{ $ctaLabel }}</span>
                 <span x-cloak x-show="{{ $addedCheck }}" class="inline-flex items-center gap-0.5">
-                    Ditambah <span aria-hidden="true">&#10003;</span>
+                    <span x-text="$store.prefs.t('catalog.added')">Ditambah</span> <span aria-hidden="true">&#10003;</span>
                 </span>
             @else
-                <span>{{ $ctaLabel }}</span>
+                <span x-text="$store.prefs.t('catalog.addToCart')">{{ $ctaLabel }}</span>
             @endif
         </button>
     </div>
