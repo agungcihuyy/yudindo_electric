@@ -222,7 +222,7 @@
             <template x-for="(product, index) in filteredProducts" :key="`${activeCategory}-${product.sku}`">
                 <div
                     data-reveal
-                    class="transition-all duration-300"
+                    class="h-full transition-all duration-300"
                     :style="`--reveal-delay: ${(index % 3) * 70}ms; animation: catalog-filter-in 320ms cubic-bezier(0.22, 1, 0.36, 1) ${(index % 3) * 55}ms both;`"
                 >
                     <x-product-card

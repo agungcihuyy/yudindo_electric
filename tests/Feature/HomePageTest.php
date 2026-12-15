@@ -21,6 +21,7 @@ class HomePageTest extends TestCase
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
         $response->assertSee('data-nav-link="our-story"', false);
+        $response->assertSee('href="#produk"', false);
         $response->assertSee('data-nav-link="faq"', false);
         $response->assertSee('id="scroll-progress"', false);
         $response->assertSee('data-reveal', false);
@@ -30,6 +31,8 @@ class HomePageTest extends TestCase
         $response->assertDontSee('Kemitraan &amp; B2B', false);
         $response->assertDontSee('Yudindo Elektrik hadir sejak 2025');
         $response->assertSee('data-hero-lamp-toggle', false);
+        $response->assertDontSee('data-hero-lamp-mobile-toggle', false);
+        $response->assertSee('data-navbar-palette-toggle', false);
         $response->assertSee('$store.prefs.togglePalette($event)', false);
         $response->assertSee('https://www.instagram.com/tokoyudindoelectric/', false);
         $response->assertDontSee('youtube.com/@yudindoelektrik', false);

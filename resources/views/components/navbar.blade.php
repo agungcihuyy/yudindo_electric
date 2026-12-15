@@ -10,7 +10,7 @@
         ? []
         : [
             ['id' => 'our-story', 'key' => 'nav.about', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
-            ['id' => 'produk', 'key' => 'nav.shop', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
+            ['id' => 'produk', 'key' => 'nav.shop', 'label' => 'Belanja', 'href' => $isHome ? '#produk' : $homeUrl.'#produk', 'external' => ! $isHome],
             ['id' => 'mengapa', 'key' => 'nav.why', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
             ['id' => 'reviews', 'key' => 'nav.reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
             ['id' => 'penawaran', 'key' => 'nav.offers', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
@@ -146,6 +146,32 @@
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="6.5"></circle>
                         <path d="m20 20-3.4-3.4"></path>
+                    </svg>
+                </button>
+            @endif
+
+            {{-- Tombol ubah warna palet tema khusus layar responsif/mobile (< md) di navbar --}}
+            @if ($isHome)
+                <button
+                    type="button"
+                    data-navbar-palette-toggle
+                    @click="$store.prefs.togglePalette($event)"
+                    :aria-pressed="$store.prefs.isWarm.toString()"
+                    :aria-label="$store.prefs.isWarm
+                        ? $store.prefs.pick('Kembalikan warna tema ke Teal', 'Switch theme color back to Teal')
+                        : $store.prefs.pick('Ubah warna tema ke Warm Amber', 'Switch theme color to Warm Amber')"
+                    :title="$store.prefs.isWarm
+                        ? $store.prefs.pick('Warna: Warm Amber (klik untuk Teal)', 'Color: Warm Amber (click for Teal)')
+                        : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')"
+                    :class="$store.prefs.isWarm
+                        ? 'border-amber-400/50 bg-amber-50 text-amber-600 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
+                        : 'border-[#112428]/10 bg-white/85 text-[#0E8A80] hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-[#2DD4BF]'"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95 md:hidden"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18h6" />
+                        <path d="M10 22h4" />
+                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
                     </svg>
                 </button>
             @endif

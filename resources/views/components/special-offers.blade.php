@@ -162,6 +162,7 @@
                         disable-zoom
                         touch-action="pan-y"
                         interaction-prompt="none"
+                        render-scale="1"
                         shadow-intensity="1.15"
                         shadow-softness="0.85"
                         exposure="1.15"
@@ -169,8 +170,8 @@
                         @camera-change="syncCameraOrbit($event)"
                         @load="handleFanLoad()"
                         class="{{ $isShopCard
-                            ? 'h-32 w-32 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-36 sm:w-36 lg:h-[160px] lg:w-[160px]'
-                            : 'h-64 w-64 cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]' }}"
+                            ? 'h-32 w-32 cursor-grab bg-transparent outline-none active:cursor-grabbing will-change-transform sm:h-36 sm:w-36 lg:h-[160px] lg:w-[160px]'
+                            : 'h-64 w-64 cursor-grab bg-transparent outline-none active:cursor-grabbing will-change-transform sm:h-88 sm:w-88 lg:h-[400px] lg:w-[400px]' }}"
                         style="--poster-color: transparent;"
                     ></model-viewer>
                 </div>
@@ -535,8 +536,10 @@
                 typeTitleTimer: null,
                 sectionObserver: null,
                 isSectionVisible: false,
+                prefersReducedMotion: false,
 
                 init() {
+                    this.prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
                     this.tick();
                     this.intervalId = window.setInterval(() => this.tick(), 30000);
                     this.$watch('$store.prefs.lang', () => {
@@ -555,9 +558,19 @@
                                 if (! this.typeTitleTimer) {
                                     this.startTitleTyping();
                                 }
-                            } else if (this.typeTitleTimer) {
-                                window.clearTimeout(this.typeTitleTimer);
-                                this.typeTitleTimer = null;
+                                if ((this.fanOn || this.fanVelocity > 0) && ! this.fanRaf) {
+                                    this.fanLast = performance.now();
+                                    this.fanRaf = window.requestAnimationFrame((time) => this.fanTick(time));
+                                }
+                            } else {
+                                if (this.typeTitleTimer) {
+                                    window.clearTimeout(this.typeTitleTimer);
+                                    this.typeTitleTimer = null;
+                                }
+                                if (! this.modalOpen && this.fanRaf) {
+                                    window.cancelAnimationFrame(this.fanRaf);
+                                    this.fanRaf = null;
+                                }
                             }
                         }, { rootMargin: '500px 0px' });
 
@@ -658,10 +671,16 @@
                     }
 
                     const orbit = viewer.getCameraOrbit();
-                    const deg = (orbit.theta * 180) / Math.PI;
+                    const roundedDeg = Math.round((orbit.theta * 180) / Math.PI);
+                    const normalizedDeg = ((roundedDeg % 360) + 360) % 360;
 
-                    this.rotationDeg = Math.round(deg);
-                    this.liveDeg = ((Math.round(deg) % 360) + 360) % 360;
+                    if (this.rotationDeg !== roundedDeg) {
+                        this.rotationDeg = roundedDeg;
+                    }
+
+                    if (this.liveDeg !== normalizedDeg) {
+                        this.liveDeg = normalizedDeg;
+                    }
                 },
 
                 handleFanLoad() {
@@ -792,12 +811,15 @@
                 fanTick(time) {
                     this.fanRaf = null;
 
+                    if (document.hidden || (! this.isSectionVisible && ! this.modalOpen)) {
+                        return;
+                    }
+
                     const elapsed = Math.max(0, (time - (this.fanLast || time)) / 1000);
-                    const delta = Math.min(0.5, elapsed);
+                    const delta = Math.min(0.1, elapsed);
                     this.fanLast = time;
 
-                    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
-                    const targetSpeed = this.fanOn ? (prefersReducedMotion ? 5 : 14) : 0;
+                    const targetSpeed = this.fanOn ? (this.prefersReducedMotion ? 5 : 14) : 0;
 
                     if (this.fanOn) {
                         this.fanVelocity += (targetSpeed - this.fanVelocity) * (1 - Math.exp(-8 * delta));
@@ -812,14 +834,19 @@
                     if (this.fanVelocity > 0) {
                         this.fanAngle = (this.fanAngle + this.fanVelocity * delta) % (Math.PI * 2);
 
-                        this.syncFanRigs();
+                        const rigs = fanRigsFor(this);
+                        if (rigs.length === 0 || (this.modalOpen && rigs.length < 2)) {
+                            this.syncFanRigs();
+                        }
 
-                        for (const rig of fanRigsFor(this)) {
-                            applyFanRigAngle(rig, this.fanAngle);
-
-                            if (isFanRigVisible(rig)) {
-                                renderFanRig(rig);
+                        for (const rig of rigs) {
+                            const isModalRig = rig.viewer?.id === 'special-offer-modal-fan-viewer';
+                            if ((isModalRig && ! this.modalOpen) || (! isModalRig && ! this.isSectionVisible)) {
+                                continue;
                             }
+
+                            applyFanRigAngle(rig, this.fanAngle);
+                            renderFanRig(rig);
                         }
                     }
 

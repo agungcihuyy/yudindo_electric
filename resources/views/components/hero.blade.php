@@ -25,8 +25,8 @@
             x-cloak
             x-show="! staticGrid"
             x-ref="spotlight"
-            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full blur-3xl mix-blend-multiply dark:mix-blend-screen will-change-transform"
-            style="background-color: rgba(45, 212, 191, 0.18);"
+            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full mix-blend-multiply dark:mix-blend-screen will-change-transform"
+            style="background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, rgba(45, 212, 191, 0.10) 40%, rgba(45, 212, 191, 0) 72%);"
         ></div>
     </div>
 
@@ -138,33 +138,6 @@
         data-reveal-group
         class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center sm:px-10 lg:px-16"
     >
-        {{-- Tombol Pengubah Warna Desain khusus layar responsif/mobile (< md) --}}
-        <button
-            type="button"
-            data-hero-lamp-mobile-toggle
-            @click="$store.prefs.togglePalette($event)"
-            :aria-pressed="$store.prefs.isWarm.toString()"
-            class="mb-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0E8A80]/25 bg-white/90 px-4 py-2 text-[11px] font-semibold text-[#112428] shadow-[0_8px_20px_-8px_rgba(14,138,128,0.25)] backdrop-blur-md transition-all active:scale-95 md:hidden"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                class="h-3.5 w-3.5 text-[#0E8A80]"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-            >
-                <path d="M9 18h6" />
-                <path d="M10 22h4" />
-                <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
-            </svg>
-            <span x-text="$store.prefs.isWarm
-                ? $store.prefs.pick('Warna: Warm Amber', 'Color: Warm Amber')
-                : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')">Ubah Warna Tema</span>
-        </button>
-
         <div data-reveal-mask class="w-full pb-1">
             <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F4F4F1]">
                 <span x-text="$store.prefs.t('hero.headlinePrefix')">Solusi</span>
@@ -248,6 +221,8 @@
     .hero-object {
         animation: hero-object-float 7s ease-in-out infinite;
         animation-delay: var(--hero-float-delay, 0s);
+        will-change: transform, translate;
+        contain: layout style;
         filter:
             drop-shadow(0 4px 6px rgba(17, 36, 40, 0.08))
             drop-shadow(0 18px 26px rgba(17, 36, 40, 0.18));
@@ -256,6 +231,8 @@
     .hero-object-lamp {
         animation: hero-object-float 7s ease-in-out infinite;
         animation-delay: var(--hero-float-delay, 0s);
+        will-change: transform, translate;
+        contain: layout style;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -323,6 +300,10 @@
                 pointerDirty: false,
                 orbElements: [],
                 objectElements: [],
+                cachedRect: null,
+                isVisible: true,
+                visibilityObserver: null,
+                onScrollRectSync: null,
                 reduceMotion: false,
                 staticAura: false,
 
@@ -345,14 +326,39 @@
 
                     this.$nextTick(() => {
                         this.cacheElements();
+                        this.updateRect();
                         this.placeIdle(true);
+
+                        if ('IntersectionObserver' in window && this.$refs.root) {
+                            this.visibilityObserver = new IntersectionObserver((entries) => {
+                                this.isVisible = entries.some((entry) => entry.isIntersecting);
+                                if (! this.isVisible && this.frame) {
+                                    window.cancelAnimationFrame(this.frame);
+                                    this.frame = 0;
+                                }
+                            }, { rootMargin: '120px 0px' });
+                            this.visibilityObserver.observe(this.$refs.root);
+                        }
                     });
+
+                    this.onScrollRectSync = () => {
+                        this.cachedRect = null;
+                    };
+                    window.addEventListener('scroll', this.onScrollRectSync, { passive: true });
 
                     if (! this.reduceMotion && this.prompts.length > 1) {
                         this.placeholderTimer = window.setInterval(() => {
-                            this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
+                            if (this.isVisible && ! document.hidden) {
+                                this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
+                            }
                         }, 2600);
                     }
+                },
+
+                updateRect() {
+                    this.cachedRect = this.$refs.root ? this.$refs.root.getBoundingClientRect() : null;
+
+                    return this.cachedRect;
                 },
 
                 cacheElements() {
@@ -368,6 +374,12 @@
                     if (this.placeholderTimer) {
                         window.clearInterval(this.placeholderTimer);
                     }
+
+                    this.visibilityObserver?.disconnect();
+
+                    if (this.onScrollRectSync) {
+                        window.removeEventListener('scroll', this.onScrollRectSync);
+                    }
                 },
 
                 clamp(value, min, max) {
@@ -375,13 +387,12 @@
                 },
 
                 placeIdle(immediate = false) {
-                    const root = this.$refs.root;
+                    const rect = this.updateRect();
 
-                    if (! root) {
+                    if (! rect) {
                         return;
                     }
 
-                    const rect = root.getBoundingClientRect();
                     const idleX = rect.width / 2;
                     const idleY = rect.height * 0.38;
 
@@ -415,7 +426,7 @@
                  * memicu reflow/reaktifitas Alpine di setiap event.
                  */
                 queuePointer(event) {
-                    if (this.staticAura) {
+                    if (this.staticAura || ! this.isVisible) {
                         return;
                     }
 
@@ -435,7 +446,7 @@
                 },
 
                 ensureFrame() {
-                    if (! this.frame) {
+                    if (! this.frame && this.isVisible) {
                         this.frame = window.requestAnimationFrame(() => this.tick());
                     }
                 },
@@ -443,13 +454,15 @@
                 tick() {
                     this.frame = 0;
 
-                    const root = this.$refs.root;
-
-                    if (! root) {
+                    if (! this.isVisible) {
                         return;
                     }
 
-                    const rect = root.getBoundingClientRect();
+                    const rect = this.cachedRect || this.updateRect();
+
+                    if (! rect) {
+                        return;
+                    }
 
                     if (this.pointerDirty) {
                         this.pointerTargetX = this.clamp(this.pointerClientX - rect.left, 0, rect.width);
@@ -542,6 +555,10 @@
                 ease: 0.1,
                 frame: 0,
                 context: null,
+                gridBuffer: null,
+                cachedRect: null,
+                isVisible: true,
+                visibilityObserver: null,
                 width: 0,
                 height: 0,
                 cells: new Map(),
@@ -555,6 +572,7 @@
                 spotlightTargetY: 0,
                 onMove: null,
                 onResize: null,
+                onScroll: null,
 
                 init() {
                     const canvas = this.$refs.canvas;
@@ -563,7 +581,7 @@
                         return;
                     }
 
-                    this.context = canvas.getContext('2d');
+                    this.context = canvas.getContext('2d', { alpha: true });
 
                     if (! this.context) {
                         return;
@@ -575,7 +593,23 @@
                     this.resize();
 
                     this.onResize = () => this.resize();
-                    window.addEventListener('resize', this.onResize);
+                    window.addEventListener('resize', this.onResize, { passive: true });
+
+                    this.onScroll = () => {
+                        this.cachedRect = null;
+                    };
+                    window.addEventListener('scroll', this.onScroll, { passive: true });
+
+                    if ('IntersectionObserver' in window) {
+                        this.visibilityObserver = new IntersectionObserver((entries) => {
+                            this.isVisible = entries.some((entry) => entry.isIntersecting);
+                            if (! this.isVisible && this.frame) {
+                                window.cancelAnimationFrame(this.frame);
+                                this.frame = 0;
+                            }
+                        }, { rootMargin: '120px 0px' });
+                        this.visibilityObserver.observe(canvas);
+                    }
 
                     if (! this.staticGrid) {
                         this.onMove = (event) => this.handleMove(event);
@@ -596,6 +630,12 @@
                     if (this.onResize) {
                         window.removeEventListener('resize', this.onResize);
                     }
+
+                    if (this.onScroll) {
+                        window.removeEventListener('scroll', this.onScroll);
+                    }
+
+                    this.visibilityObserver?.disconnect();
                 },
 
                 resize() {
@@ -606,7 +646,8 @@
                     }
 
                     const rect = canvas.getBoundingClientRect();
-                    const ratio = window.devicePixelRatio || 1;
+                    this.cachedRect = rect;
+                    const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
                     canvas.width = Math.round(rect.width * ratio);
                     canvas.height = Math.round(rect.height * ratio);
@@ -619,17 +660,48 @@
                     this.spotlightTargetX = rect.width / 2;
                     this.spotlightTargetY = rect.height / 2;
 
+                    // Pre-render static grid lines once onto an offscreen canvas for 60 FPS blitting.
+                    const buffer = document.createElement('canvas');
+                    buffer.width = canvas.width;
+                    buffer.height = canvas.height;
+                    const bctx = buffer.getContext('2d');
+                    if (bctx) {
+                        bctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                        bctx.lineWidth = 1;
+                        bctx.strokeStyle = 'rgba(17, 36, 40, 0.045)';
+                        bctx.beginPath();
+
+                        for (let x = 0; x <= this.width; x += this.cellSize) {
+                            const position = Math.round(x) + 0.5;
+                            bctx.moveTo(position, 0);
+                            bctx.lineTo(position, this.height);
+                        }
+
+                        for (let y = 0; y <= this.height; y += this.cellSize) {
+                            const position = Math.round(y) + 0.5;
+                            bctx.moveTo(0, position);
+                            bctx.lineTo(this.width, position);
+                        }
+
+                        bctx.stroke();
+                        this.gridBuffer = buffer;
+                    }
+
                     this.draw();
                 },
 
                 handleMove(event) {
+                    if (! this.isVisible) {
+                        return;
+                    }
+
                     const canvas = this.$refs.canvas;
 
                     if (! canvas) {
                         return;
                     }
 
-                    const rect = canvas.getBoundingClientRect();
+                    const rect = this.cachedRect || (this.cachedRect = canvas.getBoundingClientRect());
                     const x = event.clientX - rect.left;
                     const y = event.clientY - rect.top;
 
@@ -682,7 +754,7 @@
                 },
 
                 ensureFrame() {
-                    if (! this.frame) {
+                    if (! this.frame && this.isVisible) {
                         this.frame = window.requestAnimationFrame(() => this.tick());
                     }
                 },
@@ -690,11 +762,15 @@
                 tick() {
                     this.frame = 0;
 
+                    if (! this.isVisible) {
+                        return;
+                    }
+
                     this.spotlightX += (this.spotlightTargetX - this.spotlightX) * this.ease;
                     this.spotlightY += (this.spotlightTargetY - this.spotlightY) * this.ease;
 
                     if (this.$refs.spotlight) {
-                        this.$refs.spotlight.style.transform = `translate3d(${this.spotlightX - 180}px, ${this.spotlightY - 180}px, 0)`;
+                        this.$refs.spotlight.style.transform = `translate3d(${(this.spotlightX - 180).toFixed(1)}px, ${(this.spotlightY - 180).toFixed(1)}px, 0)`;
                     }
 
                     this.cells.forEach((cell, key) => {
@@ -725,23 +801,9 @@
                     const context = this.context;
                     context.clearRect(0, 0, this.width, this.height);
 
-                    context.lineWidth = 1;
-                    context.strokeStyle = 'rgba(17, 36, 40, 0.045)';
-                    context.beginPath();
-
-                    for (let x = 0; x <= this.width; x += this.cellSize) {
-                        const position = Math.round(x) + 0.5;
-                        context.moveTo(position, 0);
-                        context.lineTo(position, this.height);
+                    if (this.gridBuffer) {
+                        context.drawImage(this.gridBuffer, 0, 0, this.width, this.height);
                     }
-
-                    for (let y = 0; y <= this.height; y += this.cellSize) {
-                        const position = Math.round(y) + 0.5;
-                        context.moveTo(0, position);
-                        context.lineTo(this.width, position);
-                    }
-
-                    context.stroke();
 
                     this.cells.forEach((cell) => {
                         const left = cell.col * this.cellSize;

@@ -1256,49 +1256,51 @@
                                                         </span>
                                                     </td>
                                                     <td class="px-3 py-3.5 text-[#112428]" x-text="order.pic"></td>
-                                                    <td class="px-3 py-3.5">
-                                                        <span
-                                                            :class="orderStatusBadge(order.status)"
-                                                            class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                                                            x-text="order.status"
-                                                        ></span>
-                                                    </td>
-                                                    <td class="px-3 py-3.5 tabular-nums text-[#64748B]" x-text="order.date"></td>
-                                                    <td class="px-3 py-3.5 tabular-nums text-[#112428]" x-text="order.deadline"></td>
-                                                    <td class="px-3 py-3.5 text-right">
-                                                        <div class="inline-flex items-center justify-end gap-1.5">
-                                                            <button
-                                                                type="button"
-                                                                x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
-                                                                @click="approveOrder(order.id)"
-                                                                class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
-                                                            >
-                                                                Terima
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
-                                                                @click="rejectOrder(order.id)"
-                                                                class="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
-                                                            >
-                                                                Tolak
-                                                            </button>
-                                                            <select
-                                                                :value="order.status"
-                                                                @change="updateOrderStatus(order.id, $event.target.value)"
-                                                                class="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
-                                                                aria-label="Ubah status pesanan"
-                                                            >
-                                                                <option value="Menunggu ACC">Menunggu ACC</option>
-                                                                <option value="Diterima">Diterima</option>
-                                                                <option value="Ditolak">Ditolak</option>
-                                                                <option value="In Review">In Review</option>
-                                                                <option value="Proses Instalasi">Proses Instalasi</option>
-                                                                <option value="Terkirim">Terkirim</option>
-                                                                <option value="Dibatalkan">Dibatalkan</option>
-                                                            </select>
-                                                        </div>
-                                                    </td>
+                                                     <td class="px-3 py-3.5">
+                                                         <span
+                                                             :class="orderStatusBadge(order.status)"
+                                                             class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                                                         >
+                                                             <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80" aria-hidden="true"></span>
+                                                             <span x-text="order.status"></span>
+                                                         </span>
+                                                     </td>
+                                                     <td class="px-3 py-3.5 tabular-nums text-[#64748B]" x-text="order.date"></td>
+                                                     <td class="px-3 py-3.5 tabular-nums text-[#112428]" x-text="order.deadline"></td>
+                                                     <td class="px-3 py-3.5 text-right">
+                                                         <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                                             <button
+                                                                 type="button"
+                                                                 x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
+                                                                 @click="approveOrder(order.id)"
+                                                                 class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
+                                                             >
+                                                                 Terima
+                                                             </button>
+                                                             <button
+                                                                 type="button"
+                                                                 x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
+                                                                 @click="rejectOrder(order.id)"
+                                                                 class="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
+                                                             >
+                                                                 Tolak
+                                                             </button>
+                                                             <select
+                                                                 :value="order.status"
+                                                                 @change="updateOrderStatus(order.id, $event.target.value)"
+                                                                 class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                                                                 aria-label="Ubah status pesanan"
+                                                             >
+                                                                 <option value="Menunggu ACC">Menunggu ACC</option>
+                                                                 <option value="Diterima">Diterima</option>
+                                                                 <option value="Ditolak">Ditolak</option>
+                                                                 <option value="In Review">In Review</option>
+                                                                 <option value="Proses Instalasi">Proses Instalasi</option>
+                                                                 <option value="Terkirim">Terkirim</option>
+                                                                 <option value="Dibatalkan">Dibatalkan</option>
+                                                             </select>
+                                                         </div>
+                                                     </td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -1609,14 +1611,40 @@
                                             </td>
                                             <td class="px-3 py-3 font-semibold tabular-nums text-[#112428]" x-text="formatRupiah(order.total)"></td>
                                             <td class="px-3 py-3 text-[#64748B]" x-text="order.pic"></td>
-                                            <td class="px-3 py-3">
-                                                <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span
-                                                        :class="orderStatusBadge(order.status)"
-                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                                                        x-text="order.status"
-                                                    ></span>
-                                                    <select :value="order.status" @change="updateOrderStatus(order.id, $event.target.value)" class="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-semibold text-[#112428] cursor-pointer">
+                                            <td class="px-3 py-3.5">
+                                                <span
+                                                    :class="orderStatusBadge(order.status)"
+                                                    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                                                >
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80" aria-hidden="true"></span>
+                                                    <span x-text="order.status"></span>
+                                                </span>
+                                            </td>
+                                            <td class="px-3 py-3.5 tabular-nums text-[#64748B]" x-text="order.deadline"></td>
+                                            <td class="px-3 py-3.5 text-right">
+                                                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                                    <button
+                                                        type="button"
+                                                        x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
+                                                        @click="approveOrder(order.id)"
+                                                        class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
+                                                    >
+                                                        Terima
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        x-show="order.status === 'Menunggu ACC' || order.status === 'In Review'"
+                                                        @click="rejectOrder(order.id)"
+                                                        class="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
+                                                    >
+                                                        Tolak
+                                                    </button>
+                                                    <select
+                                                        :value="order.status"
+                                                        @change="updateOrderStatus(order.id, $event.target.value)"
+                                                        class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                                                        aria-label="Ubah status pesanan"
+                                                    >
                                                         <option value="Menunggu ACC">Menunggu ACC</option>
                                                         <option value="Diterima">Diterima</option>
                                                         <option value="Ditolak">Ditolak</option>
@@ -1625,25 +1653,6 @@
                                                         <option value="Terkirim">Terkirim</option>
                                                         <option value="Dibatalkan">Dibatalkan</option>
                                                     </select>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-3 tabular-nums text-[#64748B]" x-text="order.deadline"></td>
-                                            <td class="px-3 py-3 text-right">
-                                                <div class="inline-flex items-center justify-end gap-1.5">
-                                                    <button
-                                                        type="button"
-                                                        @click="approveOrder(order.id)"
-                                                        class="rounded-lg bg-[#0E8A80] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0F766E] cursor-pointer"
-                                                    >
-                                                        Terima
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        @click="rejectOrder(order.id)"
-                                                        class="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-600 hover:text-white dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
-                                                    >
-                                                        Tolak
-                                                    </button>
                                                     @if ($isAdmin)
                                                         <button type="button" @click="deleteOrder(order.id)" class="ml-1 text-[11px] font-semibold text-[#F43F5E] hover:underline cursor-pointer">Hapus</button>
                                                     @endif

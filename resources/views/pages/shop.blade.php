@@ -749,7 +749,7 @@
                         >
                             <template x-for="(product, idx) in paginatedProducts" :key="`${filterTick}-${product.id}`">
                                 <div
-                                    class="shop-filter-card"
+                                    class="shop-filter-card h-full"
                                     :style="`animation-delay: ${Math.min(idx, 8) * 45}ms`"
                                 >
                                     <x-product-card

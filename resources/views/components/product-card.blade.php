@@ -45,7 +45,7 @@
             return this.activeVariant?.price ?? product.price;
         },
     }"
-    class="group flex flex-col justify-between bg-transparent [contain:layout_style]"
+    class="group flex h-full flex-col justify-between bg-transparent [contain:layout_style]"
 >
     <div>
         {{-- Minimalist Rounded Light-Gray Image Box with Top-Right Category Pill --}}
@@ -141,9 +141,9 @@
             return product.discount_label || '';
         },
     }"
-    class="group flex flex-col justify-between border bg-white dark:bg-[#131E24] dark:border-white/10 dark:ring-white/[0.06] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] dark:hover:border-[#2DD4BF]/45 [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 {{ $cardPaddingClasses }} {{ $cardSurfaceClasses }}"
+    class="group flex h-full flex-col justify-between border bg-white dark:bg-[#131E24] dark:border-white/10 dark:ring-white/[0.06] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] dark:hover:border-[#2DD4BF]/45 [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 {{ $cardPaddingClasses }} {{ $cardSurfaceClasses }}"
 >
-    <div>
+    <div class="flex flex-1 flex-col">
         {{-- Bagian 1 — Kotak Foto Produk Membulat --}}
         <div
             @click="{{ $detailAction }}"
@@ -211,10 +211,9 @@
                 x-text="product.highlight || product.description"
             ></p>
 
-            {{-- Pill Pilihan Varian / Kapasitas Interaktif --}}
+            {{-- Pill Pilihan Varian / Kapasitas Interaktif (tinggi seragam 1 baris untuk semua kartu) --}}
             <div
-                x-show="Array.isArray(product.variants) && product.variants.length > 0"
-                class="{{ $compact ? 'mt-1.5' : 'mt-2 sm:mt-2.5' }} flex flex-wrap items-center gap-1 sm:gap-1.5"
+                class="{{ $compact ? 'mt-1.5 h-[24px] sm:h-[26px]' : 'mt-2 h-[24px] sm:mt-2.5 sm:h-[30px]' }} flex flex-nowrap items-center gap-1 overflow-x-auto sm:gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 <template x-for="(variant, vIdx) in (product.variants || [])" :key="variant.label">
                     <button
@@ -223,7 +222,7 @@
                         :class="selectedVariantIdx === vIdx
                             ? 'bg-[#E6F4F2] border border-[#0E8A80] text-[#0E8A80] font-bold dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]'
                             : 'bg-[#F4F4F1] border border-transparent text-[#5C6F73] hover:text-[#112428] dark:bg-white/5 dark:text-slate-400 dark:hover:text-white'"
-                        class="font-mono text-[8.5px] sm:text-[10.5px] px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full transition-colors cursor-pointer"
+                        class="shrink-0 whitespace-nowrap font-mono text-[8.5px] sm:text-[10.5px] px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full transition-colors cursor-pointer"
                         x-text="variant.label"
                     ></button>
                 </template>
@@ -233,7 +232,7 @@
 
     {{-- Bagian 3 — Baris Harga Coret + Harga Promo & Tombol Pill Keranjang --}}
     <div class="flex items-center justify-between gap-1.5 border-t border-[#112428]/12 dark:border-white/10 {{ $footerClasses }}">
-        <div class="min-w-0">
+        <div class="flex min-h-[30px] min-w-0 flex-col justify-center sm:min-h-[38px]">
             <span
                 x-cloak
                 x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
