@@ -30,18 +30,18 @@
     @keydown.escape.window="closeModal()"
     aria-labelledby="special-offers-title"
     class="{{ $isShopCard
-        ? 'relative z-40 mx-auto my-6 w-full max-w-7xl px-4 sm:my-8 sm:px-6'
-        : 'relative z-50 isolate overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] py-20 text-[#F8F8F6] sm:py-28' }}"
+        ? 'relative z-40 mx-auto my-6 w-full max-w-7xl px-4 sm:my-8 sm:px-6 [contain:layout_paint]'
+        : 'relative z-50 isolate overflow-hidden bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] py-20 text-[#F8F8F6] sm:py-28 [contain:layout_paint]' }}"
 >
     @if ($isShopCard)
         <div class="relative isolate overflow-hidden rounded-[22px] border border-white/[0.08] bg-gradient-to-b from-[#0C181C] via-[#09191F] to-[#071216] p-4 text-[#F8F8F6] shadow-[0_20px_50px_rgba(17,36,40,0.14)] sm:rounded-[24px] sm:p-5 lg:p-6">
     @endif
 
-    {{-- Pencahayaan studio radial lembut di belakang panggung kanan agar model 3D kipas terlihat tajam. --}}
+    {{-- Pencahayaan studio radial lembut di belakang panggung kanan (pure radial-gradient tanpa blur GPU berat). --}}
     <div
         class="{{ $isShopCard
-            ? 'pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.18)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]'
-            : 'pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,rgba(14,138,128,0.16)_38%,transparent_70%)] blur-2xl lg:left-[68%]' }}"
+            ? 'pointer-events-none absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.16)_0%,rgba(14,138,128,0.14)_36%,transparent_72%)] lg:left-[68%]'
+            : 'pointer-events-none absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.18)_0%,rgba(14,138,128,0.15)_36%,transparent_72%)] lg:left-[68%]' }}"
         aria-hidden="true"
     ></div>
 
@@ -331,22 +331,24 @@
                                 ★ Promo Eksklusif Bulan Ini
                             </span>
 
-                            <model-viewer
-                                x-ref="modalFanViewer"
-                                id="special-offer-modal-fan-viewer"
-                                src="{{ $fanModel }}"
-                                poster="{{ $fanPoster }}"
-                                alt="Model 3D Kipas Angin Krisbow"
-                                camera-controls
-                                disable-zoom
-                                interaction-prompt="none"
-                                shadow-intensity="1"
-                                exposure="1.05"
-                                camera-orbit="0deg 78deg auto"
-                                @load="handleModalFanLoad()"
-                                class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
-                                style="--poster-color: transparent;"
-                            ></model-viewer>
+                            <template x-if="modalOpen">
+                                <model-viewer
+                                    x-ref="modalFanViewer"
+                                    id="special-offer-modal-fan-viewer"
+                                    src="{{ $fanModel }}"
+                                    poster="{{ $fanPoster }}"
+                                    alt="Model 3D Kipas Angin Krisbow"
+                                    camera-controls
+                                    disable-zoom
+                                    interaction-prompt="none"
+                                    shadow-intensity="1"
+                                    exposure="1.05"
+                                    camera-orbit="0deg 78deg auto"
+                                    @load="handleModalFanLoad()"
+                                    class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
+                                    style="--poster-color: transparent;"
+                                ></model-viewer>
+                            </template>
                         </div>
 
                         <div class="mt-3.5 grid grid-cols-4 gap-2.5">
@@ -449,12 +451,19 @@
     </template>
 </section>
 
-@pushOnce('head')
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-@endPushOnce
-
 @pushOnce('scripts')
     <script>
+        const ensureSpecialOffersModelViewer = () => {
+            if (window.__yudindoModelViewerLoading || customElements.get('model-viewer')) {
+                return;
+            }
+            window.__yudindoModelViewerLoading = true;
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+            document.head.appendChild(script);
+        };
+
         const specialOffersFanRigs = new WeakMap();
 
         const fanRigsFor = (component) => {
@@ -524,15 +533,46 @@
                 typedTitle2: 'Offers',
                 typedTitleSpace: true,
                 typeTitleTimer: null,
+                sectionObserver: null,
+                isSectionVisible: false,
 
                 init() {
-                    this.startTitleTyping();
                     this.tick();
                     this.intervalId = window.setInterval(() => this.tick(), 30000);
-                    this.$watch('$store.prefs.lang', () => this.startTitleTyping());
+                    this.$watch('$store.prefs.lang', () => {
+                        if (this.isSectionVisible) {
+                            this.startTitleTyping();
+                        }
+                    });
+
+                    if ('IntersectionObserver' in window) {
+                        this.sectionObserver = new IntersectionObserver((entries) => {
+                            const visible = entries.some((entry) => entry.isIntersecting);
+                            this.isSectionVisible = visible;
+
+                            if (visible) {
+                                ensureSpecialOffersModelViewer();
+                                if (! this.typeTitleTimer) {
+                                    this.startTitleTyping();
+                                }
+                            } else if (this.typeTitleTimer) {
+                                window.clearTimeout(this.typeTitleTimer);
+                                this.typeTitleTimer = null;
+                            }
+                        }, { rootMargin: '500px 0px' });
+
+                        this.sectionObserver.observe(this.$el);
+                    } else {
+                        this.isSectionVisible = true;
+                        ensureSpecialOffersModelViewer();
+                        this.startTitleTyping();
+                    }
                 },
 
                 destroy() {
+                    this.sectionObserver?.disconnect();
+                    this.sectionObserver = null;
+
                     if (this.intervalId) {
                         window.clearInterval(this.intervalId);
                     }

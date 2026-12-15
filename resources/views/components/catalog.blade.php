@@ -145,7 +145,7 @@
                         x-model="query"
                         :placeholder="$store.prefs.t('catalog.searchPlaceholder')"
                         placeholder="Cari produk pilihan..."
-                        class="w-full rounded-full border border-[#112428]/20 bg-white/60 dark:bg-[#131E24]/60 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] dark:text-[#F4F4F1] outline-none transition placeholder:text-[#5C6F73] dark:placeholder:text-slate-400 focus:border-[#0E8A80] focus:bg-white dark:focus:bg-[#0D262D]"
+                        class="w-full rounded-full border border-[#112428]/20 dark:border-white/15 bg-white/60 dark:bg-[#131E24]/90 py-2.5 pl-10 pr-4 text-[13px] text-[#112428] dark:text-[#F4F4F1] outline-none transition placeholder:text-[#5C6F73] dark:placeholder:text-slate-400 focus:border-[#0E8A80] focus:bg-white dark:focus:bg-[#0D262D]"
                     >
                 </div>
 
@@ -155,7 +155,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'all'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 dark:border-white/15 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] dark:hover:border-[#2DD4BF]/50 hover:bg-white/60 dark:bg-[#131E24]/70 dark:hover:bg-[#131E24]'"
                         :aria-pressed="activeCategory === 'all'"
                         @click="activeCategory = 'all'"
                         x-text="$store.prefs.t('catalog.categoryAll')"
@@ -168,7 +168,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'pendingin'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 dark:border-white/15 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] dark:hover:border-[#2DD4BF]/50 hover:bg-white/60 dark:bg-[#131E24]/70 dark:hover:bg-[#131E24]'"
                         :aria-pressed="activeCategory === 'pendingin'"
                         @click="activeCategory = 'pendingin'"
                         x-text="$store.prefs.t('catalog.categoryPendingin')"
@@ -181,7 +181,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'energy'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 dark:border-white/15 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] dark:hover:border-[#2DD4BF]/50 hover:bg-white/60 dark:bg-[#131E24]/70 dark:hover:bg-[#131E24]'"
                         :aria-pressed="activeCategory === 'energy'"
                         @click="activeCategory = 'energy'"
                         x-text="$store.prefs.t('catalog.categoryEnergy')"
@@ -194,7 +194,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'penerangan'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 dark:border-white/15 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] dark:hover:border-[#2DD4BF]/50 hover:bg-white/60 dark:bg-[#131E24]/70 dark:hover:bg-[#131E24]'"
                         :aria-pressed="activeCategory === 'penerangan'"
                         @click="activeCategory = 'penerangan'"
                         x-text="$store.prefs.t('catalog.categoryPenerangan')"
@@ -207,7 +207,7 @@
                         class="rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all cursor-pointer"
                         :class="activeCategory === 'workspace'
                             ? 'bg-[#111827] text-white shadow-xs'
-                            : 'bg-transparent border border-[#112428]/25 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] hover:bg-white/60 dark:bg-[#131E24]/60'"
+                            : 'bg-transparent border border-[#112428]/25 dark:border-white/15 text-[#112428] dark:text-[#F4F4F1] hover:border-[#112428] dark:hover:border-[#2DD4BF]/50 hover:bg-white/60 dark:bg-[#131E24]/70 dark:hover:bg-[#131E24]'"
                         :aria-pressed="activeCategory === 'workspace'"
                         @click="activeCategory = 'workspace'"
                         x-text="$store.prefs.t('catalog.categoryWorkspace')"
@@ -219,8 +219,12 @@
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-6 lg:gap-7">
-            <template x-for="(product, index) in filteredProducts" :key="product.sku">
-                <div data-reveal :style="`--reveal-delay: ${(index % 3) * 90}ms`">
+            <template x-for="(product, index) in filteredProducts" :key="`${activeCategory}-${product.sku}`">
+                <div
+                    data-reveal
+                    class="transition-all duration-300"
+                    :style="`--reveal-delay: ${(index % 3) * 70}ms; animation: catalog-filter-in 320ms cubic-bezier(0.22, 1, 0.36, 1) ${(index % 3) * 55}ms both;`"
+                >
                     <x-product-card
                         detailAction="open(product)"
                         wishlistKey="product.sku"
@@ -233,6 +237,15 @@
                 </div>
             </template>
         </div>
+        <style>
+            @keyframes catalog-filter-in {
+                from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+                to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #produk [data-reveal] { animation: none !important; }
+            }
+        </style>
 
         <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#112428]/10 dark:border-white/10">
             <p class="text-xs sm:text-sm text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('catalog.showingNote')">

@@ -188,14 +188,16 @@ const translations = {
             colServices: 'Layanan',
             colCompany: 'Perusahaan',
             colHelp: 'Bantuan',
+            prodKitchen: 'Peralatan Dapur',
+            prodLighting: 'Lampu & Pencahayaan',
+            prodAudioTv: 'Home Audio & TV Digital',
+            prodElectrical: 'Kelistrikan & Perkakas',
             prodCooling: 'Kipas & Pendingin',
-            prodEnergy: 'Energy',
-            prodLighting: 'Lampu & Penerangan',
-            prodWorkspace: 'Workspace',
-            svcInstall: 'Instalasi Rapi',
-            svcOffice: 'Pengadaan Kantor',
-            svcPower: 'Konsultasi Daya',
-            svcWarranty: 'Garansi & Servis',
+            svcDelivery: 'Pengiriman Cepat Denpasar',
+            svcStoreCheck: 'Cek & Tes Unit di Gerai',
+            svcAiConsult: 'Konsultasi Produk AI',
+            svcWarranty: 'Garansi Resmi & Tukar Baru',
+            svcWhatsappOrder: 'Pemesanan via WhatsApp',
             compAbout: 'Tentang Kami',
             compOffers: 'Penawaran Spesial',
             compPromoBadge: 'Promo',
@@ -392,14 +394,16 @@ const translations = {
             colServices: 'Services',
             colCompany: 'Company',
             colHelp: 'Support',
-            prodCooling: 'Fans & Cooling',
-            prodEnergy: 'Energy',
+            prodKitchen: 'Kitchen Appliances',
             prodLighting: 'Lamps & Lighting',
-            prodWorkspace: 'Workspace',
-            svcInstall: 'Neat Installation',
-            svcOffice: 'Office Procurement',
-            svcPower: 'Power Consultation',
-            svcWarranty: 'Warranty & Service',
+            prodAudioTv: 'Home Audio & Digital TV',
+            prodElectrical: 'Electrical & Tools',
+            prodCooling: 'Fans & Cooling',
+            svcDelivery: 'Fast Denpasar Delivery',
+            svcStoreCheck: 'In-Store Unit Testing',
+            svcAiConsult: 'AI Product Consultation',
+            svcWarranty: 'Official Warranty & Exchange',
+            svcWhatsappOrder: 'Order via WhatsApp',
             compAbout: 'About Us',
             compOffers: 'Special Offers',
             compPromoBadge: 'Promo',
@@ -473,11 +477,25 @@ const translate = (key) => {
         .reduce((value, part) => (value && typeof value === 'object' ? value[part] : undefined), dictionary) ?? key;
 };
 
-const toggleThemeWithTransition = (applyFn) => {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+const resolveThemeTransitionOrigin = (source) => {
+    if (source && typeof source === 'object') {
+        if (typeof source.clientX === 'number' && typeof source.clientY === 'number' && (source.clientX !== 0 || source.clientY !== 0)) {
+            return { x: source.clientX, y: source.clientY };
+        }
 
-    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
-        return applyFn(next);
+        const targetEl = source.currentTarget instanceof Element
+            ? source.currentTarget
+            : (source instanceof Element ? source : null);
+
+        if (targetEl) {
+            const rect = targetEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                return {
+                    x: rect.left + rect.width / 2,
+                    y: rect.top + rect.height / 2,
+                };
+            }
+        }
     }
 
     const activeEl = document.activeElement?.matches?.('[data-theme-toggle]')
@@ -485,8 +503,39 @@ const toggleThemeWithTransition = (applyFn) => {
         : document.querySelector('[data-theme-toggle]');
     const trigger = activeEl?.getBoundingClientRect?.();
     const hasTriggerRect = trigger && trigger.width > 0 && trigger.height > 0;
-    const x = hasTriggerRect ? trigger.left + trigger.width / 2 : window.innerWidth - 48;
-    const y = hasTriggerRect ? trigger.top + trigger.height / 2 : 28;
+
+    return {
+        x: hasTriggerRect ? trigger.left + trigger.width / 2 : window.innerWidth - 48,
+        y: hasTriggerRect ? trigger.top + trigger.height / 2 : 28,
+    };
+};
+
+const currentPalette = () => (document.documentElement.classList.contains('palette-warm') ? 'warm' : 'teal');
+
+const applyPalette = (palette) => {
+    const next = palette === 'warm' ? 'warm' : 'teal';
+
+    document.documentElement.classList.toggle('palette-warm', next === 'warm');
+
+    try {
+        window.localStorage.setItem('yudindo_palette', next);
+    } catch {
+        // Ignore storage errors in restricted contexts.
+    }
+
+    window.dispatchEvent(new CustomEvent('yudindo:palette-changed', {
+        detail: { palette: next },
+    }));
+
+    return next;
+};
+
+const runCircularViewTransition = (applyFn, source = null) => {
+    if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+        return applyFn();
+    }
+
+    const { x, y } = resolveThemeTransitionOrigin(source);
     const endRadius = Math.hypot(
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y),
@@ -494,8 +543,9 @@ const toggleThemeWithTransition = (applyFn) => {
 
     document.documentElement.classList.add('theme-vt-active');
 
+    let result;
     const transition = document.startViewTransition(() => {
-        applyFn(next);
+        result = applyFn();
     });
 
     transition.ready.then(() => {
@@ -507,7 +557,7 @@ const toggleThemeWithTransition = (applyFn) => {
                 ],
             },
             {
-                duration: 680,
+                duration: 720,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 pseudoElement: '::view-transition-new(root)',
             },
@@ -520,15 +570,34 @@ const toggleThemeWithTransition = (applyFn) => {
         document.documentElement.classList.remove('theme-vt-active');
     });
 
+    return result;
+};
+
+const toggleThemeWithTransition = (applyFn, source = null) => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+
+    runCircularViewTransition(() => applyFn(next), source);
+
+    return next;
+};
+
+const togglePaletteWithTransition = (applyFn, source = null) => {
+    const next = currentPalette() === 'warm' ? 'teal' : 'warm';
+
+    runCircularViewTransition(() => applyFn(next), source);
+
     return next;
 };
 
 window.yudindoPrefs = {
     theme: currentTheme,
     lang: currentLanguage,
+    palette: currentPalette,
     setTheme: applyTheme,
     setLang: applyLanguage,
-    toggleTheme: () => toggleThemeWithTransition((next) => applyTheme(next)),
+    setPalette: applyPalette,
+    toggleTheme: (source = null) => toggleThemeWithTransition((next) => applyTheme(next), source),
+    togglePalette: (source = null) => togglePaletteWithTransition((next) => applyPalette(next), source),
     translate,
 };
 
@@ -1001,6 +1070,14 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     },
 
     clearCart() {
+        if (! this.cart || this.cart.length === 0) {
+            return;
+        }
+
+        if (! window.confirm('Kosongkan semua produk di keranjang belanja Anda?')) {
+            return;
+        }
+
         this.cart = [];
     },
 
@@ -1523,16 +1600,25 @@ Alpine.data('scrollParallax', () => ({
 Alpine.store('prefs', {
     theme: currentTheme(),
     lang: currentLanguage(),
+    palette: currentPalette(),
 
     init() {
         window.addEventListener('yudindo:prefs-changed', (event) => {
             this.theme = event.detail?.theme ?? this.theme;
             this.lang = event.detail?.lang ?? this.lang;
         });
+
+        window.addEventListener('yudindo:palette-changed', (event) => {
+            this.palette = event.detail?.palette ?? this.palette;
+        });
     },
 
     get isEn() {
         return this.lang === 'en';
+    },
+
+    get isWarm() {
+        return this.palette === 'warm';
     },
 
     pick(idText, enText) {
@@ -1555,10 +1641,16 @@ Alpine.store('prefs', {
         this.theme = applyTheme(theme);
     },
 
-    toggleTheme() {
+    toggleTheme(source = null) {
         toggleThemeWithTransition((next) => {
             this.theme = applyTheme(next);
-        });
+        }, source);
+    },
+
+    togglePalette(source = null) {
+        togglePaletteWithTransition((next) => {
+            this.palette = applyPalette(next);
+        }, source);
     },
 });
 

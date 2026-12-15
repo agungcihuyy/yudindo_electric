@@ -29,6 +29,10 @@ class HomePageTest extends TestCase
         $response->assertDontSee('id="layanan"', false);
         $response->assertDontSee('Kemitraan &amp; B2B', false);
         $response->assertDontSee('Yudindo Elektrik hadir sejak 2025');
+        $response->assertSee('data-hero-lamp-toggle', false);
+        $response->assertSee('$store.prefs.togglePalette($event)', false);
+        $response->assertSee('https://www.instagram.com/tokoyudindoelectric/', false);
+        $response->assertDontSee('youtube.com/@yudindoelektrik', false);
     }
 
     public function test_home_renders_why_choose_us_stacking_section(): void

@@ -99,7 +99,7 @@
                 <button
                     type="button"
                     @click="$dispatch('advisor:ask', { message: $store.prefs.isEn ? 'Hi, please help me pick electronic product specs that fit my room and power capacity.' : 'Halo, bantu saya memilih spesifikasi produk elektronik yang sesuai dengan kebutuhan ruang dan daya listrik saya.' })"
-                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 bg-white dark:bg-[#131E24] py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] dark:text-[#F4F4F1] shadow-2xs transition-colors hover:bg-[#F4F4F1]"
+                    class="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#112428]/12 dark:border-white/15 bg-white dark:bg-[#131E24] py-1.5 pl-1.5 pr-4 text-xs font-medium text-[#112428] dark:text-[#F4F4F1] shadow-2xs transition-colors hover:bg-[#F4F4F1] dark:hover:bg-[#1A2A32]"
                 >
                     <span class="flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

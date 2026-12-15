@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
     /**
-     * Show the database-free admin login form.
+     * Show the admin login form.
      */
     public function create(Request $request): View|RedirectResponse
     {
@@ -23,7 +27,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Verify the configured demo admin credentials and start a session.
+     * Verify credentials against the users table (with config fallback before seeding).
      */
     public function store(Request $request): RedirectResponse
     {
@@ -32,15 +36,40 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        if ($this->canQueryUsersTable()) {
+            $user = User::query()
+                ->whereRaw('LOWER(email) = ?', [strtolower($credentials['email'])])
+                ->first();
+
+            if ($user !== null) {
+                if (! $user->canAccessDashboard() || ! Hash::check($credentials['password'], $user->password)) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Email atau password tidak sesuai.',
+                    ]);
+                }
+
+                $user->forceFill(['last_login_at' => now()])->save();
+                Auth::login($user);
+
+                return $this->authenticate($request, $user->name, $user->email, $user->role, $user->id);
+            }
+
+            if (User::query()->whereIn('role', [User::ROLE_ADMIN, User::ROLE_STAFF])->exists()) {
+                throw ValidationException::withMessages([
+                    'email' => 'Email atau password tidak sesuai.',
+                ]);
+            }
+        }
+
         $accounts = [
             [
-                'role' => 'admin',
+                'role' => User::ROLE_ADMIN,
                 'name' => (string) config('yudindo.admin.name'),
                 'email' => (string) config('yudindo.admin.email'),
                 'password' => (string) config('yudindo.admin.password'),
             ],
             [
-                'role' => 'pegawai',
+                'role' => User::ROLE_STAFF,
                 'name' => (string) config('yudindo.staff.name'),
                 'email' => (string) config('yudindo.staff.email'),
                 'password' => (string) config('yudindo.staff.password'),
@@ -68,21 +97,41 @@ class LoginController extends Controller
     {
         abort_if(app()->isProduction(), 404);
 
+        if ($this->canQueryUsersTable()) {
+            $admin = User::query()
+                ->where('role', User::ROLE_ADMIN)
+                ->where('is_active', true)
+                ->first();
+
+            if ($admin !== null) {
+                $admin->forceFill(['last_login_at' => now()])->save();
+                Auth::login($admin);
+
+                return $this->authenticate($request, $admin->name, $admin->email, $admin->role, $admin->id);
+            }
+        }
+
         return $this->authenticate(
             $request,
             (string) config('yudindo.admin.name'),
             (string) config('yudindo.admin.email'),
-            'admin',
+            User::ROLE_ADMIN,
         );
     }
 
     /**
-     * Start the database-free dashboard session for admin or staff.
+     * Start the dashboard session for admin or staff.
      */
-    private function authenticate(Request $request, string $name, string $email, string $role = 'admin'): RedirectResponse
-    {
+    private function authenticate(
+        Request $request,
+        string $name,
+        string $email,
+        string $role = User::ROLE_ADMIN,
+        ?int $userId = null,
+    ): RedirectResponse {
         $request->session()->regenerate();
         $request->session()->put('yudindo.admin', [
+            'id' => $userId,
             'name' => $name,
             'email' => $email,
             'role' => $role,
@@ -97,10 +146,16 @@ class LoginController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        Auth::logout();
         $request->session()->forget('yudindo.admin');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('status', 'Anda telah keluar dari dashboard.');
+    }
+
+    private function canQueryUsersTable(): bool
+    {
+        return Schema::hasTable('users') && Schema::hasColumn('users', 'role');
     }
 }

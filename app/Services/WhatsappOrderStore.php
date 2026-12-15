@@ -2,6 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Product;
+use App\Models\WhatsappOrder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class WhatsappOrderStore
@@ -15,17 +20,18 @@ class WhatsappOrderStore
      */
     public function all(): array
     {
-        if (! Storage::disk('local')->exists(self::FILE_PATH)) {
-            return [];
+        if ($this->useDatabase()) {
+            return WhatsappOrder::query()
+                ->with('items')
+                ->latest()
+                ->limit(100)
+                ->get()
+                ->map(fn (WhatsappOrder $order): array => $order->toDashboardArray())
+                ->values()
+                ->all();
         }
 
-        $decoded = json_decode((string) Storage::disk('local')->get(self::FILE_PATH), true);
-
-        if (! is_array($decoded)) {
-            return [];
-        }
-
-        return array_values($decoded);
+        return $this->allFromFile();
     }
 
     /**
@@ -41,7 +47,6 @@ class WhatsappOrderStore
      */
     public function create(array $payload): array
     {
-        $orders = $this->all();
         $items = array_values($payload['items']);
         $totalQty = array_reduce($items, fn (int $carry, array $item): int => $carry + (int) ($item['qty'] ?? 1), 0);
 
@@ -52,14 +57,74 @@ class WhatsappOrderStore
 
         $hasInstallation = count(array_filter($items, fn (array $item): bool => ! empty($item['withInstallation']))) > 0;
         $total = (int) $payload['total'];
+        $customerName = trim((string) ($payload['customer'] ?? '')) !== ''
+            ? trim((string) $payload['customer'])
+            : 'Pelanggan WhatsApp';
+        $orderCode = '#WA-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+
+        if ($this->useDatabase()) {
+            $order = DB::transaction(function () use (
+                $orderCode,
+                $customerName,
+                $productSummary,
+                $totalQty,
+                $total,
+                $hasInstallation,
+                $payload,
+                $items
+            ): WhatsappOrder {
+                $order = WhatsappOrder::query()->create([
+                    'order_code' => $orderCode,
+                    'user_id' => Auth::id(),
+                    'customer_name' => $customerName,
+                    'product_summary' => $productSummary,
+                    'total_qty' => $totalQty,
+                    'total_amount' => $total,
+                    'priority' => $total >= 5000000 ? 'Tinggi' : 'Sedang',
+                    'pic' => $hasInstallation ? 'Tim Instalasi WA' : 'Admin WhatsApp',
+                    'status' => 'Menunggu ACC',
+                    'source' => $payload['source'] ?? 'whatsapp_checkout',
+                    'with_installation' => $hasInstallation,
+                    'deadline_label' => 'Hari Ini',
+                ]);
+
+                $skus = array_values(array_filter(array_map(
+                    fn (array $item): ?string => isset($item['sku']) && $item['sku'] !== '' ? (string) $item['sku'] : null,
+                    $items,
+                )));
+
+                $productIdsBySku = ($skus !== [] && Schema::hasTable('products'))
+                    ? Product::query()->whereIn('sku', $skus)->pluck('id', 'sku')->all()
+                    : [];
+
+                foreach ($items as $item) {
+                    $sku = isset($item['sku']) ? (string) $item['sku'] : null;
+
+                    $order->items()->create([
+                        'product_id' => $sku !== null ? ($productIdsBySku[$sku] ?? null) : null,
+                        'product_name' => (string) $item['name'],
+                        'sku' => $sku,
+                        'price' => (int) $item['price'],
+                        'qty' => (int) $item['qty'],
+                        'with_installation' => ! empty($item['withInstallation']),
+                    ]);
+                }
+
+                return $order->load('items');
+            });
+
+            return $order->toDashboardArray();
+        }
+
+        $orders = $this->allFromFile();
         $now = now('Asia/Makassar');
 
         $order = [
-            'id' => '#WA-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 5)),
+            'id' => $orderCode,
             'product' => $productSummary,
             'items' => $items,
             'total_qty' => $totalQty,
-            'customer' => trim((string) ($payload['customer'] ?? '')) !== '' ? trim((string) $payload['customer']) : 'Pelanggan WhatsApp',
+            'customer' => $customerName,
             'total' => $total,
             'priority' => $total >= 5000000 ? 'Tinggi' : 'Sedang',
             'pic' => $hasInstallation ? 'Tim Instalasi WA' : 'Admin WhatsApp',
@@ -75,7 +140,7 @@ class WhatsappOrderStore
         ];
 
         array_unshift($orders, $order);
-        $this->save(array_slice($orders, 0, 100));
+        $this->saveToFile(array_slice($orders, 0, 100));
 
         return $order;
     }
@@ -88,7 +153,27 @@ class WhatsappOrderStore
     public function updateStatus(string $orderId, string $status): ?array
     {
         $normalizedId = str_starts_with($orderId, '#') ? $orderId : '#'.$orderId;
-        $orders = $this->all();
+
+        if ($this->useDatabase()) {
+            $order = WhatsappOrder::query()
+                ->with('items')
+                ->where('order_code', $normalizedId)
+                ->first();
+
+            if ($order === null) {
+                return null;
+            }
+
+            $order->forceFill([
+                'status' => $status,
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now('Asia/Makassar'),
+            ])->save();
+
+            return $order->toDashboardArray();
+        }
+
+        $orders = $this->allFromFile();
         $updated = null;
 
         foreach ($orders as $index => $order) {
@@ -104,7 +189,7 @@ class WhatsappOrderStore
             return null;
         }
 
-        $this->save($orders);
+        $this->saveToFile($orders);
 
         return $updated;
     }
@@ -115,7 +200,12 @@ class WhatsappOrderStore
     public function delete(string $orderId): bool
     {
         $normalizedId = str_starts_with($orderId, '#') ? $orderId : '#'.$orderId;
-        $orders = $this->all();
+
+        if ($this->useDatabase()) {
+            return WhatsappOrder::query()->where('order_code', $normalizedId)->delete() > 0;
+        }
+
+        $orders = $this->allFromFile();
         $filtered = array_values(array_filter(
             $orders,
             fn (array $order): bool => ($order['id'] ?? null) !== $normalizedId
@@ -125,17 +215,38 @@ class WhatsappOrderStore
             return false;
         }
 
-        $this->save($filtered);
+        $this->saveToFile($filtered);
 
         return true;
     }
 
+    private function useDatabase(): bool
+    {
+        return Schema::hasTable('whatsapp_orders') && Schema::hasTable('whatsapp_order_items');
+    }
+
     /**
-     * Persist the order list to local storage.
-     *
+     * @return list<array<string, mixed>>
+     */
+    private function allFromFile(): array
+    {
+        if (! Storage::disk('local')->exists(self::FILE_PATH)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) Storage::disk('local')->get(self::FILE_PATH), true);
+
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        return array_values($decoded);
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $orders
      */
-    private function save(array $orders): void
+    private function saveToFile(array $orders): void
     {
         Storage::disk('local')->put(
             self::FILE_PATH,

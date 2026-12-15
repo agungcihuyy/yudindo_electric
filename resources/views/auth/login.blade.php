@@ -73,9 +73,9 @@
             {{-- Full-bleed split backdrop: slanted dark atmospheric image on the left, clean light/dark canvas on the right. --}}
             <div class="login-backdrop-slant pointer-events-none absolute inset-y-0 left-0 hidden w-[80%] overflow-hidden bg-[#09191F] lg:block" aria-hidden="true">
                 <img
-                    src="{{ asset('images/gambaran.webp') }}"
+                    src="{{ asset('images/anjay/logain.png') }}"
                     alt=""
-                    class="h-full w-full scale-105 object-cover object-right opacity-[0.88]"
+                    class="h-full w-full scale-105 object-cover object-center opacity-[0.88]"
                 >
                 <div class="absolute inset-0 bg-gradient-to-t from-[#09191F]/90 via-[#09191F]/45 to-[#09191F]/60"></div>
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,138,128,0.28),transparent_58%)]"></div>
@@ -117,14 +117,7 @@
                         </div>
                     </div>
 
-                    <div class="login-rise relative z-10 flex items-end justify-between gap-4" style="animation-delay: 200ms">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-xs font-bold text-white" x-text="slide.tag">01</span>
-                            <div class="min-w-0" aria-live="polite">
-                                <p class="text-sm font-bold text-white" x-text="slide.title">Gerai Pedungan</p>
-                                <p class="mt-0.5 text-[11px] leading-snug text-white/70" x-text="slide.subtitle">Solusi Elektronik Modern &amp; Bergaransi Resmi</p>
-                            </div>
-                        </div>
+                    <div class="login-rise relative z-10 flex items-end justify-end gap-4" style="animation-delay: 200ms">
                         <div class="flex shrink-0 items-center gap-2">
                             <button
                                 type="button"
@@ -336,25 +329,12 @@
                     errorMsg: null,
                     slides: [
                         {
-                            tag: '01',
-                            title: 'Gerai Pedungan',
-                            subtitle: 'Solusi Elektronik Modern & Bergaransi Resmi',
-                            image: @js(asset('images/perdana.jpg')),
-                            alt: 'Suasana Gerai Pedungan Yudindo Elektrik',
+                            image: @js(asset('images/anjay/toko.jpeg')),
+                            alt: 'Ilustrasi Gerai Pedungan Yudindo Elektrik',
                         },
                         {
-                            tag: '02',
-                            title: 'Yudindo AI Advisor',
-                            subtitle: 'Konsultasi Daya & Rekomendasi Produk Berkualitas',
-                            image: @js(asset('images/gambaran.webp')),
-                            alt: 'Showroom elektronik Yudindo Elektrik',
-                        },
-                        {
-                            tag: '03',
-                            title: 'Instalasi Profesional',
-                            subtitle: 'Pemasangan Rapi Area Denpasar & Sekitarnya',
-                            image: @js(asset('images/karyawan.png')),
-                            alt: 'Teknisi Yudindo Elektrik saat instalasi perangkat',
+                            image: @js(asset('images/anjay/logain.png')),
+                            alt: 'Visual Portal Yudindo Elektrik',
                         },
                     ],
 

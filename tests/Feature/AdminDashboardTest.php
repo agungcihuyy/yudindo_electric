@@ -35,9 +35,9 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Masuk ke Dashboard')
             ->assertDontSee('Masuk Cepat (Akun Demo)')
             ->assertSee('YUDINDO')
-            ->assertSee('Gerai Pedungan')
-            ->assertSee('Yudindo AI Advisor')
-            ->assertSee('Instalasi Profesional')
+            ->assertSee('toko.jpeg', false)
+            ->assertSee('logain.png', false)
+            ->assertDontSee('Solusi Elektronik Modern')
             ->assertSee('Lihat Katalog');
     }
 
@@ -78,7 +78,8 @@ class AdminDashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Selamat datang, Admin Yudindo');
-        $response->assertSee('Pesanan Aktif');
+        $response->assertSee('Total Produk');
+        $response->assertSee('Total Pelanggan Bulanan');
         $response->assertSee('Tren Volume Penjualan');
         $response->assertSee('chartLinePoints()', false);
         $response->assertSee('Ringkasan Pendapatan per Kategori');
@@ -89,6 +90,10 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Manajemen Stok');
         $response->assertSee('Pengaturan Toko');
         $response->assertSee('YUDINDO25');
+        $response->assertSee('Miyako Magic Com Rice Cooker Batik 1.8L');
+        $response->assertSee('Philips Essential SmartBright Solar 200W (BRC010)');
+        $response->assertSee('Blackfoot Bor Cordless 12V Lithium (2 Baterai)');
+        $response->assertSee('MEGAMAN LED Bulb E27 Daylight 6500K');
         $response->assertSee('Reset Data Demo');
         $response->assertSee('Logout');
         $response->assertSee('yudindo-logo.png');

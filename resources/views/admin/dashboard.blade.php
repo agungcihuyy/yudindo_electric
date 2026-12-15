@@ -760,7 +760,7 @@
                         </a>
 
                         {{-- Logout --}}
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form x-ref="logoutForm" method="POST" action="{{ route('logout') }}" @submit.prevent="confirmLogout()">
                             @csrf
                             <button
                                 type="submit"
@@ -835,12 +835,12 @@
                         <div class="space-y-5 xl:col-span-8">
                             {{-- KPI Cards with Mini Sparkline SVG --}}
                             <div class="grid grid-cols-1 gap-4 {{ $isAdmin ? 'md:grid-cols-3' : 'md:grid-cols-2' }}">
-                                {{-- KPI 1: Pesanan Aktif --}}
+                                {{-- KPI 1: Total Produk --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 60ms">
                                     <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Pesanan Aktif', 'Active Orders')">Pesanan Aktif</p>
-                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="currentPeriodMetrics().activeOrders + pendingAccCount()"></p>
-                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="pendingAccCount() > 0 ? (pendingAccCount() + ($store.prefs.isEn ? ' awaiting WA approval' : ' menunggu ACC WA')) : currentPeriodMetrics().activeOrdersDelta"></p>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Total Produk', 'Total Products')">Total Produk</p>
+                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="products.length + ($store.prefs.isEn ? ' Items' : ' Produk')">{{ count($catalogProducts ?? []) }} Produk</p>
+                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="totalStockUnits() + ($store.prefs.isEn ? ' units ready in store' : ' unit stok siap kirim')"></p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -875,12 +875,12 @@
                                 </div>
                                 @endif
 
-                                {{-- KPI 3: Produk Berkualitas & Pegawai Aktif --}}
+                                {{-- KPI 3: Total Pelanggan Bulanan --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 180ms">
                                     <div>
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Produk Berkualitas', 'Curated Products')">Produk Berkualitas</p>
-                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="products.length + ($store.prefs.isEn ? ' Units' : ' Unit')"></p>
-                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="activeEmployeesCount() + ($store.prefs.isEn ? ' active staff ready' : ' pegawai aktif siap bantu')"></p>
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Total Pelanggan Bulanan', 'Monthly Customers')">Total Pelanggan Bulanan</p>
+                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="(124 + customers.length) + ($store.prefs.isEn ? ' Customers' : ' Pelanggan')"></p>
+                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="$store.prefs.pick('+16% vs bulan lalu', '+16% vs last month')">+16% vs bulan lalu</p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -2329,6 +2329,102 @@
                 </div>
             </div>
 
+            {{-- Danger / Vulnerable Action Confirmation Modal --}}
+            <div
+                x-cloak
+                x-show="confirmDialog.open"
+                x-transition.opacity.duration.150ms
+                @keydown.escape.window="closeConfirmDialog()"
+                class="fixed inset-0 z-[70] flex items-center justify-center bg-[#09191F]/60 p-4 backdrop-blur-xs"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="confirm-dialog-title"
+            >
+                <div
+                    @click.outside="closeConfirmDialog()"
+                    x-transition:enter="transition duration-200 ease-out"
+                    x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                    class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0D262D]"
+                >
+                    <div class="flex items-start gap-3.5">
+                        <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                            :class="confirmDialog.tone === 'warning'
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                                <line x1="12" y1="9" x2="12" y2="13" />
+                                <line x1="12" y1="17" x2="12.01" y2="17" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 id="confirm-dialog-title" class="text-base font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="confirmDialog.title">Konfirmasi Tindakan</h3>
+                            <p class="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-slate-300" x-text="confirmDialog.message"></p>
+                        </div>
+                    </div>
+
+                    <div x-show="confirmDialog.requireText" class="mt-4">
+                        <label class="block text-[11px] font-semibold text-[#112428] dark:text-slate-200">
+                            Ketik <span class="rounded bg-rose-500/15 px-1.5 py-0.5 font-mono font-bold text-rose-600 dark:text-rose-400" x-text="confirmDialog.requireText"></span> untuk melanjutkan:
+                        </label>
+                        <input
+                            type="text"
+                            x-model="confirmDialog.typedText"
+                            :placeholder="confirmDialog.requireText"
+                            class="mt-1.5 w-full rounded-xl border border-[#E4E4E7] bg-[#F8F8F6] px-3 py-2 font-mono text-xs uppercase text-[#112428] focus:border-rose-500 focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B1215] dark:text-white"
+                        >
+                    </div>
+
+                    <div class="mt-6 flex justify-end gap-2">
+                        <button
+                            type="button"
+                            @click="closeConfirmDialog()"
+                            class="cursor-pointer rounded-xl border border-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#64748B] transition-colors hover:bg-[#F4F4F1] dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="button"
+                            @click="executeConfirmDialog()"
+                            :disabled="! canExecuteConfirmDialog()"
+                            :class="[
+                                confirmDialog.tone === 'warning' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-600 hover:bg-rose-700',
+                                ! canExecuteConfirmDialog() ? 'cursor-not-allowed opacity-45' : 'cursor-pointer'
+                            ]"
+                            class="rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all"
+                            x-text="confirmDialog.confirmLabel || 'Ya, Lanjutkan'"
+                        ></button>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                #dashboard-root select,
+                main select {
+                    appearance: none;
+                    -webkit-appearance: none;
+                    padding-right: 2.1rem;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230E8A80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                    background-repeat: no-repeat;
+                    background-position: right 0.65rem center;
+                    background-size: 0.95rem;
+                    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+                }
+                #dashboard-root select:hover,
+                main select:hover {
+                    border-color: rgba(14, 138, 128, 0.55);
+                }
+                #dashboard-root select:focus,
+                main select:focus {
+                    border-color: #0E8A80;
+                    box-shadow: 0 0 0 3px rgba(14, 138, 128, 0.14);
+                    outline: none;
+                }
+            </style>
+
             {{-- Toast Notification --}}
             <div
                 x-cloak
@@ -2343,9 +2439,13 @@
 
         <script>
             (function () {
-                const STORAGE_KEY = 'yudindo_admin_dashboard_v1';
+                const STORAGE_KEY = 'yudindo_admin_dashboard_v2';
                 const SERVER_WHATSAPP_ORDERS = @js($whatsappOrders ?? []);
                 const SERVER_PRODUCT_REVIEWS = @js($serverReviews ?? []);
+                const SERVER_CATALOG_PRODUCTS = @js($catalogProducts ?? []);
+                const SERVER_CATALOG_CATEGORIES = @js($catalogCategories ?? []);
+                const SERVER_CATALOG_BRANDS = @js($catalogBrands ?? []);
+                const SERVER_CATALOG_SIGNATURE = SERVER_CATALOG_PRODUCTS.map((p) => `${p.sku}:${p.price}`).join('|');
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function getDefaultState() {
@@ -2353,75 +2453,54 @@
                         settings: {
                             storeName: 'Yudindo Elektrik — Gerai Pedungan',
                             hours: '16.00–23.00 WITA, Kamis Tutup',
-                            address: 'Jl. Pulau Belitung, Pedungan, Denpasar Selatan',
+                            address: 'Jl. Pulau Belitung No.10X, Pedungan, Denpasar Selatan',
                             whatsapp: '082115668611',
-                            email: 'admin@yudindo.id',
+                            email: 'hello@yudindoelektrik.co.id',
                             maxNego: 20,
                         },
-                        categories: [
-                            { id: 1, name: 'Pendingin Ruangan', description: 'AC Inverter, AC Split, dan Air Cooler hemat daya.' },
-                            { id: 2, name: 'Televisi & Audio', description: 'Smart TV 4K, Soundbar, dan Home Theater.' },
-                            { id: 3, name: 'Kulkas & Dapur', description: 'Kulkas Side-by-Side, Freezer, dan Rice Cooker.' },
-                            { id: 4, name: 'Mesin Cuci', description: 'Front Loading & Top Loading hemat air.' },
-                            { id: 5, name: 'Kipas & Sirkulasi', description: 'Standing Fan, Exhaust Fan, dan Air Purifier.' },
-                        ],
-                        brands: [
-                            { id: 1, name: 'Daikin', warranty: 'Garansi Kompresor 3 Tahun' },
-                            { id: 2, name: 'Samsung', warranty: 'Garansi Resmi 2 Tahun' },
-                            { id: 3, name: 'LG', warranty: 'Garansi Smart Inverter 10 Tahun' },
-                            { id: 4, name: 'Krisbow', warranty: 'Garansi Resmi 1 Tahun' },
-                            { id: 5, name: 'Polytron', warranty: 'Garansi Resmi 5 Tahun' },
-                            { id: 6, name: 'Sharp', warranty: 'Garansi Resmi 3 Tahun' },
-                        ],
-                        products: [
-                            { id: 1, sku: 'YD-AC-101', name: 'Daikin Inverter 1 PK', category: 'Pendingin Ruangan', brand: 'Daikin', price: 5450000, stock: 14, negotiable: true },
-                            { id: 2, sku: 'YD-TV-204', name: 'Samsung 55" Crystal UHD 4K', category: 'Televisi & Audio', brand: 'Samsung', price: 7850000, stock: 8, negotiable: true },
-                            { id: 3, sku: 'YD-KL-302', name: 'LG Kulkas 2 Pintu Smart Inverter', category: 'Kulkas & Dapur', brand: 'LG', price: 4650000, stock: 4, negotiable: true },
-                            { id: 4, sku: 'YD-KP-401', name: 'Krisbow Fan 16" Standing', category: 'Kipas & Sirkulasi', brand: 'Krisbow', price: 485000, stock: 3, negotiable: false },
-                            { id: 5, sku: 'YD-MC-502', name: 'Sharp Mesin Cuci Front Load 8 Kg', category: 'Mesin Cuci', brand: 'Sharp', price: 4290000, stock: 9, negotiable: true },
-                            { id: 6, sku: 'YD-TV-209', name: 'Polytron Cinemax Soundbar 43"', category: 'Televisi & Audio', brand: 'Polytron', price: 3750000, stock: 5, negotiable: true },
-                            { id: 7, sku: 'YD-AC-108', name: 'LG Dualcool Eco 0.5 PK', category: 'Pendingin Ruangan', brand: 'LG', price: 3890000, stock: 11, negotiable: true },
-                        ],
+                        categories: SERVER_CATALOG_CATEGORIES,
+                        brands: SERVER_CATALOG_BRANDS,
+                        products: SERVER_CATALOG_PRODUCTS,
                         orders: [
-                            { id: '#YD-2320', product: 'Daikin Inverter 1 PK', customer: 'Made Wirawan', total: 4469000, priority: 'Tinggi', pic: 'Bli Komang', status: 'Diterima', date: '09 Des 2026', deadline: 'Hari Ini, 19:00' },
-                            { id: '#YD-2319', product: 'Samsung 55" Crystal UHD 4K', customer: 'Ni Luh Sari', total: 7850000, priority: 'Tinggi', pic: 'Gus De', status: 'Proses Instalasi', date: '09 Des 2026', deadline: 'Hari Ini, 20:30' },
-                            { id: '#YD-2318', product: 'LG Kulkas 2 Pintu Smart Inverter', customer: 'Putu Adi', total: 4650000, priority: 'Sedang', pic: 'Bli Komang', status: 'In Review', date: '09 Des 2026', deadline: 'Besok, 17:00' },
-                            { id: '#YD-2317', product: 'Sharp Mesin Cuci Front Load 8 Kg', customer: 'Kadek Ayu', total: 4290000, priority: 'Normal', pic: 'Wayan Eka', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
-                            { id: '#YD-2316', product: 'Polytron Cinemax Soundbar 43"', customer: 'Rama Pratama', total: 3562500, priority: 'Sedang', pic: 'Gus De', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
+                            { id: '#YD-2320', product: 'Philips Essential SmartBright Solar 200W (BRC010)', customer: 'Made Wirawan', total: 695000, priority: 'Tinggi', pic: 'Bli Komang', status: 'Diterima', date: '09 Des 2026', deadline: 'Hari Ini, 19:00' },
+                            { id: '#YD-2319', product: 'Blackfoot Bor Cordless 12V Lithium (2 Baterai)', customer: 'Ni Luh Sari', total: 485000, priority: 'Tinggi', pic: 'Gus De', status: 'Proses Instalasi', date: '09 Des 2026', deadline: 'Hari Ini, 20:30' },
+                            { id: '#YD-2318', product: 'Miyako Magic Com Rice Cooker Batik 1.8L', customer: 'Putu Adi', total: 295000, priority: 'Sedang', pic: 'Bli Komang', status: 'In Review', date: '09 Des 2026', deadline: 'Besok, 17:00' },
+                            { id: '#YD-2317', product: 'JBL Speaker Bluetooth Portable', customer: 'Kadek Ayu', total: 325000, priority: 'Normal', pic: 'Wayan Eka', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
+                            { id: '#YD-2316', product: 'Matrix Burger Set Top Box DVB-T2 Full HD', customer: 'Rama Pratama', total: 175000, priority: 'Sedang', pic: 'Gus De', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
                         ],
                         employees: [
-                            { id: 1, name: 'Bli Komang', role: 'Teknisi AC & Instalasi', phone: '0821-1566-8611', shift: 'Shift Sore • Pedungan', active: true },
-                            { id: 2, name: 'Gus De', role: 'Teknisi AC & Instalasi', phone: '0813-3910-4421', shift: 'Shift Sore • Denpasar Selatan', active: true },
+                            { id: 1, name: 'Bli Komang', role: 'Teknisi Listrik & Kelistrikan', phone: '0821-1566-8611', shift: 'Shift Sore • Pedungan', active: true },
+                            { id: 2, name: 'Gus De', role: 'Teknisi Audio & Antena TV', phone: '0813-3910-4421', shift: 'Shift Sore • Denpasar Selatan', active: true },
                             { id: 3, name: 'Wayan Eka', role: 'Kurir Pengiriman', phone: '0857-3822-1190', shift: 'Full Day • Denpasar', active: true },
                             { id: 4, name: 'Ni Putu Ayu', role: 'Sales Counter', phone: '0819-3602-8841', shift: 'Shift Sore • Gerai Pedungan', active: true },
                         ],
                         customers: [
-                            { id: 1, name: 'Made Wirawan', area: 'Pedungan, Denpasar Selatan', phone: '0812-3849-1102', ordersCount: 3, totalSpent: 12450000, lastProduct: 'Daikin Inverter 1 PK' },
-                            { id: 2, name: 'Ni Luh Sari', area: 'Sesetan, Denpasar Selatan', phone: '0813-5520-9081', ordersCount: 2, totalSpent: 10900000, lastProduct: 'Samsung 55" Crystal UHD 4K' },
-                            { id: 3, name: 'Putu Adi', area: 'Sanur, Denpasar Selatan', phone: '0857-9210-3341', ordersCount: 1, totalSpent: 4650000, lastProduct: 'LG Kulkas 2 Pintu Smart Inverter' },
-                            { id: 4, name: 'Kadek Ayu', area: 'Renon, Denpasar Timur', phone: '0819-3301-7742', ordersCount: 2, totalSpent: 6420000, lastProduct: 'Sharp Mesin Cuci Front Load 8 Kg' },
+                            { id: 1, name: 'Made Wirawan', area: 'Pedungan, Denpasar Selatan', phone: '0812-3849-1102', ordersCount: 3, totalSpent: 1450000, lastProduct: 'Philips Essential SmartBright Solar 200W (BRC010)' },
+                            { id: 2, name: 'Ni Luh Sari', area: 'Sesetan, Denpasar Selatan', phone: '0813-5520-9081', ordersCount: 2, totalSpent: 780000, lastProduct: 'Blackfoot Bor Cordless 12V Lithium (2 Baterai)' },
+                            { id: 3, name: 'Putu Adi', area: 'Sanur, Denpasar Selatan', phone: '0857-9210-3341', ordersCount: 2, totalSpent: 540000, lastProduct: 'Miyako Magic Com Rice Cooker Batik 1.8L' },
+                            { id: 4, name: 'Kadek Ayu', area: 'Renon, Denpasar Timur', phone: '0819-3301-7742', ordersCount: 2, totalSpent: 610000, lastProduct: 'JBL Speaker Bluetooth Portable' },
                         ],
                         promos: [
-                            { id: 1, code: 'YUDINDO25', discount: 'Diskon Rp 250.000', description: 'Potongan langsung unit AC & TV min. belanja Rp 3 Jt.', used: 18, active: true },
-                            { id: 2, code: 'PEDUNGANFREE', discount: 'Gratis Ongkir & Pasang', description: 'Khusus area Denpasar Selatan radius 10 km.', used: 31, active: true },
-                            { id: 3, code: 'WEEKEND10', discount: 'Cashback 10%', description: 'Promo akhir pekan untuk semua kipas & kulkas.', used: 7, active: false },
+                            { id: 1, code: 'YUDINDO25', discount: 'Diskon hingga 25%', description: 'Promo spesial Kipas Angin Krisbow & peralatan rumah tangga.', used: 18, active: true },
+                            { id: 2, code: 'PEDUNGANFREE', discount: 'Gratis Ongkir Denpasar', description: 'Khusus area Denpasar Selatan radius 10 km dari gerai Pedungan.', used: 31, active: true },
+                            { id: 3, code: 'WEEKEND10', discount: 'Cashback 10%', description: 'Promo akhir pekan untuk lampu LED, audio & perkakas.', used: 7, active: false },
                         ],
                         reviews: [
-                            { id: 1, customer: 'Made Wirawan', product: 'Daikin Inverter 1 PK', rating: 5, comment: 'Pengiriman cepat & instalasi sangat rapi!', approved: true },
-                            { id: 2, customer: 'Ni Luh Sari', product: 'Samsung 55" Crystal UHD 4K', rating: 5, comment: 'Produk sangat berkualitas dan teknisi ramah banget.', approved: true },
-                            { id: 3, customer: 'Putu Adi', product: 'LG Kulkas 2 Pintu Smart Inverter', rating: 4, comment: 'Unit dingin maksimal dan hemat listrik di kos.', approved: true },
+                            { id: 1, customer: 'Made Wirawan', product: 'Philips Essential SmartBright Solar 200W (BRC010)', rating: 5, comment: 'Lampu solar terang banget, sensor geraknya responsif dan langsung nyala!', approved: true },
+                            { id: 2, customer: 'Ni Luh Sari', product: 'Miyako Magic Com Rice Cooker Batik 1.8L', rating: 5, comment: 'Motif batiknya cantik, nasi pulen dan pengiriman cepat ke Sesetan.', approved: true },
+                            { id: 3, customer: 'Putu Adi', product: 'Matrix Burger Set Top Box DVB-T2 Full HD', rating: 5, comment: 'Siaran TV digital langsung jernih semua, dibantu cek langsung di toko.', approved: true },
                         ],
                         activities: [
-                            { id: 1, period: 'Hari Ini', badge: 'ACC', tone: 'teal', title: 'Pesanan WhatsApp Diterima', time: '16:20 WITA', detail: 'Daikin Inverter 1 PK dikonfirmasi siap pasang hari ini.' },
-                            { id: 2, period: 'Hari Ini', badge: 'OR', tone: 'dark', title: 'Pesanan Baru Masuk', time: '16:45 WITA', detail: 'Samsung 55" Crystal UHD 4K oleh Ni Luh Sari.' },
-                            { id: 3, period: 'Hari Ini', badge: 'TK', tone: 'teal', title: 'Jadwal Instalasi Teknisi', time: '17:10 WITA', detail: 'Unit #YD-2320 dijadwalkan sore ini bersama Bli Komang.' },
-                            { id: 4, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Stok Menipis', time: '17:35 WITA', detail: 'Krisbow Fan 16" tersisa 3 unit di gerai Pedungan.' },
+                            { id: 1, period: 'Hari Ini', badge: 'ACC', tone: 'teal', title: 'Pesanan WhatsApp Diterima', time: '16:20 WITA', detail: 'Philips SmartBright Solar 200W dikonfirmasi siap kirim hari ini.' },
+                            { id: 2, period: 'Hari Ini', badge: 'OR', tone: 'dark', title: 'Pesanan Baru Masuk', time: '16:45 WITA', detail: 'Blackfoot Bor Cordless 12V Lithium oleh Ni Luh Sari.' },
+                            { id: 3, period: 'Hari Ini', badge: 'TK', tone: 'teal', title: 'Pengiriman & Cek Unit', time: '17:10 WITA', detail: 'Pesanan #YD-2320 dijadwalkan sore ini bersama Bli Komang.' },
+                            { id: 4, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Stok Menipis', time: '17:35 WITA', detail: 'Finito Antena TV Digital F18C-2 tersisa 3 unit di gerai Pedungan.' },
                             { id: 5, period: 'Hari Ini', badge: 'VC', tone: 'teal', title: 'Voucher Diklaim', time: '18:05 WITA', detail: 'Kode YUDINDO25 dipakai pelanggan area Sesetan.' },
-                            { id: 6, period: 'Hari Ini', badge: 'UL', tone: 'dark', title: 'Ulasan Baru', time: '18:30 WITA', detail: '"Pengiriman cepat & instalasi sangat rapi!" — Made Wirawan.' },
-                            { id: 7, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Alert Stok Kulkas', time: '19:00 WITA', detail: 'LG Kulkas 2 Pintu tersisa 4 unit, perlu restok mingguan.' },
-                            { id: 8, period: 'Hari Ini', badge: 'AI', tone: 'teal', title: 'Konsultasi Produk AI', time: '19:15 WITA', detail: 'Pelanggan Sanur berkonsultasi spesifikasi Polytron Soundbar.' },
-                            { id: 9, period: 'Kemarin', badge: 'TK', tone: 'teal', title: 'Instalasi Selesai', time: '20:10 WITA', detail: 'Sharp Mesin Cuci #YD-2317 terpasang di Renon.' },
-                            { id: 10, period: 'Kemarin', badge: 'OR', tone: 'dark', title: 'Pembayaran Lunas', time: '18:40 WITA', detail: 'Transfer BCA untuk pesanan #YD-2316 terverifikasi.' },
+                            { id: 6, period: 'Hari Ini', badge: 'UL', tone: 'dark', title: 'Ulasan Baru', time: '18:30 WITA', detail: '"Lampu solar terang banget, sensor geraknya responsif!" — Made Wirawan.' },
+                            { id: 7, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Alert Stok STB & Audio', time: '19:00 WITA', detail: 'Matrix Burger DVB-T2 & Lumment Audio Cable tersisa 4 unit.' },
+                            { id: 8, period: 'Hari Ini', badge: 'AI', tone: 'teal', title: 'Konsultasi Produk AI', time: '19:15 WITA', detail: 'Pelanggan Sanur berkonsultasi daya MEGAMAN LED Bulb & Vextra 2500W.' },
+                            { id: 9, period: 'Kemarin', badge: 'TK', tone: 'teal', title: 'Pengiriman Selesai', time: '20:10 WITA', detail: 'JBL Speaker Bluetooth #YD-2317 diterima pelanggan di Renon.' },
+                            { id: 10, period: 'Kemarin', badge: 'OR', tone: 'dark', title: 'Pembayaran Lunas', time: '18:40 WITA', detail: 'Transfer BCA untuk pesanan #YD-2316 (Matrix DVB-T2) terverifikasi.' },
                             { id: 11, period: 'Minggu Ini', badge: 'RP', tone: 'teal', title: 'Rekap Penjualan Mingguan', time: '07 Des', detail: 'Total 142 unit elektronik berkualitas terjual minggu ini.' },
                         ],
                     };
@@ -2491,13 +2570,27 @@
                         employeeForm: { id: null, name: '', role: 'Teknisi AC & Instalasi', phone: '', shift: '', active: true },
                         promoModalOpen: false,
                         promoForm: { code: '', discount: '', description: '' },
+                        confirmDialog: {
+                            open: false,
+                            title: '',
+                            message: '',
+                            confirmLabel: 'Ya, Lanjutkan',
+                            tone: 'danger',
+                            requireText: '',
+                            typedText: '',
+                            onConfirm: null,
+                        },
 
                         init() {
                             try {
                                 const saved = localStorage.getItem(STORAGE_KEY);
                                 if (saved) {
                                     const parsed = JSON.parse(saved);
-                                    for (const key of ['settings', 'categories', 'brands', 'products', 'orders', 'employees', 'customers', 'promos', 'reviews', 'activities']) {
+                                    const catalogMatches = parsed.catalogSignature === SERVER_CATALOG_SIGNATURE;
+                                    const keysToRestore = catalogMatches
+                                        ? ['settings', 'categories', 'brands', 'products', 'orders', 'employees', 'customers', 'promos', 'reviews', 'activities']
+                                        : ['settings', 'orders', 'employees', 'customers', 'promos', 'reviews', 'activities'];
+                                    for (const key of keysToRestore) {
                                         if (parsed[key] !== undefined) {
                                             this[key] = parsed[key];
                                         }
@@ -2524,6 +2617,7 @@
                         persist() {
                             try {
                                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                                    catalogSignature: SERVER_CATALOG_SIGNATURE,
                                     settings: this.settings,
                                     categories: this.categories,
                                     brands: this.brands,
@@ -2540,21 +2634,80 @@
                             }
                         },
 
+                        openConfirmDialog({ title, message, confirmLabel = 'Ya, Hapus', tone = 'danger', requireText = '', onConfirm }) {
+                            this.confirmDialog = {
+                                open: true,
+                                title,
+                                message,
+                                confirmLabel,
+                                tone,
+                                requireText,
+                                typedText: '',
+                                onConfirm,
+                            };
+                        },
+
+                        closeConfirmDialog() {
+                            this.confirmDialog.open = false;
+                            this.confirmDialog.typedText = '';
+                            this.confirmDialog.onConfirm = null;
+                        },
+
+                        canExecuteConfirmDialog() {
+                            if (! this.confirmDialog.requireText) {
+                                return true;
+                            }
+
+                            return this.confirmDialog.typedText.trim().toUpperCase() === this.confirmDialog.requireText.toUpperCase();
+                        },
+
+                        executeConfirmDialog() {
+                            if (! this.canExecuteConfirmDialog()) {
+                                return;
+                            }
+
+                            const action = this.confirmDialog.onConfirm;
+                            this.closeConfirmDialog();
+
+                            if (typeof action === 'function') {
+                                action();
+                            }
+                        },
+
+                        confirmLogout() {
+                            this.openConfirmDialog({
+                                title: 'Keluar dari Dashboard?',
+                                message: 'Sesi admin/pegawai Anda akan diakhiri dan Anda perlu login kembali untuk mengakses dashboard.',
+                                confirmLabel: 'Ya, Keluar',
+                                tone: 'warning',
+                                onConfirm: () => this.$refs.logoutForm?.submit(),
+                            });
+                        },
+
                         resetDemoData() {
-                            const fresh = getDefaultState();
-                            this.settings = fresh.settings;
-                            this.categories = fresh.categories;
-                            this.brands = fresh.brands;
-                            this.products = fresh.products;
-                            this.orders = fresh.orders;
-                            this.employees = fresh.employees;
-                            this.customers = fresh.customers;
-                            this.promos = fresh.promos;
-                            this.reviews = fresh.reviews;
-                            this.activities = fresh.activities;
-                            localStorage.removeItem(STORAGE_KEY);
-                            this.persist();
-                            this.showToast('Data demo berhasil direset ke awal');
+                            this.openConfirmDialog({
+                                title: 'Reset Seluruh Data Demo?',
+                                message: 'Tindakan ini akan mengembalikan semua perubahan lokal di dashboard ke kondisi awal dan tidak dapat dibatalkan.',
+                                confirmLabel: 'Reset Sekarang',
+                                tone: 'danger',
+                                requireText: 'RESET',
+                                onConfirm: () => {
+                                    const fresh = getDefaultState();
+                                    this.settings = fresh.settings;
+                                    this.categories = fresh.categories;
+                                    this.brands = fresh.brands;
+                                    this.products = fresh.products;
+                                    this.orders = fresh.orders;
+                                    this.employees = fresh.employees;
+                                    this.customers = fresh.customers;
+                                    this.promos = fresh.promos;
+                                    this.reviews = fresh.reviews;
+                                    this.activities = fresh.activities;
+                                    localStorage.removeItem(STORAGE_KEY);
+                                    this.persist();
+                                    this.showToast('Data demo berhasil direset ke awal');
+                                },
+                            });
                         },
 
                         handleGlobalKeydown(event) {
@@ -2867,8 +3020,16 @@
                         },
 
                         deleteEmployee(id) {
-                            this.employees = this.employees.filter((e) => e.id !== id);
-                            this.showToast('Data pegawai dihapus');
+                            const target = this.employees.find((e) => e.id === id);
+                            this.openConfirmDialog({
+                                title: 'Hapus Data Pegawai?',
+                                message: `Pegawai "${target?.name ?? 'ini'}" akan dihapus dari daftar tim operasional. Tindakan ini tidak dapat dibatalkan.`,
+                                confirmLabel: 'Hapus Pegawai',
+                                onConfirm: () => {
+                                    this.employees = this.employees.filter((e) => e.id !== id);
+                                    this.showToast('Data pegawai dihapus');
+                                },
+                            });
                         },
 
                         filteredActivities() {
@@ -3021,7 +3182,14 @@
                         },
 
                         rejectOrder(orderId) {
-                            this.updateOrderStatus(orderId, 'Ditolak');
+                            const target = this.orders.find((o) => o.id === orderId);
+                            this.openConfirmDialog({
+                                title: 'Tolak Pesanan Pelanggan?',
+                                message: `Pesanan ${orderId} atas nama "${target?.customer ?? 'Pelanggan'}" akan ditandai sebagai Ditolak.`,
+                                confirmLabel: 'Ya, Tolak Pesanan',
+                                tone: 'warning',
+                                onConfirm: () => this.updateOrderStatus(orderId, 'Ditolak'),
+                            });
                         },
 
                         updateOrderStatus(orderId, newStatus) {
@@ -3114,8 +3282,16 @@
                         },
 
                         deleteProduct(id) {
-                            this.products = this.products.filter((p) => p.id !== id);
-                            this.showToast('Produk dihapus');
+                            const target = this.products.find((p) => p.id === id);
+                            this.openConfirmDialog({
+                                title: 'Hapus Produk?',
+                                message: `Produk "${target?.name ?? 'ini'}" akan dihapus dari daftar manajemen produk. Pastikan produk tidak sedang dipesan.`,
+                                confirmLabel: 'Hapus Produk',
+                                onConfirm: () => {
+                                    this.products = this.products.filter((p) => p.id !== id);
+                                    this.showToast('Produk dihapus');
+                                },
+                            });
                         },
 
                         toggleProductNegotiable(id) {
@@ -3157,8 +3333,19 @@
                         },
 
                         deleteCategory(id) {
-                            this.categories = this.categories.filter((c) => c.id !== id);
-                            this.showToast('Kategori dihapus');
+                            const target = this.categories.find((c) => c.id === id);
+                            const linkedCount = target ? this.countProductsByCategory(target.name) : 0;
+                            this.openConfirmDialog({
+                                title: 'Hapus Kategori Produk?',
+                                message: linkedCount > 0
+                                    ? `Kategori "${target.name}" masih digunakan oleh ${linkedCount} produk. Yakin ingin menghapus kategori ini?`
+                                    : `Kategori "${target?.name ?? 'ini'}" akan dihapus secara permanen.`,
+                                confirmLabel: 'Hapus Kategori',
+                                onConfirm: () => {
+                                    this.categories = this.categories.filter((c) => c.id !== id);
+                                    this.showToast('Kategori dihapus');
+                                },
+                            });
                         },
 
                         countProductsByBrand(name) {
@@ -3184,8 +3371,19 @@
                         },
 
                         deleteBrand(id) {
-                            this.brands = this.brands.filter((b) => b.id !== id);
-                            this.showToast('Brand dihapus');
+                            const target = this.brands.find((b) => b.id === id);
+                            const linkedCount = target ? this.countProductsByBrand(target.name) : 0;
+                            this.openConfirmDialog({
+                                title: 'Hapus Brand / Merek?',
+                                message: linkedCount > 0
+                                    ? `Brand "${target.name}" masih terhubung dengan ${linkedCount} produk. Yakin ingin menghapus brand ini?`
+                                    : `Brand "${target?.name ?? 'ini'}" akan dihapus dari daftar merek.`,
+                                confirmLabel: 'Hapus Brand',
+                                onConfirm: () => {
+                                    this.brands = this.brands.filter((b) => b.id !== id);
+                                    this.showToast('Brand dihapus');
+                                },
+                            });
                         },
 
                         openOrderModal() {
@@ -3215,21 +3413,28 @@
 
                         deleteOrder(id) {
                             const target = this.orders.find((o) => o.id === id);
-                            this.orders = this.orders.filter((o) => o.id !== id);
+                            this.openConfirmDialog({
+                                title: 'Hapus Pesanan Permanen?',
+                                message: `Pesanan ${id} (${target?.product ?? 'pesanan'}) akan dihapus permanen dari database dan tidak dapat dipulihkan.`,
+                                confirmLabel: 'Hapus Permanen',
+                                onConfirm: () => {
+                                    this.orders = this.orders.filter((o) => o.id !== id);
 
-                            if (target && (target.is_whatsapp_order || String(id).startsWith('#WA-'))) {
-                                fetch(`/dashboard/orders/${encodeURIComponent(id)}`, {
-                                    method: 'DELETE',
-                                    headers: {
-                                        'Accept': 'application/json',
-                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
-                                    },
-                                }).catch(() => {
-                                    // Keep local deletion even if offline.
-                                });
-                            }
+                                    if (target && (target.is_whatsapp_order || String(id).startsWith('#WA-'))) {
+                                        fetch(`/dashboard/orders/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        }).catch(() => {
+                                            // Keep local deletion even if offline.
+                                        });
+                                    }
 
-                            this.showToast('Pesanan ' + id + ' dihapus');
+                                    this.showToast('Pesanan ' + id + ' dihapus');
+                                },
+                            });
                         },
 
                         openCustomerModal() {
@@ -3280,8 +3485,16 @@
                         },
 
                         deletePromo(id) {
-                            this.promos = this.promos.filter((p) => p.id !== id);
-                            this.showToast('Voucher dihapus');
+                            const target = this.promos.find((p) => p.id === id);
+                            this.openConfirmDialog({
+                                title: 'Hapus Kode Voucher?',
+                                message: `Voucher "${target?.code ?? 'ini'}" akan dihapus dan tidak dapat digunakan lagi.`,
+                                confirmLabel: 'Hapus Voucher',
+                                onConfirm: () => {
+                                    this.promos = this.promos.filter((p) => p.id !== id);
+                                    this.showToast('Voucher dihapus');
+                                },
+                            });
                         },
 
                         toggleReviewApproval(id) {
@@ -3309,21 +3522,28 @@
 
                         deleteReview(id) {
                             const target = this.reviews.find((r) => Number(r.id) === Number(id));
-                            this.reviews = this.reviews.filter((r) => Number(r.id) !== Number(id));
+                            this.openConfirmDialog({
+                                title: 'Hapus Ulasan Pelanggan?',
+                                message: `Ulasan dari "${target?.customer ?? 'pelanggan'}" akan dihapus permanen dari database dan halaman toko.`,
+                                confirmLabel: 'Hapus Ulasan',
+                                onConfirm: () => {
+                                    this.reviews = this.reviews.filter((r) => Number(r.id) !== Number(id));
 
-                            if (target && target.is_server_review) {
-                                fetch(`/dashboard/reviews/${encodeURIComponent(id)}`, {
-                                    method: 'DELETE',
-                                    headers: {
-                                        'Accept': 'application/json',
-                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
-                                    },
-                                }).catch(() => {
-                                    // Keep local deletion even if offline.
-                                });
-                            }
+                                    if (target && target.is_server_review) {
+                                        fetch(`/dashboard/reviews/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        }).catch(() => {
+                                            // Keep local deletion even if offline.
+                                        });
+                                    }
 
-                            this.showToast('Komentar produk dihapus');
+                                    this.showToast('Komentar produk dihapus');
+                                },
+                            });
                         },
 
                         totalOrdersValue() {

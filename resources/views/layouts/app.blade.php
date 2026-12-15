@@ -24,6 +24,10 @@
             (function () {
                 try {
                     document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.toggle(
+                        'palette-warm',
+                        localStorage.getItem('yudindo_palette') === 'warm'
+                    );
                     document.documentElement.setAttribute(
                         'lang',
                         localStorage.getItem('yudindo_lang') === 'en' ? 'en' : 'id'

@@ -1,4 +1,5 @@
 @props([
+    'variant' => 'default',
     'detailAction' => 'openDetail(product)',
     'wishlistKey' => 'product.id',
     'imageSrc' => 'product.image',
@@ -32,6 +33,93 @@
         : 'px-2.5 py-1.5 text-[10px] sm:gap-1.5 sm:px-4 sm:py-2.5 sm:text-xs';
 @endphp
 
+@if ($variant === 'minimal')
+<article
+    x-data="{
+        selectedVariantIdx: product.default_variant_index ?? 0,
+        get activeVariant() {
+            const variants = Array.isArray(product.variants) ? product.variants : [];
+            return variants[this.selectedVariantIdx] ?? null;
+        },
+        get currentPrice() {
+            return this.activeVariant?.price ?? product.price;
+        },
+    }"
+    class="group flex flex-col justify-between bg-transparent [contain:layout_style]"
+>
+    <div>
+        {{-- Minimalist Rounded Light-Gray Image Box with Top-Right Category Pill --}}
+        <div
+            @click="{{ $detailAction }}"
+            class="relative aspect-square cursor-pointer overflow-hidden rounded-[18px] bg-[#F3F4F6] ring-1 ring-inset ring-[#112428]/[0.04] transition-shadow duration-300 group-hover:shadow-[0_12px_28px_-12px_rgba(17,36,40,0.16)] dark:bg-[#131E24] dark:ring-white/[0.06]"
+        >
+            <img
+                :src="{{ $imageSrc }}"
+                @if ($imageSrcset)
+                    :srcset="{{ $imageSrcset }}"
+                    sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
+                @endif
+                :alt="product.name"
+                loading="lazy"
+                decoding="async"
+                x-on:error="$event.target.src = 'https://placehold.co/400x400/F3F4F6/112428?text=Yudindo'"
+                class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+            >
+
+            <span
+                x-show="product.category_label"
+                x-text="product.category_label"
+                class="absolute right-2.5 top-2.5 z-10 max-w-[78%] truncate rounded-full bg-white/95 px-2.5 py-0.5 text-[9.5px] font-semibold tracking-wide text-[#112428] shadow-2xs dark:bg-[#0D262D]/95 dark:text-[#F4F4F1] sm:text-[10px]"
+            ></span>
+        </div>
+
+        {{-- Title + Rating & Price Row --}}
+        <div class="pt-3">
+            <h3
+                @click="{{ $detailAction }}"
+                class="line-clamp-1 cursor-pointer text-[13px] font-bold tracking-tight text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[14.5px]"
+                x-text="product.name"
+            ></h3>
+
+            <div class="mt-1 flex items-center justify-between gap-2">
+                <div class="flex min-w-0 items-center gap-1 text-[10.5px] sm:text-[11.5px]">
+                    <svg class="h-3.5 w-3.5 shrink-0 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                    </svg>
+                    <span class="font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
+                    <span class="truncate text-[#64748B] dark:text-slate-400" x-text="'(' + (product.reviews_count ?? 0) + ')'"></span>
+                </div>
+
+                <span
+                    class="shrink-0 text-[13px] font-extrabold tabular-nums tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-[15px]"
+                    x-text="{{ $formatFn }}(currentPrice)"
+                ></span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Two Side-by-Side Pill Buttons: Add to Cart + Buy Now --}}
+    <div class="mt-3 flex items-center gap-1.5 sm:gap-2">
+        <button
+            type="button"
+            @click="{{ $ctaAction }}"
+            class="flex-1 cursor-pointer truncate rounded-full border border-[#112428]/20 bg-white px-2.5 py-1.5 text-center text-[10.5px] font-semibold text-[#112428] transition-colors hover:border-[#112428] hover:bg-[#F8FAFC] active:scale-[0.98] dark:border-white/20 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white sm:py-2 sm:text-[11.5px]"
+        >
+            <span x-show="!({{ $addedCheck }})" x-text="$store.prefs.lang === 'en' ? 'Add to Cart' : 'Keranjang'">Keranjang</span>
+            <span x-cloak x-show="{{ $addedCheck }}" class="text-[#0E8A80]">✓ Ditambah</span>
+        </button>
+
+        <button
+            type="button"
+            @click="{{ $detailAction }}"
+            class="flex-1 cursor-pointer truncate rounded-full bg-[#112428] px-2.5 py-1.5 text-center text-[10.5px] font-semibold text-white transition-colors hover:bg-[#0E8A80] active:scale-[0.98] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:py-2 sm:text-[11.5px]"
+            x-text="$store.prefs.lang === 'en' ? 'Buy Now' : 'Beli Sekarang'"
+        >
+            Beli Sekarang
+        </button>
+    </div>
+</article>
+@else
 <article
     x-data="{
         selectedVariantIdx: product.default_variant_index ?? 0,
@@ -53,13 +141,13 @@
             return product.discount_label || '';
         },
     }"
-    class="group flex flex-col justify-between border bg-white [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 {{ $cardPaddingClasses }} {{ $cardSurfaceClasses }}"
+    class="group flex flex-col justify-between border bg-white dark:bg-[#131E24] dark:border-white/10 dark:ring-white/[0.06] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] dark:hover:border-[#2DD4BF]/45 [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 {{ $cardPaddingClasses }} {{ $cardSurfaceClasses }}"
 >
     <div>
         {{-- Bagian 1 — Kotak Foto Produk Membulat --}}
         <div
             @click="{{ $detailAction }}"
-            class="relative cursor-pointer overflow-hidden bg-[#E2E8F0] ring-1 ring-inset ring-[#112428]/[0.06] {{ $imageBoxClasses }}"
+            class="relative cursor-pointer overflow-hidden bg-[#E2E8F0] dark:bg-[#0D1A20] ring-1 ring-inset ring-[#112428]/[0.06] dark:ring-white/[0.06] {{ $imageBoxClasses }}"
         >
             <img
                 :src="{{ $imageSrc }}"
@@ -79,14 +167,14 @@
                 x-cloak
                 x-show="discountText !== ''"
                 x-text="discountText"
-                class="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 bg-[#112428] text-white font-mono text-[8px] sm:text-[10px] font-bold tracking-[0.12em] uppercase px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full"
+                class="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 bg-[#112428] dark:bg-[#0E8A80] text-white font-mono text-[8px] sm:text-[10px] font-bold tracking-[0.12em] uppercase px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full"
             ></span>
 
             {{-- Badge Layanan Putih di Pojok Kiri Bawah --}}
             <span
                 x-cloak
                 x-show="product.service_badge"
-                class="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center gap-1 truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#0E8A80] shadow-2xs dark:bg-[#0D262D]/95 sm:bottom-3 sm:left-3 sm:px-3 sm:py-1 sm:text-[11px]"
+                class="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center gap-1 truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#0E8A80] shadow-2xs dark:bg-[#0D262D]/95 dark:text-[#2DD4BF] sm:bottom-3 sm:left-3 sm:px-3 sm:py-1 sm:text-[11px]"
             >
                 <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 6 9 17l-5-5" />
@@ -144,7 +232,7 @@
     </div>
 
     {{-- Bagian 3 — Baris Harga Coret + Harga Promo & Tombol Pill Keranjang --}}
-    <div class="flex items-center justify-between gap-1.5 border-t border-[#112428]/12 {{ $footerClasses }}">
+    <div class="flex items-center justify-between gap-1.5 border-t border-[#112428]/12 dark:border-white/10 {{ $footerClasses }}">
         <div class="min-w-0">
             <span
                 x-cloak
@@ -182,3 +270,4 @@
         </button>
     </div>
 </article>
+@endif

@@ -60,8 +60,10 @@ class ShopPageTest extends TestCase
         $response->assertSee('Filter Produk');
         $response->assertSee('Reset Semua Filter');
         $response->assertDontSee('bg-[#EDF4F3]', false);
+        $response->assertSee('id="catalog-search-bar"', false);
         $response->assertSee('images/faq-wireframe-ribbon.png', false);
-        $response->assertSee('from-[#567C71] via-[#3E6A60] to-[#2B534B]', false);
+        $response->assertSee('get brandList()', false);
+        $response->assertSee('bg-[#16191D]', false);
         $response->assertSee('Kipas Angin Krisbow');
         $response->assertSee('Teknox Baterai AA');
         $response->assertSee('Lampu Philips LED');

@@ -25,7 +25,7 @@
             x-cloak
             x-show="! staticGrid"
             x-ref="spotlight"
-            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full blur-3xl mix-blend-multiply will-change-transform"
+            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full blur-3xl mix-blend-multiply dark:mix-blend-screen will-change-transform"
             style="background-color: rgba(45, 212, 191, 0.18);"
         ></div>
     </div>
@@ -35,7 +35,7 @@
         <template x-for="(orb, index) in orbs" :key="index">
             <div
                 data-hero-orb
-                class="absolute left-0 top-0 rounded-full mix-blend-multiply will-change-transform"
+                class="absolute left-0 top-0 rounded-full mix-blend-multiply dark:mix-blend-screen dark:opacity-70 will-change-transform"
                 :class="{
                     'h-[420px] w-[420px]': index === 0,
                     'h-[380px] w-[380px]': index === 1,
@@ -73,18 +73,51 @@
         class="hero-object pointer-events-none absolute bottom-16 left-8 z-10 hidden w-28 -rotate-12 select-none transform-gpu md:block lg:left-16 lg:w-36"
     >
 
-    <img
-        src="{{ asset('images/hero/led-bulb.png') }}"
-        alt=""
-        aria-hidden="true"
-        draggable="false"
-        loading="eager"
-        decoding="async"
-        onerror="this.style.display = 'none'"
-        style="--hero-float-delay: -1.3s"
+    {{-- Lampu LED interaktif: klik untuk mengganti warna palet desain web (Teal <-> Warm Amber) dengan animasi circular reveal. --}}
+    <button
+        type="button"
+        data-hero-lamp-toggle
         data-hero-parallax
-        class="hero-object pointer-events-none absolute right-8 top-24 z-10 hidden w-24 rotate-12 select-none transform-gpu md:block lg:right-16 lg:w-32"
+        @click="$store.prefs.togglePalette($event)"
+        :aria-pressed="$store.prefs.isWarm.toString()"
+        :aria-label="$store.prefs.isWarm
+            ? $store.prefs.pick('Kembalikan warna desain ke tema Teal', 'Switch color palette back to Teal')
+            : $store.prefs.pick('Ubah warna desain web ke tema Warm Amber', 'Switch color palette to Warm Amber')"
+        :title="$store.prefs.isWarm
+            ? $store.prefs.pick('Klik lampu untuk kembali ke warna Teal', 'Click lamp for Teal palette')
+            : $store.prefs.pick('Klik lampu untuk ubah warna desain ke Warm Amber', 'Click lamp for Warm Amber palette')"
+        style="--hero-float-delay: -1.3s"
+        class="hero-object-lamp group absolute right-8 top-24 z-20 hidden w-24 rotate-12 cursor-pointer select-none rounded-full bg-transparent p-0 transform-gpu focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A80]/60 md:block lg:right-16 lg:w-32"
     >
+        {{-- Outer wide ambient bloom --}}
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-10 rounded-full blur-2xl transition-all duration-500"
+            :class="$store.prefs.isWarm
+                ? 'opacity-95 scale-110 bg-[radial-gradient(circle,rgba(251,191,36,0.52)_0%,rgba(217,119,6,0.22)_45%,transparent_75%)]'
+                : 'opacity-55 scale-100 group-hover:opacity-90 group-hover:scale-110 bg-[radial-gradient(circle,rgba(45,212,191,0.38)_0%,rgba(14,138,128,0.16)_45%,transparent_75%)]'"
+        ></span>
+        {{-- Inner luminous core halo right behind the glass bulb --}}
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-2 rounded-full blur-md transition-all duration-500"
+            :class="$store.prefs.isWarm
+                ? 'opacity-90 bg-[radial-gradient(circle,rgba(254,243,199,0.85)_0%,rgba(251,191,36,0.35)_50%,transparent_78%)]'
+                : 'opacity-40 group-hover:opacity-75 bg-[radial-gradient(circle,rgba(204,251,241,0.75)_0%,rgba(45,212,191,0.25)_50%,transparent_78%)]'"
+        ></span>
+        <img
+            src="{{ asset('images/hero/led-bulb.png') }}"
+            alt="Lampu LED Yudindo — klik untuk ubah warna desain"
+            draggable="false"
+            loading="eager"
+            decoding="async"
+            onerror="this.parentElement.style.display = 'none'"
+            :class="$store.prefs.isWarm
+                ? 'drop-shadow-[0_12px_26px_rgba(217,119,6,0.42)]'
+                : 'drop-shadow-[0_14px_24px_rgba(14,138,128,0.26)]'"
+            class="relative block h-auto w-full transition-all duration-300 ease-out group-hover:scale-110 group-active:scale-95"
+        >
+    </button>
 
     {{-- Kanan bawah: kipas angin meja, diletakkan sedikit di atas/kiri widget Tanya Advisor. --}}
     <img
@@ -105,6 +138,33 @@
         data-reveal-group
         class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center sm:px-10 lg:px-16"
     >
+        {{-- Tombol Pengubah Warna Desain khusus layar responsif/mobile (< md) --}}
+        <button
+            type="button"
+            data-hero-lamp-mobile-toggle
+            @click="$store.prefs.togglePalette($event)"
+            :aria-pressed="$store.prefs.isWarm.toString()"
+            class="mb-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0E8A80]/25 bg-white/90 px-4 py-2 text-[11px] font-semibold text-[#112428] shadow-[0_8px_20px_-8px_rgba(14,138,128,0.25)] backdrop-blur-md transition-all active:scale-95 md:hidden"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                class="h-3.5 w-3.5 text-[#0E8A80]"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+                <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+            </svg>
+            <span x-text="$store.prefs.isWarm
+                ? $store.prefs.pick('Warna: Warm Amber', 'Color: Warm Amber')
+                : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')">Ubah Warna Tema</span>
+        </button>
+
         <div data-reveal-mask class="w-full pb-1">
             <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F4F4F1]">
                 <span x-text="$store.prefs.t('hero.headlinePrefix')">Solusi</span>
@@ -120,7 +180,7 @@
         <div data-reveal class="mt-7 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
-                class="flex w-full items-center gap-2 rounded-full border border-[#E2F1EC] bg-white/90 dark:bg-[#131E24]/90 p-2 shadow-[0_24px_60px_-32px_rgba(17,36,40,0.35)] backdrop-blur"
+                class="flex w-full items-center gap-2 rounded-full border border-[#E2F1EC] dark:border-white/15 bg-white/90 dark:bg-[#131E24]/95 p-2 shadow-[0_24px_60px_-32px_rgba(17,36,40,0.35)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur"
             >
                 <label for="yudindo-hero-search" class="sr-only" x-text="$store.prefs.t('hero.searchLabel')">Cari perangkat elektronik</label>
 
@@ -193,8 +253,14 @@
             drop-shadow(0 18px 26px rgba(17, 36, 40, 0.18));
     }
 
+    .hero-object-lamp {
+        animation: hero-object-float 7s ease-in-out infinite;
+        animation-delay: var(--hero-float-delay, 0s);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .hero-object {
+        .hero-object,
+        .hero-object-lamp {
             animation: none;
         }
     }

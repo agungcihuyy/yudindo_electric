@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImageController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
@@ -42,6 +44,26 @@ Route::patch('/dashboard/reviews/{reviewId}/toggle', [ProductReviewController::c
 Route::delete('/dashboard/reviews/{reviewId}', [ProductReviewController::class, 'destroy'])
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.reviews.destroy');
+
+Route::get('/dashboard/images', [ImageController::class, 'index'])
+    ->middleware('admin.auth')
+    ->name('admin.images.index');
+Route::post('/dashboard/images', [ImageController::class, 'store'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.images.store');
+Route::delete('/dashboard/images/{image}', [ImageController::class, 'destroy'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.images.destroy');
+
+Route::get('/dashboard/accounts', [AccountController::class, 'index'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.accounts.index');
+Route::post('/dashboard/accounts', [AccountController::class, 'store'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.accounts.store');
+Route::delete('/dashboard/accounts/{user}', [AccountController::class, 'destroy'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.accounts.destroy');
 
 Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
     ->middleware('throttle:20,1')

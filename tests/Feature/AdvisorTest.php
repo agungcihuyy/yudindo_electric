@@ -59,7 +59,7 @@ class AdvisorTest extends TestCase
         Http::assertSent(function ($request): bool {
             $instruction = (string) data_get($request->data(), 'systemInstruction.parts.0.text', '');
 
-            return str_contains($request->url(), 'gemini-2.5-flash')
+            return str_contains($request->url(), (string) config('services.gemini.model'))
                 && $request->hasHeader('x-goog-api-key', 'test-key')
                 && (float) data_get($request->data(), 'generationConfig.temperature') === 0.25
                 && str_contains($instruction, 'Yudindo AI Advisor')

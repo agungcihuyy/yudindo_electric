@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class ShopController extends Controller
 {
@@ -36,12 +39,13 @@ class ShopController extends Controller
     private function resolveOptimizedImage(string $rawImage): array
     {
         $isExternal = preg_match('#^https?://#i', $rawImage) === 1;
-        $fallback = ($rawImage === '' || $isExternal) ? $rawImage : asset($rawImage);
+        $isRootRelative = str_starts_with($rawImage, '/');
+        $fallback = ($rawImage === '' || $isExternal || $isRootRelative) ? $rawImage : asset($rawImage);
         $cardImage = $fallback;
         $cardImageLg = $fallback;
         $cardSrcset = null;
 
-        if (! $isExternal && $rawImage !== '') {
+        if (! $isExternal && ! $isRootRelative && $rawImage !== '') {
             $directory = pathinfo($rawImage, PATHINFO_DIRNAME);
             $basename = pathinfo($rawImage, PATHINFO_FILENAME);
             $variants = [];
@@ -81,7 +85,12 @@ class ShopController extends Controller
      */
     private function homepageRecommendations(array $shopProducts = []): array
     {
-        $homeItems = collect(config('yudindo.products', []))
+        $rawHomeProducts = self::homeProductsFromDatabase();
+        if ($rawHomeProducts === []) {
+            $rawHomeProducts = (array) config('yudindo.products', []);
+        }
+
+        $homeItems = collect($rawHomeProducts)
             ->sortBy('sort_order')
             ->values()
             ->map(function (array $product, int $index): array {
@@ -247,7 +256,139 @@ class ShopController extends Controller
      */
     public static function catalogItems(): array
     {
+        if (Schema::hasTable('products')) {
+            $dbProducts = Product::query()
+                ->with(['category', 'brand', 'primaryImage', 'variants'])
+                ->where('placement', 'shop')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            if ($dbProducts->isNotEmpty()) {
+                return $dbProducts->map(fn (Product $product): array => self::mapProductModelToArray($product))->all();
+            }
+        }
+
+        return self::staticCatalogItems();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function staticCatalogItems(): array
+    {
         return (new self(app(ProductReviewStore::class)))->catalogProducts();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function homeProductsFromDatabase(): array
+    {
+        if (! Schema::hasTable('products')) {
+            return [];
+        }
+
+        $dbProducts = Product::query()
+            ->with(['category', 'brand', 'primaryImage', 'variants'])
+            ->where('placement', 'home')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if ($dbProducts->isEmpty()) {
+            return [];
+        }
+
+        return $dbProducts->map(function (Product $product): array {
+            $imagePath = self::resolveModelImagePath($product);
+            $variants = $product->variants->map(fn (ProductVariant $variant): array => [
+                'label' => $variant->label,
+                'price' => $variant->price,
+                'original_price' => $variant->original_price,
+            ])->values()->all();
+
+            $defaultIndex = $product->variants->search(fn (ProductVariant $variant): bool => $variant->is_default);
+
+            return [
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'category' => $product->category?->slug ?? 'pendingin',
+                'category_label' => $product->category?->name ?? 'Produk',
+                'brand' => $product->brand?->name ?? 'Generic',
+                'price' => $product->price,
+                'original_price' => $product->original_price,
+                'discount_label' => $product->discount_label ?? '',
+                'service_badge' => $product->service_badge ?? 'Garansi Resmi',
+                'rating' => 5.0,
+                'reviews_count' => 0,
+                'variants' => $variants,
+                'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
+                'description' => $product->description ?? '',
+                'specs' => is_array($product->specs) ? $product->specs : [],
+                'stock_status' => $product->stock_status,
+                'stock_note' => $product->stock_note ?? 'Tersedia di gerai.',
+                'image' => $imagePath,
+                'tag' => $product->badge ?? 'READY STOK',
+                'highlight' => $product->highlight ?? '',
+                'sort_order' => $product->sort_order,
+            ];
+        })->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function mapProductModelToArray(Product $product): array
+    {
+        $variants = $product->variants->map(fn (ProductVariant $variant): array => [
+            'label' => $variant->label,
+            'price' => $variant->price,
+            'original_price' => $variant->original_price,
+        ])->values()->all();
+
+        $defaultIndex = $product->variants->search(fn (ProductVariant $variant): bool => $variant->is_default);
+
+        return [
+            'id' => $product->id,
+            'sku' => $product->sku,
+            'name' => $product->name,
+            'brand' => $product->brand?->name ?? 'Generic',
+            'category' => $product->category?->slug ?? 'aksesoris-listrik',
+            'category_label' => strtoupper($product->category?->name ?? 'PRODUK'),
+            'wattage' => $product->wattage,
+            'price' => $product->price,
+            'highlight' => $product->highlight ?? '',
+            'description' => $product->description ?? '',
+            'specs' => is_array($product->specs) ? $product->specs : [],
+            'variants' => $variants,
+            'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
+            'warranty' => $product->warranty ?? 'Garansi Toko Yudindo',
+            'badge' => $product->badge ?? 'READY STOK',
+            'ready_pedungan' => $product->ready_pedungan,
+            'negotiable' => $product->negotiable,
+            'popularity' => $product->popularity,
+            'is_new' => $product->is_new,
+            'image' => self::resolveModelImagePath($product),
+        ];
+    }
+
+    private static function resolveModelImagePath(Product $product): string
+    {
+        $image = $product->primaryImage;
+        if ($image === null) {
+            return '';
+        }
+
+        if ($image->disk === 'public_assets' || $image->disk === 'external') {
+            return (string) $image->path;
+        }
+
+        return $image->url;
     }
 
     /**

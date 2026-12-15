@@ -79,7 +79,7 @@
             {{-- Bar Pencari Arah Menuju Toko. --}}
             <div class="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
                 {{-- Pill Titik Berangkat + Tombol GPS Instan. --}}
-                <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#E6F4F2] px-4 py-3.5 transition-colors hover:bg-[#E2F1EC]">
+                <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 px-4 py-3.5 transition-colors hover:bg-[#E2F1EC] dark:hover:bg-[#192830]">
                     <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428] dark:text-[#F4F4F1]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="12" cy="12" r="8" />
                         <circle cx="12" cy="12" r="3" fill="currentColor" />
@@ -123,7 +123,7 @@
                 </div>
 
                 {{-- Pill Tujuan Tetap: Lokasi Toko. --}}
-                <div class="flex flex-1 items-center justify-between gap-2 rounded-xl border border-[#112428]/[0.06] bg-[#E6F4F2] px-4 py-3.5">
+                <div class="flex flex-1 items-center justify-between gap-2 rounded-xl border border-[#112428]/[0.06] dark:border-white/10 bg-[#E6F4F2] dark:bg-[#131E24] px-4 py-3.5">
                     <div class="flex min-w-0 items-center gap-2.5">
                         <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="currentColor" aria-hidden="true">
                             <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
@@ -155,7 +155,7 @@
                     type="button"
                     @click="highlightStore()"
                     aria-label="Fokuskan ke pin toko di peta"
-                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#E6F4F2] text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#112428] hover:text-white sm:w-12"
+                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#112428] dark:hover:bg-[#0E8A80] hover:text-white sm:w-12"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9.5 6 6 6-6 6" />

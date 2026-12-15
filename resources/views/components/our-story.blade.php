@@ -14,8 +14,8 @@
             'description_en' => 'Yudindo Elektrik began with one simple question: how do you choose work devices that truly fit your needs? We researched workspaces, mapped brands with official support, and built an honest, easy-to-understand curation standard.',
             'detail' => 'Catatan awal kurasi: daftar merek, standar garansi, dan kriteria uji durabilitas yang menjadi fondasi Yudindo Elektrik.',
             'detail_en' => 'Early curation notes: partner brand list, warranty standards, and durability testing criteria that form Yudindo Elektrik’s foundation.',
-            'image' => '../images/gambaran.webp',
-            'card_image' => '../images/gambaran.webp',
+            'image' => asset('images/gambaran.webp'),
+            'card_image' => asset('images/gambaran.webp'),
             'alt' => 'Suasana showroom perangkat elektronik saat fase riset Yudindo Elektrik',
         ],
         [
@@ -32,8 +32,8 @@
             'description_en' => 'After months of research, the first Yudindo Elektrik store opened with one commitment: every recommendation must be accountable. Customers visit not only to check prices, but to discuss and compare options comfortably.',
             'detail' => 'Dokumentasi hari pertama gerai: rak produk yang dirapikan, area konsultasi, dan tim yang siap menyambut pelanggan.',
             'detail_en' => 'First-day store documentation: organized display shelves, consultation area, and a team ready to welcome customers.',
-            'image' => '../images/perdana.jpg',
-            'card_image' => '../images/perdana.jpg',
+            'image' => asset('images/perdana.jpg'),
+            'card_image' => asset('images/perdana.jpg'),
             'alt' => 'Suasana gerai elektronik saat pembukaan pertama Yudindo Elektrik',
         ],
         [
@@ -50,8 +50,8 @@
             'description_en' => 'Yudindo Elektrik grew with trained technicians on board. Every installation follows strict precision standards: ergonomic placement, neat cabling, full functional testing, and customer walkthroughs.',
             'detail' => 'Checklist instalasi Yudindo Elektrik: penempatan perangkat, kerapian kabel, uji fungsi, dan edukasi pelanggan.',
             'detail_en' => 'Yudindo Elektrik installation checklist: device placement, cable neatness, functional testing, and customer guidance.',
-            'image' => '../images/karyawan.png',
-            'card_image' => '../images/karyawan.png',
+            'image' => asset('images/karyawan.png'),
+            'card_image' => asset('images/karyawan.png'),
             'alt' => 'Teknisi Yudindo Elektrik melakukan instalasi perangkat di ruang kerja',
         ],
     ],
@@ -204,6 +204,22 @@
 
                                     <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
 
+                                    {{-- Direct zoom trigger on every card so any photo can be zoomed immediately --}}
+                                    <span
+                                        role="button"
+                                        tabindex="0"
+                                        @click.stop="openLightbox(index)"
+                                        @keydown.enter.stop.prevent="openLightbox(index)"
+                                        :aria-label="`Perbesar foto: ${$store.prefs.pick(item.card_title, item.card_title_en)}`"
+                                        class="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#09191F]/70 text-white/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-[#2DD4BF] hover:bg-[#0E8A80] hover:text-white"
+                                    >
+                                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="11" cy="11" r="7" />
+                                            <path d="m21 21-4.35-4.35" />
+                                            <path d="M11 8v6M8 11h6" />
+                                        </svg>
+                                    </span>
+
                                     <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                                         <div
                                             class="h-px w-10 rounded-full transition-colors duration-500"
@@ -271,6 +287,8 @@
             aria-modal="true"
             aria-labelledby="timeline-lightbox-title"
             @keydown.escape.window="closeLightbox()"
+            @keydown.arrow-left.window="if (lightboxOpen) go(-1)"
+            @keydown.arrow-right.window="if (lightboxOpen) go(1)"
             @click.self="closeLightbox()"
         >
             <template x-if="lightboxOpen">
@@ -296,12 +314,36 @@
                         </svg>
                     </button>
 
-                    <img
-                        draggable="false"
-                        class="max-h-[58vh] w-full select-none bg-black/50 object-contain transform-gpu sm:max-h-[64vh]"
-                        :src="activeItem.image"
-                        :alt="activeItem.alt"
-                    >
+                    <div class="relative flex items-center justify-center bg-black/50">
+                        <button
+                            type="button"
+                            class="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#09191F]/85 text-white shadow-lg transition-colors hover:border-[#2DD4BF] hover:bg-[#0E8A80]"
+                            aria-label="Foto sebelumnya"
+                            @click="go(-1)"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6" />
+                            </svg>
+                        </button>
+
+                        <img
+                            draggable="false"
+                            class="max-h-[58vh] w-full select-none object-contain transform-gpu sm:max-h-[64vh]"
+                            :src="activeItem.image"
+                            :alt="activeItem.alt"
+                        >
+
+                        <button
+                            type="button"
+                            class="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#09191F]/85 text-white shadow-lg transition-colors hover:border-[#2DD4BF] hover:bg-[#0E8A80]"
+                            aria-label="Foto berikutnya"
+                            @click="go(1)"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </button>
+                    </div>
 
                     <div class="shrink-0 p-5 sm:p-6">
                         <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#2DD4BF]" x-text="$store.prefs.pick(activeItem.card_phase, activeItem.card_phase_en)"></p>
@@ -512,6 +554,10 @@
                         this.translateX = this.dragTranslate;
                     }
 
+                    if (! this.hasDragged) {
+                        return;
+                    }
+
                     const step = this.getStepSize();
 
                     if (step > 0) {
@@ -551,7 +597,11 @@
                     });
                 },
 
-                openLightbox() {
+                openLightbox(index = null) {
+                    if (typeof index === 'number' && index >= 0 && index < this.items.length) {
+                        this.activeIndex = index;
+                    }
+
                     this.lastActiveElement = document.activeElement;
                     this.lightboxOpen = true;
                     document.documentElement.classList.add('overflow-hidden');
