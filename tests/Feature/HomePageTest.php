@@ -21,6 +21,7 @@ class HomePageTest extends TestCase
         $response->assertSee('id="yudindo-hero-search"', false);
         $response->assertSee('id="product-search"', false);
         $response->assertSee('data-nav-link="our-story"', false);
+        $response->assertSee('href="#produk"', false);
         $response->assertSee('data-nav-link="faq"', false);
         $response->assertSee('id="scroll-progress"', false);
         $response->assertSee('data-reveal', false);
@@ -28,6 +29,13 @@ class HomePageTest extends TestCase
         $response->assertSee('id="katalog"', false);
         $response->assertDontSee('id="layanan"', false);
         $response->assertDontSee('Kemitraan &amp; B2B', false);
+        $response->assertDontSee('Yudindo Elektrik hadir sejak 2025');
+        $response->assertSee('data-hero-lamp-toggle', false);
+        $response->assertDontSee('data-hero-lamp-mobile-toggle', false);
+        $response->assertSee('data-navbar-palette-toggle', false);
+        $response->assertSee('$store.prefs.togglePalette($event)', false);
+        $response->assertSee('https://www.instagram.com/tokoyudindoelectric/', false);
+        $response->assertDontSee('youtube.com/@yudindoelektrik', false);
     }
 
     public function test_home_renders_why_choose_us_stacking_section(): void
@@ -100,9 +108,12 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="penawaran"', false);
-        $response->assertSee('MEGA SALE BULAN INI');
+        $response->assertDontSee('MEGA SALE BULAN INI');
         $response->assertSee('Special');
         $response->assertSee('Offers');
+        $response->assertSee('typedTitle1', false);
+        $response->assertSee('typedTitle2', false);
+        $response->assertSee('startTitleTyping()', false);
         $response->assertSee('PAKET UNGGULAN • HEMAT RP 360.000');
         $response->assertSee('Tampak Depan');
         $response->assertSee('Samping Kanan');
@@ -164,7 +175,7 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('id="locations"', false);
-        $response->assertSee('LOKASI GERAI RESMI');
+        $response->assertDontSee('LOKASI GERAI RESMI');
         $response->assertSee('Kunjungi gerai');
         $response->assertSee('Yudindo Electric.');
         $response->assertSee('Yudindo Electric, Pedungan');
@@ -252,7 +263,7 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee("\$store.prefs.t('hero.badge')", false);
+        $response->assertSee("\$store.prefs.t('hero.headlinePrefix')", false);
         $response->assertSee("\$store.prefs.t('story.eyebrow')", false);
         $response->assertSee("\$store.prefs.t('catalog.eyebrow')", false);
         $response->assertSee("\$store.prefs.t('brands.eyebrow')", false);
@@ -260,7 +271,7 @@ class HomePageTest extends TestCase
         $response->assertSee("\$store.prefs.t('reviews.readReview')", false);
         $response->assertSee("\$store.prefs.t('offers.claimOffer')", false);
         $response->assertSee("\$store.prefs.t('faq.titleLine1')", false);
-        $response->assertSee("\$store.prefs.t('locations.badge')", false);
+        $response->assertSee("\$store.prefs.t('locations.titleLine1')", false);
         $response->assertSee("\$store.prefs.t('footer.tagline')", false);
         $response->assertSee("\$store.prefs.t('advisor.buttonLabel')", false);
     }

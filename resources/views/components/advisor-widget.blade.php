@@ -28,7 +28,7 @@
         aria-labelledby="advisor-title"
     >
         {{-- Editorial Obsidian Petrol Header --}}
-        <div class="relative overflow-hidden bg-gradient-to-br from-[#0C181C] via-[#09191F] to-[#0D262D] px-5 py-4 text-white">
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#112428] via-[#09191F] to-[#0D262D] px-5 py-4 text-white">
             <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.22)_0%,transparent_70%)]"></div>
 
             <div class="relative z-10 flex items-center justify-between gap-3">
@@ -104,7 +104,7 @@
                             class="whitespace-pre-line text-xs leading-relaxed sm:text-[13px]"
                             :class="entry.role === 'user'
                                 ? 'rounded-2xl rounded-br-md bg-[#112428] px-4 py-2.5 text-white shadow-xs dark:bg-[#0E8A80]'
-                                : 'rounded-2xl rounded-tl-md border border-[#112428]/[0.07] bg-white px-4 py-3 text-[#112428] shadow-[0_4px_14px_-6px_rgba(17,36,40,0.08)] dark:border-white/10 dark:bg-[#131E24] dark:text-[#F1F5F9]'"
+                                : 'rounded-2xl rounded-tl-md border border-[#112428]/[0.07] bg-white px-4 py-3 text-[#112428] shadow-[0_4px_14px_-6px_rgba(17,36,40,0.08)] dark:border-white/10 dark:bg-[#131E24] dark:text-[#F4F4F1]'"
                             x-text="entry.isGreeting ? greetingText() : entry.text"
                         ></div>
 
@@ -114,7 +114,7 @@
                                 <template x-for="product in entry.products" :key="product.sku">
                                     <li class="flex items-center justify-between gap-2.5 rounded-xl border border-[#112428]/10 bg-white px-3 py-2.5 shadow-2xs transition-colors hover:border-[#0E8A80]/45 dark:border-white/10 dark:bg-[#131E24]">
                                         <span class="min-w-0 flex-1">
-                                            <span class="block truncate text-[11.5px] font-bold text-[#112428] dark:text-[#F1F5F9]" x-text="product.name"></span>
+                                            <span class="block truncate text-[11.5px] font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="product.name"></span>
                                             <span class="mt-0.5 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5C6F73] dark:text-slate-400">
                                                 <span x-text="product.category"></span>
                                                 <span aria-hidden="true">&bull;</span>
@@ -206,7 +206,7 @@
         {{-- Modern Input Composer --}}
         <form class="border-t border-[#112428]/[0.08] bg-white px-4 pb-3.5 pt-3 dark:border-white/10 dark:bg-[#131E24]" @submit.prevent="send()">
             <label for="advisor-message" class="sr-only">Pesan untuk advisor</label>
-            <div class="flex items-end gap-2 rounded-2xl border border-[#112428]/14 bg-[#F8F8F6] p-1.5 pl-3 transition-colors focus-within:border-[#0E8A80] focus-within:bg-white dark:border-white/12 dark:bg-[#0F171B] dark:focus-within:border-[#2DD4BF]">
+            <div class="flex items-end gap-2 rounded-2xl border border-[#112428]/14 bg-[#F8F8F6] p-1.5 pl-3 transition-colors focus-within:border-[#0E8A80] focus-within:bg-white dark:border-white/12 dark:bg-[#112428] dark:focus-within:border-[#2DD4BF]">
                 <textarea
                     id="advisor-message"
                     x-model="message"
@@ -214,7 +214,7 @@
                     maxlength="500"
                     :placeholder="$store.prefs.t('advisor.placeholder')"
                     placeholder="Tanya produk, lama pesan, atau garansi…"
-                    class="max-h-24 min-h-[34px] flex-1 resize-none bg-transparent py-1.5 text-xs leading-5 text-[#112428] outline-none placeholder:text-[#5C6F73] dark:text-[#F1F5F9] dark:placeholder:text-slate-500"
+                    class="max-h-24 min-h-[34px] flex-1 resize-none bg-transparent py-1.5 text-xs leading-5 text-[#112428] outline-none placeholder:text-[#5C6F73] dark:text-[#F4F4F1] dark:placeholder:text-slate-500"
                     @keydown.enter.prevent="if (! $event.shiftKey) send()"
                 ></textarea>
                 <button

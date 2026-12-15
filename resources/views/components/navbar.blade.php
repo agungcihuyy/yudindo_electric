@@ -10,7 +10,7 @@
         ? []
         : [
             ['id' => 'our-story', 'key' => 'nav.about', 'label' => 'Tentang', 'href' => $isHome ? '#our-story' : $homeUrl.'#our-story', 'external' => ! $isHome],
-            ['id' => 'produk', 'key' => 'nav.shop', 'label' => 'Belanja', 'href' => route('shop.index'), 'external' => true],
+            ['id' => 'produk', 'key' => 'nav.shop', 'label' => 'Belanja', 'href' => $isHome ? '#produk' : $homeUrl.'#produk', 'external' => ! $isHome],
             ['id' => 'mengapa', 'key' => 'nav.why', 'label' => 'Keunggulan', 'href' => $isHome ? '#mengapa' : $homeUrl.'#mengapa', 'external' => ! $isHome],
             ['id' => 'reviews', 'key' => 'nav.reviews', 'label' => 'Ulasan', 'href' => $isHome ? '#reviews' : $homeUrl.'#reviews', 'external' => ! $isHome],
             ['id' => 'penawaran', 'key' => 'nav.offers', 'label' => 'Promo', 'href' => $isHome ? '#penawaran' : $homeUrl.'#penawaran', 'external' => ! $isHome],
@@ -150,6 +150,32 @@
                 </button>
             @endif
 
+            {{-- Tombol ubah warna palet tema khusus layar responsif/mobile (< md) di navbar --}}
+            @if ($isHome)
+                <button
+                    type="button"
+                    data-navbar-palette-toggle
+                    @click="$store.prefs.togglePalette($event)"
+                    :aria-pressed="$store.prefs.isWarm.toString()"
+                    :aria-label="$store.prefs.isWarm
+                        ? $store.prefs.pick('Kembalikan warna tema ke Teal', 'Switch theme color back to Teal')
+                        : $store.prefs.pick('Ubah warna tema ke Warm Amber', 'Switch theme color to Warm Amber')"
+                    :title="$store.prefs.isWarm
+                        ? $store.prefs.pick('Warna: Warm Amber (klik untuk Teal)', 'Color: Warm Amber (click for Teal)')
+                        : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')"
+                    :class="$store.prefs.isWarm
+                        ? 'border-amber-400/50 bg-amber-50 text-amber-600 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
+                        : 'border-[#112428]/10 bg-white/85 text-[#0E8A80] hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-[#2DD4BF]'"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95 md:hidden"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18h6" />
+                        <path d="M10 22h4" />
+                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+                    </svg>
+                </button>
+            @endif
+
             <button
                 type="button"
                 @click="window.dispatchEvent(new CustomEvent('shop:open-cart'))"
@@ -165,7 +191,7 @@
                 <span
                     x-cloak
                     x-show="cartCount > 0"
-                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6] dark:ring-[#0B1215]"
+                    class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0E8A80] px-1 text-[9px] font-bold text-white ring-2 ring-[#F8F8F6] dark:ring-[#09191F]"
                     x-text="cartCount"
                 ></span>
             </button>
@@ -235,7 +261,7 @@
         >
             <form
                 @submit.prevent="submitNavSearch(); mobileSearchOpen = false"
-                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-[#0F171B]/95"
+                class="flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6]/95 py-1.5 pl-4 pr-1.5 shadow-lg backdrop-blur-xl focus-within:border-[#0E8A80] dark:border-white/10 dark:bg-[#112428]/95"
             >
                 <label for="navbar-mobile-product-search" class="sr-only">Cari produk elektronik</label>
                 <input
@@ -273,7 +299,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
         aria-label="Navigasi seluler"
-        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#0F171B]/95 sm:mx-auto lg:hidden"
+        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#112428]/95 sm:mx-auto lg:hidden"
     >
         @if (count($links) > 0)
             <div class="grid grid-cols-2 gap-1.5">

@@ -24,6 +24,10 @@
             (function () {
                 try {
                     document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.toggle(
+                        'palette-warm',
+                        localStorage.getItem('yudindo_palette') === 'warm'
+                    );
                     document.documentElement.setAttribute(
                         'lang',
                         localStorage.getItem('yudindo_lang') === 'en' ? 'en' : 'id'
@@ -40,7 +44,7 @@
 
         @stack('head')
     </head>
-    <body class="min-h-screen bg-[#F8F8F6] font-sans text-[#0F172A] antialiased">
+    <body class="min-h-screen bg-[#F8F8F6] font-sans text-[#112428] antialiased">
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#18181B] focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white">
             Lewati ke konten utama
         </a>

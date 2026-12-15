@@ -14,9 +14,28 @@ class ShopPageTest extends TestCase
         $response->assertSee('Shop');
         $response->assertSee('Semua Kebutuhan');
         $response->assertSee('Semua Produk');
-        $response->assertSee('AC Inverter');
-        $response->assertSee('Smart TV 4K');
-        $response->assertSee('Daikin Inverter 1 PK FTKQ25UVM4');
+        $response->assertSee('Peralatan Dapur');
+        $response->assertSee('Lampu');
+        $response->assertSee('TV Digital');
+        $response->assertSee('Home Audio');
+        $response->assertSee('Kelistrikan');
+        $response->assertSee('Miyako Magic Com Rice Cooker Batik 1.8L');
+        $response->assertSee('The Vextra Universal Power Starting 2500W');
+        $response->assertSee('Matrix Burger Set Top Box DVB-T2 Full HD');
+        $response->assertSee('Finito Antena TV Digital F18C-2');
+        $response->assertSee('Kimiso Microphone Wireless Dual Mic');
+        $response->assertSee('ANENG B16 Tespen Listrik Digital');
+        $response->assertSee('Philips Essential SmartBright Solar 200W (BRC010)');
+        $response->assertSee('Blackfoot Bor Cordless 12V Lithium (2 Baterai)');
+        $response->assertSee('JBL Speaker Bluetooth Portable');
+        $response->assertSee('Master Cable Kabel Listrik NYM 2x1.5mm (50m)');
+        $response->assertSee('Kisonli Speaker Multimedia 2.1 Subwoofer');
+        $response->assertSee('Lumment High-Quality Audio Cable Tipe 100Y');
+        $response->assertSee('Philips Eridani Essential LED Downlight 7.5W');
+        $response->assertSee('MEGAMAN LED Bulb E27 Daylight 6500K');
+        $response->assertSee('IMG_0407.jpg', false);
+        $response->assertSee('IMG_0431.jpg', false);
+        $response->assertSee('IMG_0461.jpg', false);
         $response->assertSee('Jelajahi');
         $response->assertSee('Special');
         $response->assertSee('Offers');
@@ -41,11 +60,15 @@ class ShopPageTest extends TestCase
         $response->assertSee('Filter Produk');
         $response->assertSee('Reset Semua Filter');
         $response->assertDontSee('bg-[#EDF4F3]', false);
+        $response->assertSee('id="catalog-search-bar"', false);
         $response->assertSee('images/faq-wireframe-ribbon.png', false);
-        $response->assertSee('from-[#567C71] via-[#3E6A60] to-[#2B534B]', false);
+        $response->assertSee('get brandList()', false);
+        $response->assertSee('bg-[#16191D]', false);
         $response->assertSee('Kipas Angin Krisbow');
         $response->assertSee('Teknox Baterai AA');
         $response->assertSee('Lampu Philips LED');
+        $response->assertDontSee('>Katalog Produk<', false);
+        $response->assertDontSee('Pilihan Terbaik Yudindo');
     }
 
     public function test_shop_route_also_renders_shop_catalog(): void

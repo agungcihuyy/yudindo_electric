@@ -27,6 +27,17 @@
         scroll-padding-top: 5.25rem;
     }
 
+    html.dark {
+        color-scheme: dark;
+        --color-canvas: #0b1215;
+        --color-surface: #131e24;
+        --color-soft: #112428;
+        --color-ink: #f4f4f1;
+        --color-muted: #94a3b8;
+        --color-hairline: rgba(255, 255, 255, 0.1);
+        --color-accent: #0e8a80;
+    }
+
     body {
         background: var(--color-canvas);
         color: var(--color-ink);
@@ -248,4 +259,103 @@ html.lenis {
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+}
+
+/* Warm Lamp Color Palette (toggled via Hero LED Lamp with circular reveal animation) */
+html.palette-warm {
+    --color-canvas: #fbf7f0;
+    --color-accent: #c26d1f;
+}
+
+html.palette-warm:not(.dark) body,
+html.palette-warm:not(.dark) .bg-\[\#F8F8F6\] {
+    background-color: #fbf7f0 !important;
+}
+
+html.palette-warm .text-\[\#0E8A80\] {
+    color: #c26d1f !important;
+}
+
+html.palette-warm .text-\[\#0F766E\] {
+    color: #b45309 !important;
+}
+
+html.palette-warm .text-\[\#2DD4BF\] {
+    color: #fbbf24 !important;
+}
+
+html.palette-warm .bg-\[\#0E8A80\] {
+    background-color: #c26d1f !important;
+}
+
+html.palette-warm .bg-\[\#0F766E\] {
+    background-color: #b45309 !important;
+}
+
+html.palette-warm .bg-\[\#0E8A80\]\/10,
+html.palette-warm .bg-\[\#0E8A80\]\/15,
+html.palette-warm .bg-\[\#0E8A80\]\/20 {
+    background-color: rgba(217, 119, 6, 0.14) !important;
+}
+
+html.palette-warm .bg-\[\#2DD4BF\]\/20 {
+    background-color: rgba(251, 191, 36, 0.18) !important;
+}
+
+html.palette-warm:not(.dark) .bg-\[\#E2F1EC\],
+html.palette-warm:not(.dark) .bg-\[\#E6F4F2\] {
+    background-color: #fef3c7 !important;
+}
+
+html.palette-warm .border-\[\#0E8A80\],
+html.palette-warm .border-\[\#0E8A80\]\/20,
+html.palette-warm .border-\[\#0E8A80\]\/25,
+html.palette-warm .border-\[\#0E8A80\]\/30,
+html.palette-warm .border-\[\#2DD4BF\]\/25,
+html.palette-warm .border-\[\#2DD4BF\]\/30,
+html.palette-warm .border-\[\#E2F1EC\] {
+    border-color: rgba(217, 119, 6, 0.34) !important;
+}
+
+html.palette-warm .hover\:bg-\[\#0E8A80\]:hover {
+    background-color: #b45309 !important;
+}
+
+html.palette-warm .hover\:text-\[\#0E8A80\]:hover,
+html.palette-warm .group:hover .group-hover\:text-\[\#0E8A80\] {
+    color: #c26d1f !important;
+}
+
+html.palette-warm .hover\:text-\[\#2DD4BF\]:hover {
+    color: #fbbf24 !important;
+}
+
+html.palette-warm .hover\:border-\[\#0E8A80\]\/45:hover,
+html.palette-warm .hover\:border-\[\#0E8A80\]\/60:hover,
+html.palette-warm .focus\:border-\[\#0E8A80\]:focus {
+    border-color: rgba(194, 109, 31, 0.6) !important;
+}
+
+html.palette-warm .bg-\[\#112428\] {
+    background-color: #291a10 !important;
+}
+
+html.palette-warm .bg-\[\#0D262D\] {
+    background-color: #23160d !important;
+}
+
+html.palette-warm .from-\[\#0C181C\] {
+    --tw-gradient-from: #1f140c !important;
+}
+
+html.palette-warm .via-\[\#09191F\] {
+    --tw-gradient-via: #191009 !important;
+}
+
+html.palette-warm .to-\[\#071216\] {
+    --tw-gradient-to: #120b06 !important;
+}
+
+html.palette-warm [data-hero-orb] {
+    filter: hue-rotate(-135deg) saturate(1.25);
 }

@@ -64,14 +64,9 @@
     {{-- Kolom Konten: Headline, Pencarian Arah & Kartu Info Gerai. --}}
     <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto w-full max-w-7xl px-6">
         <div data-reveal class="max-w-xl">
-            <span class="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E2F1EC] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#0F766E]">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
-                <span x-text="$store.prefs.t('locations.badge')">LOKASI GERAI RESMI</span>
-            </span>
-
             <h2
                 id="locations-title"
-                class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F1F5F9] sm:text-5xl lg:text-[56px]"
+                class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[56px]"
             >
                 <span class="block" x-text="$store.prefs.t('locations.titleLine1')">Kunjungi gerai</span>
                 <span class="block font-serif italic font-normal text-[#0E8A80]">Yudindo Electric.</span>
@@ -84,8 +79,8 @@
             {{-- Bar Pencari Arah Menuju Toko. --}}
             <div class="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
                 {{-- Pill Titik Berangkat + Tombol GPS Instan. --}}
-                <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#EFEFED] px-4 py-3.5 transition-colors hover:bg-[#E7E7E4]">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428] dark:text-[#F1F5F9]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 px-4 py-3.5 transition-colors hover:bg-[#E2F1EC] dark:hover:bg-[#192830]">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428] dark:text-[#F4F4F1]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="12" cy="12" r="8" />
                         <circle cx="12" cy="12" r="3" fill="currentColor" />
                     </svg>
@@ -94,7 +89,7 @@
                         x-model="originPoint"
                         @change="handleOriginChange()"
                         aria-label="Pilih titik berangkat menuju gerai"
-                        class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] dark:text-[#F1F5F9] focus:outline-none sm:text-[13px]"
+                        class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] dark:text-[#F4F4F1] focus:outline-none sm:text-[13px]"
                     >
                         @foreach ($origins as $key => $origin)
                             <option value="{{ $key }}" x-text="$store.prefs.pick(@js($origin['label']), @js($origin['label_en']))">{{ $origin['label'] }}</option>
@@ -107,7 +102,7 @@
                         :disabled="isLocating"
                         title="Deteksi Lokasi Saya"
                         aria-label="Deteksi Lokasi Saya"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60"
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -128,12 +123,12 @@
                 </div>
 
                 {{-- Pill Tujuan Tetap: Lokasi Toko. --}}
-                <div class="flex flex-1 items-center justify-between gap-2 rounded-xl border border-[#112428]/[0.06] bg-[#EFEFED] px-4 py-3.5">
+                <div class="flex flex-1 items-center justify-between gap-2 rounded-xl border border-[#112428]/[0.06] dark:border-white/10 bg-[#E6F4F2] dark:bg-[#131E24] px-4 py-3.5">
                     <div class="flex min-w-0 items-center gap-2.5">
                         <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="currentColor" aria-hidden="true">
                             <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
                         </svg>
-                        <span class="truncate text-xs font-semibold text-[#112428] dark:text-[#F1F5F9] sm:text-[13px]">
+                        <span class="truncate text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] sm:text-[13px]">
                             Yudindo Electric, Pedungan
                         </span>
                     </div>
@@ -143,7 +138,7 @@
                         @click="copyAddress()"
                         title="Salin Alamat"
                         :aria-label="addressCopied ? 'Alamat berhasil disalin' : 'Salin Alamat'"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#1A2830] hover:text-[#112428] dark:hover:text-white"
+                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white"
                     >
                         <span x-show="!addressCopied" class="inline-flex">
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -160,7 +155,7 @@
                     type="button"
                     @click="highlightStore()"
                     aria-label="Fokuskan ke pin toko di peta"
-                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#EFEFED] text-[#112428] dark:text-[#F1F5F9] transition-colors hover:bg-[#112428] hover:text-white sm:w-12"
+                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#112428] dark:hover:bg-[#0E8A80] hover:text-white sm:w-12"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9.5 6 6 6-6 6" />
@@ -182,13 +177,13 @@
             <div class="mt-10 inline-flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#112428]/[0.08] dark:border-white/10 bg-white/90 dark:bg-[#131E24]/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md sm:mt-12 sm:gap-8 sm:px-6 sm:py-4">
                 <div>
                     <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.hoursLabel')">JAM BUKA</span>
-                    <span class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
+                    <span class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F4F4F1] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
                     <span class="mt-0.5 block text-[10px] font-medium text-[#0E8A80]" x-text="$store.prefs.t('locations.closedDay')">Kamis Tutup</span>
                 </div>
 
                 <div>
                     <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.accessLabel')">AKSES LOKASI</span>
-                    <span x-text="accessText" class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F1F5F9] sm:text-sm"></span>
+                    <span x-text="accessText" class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F4F4F1] sm:text-sm"></span>
                 </div>
 
                 <a

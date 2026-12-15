@@ -42,7 +42,7 @@
 
                 <div class="mt-7 flex items-center gap-4">
                     <a
-                        href="https://www.instagram.com/yudindoelektrik"
+                        href="https://www.instagram.com/tokoyudindoelectric/"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="text-white/80 transition-colors hover:text-[#2DD4BF]"
@@ -67,18 +67,6 @@
                             <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
                         </svg>
                     </a>
-
-                    <a
-                        href="https://www.youtube.com/@yudindoelektrik"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="text-white/80 transition-colors hover:text-[#2DD4BF]"
-                        aria-label="YouTube Yudindo Elektrik"
-                    >
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-                            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
-                        </svg>
-                    </a>
                 </div>
             </div>
 
@@ -90,20 +78,32 @@
                 <div>
                     <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colProducts')">Produk</h2>
                     <ul>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodCooling')">Kipas &amp; Pendingin</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodEnergy')">Energy</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodLighting')">Lampu &amp; Penerangan</a></li>
-                        <li><a href="#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodWorkspace')">Workspace</a></li>
+                        <li><a href="{{ route('shop.index') }}#shop-grid" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodKitchen')">Peralatan Dapur</a></li>
+                        <li><a href="{{ route('shop.index') }}#shop-grid" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodLighting')">Lampu &amp; Pencahayaan</a></li>
+                        <li><a href="{{ route('shop.index') }}#shop-grid" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodAudioTv')">Home Audio &amp; TV Digital</a></li>
+                        <li><a href="{{ route('shop.index') }}#shop-grid" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodElectrical')">Kelistrikan &amp; Perkakas</a></li>
+                        <li><a href="{{ route('home') }}#produk" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.prodCooling')">Kipas &amp; Pendingin</a></li>
                     </ul>
                 </div>
 
                 <div>
                     <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colServices')">Layanan</h2>
                     <ul>
-                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcInstall')">Instalasi Rapi</a></li>
-                        <li><a href="#mengapa" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcOffice')">Pengadaan Kantor</a></li>
-                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcPower')">Konsultasi Daya</a></li>
-                        <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWarranty')">Garansi &amp; Servis</a></li>
+                        <li><a href="{{ route('home') }}#locations" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcDelivery')">Pengiriman Cepat Denpasar</a></li>
+                        <li><a href="{{ route('home') }}#locations" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcStoreCheck')">Cek &amp; Tes Unit di Gerai</a></li>
+                        <li>
+                            <button
+                                type="button"
+                                x-data
+                                @click="$dispatch('advisor:open')"
+                                class="block w-full cursor-pointer py-1 text-left text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]"
+                                x-text="$store.prefs.t('footer.svcAiConsult')"
+                            >
+                                Konsultasi Produk AI
+                            </button>
+                        </li>
+                        <li><a href="{{ route('home') }}#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWarranty')">Garansi Resmi &amp; Tukar Baru</a></li>
+                        <li><a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWhatsappOrder')">Pemesanan via WhatsApp</a></li>
                     </ul>
                 </div>
 

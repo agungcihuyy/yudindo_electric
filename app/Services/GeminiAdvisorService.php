@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Http\Controllers\ShopController;
+use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
@@ -19,7 +21,7 @@ class GeminiAdvisorService
      */
     public function answer(string $message, array $history = []): array
     {
-        $products = collect(config('yudindo.products', []))->sortBy('sort_order')->values();
+        $products = $this->catalogProducts();
         $apiKey = config('services.gemini.key');
 
         if (blank($apiKey)) {
@@ -33,14 +35,14 @@ class GeminiAdvisorService
                 ->post($this->endpoint(), $this->payload($message, $products, $history))
                 ->throw();
 
-            $answer = data_get($response->json(), 'candidates.0.content.parts.0.text');
+            $answer = $this->extractAnswerText($response->json());
 
             if (blank($answer)) {
                 throw new RuntimeException('Gemini returned an empty response.');
             }
 
             return [
-                'answer' => trim((string) $answer),
+                'answer' => trim($answer),
                 'products' => $this->serializeProducts($this->matchingProducts($message, $products)),
                 'source' => 'gemini',
             ];
@@ -51,11 +53,82 @@ class GeminiAdvisorService
         }
     }
 
+    /**
+     * Load active products from the database (home + shop), falling back to static config.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function catalogProducts(): Collection
+    {
+        if (Schema::hasTable('products')) {
+            $dbProducts = Product::query()
+                ->with(['category', 'brand'])
+                ->where('is_active', true)
+                ->orderByRaw("CASE WHEN placement = 'home' THEN 0 ELSE 1 END")
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            if ($dbProducts->isNotEmpty()) {
+                return $dbProducts->map(function (Product $product): array {
+                    $specs = is_array($product->specs)
+                        ? collect($product->specs)
+                            ->map(fn ($value, $key): string => is_int($key) ? (string) $value : "{$key}: {$value}")
+                            ->values()
+                            ->all()
+                        : [];
+
+                    return [
+                        'sku' => $product->sku,
+                        'name' => $product->name,
+                        'slug' => $product->slug,
+                        'category_label' => $product->category?->name ?? 'Produk',
+                        'brand' => $product->brand?->name ?? 'Generic',
+                        'price' => $product->price,
+                        'description' => $product->description ?? $product->highlight ?? '',
+                        'specs' => $specs,
+                        'stock_status' => $product->stock_status,
+                        'stock_note' => $product->stock_note ?? 'Tersedia di gerai.',
+                        'placement' => $product->placement,
+                        'sort_order' => $product->sort_order,
+                    ];
+                })->values();
+            }
+        }
+
+        return collect(config('yudindo.products', []))->sortBy('sort_order')->values();
+    }
+
+    /**
+     * Extract the user-facing text from Gemini's response payload, skipping thought parts.
+     *
+     * @param  array<string, mixed>|null  $json
+     */
+    private function extractAnswerText(?array $json): string
+    {
+        $parts = data_get($json, 'candidates.0.content.parts', []);
+
+        if (! is_array($parts)) {
+            return '';
+        }
+
+        $visibleText = collect($parts)
+            ->filter(fn ($part): bool => is_array($part) && empty($part['thought']) && isset($part['text']))
+            ->pluck('text')
+            ->implode('');
+
+        if (trim($visibleText) !== '') {
+            return $visibleText;
+        }
+
+        return (string) data_get($json, 'candidates.0.content.parts.0.text', '');
+    }
+
     private function endpoint(): string
     {
         return sprintf(
             'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
-            config('services.gemini.model', 'gemini-2.5-flash'),
+            config('services.gemini.model', 'gemini-3.5-flash-lite'),
         );
     }
 
@@ -73,7 +146,7 @@ class GeminiAdvisorService
             'contents' => $this->formatContents($message, $history),
             'generationConfig' => [
                 'temperature' => 0.25,
-                'maxOutputTokens' => 700,
+                'maxOutputTokens' => 1024,
             ],
         ];
     }
@@ -118,9 +191,15 @@ class GeminiAdvisorService
      */
     private function systemInstruction(Collection $products): string
     {
-        $homeCount = $products->count();
-        $shopCount = count(ShopController::catalogItems());
-        $totalCount = $homeCount + $shopCount;
+        if ($products->contains(fn (array $item): bool => isset($item['placement']))) {
+            $homeCount = $products->where('placement', 'home')->count();
+            $shopCount = $products->where('placement', 'shop')->count();
+            $totalCount = $products->count();
+        } else {
+            $homeCount = $products->count();
+            $shopCount = count(ShopController::catalogItems());
+            $totalCount = $homeCount + $shopCount;
+        }
         $whatsappDisplay = config('yudindo.brand.whatsapp_display', '082115668611');
         $whatsappRaw = config('yudindo.brand.whatsapp', '6282115668611');
 
@@ -340,12 +419,18 @@ TEXT;
      */
     private function productCountFallbackResponse(Collection $products): array
     {
-        $homeCount = $products->count();
-        $shopCount = count(ShopController::catalogItems());
-        $totalCount = $homeCount + $shopCount;
+        if ($products->contains(fn (array $item): bool => isset($item['placement']))) {
+            $homeCount = $products->where('placement', 'home')->count();
+            $shopCount = $products->where('placement', 'shop')->count();
+            $totalCount = $products->count();
+        } else {
+            $homeCount = $products->count();
+            $shopCount = count(ShopController::catalogItems());
+            $totalCount = $homeCount + $shopCount;
+        }
 
         return [
-            'answer' => "Saat ini Yudindo Elektrik memiliki total {$totalCount} produk elektronik:\n• {$homeCount} produk pilihan unggulan di halaman Beranda.\n• {$shopCount} produk katalog lengkap di halaman Belanja (AC Inverter, Smart TV 4K, Kulkas & Pendingin, Mesin Cuci, Air Purifier & Kipas, Home Audio, dan Aksesoris Listrik).\n\nBerikut beberapa produk pilihan kami:",
+            'answer' => "Saat ini Yudindo Elektrik memiliki total {$totalCount} produk elektronik:\n• {$homeCount} produk pilihan unggulan di halaman Beranda.\n• {$shopCount} produk katalog lengkap di halaman Belanja (Peralatan Dapur, Lampu & Pencahayaan, Home Audio, TV Digital & Antena, dan Kelistrikan & Perkakas).\n\nBerikut beberapa produk pilihan kami:",
             'products' => $this->serializeProducts($products->take(3)),
             'source' => 'fallback',
         ];

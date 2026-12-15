@@ -10,7 +10,7 @@
     @resize.window="placeIdle(true)"
     {{ $attributes->merge([
         'id' => 'tentang',
-        'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F1F5F9]',
+        'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1]',
     ]) }}
 >
     {{-- Interactive architectural grid: canvas hover trail + ambient blue spotlight. --}}
@@ -25,8 +25,8 @@
             x-cloak
             x-show="! staticGrid"
             x-ref="spotlight"
-            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full blur-3xl mix-blend-multiply will-change-transform"
-            style="background-color: rgba(56, 189, 248, 0.18);"
+            class="absolute left-0 top-0 h-[360px] w-[360px] rounded-full mix-blend-multiply dark:mix-blend-screen will-change-transform"
+            style="background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, rgba(45, 212, 191, 0.10) 40%, rgba(45, 212, 191, 0) 72%);"
         ></div>
     </div>
 
@@ -35,7 +35,7 @@
         <template x-for="(orb, index) in orbs" :key="index">
             <div
                 data-hero-orb
-                class="absolute left-0 top-0 rounded-full mix-blend-multiply will-change-transform"
+                class="absolute left-0 top-0 rounded-full mix-blend-multiply dark:mix-blend-screen dark:opacity-70 will-change-transform"
                 :class="{
                     'h-[420px] w-[420px]': index === 0,
                     'h-[380px] w-[380px]': index === 1,
@@ -73,18 +73,51 @@
         class="hero-object pointer-events-none absolute bottom-16 left-8 z-10 hidden w-28 -rotate-12 select-none transform-gpu md:block lg:left-16 lg:w-36"
     >
 
-    <img
-        src="{{ asset('images/hero/led-bulb.png') }}"
-        alt=""
-        aria-hidden="true"
-        draggable="false"
-        loading="eager"
-        decoding="async"
-        onerror="this.style.display = 'none'"
-        style="--hero-float-delay: -1.3s"
+    {{-- Lampu LED interaktif: klik untuk mengganti warna palet desain web (Teal <-> Warm Amber) dengan animasi circular reveal. --}}
+    <button
+        type="button"
+        data-hero-lamp-toggle
         data-hero-parallax
-        class="hero-object pointer-events-none absolute right-8 top-24 z-10 hidden w-24 rotate-12 select-none transform-gpu md:block lg:right-16 lg:w-32"
+        @click="$store.prefs.togglePalette($event)"
+        :aria-pressed="$store.prefs.isWarm.toString()"
+        :aria-label="$store.prefs.isWarm
+            ? $store.prefs.pick('Kembalikan warna desain ke tema Teal', 'Switch color palette back to Teal')
+            : $store.prefs.pick('Ubah warna desain web ke tema Warm Amber', 'Switch color palette to Warm Amber')"
+        :title="$store.prefs.isWarm
+            ? $store.prefs.pick('Klik lampu untuk kembali ke warna Teal', 'Click lamp for Teal palette')
+            : $store.prefs.pick('Klik lampu untuk ubah warna desain ke Warm Amber', 'Click lamp for Warm Amber palette')"
+        style="--hero-float-delay: -1.3s"
+        class="hero-object-lamp group absolute right-8 top-24 z-20 hidden w-24 rotate-12 cursor-pointer select-none rounded-full bg-transparent p-0 transform-gpu focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A80]/60 md:block lg:right-16 lg:w-32"
     >
+        {{-- Outer wide ambient bloom --}}
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-10 rounded-full blur-2xl transition-all duration-500"
+            :class="$store.prefs.isWarm
+                ? 'opacity-95 scale-110 bg-[radial-gradient(circle,rgba(251,191,36,0.52)_0%,rgba(217,119,6,0.22)_45%,transparent_75%)]'
+                : 'opacity-55 scale-100 group-hover:opacity-90 group-hover:scale-110 bg-[radial-gradient(circle,rgba(45,212,191,0.38)_0%,rgba(14,138,128,0.16)_45%,transparent_75%)]'"
+        ></span>
+        {{-- Inner luminous core halo right behind the glass bulb --}}
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-2 rounded-full blur-md transition-all duration-500"
+            :class="$store.prefs.isWarm
+                ? 'opacity-90 bg-[radial-gradient(circle,rgba(254,243,199,0.85)_0%,rgba(251,191,36,0.35)_50%,transparent_78%)]'
+                : 'opacity-40 group-hover:opacity-75 bg-[radial-gradient(circle,rgba(204,251,241,0.75)_0%,rgba(45,212,191,0.25)_50%,transparent_78%)]'"
+        ></span>
+        <img
+            src="{{ asset('images/hero/led-bulb.png') }}"
+            alt="Lampu LED Yudindo — klik untuk ubah warna desain"
+            draggable="false"
+            loading="eager"
+            decoding="async"
+            onerror="this.parentElement.style.display = 'none'"
+            :class="$store.prefs.isWarm
+                ? 'drop-shadow-[0_12px_26px_rgba(217,119,6,0.42)]'
+                : 'drop-shadow-[0_14px_24px_rgba(14,138,128,0.26)]'"
+            class="relative block h-auto w-full transition-all duration-300 ease-out group-hover:scale-110 group-active:scale-95"
+        >
+    </button>
 
     {{-- Kanan bawah: kipas angin meja, diletakkan sedikit di atas/kiri widget Tanya Advisor. --}}
     <img
@@ -105,39 +138,30 @@
         data-reveal-group
         class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center sm:px-10 lg:px-16"
     >
-        <a
-            href="#tentang"
-            data-reveal
-            class="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/20 bg-[#0D9488]/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0D9488] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0D9488]/15"
-        >
-            <span class="h-1.5 w-1.5 rounded-full bg-[#0D9488]" aria-hidden="true"></span>
-            <span x-text="$store.prefs.t('hero.badge')">Yudindo Elektrik hadir sejak 2025</span>
-        </a>
-
-        <div data-reveal-mask class="mt-6 w-full pb-1">
-            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F1F5F9]">
+        <div data-reveal-mask class="w-full pb-1">
+            <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F4F4F1]">
                 <span x-text="$store.prefs.t('hero.headlinePrefix')">Solusi</span>
                 <span class="font-serif font-normal italic tracking-[-0.02em]" x-text="$store.prefs.t('hero.headlineAccent')">elektronik</span>
                 <span x-text="$store.prefs.t('hero.headlineSuffix')">josjis untuk dunia yang modern.</span>
             </h1>
         </div>
 
-        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F1F5F9]/70 sm:text-[15px]" x-text="$store.prefs.t('hero.subtitle')">
+        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F4F4F1]/70 sm:text-[15px]" x-text="$store.prefs.t('hero.subtitle')">
             Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
         <div data-reveal class="mt-7 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
-                class="flex w-full items-center gap-2 rounded-full border border-[#DCE7E5] bg-white/90 dark:bg-[#131E24]/90 p-2 shadow-[0_24px_60px_-32px_rgba(13,38,45,0.35)] backdrop-blur"
+                class="flex w-full items-center gap-2 rounded-full border border-[#E2F1EC] dark:border-white/15 bg-white/90 dark:bg-[#131E24]/95 p-2 shadow-[0_24px_60px_-32px_rgba(17,36,40,0.35)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur"
             >
                 <label for="yudindo-hero-search" class="sr-only" x-text="$store.prefs.t('hero.searchLabel')">Cari perangkat elektronik</label>
 
-                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40 lg:inline" x-text="$store.prefs.t('hero.searchTag')">
+                <span class="hidden shrink-0 pl-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F4F4F1]/40 lg:inline" x-text="$store.prefs.t('hero.searchTag')">
                     cari-produk
                 </span>
 
-                <span class="pointer-events-none shrink-0 pl-3 text-[#0D9488] lg:pl-1" aria-hidden="true">
+                <span class="pointer-events-none shrink-0 pl-3 text-[#0E8A80] lg:pl-1" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
                         <circle cx="11" cy="11" r="7"></circle>
                         <path d="m20 20-3.5-3.5"></path>
@@ -149,13 +173,13 @@
                     type="search"
                     x-model="query"
                     :placeholder="placeholder"
-                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0D262D] dark:text-[#F1F5F9] outline-none placeholder:text-[#0D262D] dark:placeholder:text-[#F1F5F9]/45"
+                    class="min-w-0 flex-1 bg-transparent px-1 py-2 text-[13px] text-[#0D262D] dark:text-[#F4F4F1] outline-none placeholder:text-[#0D262D] dark:placeholder:text-[#F4F4F1]/45"
                 >
 
                 <button
                     type="button"
                     @click="submit('ai')"
-                    class="hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 text-[11px] font-semibold text-[#0D9488] transition duration-300 hover:bg-[#0D9488]/10 sm:inline-flex"
+                    class="hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-2.5 text-[11px] font-semibold text-[#0E8A80] transition duration-300 hover:bg-[#0E8A80]/10 sm:inline-flex"
                     :aria-label="$store.prefs.t('hero.askAiLabel')"
                 >
                     <span x-text="$store.prefs.t('hero.askAi')">Tanya AI</span>
@@ -164,16 +188,16 @@
 
                 <button
                     type="submit"
-                    class="group relative shrink-0 rounded-full bg-gradient-to-r from-[#5EEAD4] via-[#0D9488] to-[#0F766E] p-[1px] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(13,148,136,0.8)] active:translate-y-0"
+                    class="group relative shrink-0 rounded-full bg-gradient-to-r from-[#5EEAD4] via-[#0E8A80] to-[#0F766E] p-[1px] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(14,138,128,0.8)] active:translate-y-0"
                 >
-                    <span class="flex items-center gap-2 rounded-full bg-[#0D9488] px-5 py-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:bg-[#0F766E]">
+                    <span class="flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-[11px] font-semibold text-white transition-colors duration-300 group-hover:bg-[#0F766E]">
                         <span x-text="$store.prefs.t('hero.searchBtn')">Cari</span>
                         <span aria-hidden="true">↗</span>
                     </span>
                 </button>
             </form>
 
-            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F1F5F9]/40">
+            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#0D262D] dark:text-[#F4F4F1]/40">
                 <span x-text="$store.prefs.t('hero.tryLabel')">Coba:</span> <span x-text="activePrompts.join(' · ')"></span>
             </p>
         </div>
@@ -197,13 +221,23 @@
     .hero-object {
         animation: hero-object-float 7s ease-in-out infinite;
         animation-delay: var(--hero-float-delay, 0s);
+        will-change: transform, translate;
+        contain: layout style;
         filter:
             drop-shadow(0 4px 6px rgba(17, 36, 40, 0.08))
             drop-shadow(0 18px 26px rgba(17, 36, 40, 0.18));
     }
 
+    .hero-object-lamp {
+        animation: hero-object-float 7s ease-in-out infinite;
+        animation-delay: var(--hero-float-delay, 0s);
+        will-change: transform, translate;
+        contain: layout style;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .hero-object {
+        .hero-object,
+        .hero-object-lamp {
             animation: none;
         }
     }
@@ -266,6 +300,10 @@
                 pointerDirty: false,
                 orbElements: [],
                 objectElements: [],
+                cachedRect: null,
+                isVisible: true,
+                visibilityObserver: null,
+                onScrollRectSync: null,
                 reduceMotion: false,
                 staticAura: false,
 
@@ -288,14 +326,39 @@
 
                     this.$nextTick(() => {
                         this.cacheElements();
+                        this.updateRect();
                         this.placeIdle(true);
+
+                        if ('IntersectionObserver' in window && this.$refs.root) {
+                            this.visibilityObserver = new IntersectionObserver((entries) => {
+                                this.isVisible = entries.some((entry) => entry.isIntersecting);
+                                if (! this.isVisible && this.frame) {
+                                    window.cancelAnimationFrame(this.frame);
+                                    this.frame = 0;
+                                }
+                            }, { rootMargin: '120px 0px' });
+                            this.visibilityObserver.observe(this.$refs.root);
+                        }
                     });
+
+                    this.onScrollRectSync = () => {
+                        this.cachedRect = null;
+                    };
+                    window.addEventListener('scroll', this.onScrollRectSync, { passive: true });
 
                     if (! this.reduceMotion && this.prompts.length > 1) {
                         this.placeholderTimer = window.setInterval(() => {
-                            this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
+                            if (this.isVisible && ! document.hidden) {
+                                this.placeholderIndex = (this.placeholderIndex + 1) % this.prompts.length;
+                            }
                         }, 2600);
                     }
+                },
+
+                updateRect() {
+                    this.cachedRect = this.$refs.root ? this.$refs.root.getBoundingClientRect() : null;
+
+                    return this.cachedRect;
                 },
 
                 cacheElements() {
@@ -311,6 +374,12 @@
                     if (this.placeholderTimer) {
                         window.clearInterval(this.placeholderTimer);
                     }
+
+                    this.visibilityObserver?.disconnect();
+
+                    if (this.onScrollRectSync) {
+                        window.removeEventListener('scroll', this.onScrollRectSync);
+                    }
                 },
 
                 clamp(value, min, max) {
@@ -318,13 +387,12 @@
                 },
 
                 placeIdle(immediate = false) {
-                    const root = this.$refs.root;
+                    const rect = this.updateRect();
 
-                    if (! root) {
+                    if (! rect) {
                         return;
                     }
 
-                    const rect = root.getBoundingClientRect();
                     const idleX = rect.width / 2;
                     const idleY = rect.height * 0.38;
 
@@ -358,7 +426,7 @@
                  * memicu reflow/reaktifitas Alpine di setiap event.
                  */
                 queuePointer(event) {
-                    if (this.staticAura) {
+                    if (this.staticAura || ! this.isVisible) {
                         return;
                     }
 
@@ -378,7 +446,7 @@
                 },
 
                 ensureFrame() {
-                    if (! this.frame) {
+                    if (! this.frame && this.isVisible) {
                         this.frame = window.requestAnimationFrame(() => this.tick());
                     }
                 },
@@ -386,13 +454,15 @@
                 tick() {
                     this.frame = 0;
 
-                    const root = this.$refs.root;
-
-                    if (! root) {
+                    if (! this.isVisible) {
                         return;
                     }
 
-                    const rect = root.getBoundingClientRect();
+                    const rect = this.cachedRect || this.updateRect();
+
+                    if (! rect) {
+                        return;
+                    }
 
                     if (this.pointerDirty) {
                         this.pointerTargetX = this.clamp(this.pointerClientX - rect.left, 0, rect.width);
@@ -485,6 +555,10 @@
                 ease: 0.1,
                 frame: 0,
                 context: null,
+                gridBuffer: null,
+                cachedRect: null,
+                isVisible: true,
+                visibilityObserver: null,
                 width: 0,
                 height: 0,
                 cells: new Map(),
@@ -498,6 +572,7 @@
                 spotlightTargetY: 0,
                 onMove: null,
                 onResize: null,
+                onScroll: null,
 
                 init() {
                     const canvas = this.$refs.canvas;
@@ -506,7 +581,7 @@
                         return;
                     }
 
-                    this.context = canvas.getContext('2d');
+                    this.context = canvas.getContext('2d', { alpha: true });
 
                     if (! this.context) {
                         return;
@@ -518,7 +593,23 @@
                     this.resize();
 
                     this.onResize = () => this.resize();
-                    window.addEventListener('resize', this.onResize);
+                    window.addEventListener('resize', this.onResize, { passive: true });
+
+                    this.onScroll = () => {
+                        this.cachedRect = null;
+                    };
+                    window.addEventListener('scroll', this.onScroll, { passive: true });
+
+                    if ('IntersectionObserver' in window) {
+                        this.visibilityObserver = new IntersectionObserver((entries) => {
+                            this.isVisible = entries.some((entry) => entry.isIntersecting);
+                            if (! this.isVisible && this.frame) {
+                                window.cancelAnimationFrame(this.frame);
+                                this.frame = 0;
+                            }
+                        }, { rootMargin: '120px 0px' });
+                        this.visibilityObserver.observe(canvas);
+                    }
 
                     if (! this.staticGrid) {
                         this.onMove = (event) => this.handleMove(event);
@@ -539,6 +630,12 @@
                     if (this.onResize) {
                         window.removeEventListener('resize', this.onResize);
                     }
+
+                    if (this.onScroll) {
+                        window.removeEventListener('scroll', this.onScroll);
+                    }
+
+                    this.visibilityObserver?.disconnect();
                 },
 
                 resize() {
@@ -549,7 +646,8 @@
                     }
 
                     const rect = canvas.getBoundingClientRect();
-                    const ratio = window.devicePixelRatio || 1;
+                    this.cachedRect = rect;
+                    const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
                     canvas.width = Math.round(rect.width * ratio);
                     canvas.height = Math.round(rect.height * ratio);
@@ -562,17 +660,48 @@
                     this.spotlightTargetX = rect.width / 2;
                     this.spotlightTargetY = rect.height / 2;
 
+                    // Pre-render static grid lines once onto an offscreen canvas for 60 FPS blitting.
+                    const buffer = document.createElement('canvas');
+                    buffer.width = canvas.width;
+                    buffer.height = canvas.height;
+                    const bctx = buffer.getContext('2d');
+                    if (bctx) {
+                        bctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                        bctx.lineWidth = 1;
+                        bctx.strokeStyle = 'rgba(17, 36, 40, 0.045)';
+                        bctx.beginPath();
+
+                        for (let x = 0; x <= this.width; x += this.cellSize) {
+                            const position = Math.round(x) + 0.5;
+                            bctx.moveTo(position, 0);
+                            bctx.lineTo(position, this.height);
+                        }
+
+                        for (let y = 0; y <= this.height; y += this.cellSize) {
+                            const position = Math.round(y) + 0.5;
+                            bctx.moveTo(0, position);
+                            bctx.lineTo(this.width, position);
+                        }
+
+                        bctx.stroke();
+                        this.gridBuffer = buffer;
+                    }
+
                     this.draw();
                 },
 
                 handleMove(event) {
+                    if (! this.isVisible) {
+                        return;
+                    }
+
                     const canvas = this.$refs.canvas;
 
                     if (! canvas) {
                         return;
                     }
 
-                    const rect = canvas.getBoundingClientRect();
+                    const rect = this.cachedRect || (this.cachedRect = canvas.getBoundingClientRect());
                     const x = event.clientX - rect.left;
                     const y = event.clientY - rect.top;
 
@@ -625,7 +754,7 @@
                 },
 
                 ensureFrame() {
-                    if (! this.frame) {
+                    if (! this.frame && this.isVisible) {
                         this.frame = window.requestAnimationFrame(() => this.tick());
                     }
                 },
@@ -633,11 +762,15 @@
                 tick() {
                     this.frame = 0;
 
+                    if (! this.isVisible) {
+                        return;
+                    }
+
                     this.spotlightX += (this.spotlightTargetX - this.spotlightX) * this.ease;
                     this.spotlightY += (this.spotlightTargetY - this.spotlightY) * this.ease;
 
                     if (this.$refs.spotlight) {
-                        this.$refs.spotlight.style.transform = `translate3d(${this.spotlightX - 180}px, ${this.spotlightY - 180}px, 0)`;
+                        this.$refs.spotlight.style.transform = `translate3d(${(this.spotlightX - 180).toFixed(1)}px, ${(this.spotlightY - 180).toFixed(1)}px, 0)`;
                     }
 
                     this.cells.forEach((cell, key) => {
@@ -668,30 +801,16 @@
                     const context = this.context;
                     context.clearRect(0, 0, this.width, this.height);
 
-                    context.lineWidth = 1;
-                    context.strokeStyle = 'rgba(13, 38, 45, 0.045)';
-                    context.beginPath();
-
-                    for (let x = 0; x <= this.width; x += this.cellSize) {
-                        const position = Math.round(x) + 0.5;
-                        context.moveTo(position, 0);
-                        context.lineTo(position, this.height);
+                    if (this.gridBuffer) {
+                        context.drawImage(this.gridBuffer, 0, 0, this.width, this.height);
                     }
-
-                    for (let y = 0; y <= this.height; y += this.cellSize) {
-                        const position = Math.round(y) + 0.5;
-                        context.moveTo(0, position);
-                        context.lineTo(this.width, position);
-                    }
-
-                    context.stroke();
 
                     this.cells.forEach((cell) => {
                         const left = cell.col * this.cellSize;
                         const top = cell.row * this.cellSize;
 
                         context.fillStyle = `rgba(14, 165, 233, ${(0.14 * cell.alpha).toFixed(3)})`;
-                        context.strokeStyle = `rgba(37, 99, 235, ${(0.32 * cell.alpha).toFixed(3)})`;
+                        context.strokeStyle = `rgba(14, 138, 128, ${(0.32 * cell.alpha).toFixed(3)})`;
                         context.fillRect(left, top, this.cellSize, this.cellSize);
                         context.strokeRect(left + 0.5, top + 0.5, this.cellSize - 1, this.cellSize - 1);
                     });

@@ -39,6 +39,12 @@ return [
         'password' => env('YUDINDO_ADMIN_PASSWORD', 'yudindo2026'),
     ],
 
+    'staff' => [
+        'name' => env('YUDINDO_STAFF_NAME', 'Pegawai Yudindo'),
+        'email' => env('YUDINDO_STAFF_EMAIL', 'pegawai@yudindo.id'),
+        'password' => env('YUDINDO_STAFF_PASSWORD', 'pegawai2026'),
+    ],
+
     'hero' => [
         'prompts' => [
             'Kipas angin',

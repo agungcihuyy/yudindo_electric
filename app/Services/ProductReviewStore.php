@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Product;
+use App\Models\ProductReview;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class ProductReviewStore
@@ -15,17 +19,17 @@ class ProductReviewStore
      */
     public function all(): array
     {
-        if (! Storage::disk('local')->exists(self::FILE_PATH)) {
-            return [];
+        if ($this->useDatabase()) {
+            return ProductReview::query()
+                ->latest()
+                ->limit(200)
+                ->get()
+                ->map(fn (ProductReview $review): array => $review->toStorefrontArray())
+                ->values()
+                ->all();
         }
 
-        $decoded = json_decode((string) Storage::disk('local')->get(self::FILE_PATH), true);
-
-        if (! is_array($decoded)) {
-            return [];
-        }
-
-        return array_values($decoded);
+        return $this->allFromFile();
     }
 
     /**
@@ -35,8 +39,19 @@ class ProductReviewStore
      */
     public function approved(): array
     {
+        if ($this->useDatabase()) {
+            return ProductReview::query()
+                ->where('approved', true)
+                ->latest()
+                ->limit(200)
+                ->get()
+                ->map(fn (ProductReview $review): array => $review->toStorefrontArray())
+                ->values()
+                ->all();
+        }
+
         return array_values(array_filter(
-            $this->all(),
+            $this->allFromFile(),
             fn (array $review): bool => ! empty($review['approved'])
         ));
     }
@@ -55,7 +70,27 @@ class ProductReviewStore
      */
     public function create(array $payload): array
     {
-        $reviews = $this->all();
+        if ($this->useDatabase()) {
+            $productId = isset($payload['product_id']) ? (int) $payload['product_id'] : null;
+
+            if ($productId !== null && (! Schema::hasTable('products') || ! Product::query()->whereKey($productId)->exists())) {
+                $productId = null;
+            }
+
+            $review = ProductReview::query()->create([
+                'product_id' => $productId,
+                'user_id' => Auth::id(),
+                'product_name' => trim($payload['product']),
+                'customer_name' => trim($payload['customer']),
+                'rating' => max(1, min(5, (int) $payload['rating'])),
+                'comment' => trim($payload['comment']),
+                'approved' => true,
+            ]);
+
+            return $review->toStorefrontArray();
+        }
+
+        $reviews = $this->allFromFile();
         $now = now('Asia/Makassar');
 
         $review = [
@@ -72,7 +107,7 @@ class ProductReviewStore
         ];
 
         array_unshift($reviews, $review);
-        $this->save(array_slice($reviews, 0, 200));
+        $this->saveToFile(array_slice($reviews, 0, 200));
 
         return $review;
     }
@@ -84,7 +119,19 @@ class ProductReviewStore
      */
     public function toggleApproval(int $reviewId): ?array
     {
-        $reviews = $this->all();
+        if ($this->useDatabase()) {
+            $review = ProductReview::query()->find($reviewId);
+
+            if ($review === null) {
+                return null;
+            }
+
+            $review->forceFill(['approved' => ! $review->approved])->save();
+
+            return $review->toStorefrontArray();
+        }
+
+        $reviews = $this->allFromFile();
         $updated = null;
 
         foreach ($reviews as $index => $review) {
@@ -99,7 +146,7 @@ class ProductReviewStore
             return null;
         }
 
-        $this->save($reviews);
+        $this->saveToFile($reviews);
 
         return $updated;
     }
@@ -109,7 +156,11 @@ class ProductReviewStore
      */
     public function delete(int $reviewId): bool
     {
-        $reviews = $this->all();
+        if ($this->useDatabase()) {
+            return ProductReview::query()->whereKey($reviewId)->delete() > 0;
+        }
+
+        $reviews = $this->allFromFile();
         $filtered = array_values(array_filter(
             $reviews,
             fn (array $review): bool => (int) ($review['id'] ?? 0) !== $reviewId
@@ -119,17 +170,38 @@ class ProductReviewStore
             return false;
         }
 
-        $this->save($filtered);
+        $this->saveToFile($filtered);
 
         return true;
     }
 
+    private function useDatabase(): bool
+    {
+        return Schema::hasTable('product_reviews');
+    }
+
     /**
-     * Persist the review list to local storage.
-     *
+     * @return list<array<string, mixed>>
+     */
+    private function allFromFile(): array
+    {
+        if (! Storage::disk('local')->exists(self::FILE_PATH)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) Storage::disk('local')->get(self::FILE_PATH), true);
+
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        return array_values($decoded);
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $reviews
      */
-    private function save(array $reviews): void
+    private function saveToFile(array $reviews): void
     {
         Storage::disk('local')->put(
             self::FILE_PATH,

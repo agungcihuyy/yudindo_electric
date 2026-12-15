@@ -59,7 +59,7 @@ class AdvisorTest extends TestCase
         Http::assertSent(function ($request): bool {
             $instruction = (string) data_get($request->data(), 'systemInstruction.parts.0.text', '');
 
-            return str_contains($request->url(), 'gemini-2.5-flash')
+            return str_contains($request->url(), (string) config('services.gemini.model'))
                 && $request->hasHeader('x-goog-api-key', 'test-key')
                 && (float) data_get($request->data(), 'generationConfig.temperature') === 0.25
                 && str_contains($instruction, 'Yudindo AI Advisor')
@@ -290,8 +290,8 @@ class AdvisorTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('source', 'fallback');
-        $response->assertSee('33 produk');
+        $response->assertSee('24 produk');
         $response->assertSee('6 produk');
-        $response->assertSee('27 produk');
+        $response->assertSee('18 produk');
     }
 }

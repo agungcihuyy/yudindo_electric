@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class ShopController extends Controller
 {
@@ -28,6 +31,51 @@ class ShopController extends Controller
     }
 
     /**
+     * Resolve optimized responsive WebP image variants when available so product cards
+     * and modals never decode multi-megapixel original camera JPEGs on the main thread.
+     *
+     * @return array{fallback: string, card_image: string, card_image_lg: string, card_srcset: ?string}
+     */
+    private function resolveOptimizedImage(string $rawImage): array
+    {
+        $isExternal = preg_match('#^https?://#i', $rawImage) === 1;
+        $isRootRelative = str_starts_with($rawImage, '/');
+        $fallback = ($rawImage === '' || $isExternal || $isRootRelative) ? $rawImage : asset($rawImage);
+        $cardImage = $fallback;
+        $cardImageLg = $fallback;
+        $cardSrcset = null;
+
+        if (! $isExternal && ! $isRootRelative && $rawImage !== '') {
+            $directory = pathinfo($rawImage, PATHINFO_DIRNAME);
+            $basename = pathinfo($rawImage, PATHINFO_FILENAME);
+            $variants = [];
+
+            foreach ([480, 960] as $width) {
+                $relative = $directory.'/optimized/'.$basename.'-'.$width.'.webp';
+
+                if (is_file(public_path($relative))) {
+                    $variants[$width] = asset($relative);
+                }
+            }
+
+            if ($variants !== []) {
+                $cardImage = $variants[480] ?? reset($variants);
+                $cardImageLg = $variants[960] ?? end($variants);
+                $cardSrcset = collect($variants)
+                    ->map(fn (string $url, int $width): string => $url.' '.$width.'w')
+                    ->implode(', ');
+            }
+        }
+
+        return [
+            'fallback' => $fallback,
+            'card_image' => $cardImage,
+            'card_image_lg' => $cardImageLg,
+            'card_srcset' => $cardSrcset,
+        ];
+    }
+
+    /**
      * Build the recommendation list starting with the curated homepage products
      * (using optimized WebP thumbnails to avoid decoding multi-megapixel originals)
      * plus top-rated shop items so every carousel page (2/3/4 cols) is evenly filled.
@@ -37,35 +85,16 @@ class ShopController extends Controller
      */
     private function homepageRecommendations(array $shopProducts = []): array
     {
-        $homeItems = collect(config('yudindo.products', []))
+        $rawHomeProducts = self::homeProductsFromDatabase();
+        if ($rawHomeProducts === []) {
+            $rawHomeProducts = (array) config('yudindo.products', []);
+        }
+
+        $homeItems = collect($rawHomeProducts)
             ->sortBy('sort_order')
             ->values()
             ->map(function (array $product, int $index): array {
-                $rawImage = (string) ($product['image'] ?? '');
-                $fallbackImage = preg_match('#^https?://#i', $rawImage) === 1 ? $rawImage : asset($rawImage);
-                $cardImage = $fallbackImage;
-                $cardSrcset = null;
-
-                if (preg_match('#^https?://#i', $rawImage) !== 1 && $rawImage !== '') {
-                    $directory = pathinfo($rawImage, PATHINFO_DIRNAME);
-                    $basename = pathinfo($rawImage, PATHINFO_FILENAME);
-                    $variants = [];
-
-                    foreach ([480, 960] as $width) {
-                        $relative = $directory.'/optimized/'.$basename.'-'.$width.'.webp';
-
-                        if (is_file(public_path($relative))) {
-                            $variants[$width] = asset($relative);
-                        }
-                    }
-
-                    if ($variants !== []) {
-                        $cardImage = $variants[480] ?? reset($variants);
-                        $cardSrcset = collect($variants)
-                            ->map(fn (string $url, int $width): string => $url.' '.$width.'w')
-                            ->implode(', ');
-                    }
-                }
+                $images = $this->resolveOptimizedImage((string) ($product['image'] ?? ''));
 
                 $specsMap = [];
                 foreach ((array) ($product['specs'] ?? []) as $specIndex => $spec) {
@@ -103,9 +132,10 @@ class ShopController extends Controller
                     'negotiable' => false,
                     'popularity' => 100 - $index,
                     'is_new' => true,
-                    'image' => $fallbackImage,
-                    'card_image' => $cardImage,
-                    'card_srcset' => $cardSrcset,
+                    'image' => $images['fallback'],
+                    'card_image' => $images['card_image'],
+                    'card_image_lg' => $images['card_image_lg'],
+                    'card_srcset' => $images['card_srcset'],
                     'tags' => array_values(array_filter([
                         $product['highlight'] ?? null,
                         $product['category_label'] ?? null,
@@ -119,8 +149,9 @@ class ShopController extends Controller
             ->sortByDesc('popularity')
             ->take(6)
             ->map(function (array $product): array {
-                $product['card_image'] = $product['image'] ?? '';
-                $product['card_srcset'] = null;
+                $product['card_image'] = $product['card_image'] ?? ($product['image'] ?? '');
+                $product['card_image_lg'] = $product['card_image_lg'] ?? ($product['image'] ?? '');
+                $product['card_srcset'] = $product['card_srcset'] ?? null;
 
                 return $product;
             })
@@ -138,6 +169,12 @@ class ShopController extends Controller
      */
     private function enrichProductForCard(array $product): array
     {
+        $images = $this->resolveOptimizedImage((string) ($product['image'] ?? ''));
+        $product['image'] = $images['fallback'];
+        $product['card_image'] = $images['card_image'];
+        $product['card_image_lg'] = $images['card_image_lg'];
+        $product['card_srcset'] = $images['card_srcset'];
+
         $tags = array_values(array_filter([
             $product['wattage'] ?? null,
             $product['category_label'] ?? null,
@@ -147,80 +184,48 @@ class ShopController extends Controller
 
         $basePrice = (int) ($product['price'] ?? 0);
         $discountPercent = ! empty($product['negotiable']) ? 15 : 10;
-        $baseOriginalPrice = (int) (ceil(($basePrice / (1 - ($discountPercent / 100))) / 10000) * 10000);
+        $roundStep = $basePrice >= 200000 ? 5000 : 1000;
+        $baseOriginalPrice = (int) (ceil(($basePrice / (1 - ($discountPercent / 100))) / $roundStep) * $roundStep);
 
         $product['discount_percent'] = $discountPercent;
         $product['discount_label'] = "HEMAT {$discountPercent}%";
         $product['original_price'] = $baseOriginalPrice;
 
         $serviceBadges = [
-            'ac-inverter' => 'Gratis Pasang',
-            'smart-tv' => 'Siap Kirim',
-            'kulkas-pendingin' => 'Garansi Resmi',
-            'mesin-cuci' => 'Gratis Pasang',
-            'air-purifier-kipas' => 'Siap Kirim',
-            'home-audio' => 'Garansi Resmi',
+            'peralatan-dapur' => 'Garansi Resmi',
+            'lampu-pencahayaan' => 'Garansi Resmi',
+            'tv-digital' => 'Siap Kirim',
+            'home-audio' => 'Siap Kirim',
             'aksesoris-listrik' => 'Siap Kirim',
         ];
-        $product['service_badge'] = $serviceBadges[$product['category'] ?? ''] ?? 'Garansi Resmi';
+        $product['service_badge'] = $product['service_badge']
+            ?? ($serviceBadges[$product['category'] ?? ''] ?? 'Garansi Resmi');
 
-        $variantPresets = [
-            'ac-inverter' => [
-                ['label' => '0.5 PK', 'multiplier' => 0.82],
-                ['label' => '1 PK', 'multiplier' => 1.0],
-                ['label' => '1.5 PK', 'multiplier' => 1.24],
-            ],
-            'smart-tv' => [
-                ['label' => '43"', 'multiplier' => 0.78],
-                ['label' => '55"', 'multiplier' => 1.0],
-                ['label' => '65"', 'multiplier' => 1.32],
-            ],
-            'kulkas-pendingin' => [
-                ['label' => '180L', 'multiplier' => 0.85],
-                ['label' => '220L', 'multiplier' => 1.0],
-                ['label' => '260L', 'multiplier' => 1.18],
-            ],
-            'mesin-cuci' => [
-                ['label' => '8 kg', 'multiplier' => 0.92],
-                ['label' => '9 kg', 'multiplier' => 1.0],
-                ['label' => '10.5 kg', 'multiplier' => 1.16],
-            ],
-            'air-purifier-kipas' => [
-                ['label' => 'Standard', 'multiplier' => 1.0],
-                ['label' => 'Pro Filter', 'multiplier' => 1.18],
-            ],
-            'home-audio' => [
-                ['label' => '2.1ch', 'multiplier' => 1.0],
-                ['label' => '3.1ch', 'multiplier' => 1.25],
-            ],
-            'aksesoris-listrik' => [
-                ['label' => '1 Unit', 'multiplier' => 1.0],
-                ['label' => 'Paket 2x', 'multiplier' => 1.9],
-            ],
-        ];
+        if (! empty($product['variants']) && is_array($product['variants'])) {
+            $variants = array_map(function (array $variant) use ($discountPercent): array {
+                $variantPrice = (int) ($variant['price'] ?? 0);
+                $step = $variantPrice >= 200000 ? 5000 : 1000;
+                $variantOriginal = isset($variant['original_price'])
+                    ? (int) $variant['original_price']
+                    : (int) (ceil(($variantPrice / (1 - ($discountPercent / 100))) / $step) * $step);
 
-        $presets = $variantPresets[$product['category'] ?? ''] ?? [
-            ['label' => 'Standard', 'multiplier' => 1.0],
-        ];
+                return [
+                    'label' => (string) ($variant['label'] ?? 'Standard'),
+                    'price' => $variantPrice,
+                    'original_price' => $variantOriginal,
+                ];
+            }, $product['variants']);
 
-        $defaultIndex = 0;
-        $variants = [];
-
-        foreach ($presets as $idx => $preset) {
-            if ($preset['multiplier'] === 1.0) {
-                $defaultIndex = $idx;
-                $variantPrice = $basePrice;
-            } else {
-                $variantPrice = (int) (round(($basePrice * $preset['multiplier']) / 10000) * 10000);
-            }
-
-            $variantOriginal = (int) (ceil(($variantPrice / (1 - ($discountPercent / 100))) / 10000) * 10000);
-
-            $variants[] = [
-                'label' => $preset['label'],
-                'price' => $variantPrice,
-                'original_price' => $variantOriginal,
+            $defaultIndex = (int) ($product['default_variant_index'] ?? 0);
+        } else {
+            $variants = [
+                [
+                    'label' => 'Standard',
+                    'price' => $basePrice,
+                    'original_price' => $baseOriginalPrice,
+                ],
             ];
+            $defaultIndex = 0;
         }
 
         $product['rating'] = 5.0;
@@ -238,13 +243,11 @@ class ShopController extends Controller
     {
         return [
             ['slug' => 'all', 'label' => 'Semua Produk'],
-            ['slug' => 'ac-inverter', 'label' => 'AC Inverter'],
-            ['slug' => 'smart-tv', 'label' => 'Smart TV 4K'],
-            ['slug' => 'kulkas-pendingin', 'label' => 'Kulkas & Pendingin'],
-            ['slug' => 'mesin-cuci', 'label' => 'Mesin Cuci'],
-            ['slug' => 'air-purifier-kipas', 'label' => 'Air Purifier & Kipas'],
+            ['slug' => 'peralatan-dapur', 'label' => 'Peralatan Dapur'],
+            ['slug' => 'lampu-pencahayaan', 'label' => 'Lampu & Pencahayaan'],
             ['slug' => 'home-audio', 'label' => 'Home Audio'],
-            ['slug' => 'aksesoris-listrik', 'label' => 'Aksesoris Listrik'],
+            ['slug' => 'tv-digital', 'label' => 'TV Digital & Antena'],
+            ['slug' => 'aksesoris-listrik', 'label' => 'Kelistrikan & Perkakas'],
         ];
     }
 
@@ -253,7 +256,139 @@ class ShopController extends Controller
      */
     public static function catalogItems(): array
     {
+        if (Schema::hasTable('products')) {
+            $dbProducts = Product::query()
+                ->with(['category', 'brand', 'primaryImage', 'variants'])
+                ->where('placement', 'shop')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            if ($dbProducts->isNotEmpty()) {
+                return $dbProducts->map(fn (Product $product): array => self::mapProductModelToArray($product))->all();
+            }
+        }
+
+        return self::staticCatalogItems();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function staticCatalogItems(): array
+    {
         return (new self(app(ProductReviewStore::class)))->catalogProducts();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function homeProductsFromDatabase(): array
+    {
+        if (! Schema::hasTable('products')) {
+            return [];
+        }
+
+        $dbProducts = Product::query()
+            ->with(['category', 'brand', 'primaryImage', 'variants'])
+            ->where('placement', 'home')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if ($dbProducts->isEmpty()) {
+            return [];
+        }
+
+        return $dbProducts->map(function (Product $product): array {
+            $imagePath = self::resolveModelImagePath($product);
+            $variants = $product->variants->map(fn (ProductVariant $variant): array => [
+                'label' => $variant->label,
+                'price' => $variant->price,
+                'original_price' => $variant->original_price,
+            ])->values()->all();
+
+            $defaultIndex = $product->variants->search(fn (ProductVariant $variant): bool => $variant->is_default);
+
+            return [
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'category' => $product->category?->slug ?? 'pendingin',
+                'category_label' => $product->category?->name ?? 'Produk',
+                'brand' => $product->brand?->name ?? 'Generic',
+                'price' => $product->price,
+                'original_price' => $product->original_price,
+                'discount_label' => $product->discount_label ?? '',
+                'service_badge' => $product->service_badge ?? 'Garansi Resmi',
+                'rating' => 5.0,
+                'reviews_count' => 0,
+                'variants' => $variants,
+                'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
+                'description' => $product->description ?? '',
+                'specs' => is_array($product->specs) ? $product->specs : [],
+                'stock_status' => $product->stock_status,
+                'stock_note' => $product->stock_note ?? 'Tersedia di gerai.',
+                'image' => $imagePath,
+                'tag' => $product->badge ?? 'READY STOK',
+                'highlight' => $product->highlight ?? '',
+                'sort_order' => $product->sort_order,
+            ];
+        })->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function mapProductModelToArray(Product $product): array
+    {
+        $variants = $product->variants->map(fn (ProductVariant $variant): array => [
+            'label' => $variant->label,
+            'price' => $variant->price,
+            'original_price' => $variant->original_price,
+        ])->values()->all();
+
+        $defaultIndex = $product->variants->search(fn (ProductVariant $variant): bool => $variant->is_default);
+
+        return [
+            'id' => $product->id,
+            'sku' => $product->sku,
+            'name' => $product->name,
+            'brand' => $product->brand?->name ?? 'Generic',
+            'category' => $product->category?->slug ?? 'aksesoris-listrik',
+            'category_label' => strtoupper($product->category?->name ?? 'PRODUK'),
+            'wattage' => $product->wattage,
+            'price' => $product->price,
+            'highlight' => $product->highlight ?? '',
+            'description' => $product->description ?? '',
+            'specs' => is_array($product->specs) ? $product->specs : [],
+            'variants' => $variants,
+            'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
+            'warranty' => $product->warranty ?? 'Garansi Toko Yudindo',
+            'badge' => $product->badge ?? 'READY STOK',
+            'ready_pedungan' => $product->ready_pedungan,
+            'negotiable' => $product->negotiable,
+            'popularity' => $product->popularity,
+            'is_new' => $product->is_new,
+            'image' => self::resolveModelImagePath($product),
+        ];
+    }
+
+    private static function resolveModelImagePath(Product $product): string
+    {
+        $image = $product->primaryImage;
+        if ($image === null) {
+            return '';
+        }
+
+        if ($image->disk === 'public_assets' || $image->disk === 'external') {
+            return (string) $image->path;
+        }
+
+        return $image->url;
     }
 
     /**
@@ -264,732 +399,546 @@ class ShopController extends Controller
         return [
             [
                 'id' => 1,
-                'sku' => 'YUD-AC-001',
-                'name' => 'Daikin Inverter 1 PK FTKQ25UVM4',
-                'brand' => 'Daikin',
-                'category' => 'ac-inverter',
-                'category_label' => 'AC INVERTER',
-                'wattage' => '380 WATT',
-                'price' => 5499000,
-                'highlight' => 'Hemat listrik low watt untuk kamar tidur hingga 16 m².',
-                'description' => 'AC split inverter 1 PK dengan kontrol suhu presisi, mode senyap, dan lapisan pelindung anti-korosi.',
+                'sku' => 'YUD-DPR-001',
+                'name' => 'Miyako Magic Com Rice Cooker Batik 1.8L',
+                'brand' => 'Miyako',
+                'category' => 'peralatan-dapur',
+                'category_label' => 'PERALATAN DAPUR',
+                'wattage' => '395 WATT',
+                'price' => 295000,
+                'highlight' => 'Magic com 3-in-1 motif batik elegan dengan panci anti lengket & centong nasi.',
+                'description' => 'Rice cooker Miyako motif batik berkapasitas 1.8 liter dengan fungsi memasak, menghangatkan, dan mengukus secara merata serta hemat daya.',
                 'specs' => [
-                    'Kapasitas Pendinginan' => '1 PK (9.000 BTU/h)',
-                    'Konsumsi Daya' => '380 – 920 Watt',
-                    'Refrigeran' => 'R32 Ramah Lingkungan',
-                    'Rekomendasi Ruang' => '12 – 16 m²',
+                    'Kapasitas' => '1.8 Liter (Cukup 6–8 Porsi)',
+                    'Konsumsi Daya' => '395 Watt (Memasak) / 73 Watt (Hangat)',
+                    'Fungsi' => '3-in-1 (Masak, Hangatkan, Kukus)',
+                    'Kelengkapan' => 'Panci Anti Lengket, Kukusan & Centong',
                 ],
-                'warranty' => 'Garansi Resmi 3 Tahun Kompresor & 1 Tahun Sparepart',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => '1.2 Liter', 'price' => 255000],
+                    ['label' => '1.8 Liter', 'price' => 295000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Resmi Miyako 1 Tahun Elemen Pemanas',
+                'badge' => 'TERLARIS',
                 'ready_pedungan' => true,
                 'negotiable' => true,
                 'popularity' => 98,
-                'rating' => 4.9,
-                'reviews_count' => 128,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0407.jpg',
             ],
             [
                 'id' => 2,
-                'sku' => 'YUD-AC-002',
-                'name' => 'Panasonic Nanoe-X Inverter 1.5 PK',
-                'brand' => 'Panasonic',
-                'category' => 'ac-inverter',
-                'category_label' => 'AC INVERTER',
-                'wattage' => '540 WATT',
-                'price' => 6899000,
-                'highlight' => 'Dilengkapi pemurni udara Nanoe-X 24 jam & mode ECO.',
-                'description' => 'Pendingin ruangan 1.5 PK bertenaga efisien untuk ruang keluarga atau kamar utama hingga 24 m².',
+                'sku' => 'YUD-DPR-002',
+                'name' => 'Miyako Blender Plastik Anti Pecah 1L',
+                'brand' => 'Miyako',
+                'category' => 'peralatan-dapur',
+                'category_label' => 'PERALATAN DAPUR',
+                'wattage' => '250 WATT',
+                'price' => 245000,
+                'highlight' => 'Gelas 1000 ml berbahan plastik food-grade anti pecah dengan 2 kecepatan + pulse.',
+                'description' => 'Blender Miyako praktis untuk jus dan bumbu harian, dilengkapi gelas transparan 1000 ml bertanda takar, pisau stainless tajam, dan tombol kecepatan responsif.',
                 'specs' => [
-                    'Kapasitas Pendinginan' => '1.5 PK (12.000 BTU/h)',
-                    'Konsumsi Daya' => '540 – 1.150 Watt',
-                    'Fitur Udara' => 'Nanoe-X Anti-Bakteri & Bau',
-                    'Rekomendasi Ruang' => '18 – 24 m²',
+                    'Kapasitas Gelas' => '1000 ml (1 Liter) Anti Pecah',
+                    'Konsumsi Daya' => '250 Watt / 220V',
+                    'Pengaturan' => '2 Tingkat Kecepatan + Tombol Pulse',
+                    'Material Pisau' => 'Stainless Steel Food-Grade',
                 ],
-                'warranty' => 'Garansi Resmi 3 Tahun Kompresor & 1 Tahun Jasa',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 91,
-                'rating' => 4.8,
-                'reviews_count' => 84,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 3,
-                'sku' => 'YUD-TV-001',
-                'name' => 'Samsung 55" Crystal UHD 4K Smart TV',
-                'brand' => 'Samsung',
-                'category' => 'smart-tv',
-                'category_label' => 'SMART TV 4K',
-                'wattage' => '135 WATT',
-                'price' => 8499000,
-                'highlight' => 'Prosesor Crystal 4K dengan AirSlim design & Tizen OS.',
-                'description' => 'Smart TV 55 inci beresolusi 4K UHD dengan warna tajam, HDR10+, dan konektivitas HDMI eARC.',
-                'specs' => [
-                    'Ukuran Layar' => '55 Inch 4K UHD (3840 × 2160)',
-                    'Konsumsi Daya' => '135 Watt (Max)',
-                    'Sistem Operasi' => 'Tizen Smart TV',
-                    'Port' => '3× HDMI, 2× USB, Wi-Fi 5, Bluetooth',
+                'variants' => [
+                    ['label' => '1 Liter', 'price' => 245000],
+                    ['label' => '1.5 Liter', 'price' => 295000],
                 ],
-                'warranty' => 'Garansi Resmi Samsung Indonesia 2 Tahun Panel & Sparepart',
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Resmi Miyako 1 Tahun Motor',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
                 'negotiable' => true,
                 'popularity' => 95,
-                'rating' => 4.9,
-                'reviews_count' => 156,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=80',
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0399.jpg',
+            ],
+            [
+                'id' => 3,
+                'sku' => 'YUD-TVD-003',
+                'name' => 'Matrix Burger Set Top Box DVB-T2 Full HD',
+                'brand' => 'Matrix',
+                'category' => 'tv-digital',
+                'category_label' => 'TV DIGITAL & ANTENA',
+                'wattage' => '10 WATT',
+                'price' => 175000,
+                'highlight' => 'Penerima siaran TV digital DVB-T2 Full HD 1080p lengkap dengan remote & kabel RCA.',
+                'description' => 'Set Top Box Matrix Burger DVB-T2 mendukung siaran TV digital jernih beresolusi Full HD 1080p, dilengkapi port HDMI, USB, fitur EWS, remote control, dan kabel RCA.',
+                'specs' => [
+                    'Standar Siaran' => 'DVB-T2 Digital TV Indonesia',
+                    'Resolusi Video' => 'Full HD 1080p (HDMI & RCA)',
+                    'Fitur Tambahan' => 'Port USB, EWS & Perekam Siaran',
+                    'Kelengkapan' => 'Unit STB, Remote Control & Kabel RCA',
+                ],
+                'variants' => [
+                    ['label' => '+ Kabel RCA', 'price' => 175000],
+                    ['label' => '+ Kabel HDMI', 'price' => 195000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Resmi Matrix 1 Tahun',
+                'badge' => 'TERLARIS',
+                'ready_pedungan' => true,
+                'negotiable' => true,
+                'popularity' => 96,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0423.jpg',
             ],
             [
                 'id' => 4,
-                'sku' => 'YUD-TV-002',
-                'name' => 'LG 55" OLED evo C4 4K Smart TV',
-                'brand' => 'LG',
-                'category' => 'smart-tv',
-                'category_label' => 'SMART TV 4K',
-                'wattage' => '155 WATT',
-                'price' => 18999000,
-                'highlight' => 'Panel OLED self-lit 120Hz dengan Dolby Vision & Atmos.',
-                'description' => 'Televisi flagship OLED evo untuk pengalaman sinema rumah dan gaming konsol generasi terbaru.',
+                'sku' => 'YUD-AUD-004',
+                'name' => 'Kimiso Microphone Wireless Dual Mic',
+                'brand' => 'Kimiso',
+                'category' => 'home-audio',
+                'category_label' => 'HOME AUDIO',
+                'wattage' => 'WIRELESS',
+                'price' => 185000,
+                'highlight' => 'Sepasang mic wireless karaoke bodi metal gold dengan ring anti-roll biru & oranye.',
+                'description' => 'Set 2 buah mikrofon wireless Kimiso dengan suara vokal jernih, sinyal stabil, layar indikator digital, dan ring pelindung anti-gelinding untuk karaoke maupun acara keluarga.',
                 'specs' => [
-                    'Ukuran Layar' => '55 Inch OLED 4K 120Hz',
-                    'Konsumsi Daya' => '155 Watt (Typical)',
-                    'Audio & HDR' => 'Dolby Vision IQ & Dolby Atmos',
-                    'Port' => '4× HDMI 2.1, eARC, Wi-Fi 6',
+                    'Isi Paket' => '2 Unit Mic Wireless (Biru & Oranye)',
+                    'Desain Bodi' => 'Champagne Gold Metal + Anti-Roll Ring',
+                    'Koneksi' => 'Wireless UHF/VHF Stabil',
+                    'Penggunaan' => 'Karaoke Rumah, Rapat & Acara',
                 ],
-                'warranty' => 'Garansi Resmi LG Indonesia 2 Tahun',
-                'badge' => 'GARANSI RESMI',
-                'ready_pedungan' => false,
+                'variants' => [
+                    ['label' => 'Single Mic', 'price' => 115000],
+                    ['label' => 'Dual Mic Set', 'price' => 185000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari Tukar Baru',
+                'badge' => 'PILIHAN',
+                'ready_pedungan' => true,
                 'negotiable' => true,
-                'popularity' => 88,
-                'rating' => 5.0,
-                'reviews_count' => 42,
+                'popularity' => 94,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1509281373149-e957c6296406?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0417.jpg',
             ],
             [
                 'id' => 5,
-                'sku' => 'YUD-KLK-001',
-                'name' => 'LG Kulkas 2 Pintu Smart Inverter 260L',
-                'brand' => 'LG',
-                'category' => 'kulkas-pendingin',
-                'category_label' => 'KULKAS & PENDINGIN',
-                'wattage' => '85 WATT',
-                'price' => 5299000,
-                'highlight' => 'Door Cooling+ menjaga kesegaran merata & hemat daya.',
-                'description' => 'Kulkas dua pintu berkapasitas 260 liter dengan kompresor Smart Inverter senyap dan rak tempered glass.',
+                'sku' => 'YUD-ELK-005',
+                'name' => 'The Vextra Universal Power Starting 2500W',
+                'brand' => 'Vextra',
+                'category' => 'aksesoris-listrik',
+                'category_label' => 'AKSESORIS & KELISTRIKAN',
+                'wattage' => '2500 WATT',
+                'price' => 135000,
+                'highlight' => 'Soft start listrik 2500W mencegah MCB anjlok saat menyalakan TV, kipas, tools & audio.',
+                'description' => 'The Vextra Universal Power Starting berkapasitas hingga 2500 Watt berfungsi menahan lonjakan tarikan daya awal pada perangkat elektronik agar listrik rumah tetap stabil.',
                 'specs' => [
-                    'Kapasitas Total' => '260 Liter Nett',
-                    'Konsumsi Daya' => '85 Watt',
-                    'Teknologi' => 'Smart Inverter & Multi Air Flow',
-                    'Dimensi' => '555 × 1635 × 637 mm',
+                    'Kapasitas Maksimal' => '2500 Watt (Universal Soft Start)',
+                    'Kompatibilitas' => 'TV, Kipas, Bor/Tools, Audio & Kulkas',
+                    'Indikator' => 'LED Power & LED Output',
+                    'Material Bodi' => 'Casing Besi Kokoh Berventilasi',
                 ],
-                'warranty' => 'Garansi Resmi 10 Tahun Kompresor & 1 Tahun Sparepart',
+                'variants' => [
+                    ['label' => '1500 Watt', 'price' => 105000],
+                    ['label' => '2500 Watt', 'price' => 135000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Toko Yudindo 3 Bulan',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
                 'negotiable' => true,
                 'popularity' => 92,
-                'rating' => 4.8,
-                'reviews_count' => 112,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80',
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0405.jpg',
             ],
             [
                 'id' => 6,
-                'sku' => 'YUD-KLK-002',
-                'name' => 'Sharp Side-by-Side 472L Plasmacluster',
-                'brand' => 'Sharp',
-                'category' => 'kulkas-pendingin',
-                'category_label' => 'KULKAS & PENDINGIN',
-                'wattage' => '110 WATT',
-                'price' => 9650000,
-                'highlight' => 'Kapasitas lega dengan ion Plasmacluster anti-bau.',
-                'description' => 'Kulkas side-by-side elegan untuk dapur modern dengan panel kontrol sentuh digital dan pendinginan cepat.',
+                'sku' => 'YUD-TVD-006',
+                'name' => 'Finito Antena TV Digital F18C-2',
+                'brand' => 'Finito',
+                'category' => 'tv-digital',
+                'category_label' => 'TV DIGITAL & ANTENA',
+                'wattage' => '3 WATT',
+                'price' => 125000,
+                'highlight' => 'Antena TV digital Finito F18C-2 desain panel tipis lengkap dengan power supply booster.',
+                'description' => 'Antena TV digital Finito F18C-2 dengan penguat sinyal (booster) dan adaptor power supply bawaan, cocok untuk menangkap siaran DVB-T2 jernih di dalam maupun luar ruangan.',
                 'specs' => [
-                    'Kapasitas Total' => '472 Liter',
-                    'Konsumsi Daya' => '110 Watt',
-                    'Fitur Unggulan' => 'Plasmacluster Ion & J-Tech Inverter',
-                    'Finishing' => 'Tempered Glass Matte Dark',
+                    'Model' => 'Finito F18C-2 Digital Panel',
+                    'Kompatibilitas' => 'TV Digital DVB-T2 & Set Top Box',
+                    'Daya Booster' => 'Adaptor Power Supply 5V Termasuk',
+                    'Pemasangan' => 'Indoor / Outdoor Praktis',
                 ],
-                'warranty' => 'Garansi Resmi 10 Tahun Kompresor',
-                'badge' => 'GARANSI RESMI',
-                'ready_pedungan' => false,
-                'negotiable' => true,
-                'popularity' => 84,
-                'rating' => 4.9,
-                'reviews_count' => 37,
+                'variants' => [
+                    ['label' => 'Unit Standar', 'price' => 125000],
+                    ['label' => '+ Kabel 10m', 'price' => 155000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari',
+                'badge' => 'READY STOK',
+                'ready_pedungan' => true,
+                'negotiable' => false,
+                'popularity' => 91,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0420.jpg',
             ],
             [
                 'id' => 7,
-                'sku' => 'YUD-MC-001',
-                'name' => 'Panasonic Mesin Cuci Top Loading 8 kg',
-                'brand' => 'Panasonic',
-                'category' => 'mesin-cuci',
-                'category_label' => 'MESIN CUCI',
-                'wattage' => '360 WATT',
-                'price' => 4299000,
-                'highlight' => 'Motor TD Inverter senyap dengan 12 program pencucian.',
-                'description' => 'Mesin cuci bukaan atas 8 kg dengan ActiveFoam System untuk mengangkat noda membandel lebih cepat.',
+                'sku' => 'YUD-DPR-007',
+                'name' => 'Panci Listrik Serbaguna + Kukusan 1.8L',
+                'brand' => 'Generic',
+                'category' => 'peralatan-dapur',
+                'category_label' => 'PERALATAN DAPUR',
+                'wattage' => '450 WATT',
+                'price' => 115000,
+                'highlight' => 'Panci elektrik warna sage green lengkap dengan steamer kukusan & tutup kaca transparan.',
+                'description' => 'Panci listrik multifungsi untuk merebus, menumis, dan mengukus sekaligus. Dilengkapi pegangan ergonomis anti panas, tutup kaca berlubang uap, dan lapisan anti lengket.',
                 'specs' => [
-                    'Kapasitas Cuci' => '8 kg',
-                    'Konsumsi Daya' => '360 Watt (Cuci)',
-                    'Teknologi' => 'TD Inverter & ActiveFoam',
-                    'Tutup' => 'Soft-Closing Tempered Glass',
+                    'Kapasitas' => '1.8 Liter + Wadah Kukusan',
+                    'Konsumsi Daya' => '225 – 450 Watt (2 Mode Panas)',
+                    'Tutup' => 'Kaca Tempered Transparan',
+                    'Keamanan' => 'Pegangan Anti Panas & Lapisan Anti Lengket',
                 ],
-                'warranty' => 'Garansi Resmi 12 Tahun Motor & 1 Tahun Sparepart',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => 'Tanpa Kukusan', 'price' => 95000],
+                    ['label' => '+ Kukusan 1.8L', 'price' => 115000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari',
+                'badge' => 'FAVORIT KOS',
                 'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 89,
-                'rating' => 4.8,
-                'reviews_count' => 95,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=900&q=80',
+                'negotiable' => false,
+                'popularity' => 90,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0398.jpg',
             ],
             [
                 'id' => 8,
-                'sku' => 'YUD-MC-002',
-                'name' => 'Samsung EcoBubble Front Loading 9 kg',
-                'brand' => 'Samsung',
-                'category' => 'mesin-cuci',
-                'category_label' => 'MESIN CUCI',
-                'wattage' => '450 WATT',
-                'price' => 6499000,
-                'highlight' => 'Hygiene Steam 99.9% bebas bakteri & Digital Inverter.',
-                'description' => 'Mesin cuci front loading 9 kg dengan AI Control yang mempelajari kebiasaan cuci untuk efisiensi air dan listrik.',
+                'sku' => 'YUD-DPR-008',
+                'name' => 'Teko Listrik Stainless Steel 2L',
+                'brand' => 'Generic',
+                'category' => 'peralatan-dapur',
+                'category_label' => 'PERALATAN DAPUR',
+                'wattage' => '600 WATT',
+                'price' => 85000,
+                'highlight' => 'Pemanas air bodi stainless steel cepat mendidih dengan fitur mati otomatis (auto shut-off).',
+                'description' => 'Teko pemanas air elektrik berbahan stainless steel higienis dengan gagang anti panas, lampu indikator, dan sistem proteksi otomatis saat air sudah mendidih.',
                 'specs' => [
-                    'Kapasitas Cuci' => '9 kg',
-                    'Konsumsi Daya' => '450 Watt (Normal Wash)',
-                    'Kecepatan Putar' => '1.400 RPM',
-                    'Fitur' => 'EcoBubble & Hygiene Steam',
+                    'Kapasitas' => '2.0 Liter',
+                    'Material Bodi' => 'Stainless Steel Food-Grade',
+                    'Konsumsi Daya' => '600 Watt / 220V',
+                    'Fitur Keamanan' => 'Auto Shut-Off & Pegangan Anti Panas',
                 ],
-                'warranty' => 'Garansi Resmi 20 Tahun Motor Digital Inverter',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => '1.8 Liter', 'price' => 75000],
+                    ['label' => '2.0 Liter', 'price' => 85000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari',
+                'badge' => 'HEMAT',
                 'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 93,
-                'rating' => 4.9,
-                'reviews_count' => 119,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=900&q=80',
+                'negotiable' => false,
+                'popularity' => 89,
+                'is_new' => false,
+                'image' => 'images/belanja/IMG_0395.jpg',
             ],
             [
                 'id' => 9,
-                'sku' => 'YUD-AIR-001',
-                'name' => 'Philips Air Purifier Series 1000i HEPA-13',
-                'brand' => 'Philips',
-                'category' => 'air-purifier-kipas',
-                'category_label' => 'AIR PURIFIER & KIPAS',
-                'wattage' => '27 WATT',
-                'price' => 2899000,
-                'highlight' => 'Menyaring 99.97% partikel halus PM2.5 & alergen hingga 63 m².',
-                'description' => 'Pemurni udara pintar dengan sensor kualitas udara real-time AeraSense dan mode tidur ultra-senyap.',
+                'sku' => 'YUD-ELK-009',
+                'name' => 'ANENG B16 Tespen Listrik Digital & Analog',
+                'brand' => 'ANENG',
+                'category' => 'aksesoris-listrik',
+                'category_label' => 'AKSESORIS & KELISTRIKAN',
+                'wattage' => '12V–500V',
+                'price' => 45000,
+                'highlight' => 'Tespen induksi digital LCD ANENG B16 (12V–300V) serta pilihan analog KOSS & AMASCO.',
+                'description' => 'Alat uji tegangan listrik akurat untuk kebutuhan rumah tangga maupun teknisi. Tersedia versi digital LCD ANENG B16 (AC 12V–300V) dan versi analog KOSS 17150A serta AMASCO AMC0211 (100–500V).',
                 'specs' => [
-                    'Jangkauan Ruang' => 'Hingga 63 m² (CADR 300 m³/jam)',
-                    'Konsumsi Daya' => '27 Watt',
-                    'Filter' => 'NanoProtect HEPA-13 & Karbon Aktif',
-                    'Tingkat Bising' => '15 dB (Mode Tidur)',
+                    'Varian Digital' => 'ANENG B16 LCD Induction (AC 12V–300V)',
+                    'Varian Analog' => 'KOSS 17150A & AMASCO AMC0211 (100–500V)',
+                    'Fungsi' => 'Deteksi Arus Listrik, Fase & Kabel Putus',
+                    'Material Ujung' => 'Obeng Baja Terisolasi Aman',
                 ],
-                'warranty' => 'Garansi Resmi Philips 2 Tahun',
+                'variants' => [
+                    ['label' => 'KOSS Analog', 'price' => 15000],
+                    ['label' => 'AMASCO Analog', 'price' => 18000],
+                    ['label' => 'ANENG B16 Digital', 'price' => 45000],
+                ],
+                'default_variant_index' => 2,
+                'warranty' => 'Garansi Fungsi Cek di Tempat',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 87,
-                'rating' => 4.8,
-                'reviews_count' => 64,
+                'negotiable' => false,
+                'popularity' => 88,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0458.jpg',
             ],
             [
                 'id' => 10,
-                'sku' => 'YUD-AIR-002',
-                'name' => 'Kipas Angin Stand 3D Sirkulasi DC',
-                'brand' => 'Yudindo Select',
-                'category' => 'air-purifier-kipas',
-                'category_label' => 'AIR PURIFIER & KIPAS',
-                'wattage' => '24 WATT',
-                'price' => 899000,
-                'highlight' => 'Motor DC hemat daya dengan osilasi 3D vertikal & horizontal.',
-                'description' => 'Kipas angin berdiri minimalis dengan remote control, 12 tingkat kecepatan, dan hembusan lembut merata.',
+                'sku' => 'YUD-ELK-010',
+                'name' => 'Stop Kontak Kuningan 1, 2 & 3 Lubang SNI',
+                'brand' => 'Generic',
+                'category' => 'aksesoris-listrik',
+                'category_label' => 'AKSESORIS & KELISTRIKAN',
+                'wattage' => '2500 WATT',
+                'price' => 25000,
+                'highlight' => 'Terminal kuningan tahan panas berstandar SNI tersedia pilihan 1, 2, dan 3 lubang.',
+                'description' => 'Stop kontak listrik rumah tangga dengan pelat terminal kuningan anti leleh, bodi plastik tahan panas (pilihan warna putih & hitam), serta soket arde pengaman.',
                 'specs' => [
-                    'Diameter Baling' => '16 Inch (40 cm)',
-                    'Konsumsi Daya' => '24 Watt Motor DC',
-                    'Osilasi' => '3D Horizontal 90° & Vertikal 80°',
-                    'Kontrol' => 'Panel Sentuh & Remote IR',
+                    'Kapasitas Arus' => '10A – 16A / 250V (Maks. 2500W)',
+                    'Terminal Kontak' => 'Kuningan Asli Tahan Panas',
+                    'Pilihan Lubang' => '1 Lubang, 2 Lubang & 3 Lubang',
+                    'Standar Keamanan' => 'SNI dengan Soket Arde',
                 ],
-                'warranty' => 'Garansi Resmi 2 Tahun Motor',
+                'variants' => [
+                    ['label' => '1 Lubang', 'price' => 15000],
+                    ['label' => '2 Lubang', 'price' => 20000],
+                    ['label' => '3 Lubang', 'price' => 25000],
+                ],
+                'default_variant_index' => 2,
+                'warranty' => 'Garansi Fungsi Cek di Tempat',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 94,
-                'rating' => 4.9,
-                'reviews_count' => 210,
+                'negotiable' => false,
+                'popularity' => 87,
                 'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0415.jpg',
             ],
             [
                 'id' => 11,
-                'sku' => 'YUD-AUD-001',
-                'name' => 'Sony Soundbar 2.1ch HT-S350 + Subwoofer',
-                'brand' => 'Sony',
-                'category' => 'home-audio',
-                'category_label' => 'HOME AUDIO',
-                'wattage' => '320 WATT',
-                'price' => 3299000,
-                'highlight' => 'Subwoofer nirkabel bertenaga untuk suara TV lebih sinematik.',
-                'description' => 'Sistem soundbar 2.1 kanal dengan teknologi S-Force PRO Front Surround dan koneksi mudah via HDMI ARC atau Bluetooth.',
+                'sku' => 'YUD-LMP-011',
+                'name' => 'Philips Essential SmartBright Solar 200W (BRC010)',
+                'brand' => 'Philips',
+                'category' => 'lampu-pencahayaan',
+                'category_label' => 'LAMPU & PENCAHAYAAN',
+                'wattage' => '200W / 2000 LM',
+                'price' => 695000,
+                'highlight' => 'Lampu jalan tenaga surya all-in-one IP65 tahan air, baterai LiFePO4, sensor gerak & remote.',
+                'description' => 'Philips Essential SmartBright Solar All-in-One Pathway Light (BRC010 LED20 G2) menghasilkan cahaya 2000 Lumens (13.1W LED), panel surya monocrystalline, menyala hingga 12 jam dengan smart dimming.',
                 'specs' => [
-                    'Total Output' => '320W S-Master Digital Amp',
-                    'Subwoofer' => 'Wireless 16 cm Bass Reflex',
-                    'Konektivitas' => 'HDMI ARC, Optical, Bluetooth 5.0',
-                    'Mode Suara' => 'Cinema, Music, Game, News',
+                    'Model' => 'Philips BRC010 LED20 G2 (200W Eq.)',
+                    'Fluks Cahaya' => '2000 Lumens (13.1W LED)',
+                    'Ketahanan & Baterai' => 'IP65 Waterproof • Baterai LiFePO4',
+                    'Fitur' => 'Panel Surya Monocrystalline, Motion Sensor & Remote',
                 ],
-                'warranty' => 'Garansi Resmi Sony Indonesia 1 Tahun',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => '100W Solar', 'price' => 495000],
+                    ['label' => '200W (BRC010)', 'price' => 695000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Resmi Philips 1 Tahun',
+                'badge' => 'TENAGA SURYA',
                 'ready_pedungan' => true,
                 'negotiable' => true,
-                'popularity' => 86,
-                'rating' => 4.8,
-                'reviews_count' => 53,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80',
+                'popularity' => 97,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0431.jpg',
             ],
             [
                 'id' => 12,
-                'sku' => 'YUD-ELC-001',
-                'name' => 'Schneider Stop Kontak & Surge Protector 6-Way',
-                'brand' => 'Schneider Electric',
+                'sku' => 'YUD-PRK-012',
+                'name' => 'Blackfoot Bor Cordless 12V Lithium (2 Baterai)',
+                'brand' => 'Blackfoot',
                 'category' => 'aksesoris-listrik',
-                'category_label' => 'AKSESORIS LISTRIK',
-                'wattage' => '2500 WATT',
-                'price' => 349000,
-                'highlight' => 'Pelindung lonjakan arus bersertifikat SNI untuk TV & PC.',
-                'description' => 'Stop kontak 6 lubang dengan saklar indikator individu, child shutter safety, dan kabel tembaga murni 2 meter.',
+                'category_label' => 'KELISTRIKAN & PERKAKAS',
+                'wattage' => '12V LITHIUM',
+                'price' => 485000,
+                'highlight' => 'Bor baterai cordless Blackfoot 12V Lithium lengkap dengan 2 baterai, charger & koper kokoh.',
+                'description' => 'Mesin bor baterai tanpa kabel Blackfoot 12V Lithium untuk pengeboran kayu, besi ringan, dan pemasangan sekrup. Dilengkapi 21+1 pengaturan torsi, 2 unit baterai lithium, charger, dan koper penyimpanan.',
                 'specs' => [
-                    'Kapasitas Maksimal' => '2.500 Watt / 10A 250V',
-                    'Proteksi' => 'Surge Protection + Child Shutter',
-                    'Panjang Kabel' => '2 Meter Tembaga Murni',
-                    'Standar' => 'SNI & IEC Certified',
+                    'Tegangan Baterai' => '12V Lithium-Ion (2 Unit Baterai)',
+                    'Pengaturan Torsi' => '21+1 Level Torsi Presisi',
+                    'Kelengkapan' => 'Unit Bor, 2 Baterai, Charger & Koper',
+                    'Kegunaan' => 'Pemasangan Sekrup, Kayu & Pekerjaan Teknisi',
                 ],
-                'warranty' => 'Garansi Resmi Schneider 2 Tahun',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => '1 Baterai', 'price' => 385000],
+                    ['label' => '2 Baterai + Koper', 'price' => 485000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Resmi Blackfoot 6 Bulan',
+                'badge' => 'PAKET LENGKAP',
                 'ready_pedungan' => true,
                 'negotiable' => true,
-                'popularity' => 90,
-                'rating' => 4.9,
-                'reviews_count' => 174,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80',
+                'popularity' => 96,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0461.jpg',
             ],
             [
                 'id' => 13,
-                'sku' => 'YUD-AC-003',
-                'name' => 'LG DualCool Eco Inverter 0.5 PK',
-                'brand' => 'LG',
-                'category' => 'ac-inverter',
-                'category_label' => 'AC INVERTER',
-                'wattage' => '215 WATT',
-                'price' => 4199000,
-                'highlight' => 'Watt Control 4 pilihan daya mulai 215W, ideal untuk kamar kos & studio.',
-                'description' => 'AC 0.5 PK dengan kompresor Dual Inverter hemat energi, pendinginan cepat, dan auto cleaning.',
-                'specs' => [
-                    'Kapasitas Pendinginan' => '0.5 PK (5.000 BTU/h)',
-                    'Konsumsi Daya' => '215 – 495 Watt',
-                    'Refrigeran' => 'R32 Ramah Lingkungan',
-                    'Rekomendasi Ruang' => '8 – 12 m²',
-                ],
-                'warranty' => 'Garansi Resmi LG 10 Tahun Kompresor',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 94,
-                'rating' => 4.9,
-                'reviews_count' => 142,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 14,
-                'sku' => 'YUD-TV-003',
-                'name' => 'TCL 43" QLED 4K Google TV C655',
-                'brand' => 'TCL',
-                'category' => 'smart-tv',
-                'category_label' => 'SMART TV 4K',
-                'wattage' => '110 WATT',
-                'price' => 4999000,
-                'highlight' => 'Layar QLED warna cerah dengan Google TV & Dolby Atmos.',
-                'description' => 'Smart TV 43 inci berpanel QLED 4K dengan prosesor AiPQ Pro dan kontrol suara hands-free.',
-                'specs' => [
-                    'Ukuran Layar' => '43 Inch QLED 4K UHD',
-                    'Konsumsi Daya' => '110 Watt',
-                    'Sistem Operasi' => 'Google TV (Android 12)',
-                    'Port' => '3× HDMI 2.1, USB 3.0, Wi-Fi Dual Band',
-                ],
-                'warranty' => 'Garansi Resmi TCL 3 Tahun Panel',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 89,
-                'rating' => 4.8,
-                'reviews_count' => 76,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 15,
-                'sku' => 'YUD-KLK-003',
-                'name' => 'Aqua Showcase Pendingin Minuman 180L',
-                'brand' => 'Aqua',
-                'category' => 'kulkas-pendingin',
-                'category_label' => 'KULKAS & PENDINGIN',
-                'wattage' => '165 WATT',
-                'price' => 3699000,
-                'highlight' => 'Kaca anti-embun Low-E untuk usaha minuman, kafe, & pantry.',
-                'description' => 'Showcase cooler 180 liter dengan pencahayaan LED interior terang, rak kuat adjustable, dan pendinginan cepat.',
-                'specs' => [
-                    'Kapasitas Total' => '180 Liter',
-                    'Konsumsi Daya' => '165 Watt',
-                    'Jumlah Rak' => '4 Rak Kawat Kuat',
-                    'Fitur Kaca' => 'Double Layer Anti-Fog',
-                ],
-                'warranty' => 'Garansi Resmi Aqua 5 Tahun Kompresor',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 85,
-                'rating' => 4.8,
-                'reviews_count' => 49,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 16,
-                'sku' => 'YUD-MC-003',
-                'name' => 'Sharp Mesin Cuci 2 Tabung 9 kg ES-T95CR',
-                'brand' => 'Sharp',
-                'category' => 'mesin-cuci',
-                'category_label' => 'MESIN CUCI',
-                'wattage' => '255 WATT',
-                'price' => 2149000,
-                'highlight' => 'Super Aquamagic filter air & bodi plastik anti-karat.',
-                'description' => 'Mesin cuci twin tub 9 kg tangguh dengan pulsator besar dan konsumsi listrik rendah untuk pemakaian harian.',
-                'specs' => [
-                    'Kapasitas Cuci' => '9 kg',
-                    'Konsumsi Daya' => '255 Watt (Cuci) / 105 Watt (Peras)',
-                    'Filter' => 'Super Aquamagic Anti-Karat',
-                    'Garansi Motor' => '5 Tahun Resmi',
-                ],
-                'warranty' => 'Garansi Resmi Sharp 5 Tahun Motor',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 91,
-                'rating' => 4.9,
-                'reviews_count' => 163,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 17,
-                'sku' => 'YUD-AUD-002',
-                'name' => 'JBL PartyBox Encore Essential Bluetooth',
+                'sku' => 'YUD-AUD-013',
+                'name' => 'JBL Speaker Bluetooth Portable',
                 'brand' => 'JBL',
                 'category' => 'home-audio',
                 'category_label' => 'HOME AUDIO',
-                'wattage' => '100 WATT',
-                'price' => 4299000,
-                'highlight' => 'Bass bertenaga 100W dengan lampu dinamis & tahan cipratan IPX4.',
-                'description' => 'Speaker portabel bertenaga untuk acara keluarga, ruang santai, atau kafe dengan baterai tahan hingga 6 jam.',
+                'wattage' => 'BLUETOOTH',
+                'price' => 325000,
+                'highlight' => 'Speaker Bluetooth portable JBL desain silinder kokoh dengan dentuman bass bertenaga.',
+                'description' => 'Speaker Bluetooth portable JBL dengan bodi jaring akustik tahan lama, tombol kontrol musik di bagian atas, baterai isi ulang praktis untuk ruangan maupun aktivitas luar ruang.',
                 'specs' => [
-                    'Output Daya' => '100W RMS JBL Original Pro Sound',
-                    'Baterai' => 'Hingga 6 Jam Pemutaran',
-                    'Ketahanan' => 'IPX4 Splashproof',
-                    'Input' => 'Bluetooth 5.1, USB, Aux-In, Mic Input',
+                    'Konektivitas' => 'Bluetooth Wireless & AUX / USB',
+                    'Karakter Suara' => 'Deep Bass & Vokal Jernih',
+                    'Desain' => 'Portable Silinder Jaring Akustik Hitam',
+                    'Baterai' => 'Rechargeable Li-Ion',
                 ],
-                'warranty' => 'Garansi Resmi IMS Indonesia 1 Tahun',
-                'badge' => 'READY STOK',
+                'variants' => [
+                    ['label' => 'Hitam', 'price' => 325000],
+                    ['label' => 'Edisi Khusus', 'price' => 355000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari',
+                'badge' => 'TERLARIS',
                 'ready_pedungan' => true,
                 'negotiable' => true,
-                'popularity' => 88,
-                'rating' => 4.9,
-                'reviews_count' => 67,
+                'popularity' => 95,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0438.jpg',
             ],
             [
-                'id' => 18,
-                'sku' => 'YUD-ELC-002',
-                'name' => 'Matsuyama Stabilizer AVR 1000VA Digital',
-                'brand' => 'Matsuyama',
+                'id' => 14,
+                'sku' => 'YUD-ELK-014',
+                'name' => 'Master Cable Kabel Listrik NYM 2x1.5mm (50m)',
+                'brand' => 'Master Cable',
                 'category' => 'aksesoris-listrik',
-                'category_label' => 'AKSESORIS LISTRIK',
-                'wattage' => '1000 VA',
-                'price' => 1150000,
-                'highlight' => 'Menjaga tegangan listrik stabil untuk kulkas, TV, & komputer.',
-                'description' => 'Automatic Voltage Regulator dengan layar digital voltase, proteksi over-voltage, dan servo motor presisi.',
+                'category_label' => 'KELISTRIKAN & PERKAKAS',
+                'wattage' => '300/500V SNI',
+                'price' => 285000,
+                'highlight' => 'Kabel instalasi tembaga NYM 2x1.5mm panjang 50 meter berstandar SNI & LMK.',
+                'description' => 'Master Cable NYM 2x1.5mm (Cu/PVC/PVC 300/500V) bersertifikat SNI 04-6629.4-2006 dan LMK dengan lapisan isolasi ganda putih untuk instalasi listrik rumah yang aman dan tahan lama.',
                 'specs' => [
-                    'Kapasitas' => '1000 VA / ~800 Watt',
-                    'Rentang Input' => '140V – 240V AC',
-                    'Output' => '220V ± 2% Presisi Servo',
-                    'Proteksi' => 'Auto Cut-Off & MCB Breaker',
+                    'Tipe & Ukuran' => 'NYM 2 x 1.5 mm² (Cu/PVC/PVC)',
+                    'Panjang Roll' => '50 Meter (Pasti Asli & QC Passed)',
+                    'Tegangan Kerja' => '300 / 500 Volt',
+                    'Sertifikasi' => 'SNI 04-6629.4-2006 & LMK',
                 ],
-                'warranty' => 'Garansi Resmi Matsuyama 5 Tahun',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 83,
-                'rating' => 4.8,
-                'reviews_count' => 58,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 19,
-                'sku' => 'YUD-AC-004',
-                'name' => 'Gree Inverter F1S 1 PK Fast Cooling',
-                'brand' => 'Gree',
-                'category' => 'ac-inverter',
-                'category_label' => 'AC INVERTER',
-                'wattage' => '350 WATT',
-                'price' => 4899000,
-                'highlight' => 'Teknologi G-Boost Inverter dingin cepat dalam 2 menit & hemat daya.',
-                'description' => 'AC Inverter 1 PK dengan lapisan Golden Fin anti-karat pada evaporator dan kondensor.',
-                'specs' => [
-                    'Kapasitas Pendinginan' => '1 PK (9.000 BTU/h)',
-                    'Konsumsi Daya' => '350 – 880 Watt',
-                    'Refrigeran' => 'R32 Ramah Lingkungan',
-                    'Garansi' => '10 Tahun Kompresor',
+                'variants' => [
+                    ['label' => 'Ecer 10m', 'price' => 65000],
+                    ['label' => '1 Roll (50m)', 'price' => 285000],
                 ],
-                'warranty' => 'Garansi Resmi Gree 10 Tahun Kompresor & 5 Tahun Sparepart',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 92,
-                'rating' => 4.9,
-                'reviews_count' => 104,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1631545806609-2b9f3a3b1451?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 20,
-                'sku' => 'YUD-TV-004',
-                'name' => 'Sony Bravia 50" 4K HDR Google TV X75K',
-                'brand' => 'Sony',
-                'category' => 'smart-tv',
-                'category_label' => 'SMART TV 4K',
-                'wattage' => '125 WATT',
-                'price' => 7999000,
-                'highlight' => 'Prosesor 4K X1 dengan X-Protection PRO tahan debu & petir.',
-                'description' => 'Smart TV 50 inci dengan kualitas gambar natural khas Sony Bravia dan dukungan Google Assistant.',
-                'specs' => [
-                    'Ukuran Layar' => '50 Inch 4K HDR',
-                    'Konsumsi Daya' => '125 Watt',
-                    'Sistem Operasi' => 'Google TV',
-                    'Port' => '4× HDMI, 2× USB, Bluetooth 5.0',
-                ],
-                'warranty' => 'Garansi Resmi Sony Indonesia 1 Tahun',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 90,
-                'rating' => 4.9,
-                'reviews_count' => 88,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1509281373149-e957c6296406?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 21,
-                'sku' => 'YUD-KLK-004',
-                'name' => 'Samsung Kulkas 2 Pintu Digital Inverter 300L',
-                'brand' => 'Samsung',
-                'category' => 'kulkas-pendingin',
-                'category_label' => 'KULKAS & PENDINGIN',
-                'wattage' => '95 WATT',
-                'price' => 6199000,
-                'highlight' => 'SpaceMax interior lebih lega & Optimal Fresh+ menjaga kesegaran.',
-                'description' => 'Kulkas 2 pintu berdesain flat modern dengan kompartemen daging/ikan tanpa beku berlebih.',
-                'specs' => [
-                    'Kapasitas Total' => '300 Liter',
-                    'Konsumsi Daya' => '95 Watt Digital Inverter',
-                    'Fitur' => 'Optimal Fresh+ & Deodorizer',
-                    'Garansi Kompresor' => '20 Tahun Resmi',
-                ],
-                'warranty' => 'Garansi Resmi Samsung 20 Tahun Kompresor',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 91,
-                'rating' => 4.9,
-                'reviews_count' => 97,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 22,
-                'sku' => 'YUD-MC-004',
-                'name' => 'LG Front Loading AI DD 8.5 kg Steam',
-                'brand' => 'LG',
-                'category' => 'mesin-cuci',
-                'category_label' => 'MESIN CUCI',
-                'wattage' => '420 WATT',
-                'price' => 6799000,
-                'highlight' => 'Sensor AI DD mendeteksi kelembutan kain & mengurangi kerusakan 18%.',
-                'description' => 'Mesin cuci bukaan depan 8.5 kg dengan motor Direct Drive senyap tanpa belt dan fitur uap higienis.',
-                'specs' => [
-                    'Kapasitas Cuci' => '8.5 kg',
-                    'Konsumsi Daya' => '420 Watt (Cuci Dingin)',
-                    'Kecepatan Putar' => '1.200 RPM',
-                    'Fitur' => 'AI Direct Drive & Steam+',
-                ],
-                'warranty' => 'Garansi Resmi LG 10 Tahun Motor',
-                'badge' => 'READY STOK',
+                'default_variant_index' => 1,
+                'warranty' => 'Jaminan Produk Asli SNI',
+                'badge' => 'SNI & LMK',
                 'ready_pedungan' => true,
                 'negotiable' => true,
                 'popularity' => 93,
-                'rating' => 4.9,
-                'reviews_count' => 115,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0444.jpg',
             ],
             [
-                'id' => 23,
-                'sku' => 'YUD-AIR-003',
-                'name' => 'Sharp Air Purifier Plasmacluster FP-J40Y',
-                'brand' => 'Sharp',
-                'category' => 'air-purifier-kipas',
-                'category_label' => 'AIR PURIFIER & KIPAS',
-                'wattage' => '23 WATT',
-                'price' => 2199000,
-                'highlight' => 'Plasmacluster High Density 7000 + HEPA Filter untuk kamar 30 m².',
-                'description' => 'Pemurni udara hemat listrik dengan mode Haze untuk menyaring debu halus, asap, dan bau tak sedap.',
-                'specs' => [
-                    'Jangkauan Ruang' => 'Hingga 30 m²',
-                    'Konsumsi Daya' => '23 Watt (Max)',
-                    'Filter' => 'HEPA + Deodorizing Filter',
-                    'Ion' => 'Plasmacluster 7.000 ions/cm³',
-                ],
-                'warranty' => 'Garansi Resmi Sharp 1 Tahun',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 88,
-                'rating' => 4.8,
-                'reviews_count' => 73,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 24,
-                'sku' => 'YUD-AIR-004',
-                'name' => 'Kipas Angin Dinding Remote Cosmos 16-WFO',
-                'brand' => 'Cosmos',
-                'category' => 'air-purifier-kipas',
-                'category_label' => 'AIR PURIFIER & KIPAS',
-                'wattage' => '46 WATT',
-                'price' => 459000,
-                'highlight' => 'Baling-baling SuperSpread angin menyebar merata dengan remote.',
-                'description' => 'Kipas angin dinding 16 inci praktis untuk ruang tamu, warung, atau kamar tidur dengan timer otomatis.',
-                'specs' => [
-                    'Ukuran Baling' => '16 Inch (40 cm)',
-                    'Konsumsi Daya' => '46 Watt',
-                    'Kontrol' => 'Remote Control & 3 Kecepatan',
-                    'Fitur' => 'Thermofuse Pengaman Panas',
-                ],
-                'warranty' => 'Garansi Resmi Cosmos 5 Tahun Motor',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 89,
-                'rating' => 4.8,
-                'reviews_count' => 134,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 25,
-                'sku' => 'YUD-AUD-003',
-                'name' => 'Samsung Soundbar HW-C450 2.1ch Dolby Digital',
-                'brand' => 'Samsung',
+                'id' => 15,
+                'sku' => 'YUD-AUD-015',
+                'name' => 'Kisonli Speaker Multimedia 2.1 Subwoofer',
+                'brand' => 'Kisonli',
                 'category' => 'home-audio',
                 'category_label' => 'HOME AUDIO',
-                'wattage' => '300 WATT',
-                'price' => 2499000,
-                'highlight' => 'Bass Boost & Adaptive Sound Lite untuk film dan musik ruang keluarga.',
-                'description' => 'Soundbar 2.1 kanal dengan subwoofer nirkabel 6.5 inci dan konektivitas Bluetooth TV Connection.',
+                'wattage' => '2.1 CHANNEL',
+                'price' => 165000,
+                'highlight' => 'Speaker 2.1 dengan subwoofer bertenaga serta knob pengatur Treble, Bass, dan Volume terpisah.',
+                'description' => 'Kisonli Speaker Multimedia 2.1 terdiri dari 1 unit subwoofer dan 2 speaker satelit stereo, dilengkapi pengaturan Treble, Bass, dan Volume On/Off untuk PC, laptop, TV, maupun ponsel.',
                 'specs' => [
-                    'Total Output' => '300W (3 Speakers + Wireless Sub)',
-                    'Audio' => 'Dolby Digital 2.1ch & DTS Virtual:X',
-                    'Konektivitas' => 'Optical, Bluetooth, USB',
-                    'Mode' => 'Game Mode, Bass Boost, Night Mode',
+                    'Konfigurasi' => '2.1 Channel (1 Subwoofer + 2 Satelit)',
+                    'Kontrol Panel' => 'Knob Treble, Bass & Volume On/Off',
+                    'Input Audio' => 'Jack 3.5mm & Power USB',
+                    'Kompatibilitas' => 'PC, Laptop, TV & Smartphone',
                 ],
-                'warranty' => 'Garansi Resmi Samsung 1 Tahun',
+                'variants' => [
+                    ['label' => '2.1 Subwoofer', 'price' => 165000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Toko Yudindo 30 Hari',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
-                'negotiable' => true,
-                'popularity' => 87,
-                'rating' => 4.8,
-                'reviews_count' => 61,
-                'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80',
-            ],
-            [
-                'id' => 26,
-                'sku' => 'YUD-ELC-003',
-                'name' => 'Philips Lampu LED Smart WiZ 9W RGBW (Isi 2)',
-                'brand' => 'Philips',
-                'category' => 'aksesoris-listrik',
-                'category_label' => 'AKSESORIS LISTRIK',
-                'wattage' => '9 WATT',
-                'price' => 269000,
-                'highlight' => '16 juta warna & pengaturan jadwal via Wi-Fi tanpa hub tambahan.',
-                'description' => 'Paket 2 lampu pintar LED E27 yang bisa dikontrol dari smartphone, Google Home, atau Alexa.',
-                'specs' => [
-                    'Daya & Fitting' => '9 Watt / Fitting E27',
-                    'Kecerahan' => '806 Lumens (2200K–6500K + RGB)',
-                    'Konektivitas' => 'Wi-Fi 2.4 GHz & Bluetooth',
-                    'Umur Lampu' => 'Hingga 15.000 Jam',
-                ],
-                'warranty' => 'Garansi Resmi Signify Philips 2 Tahun',
-                'badge' => 'READY STOK',
-                'ready_pedungan' => true,
-                'negotiable' => true,
+                'negotiable' => false,
                 'popularity' => 91,
-                'rating' => 4.9,
-                'reviews_count' => 182,
                 'is_new' => true,
-                'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80',
+                'image' => 'images/belanja/IMG_0440.jpg',
             ],
             [
-                'id' => 27,
-                'sku' => 'YUD-AC-005',
-                'name' => 'Sharp Inverter J-Tech 1 PK AH-X10ZY',
-                'brand' => 'Sharp',
-                'category' => 'ac-inverter',
-                'category_label' => 'AC INVERTER',
-                'wattage' => '410 WATT',
-                'price' => 4650000,
-                'highlight' => 'Hemat energi hingga 65% dengan Garuda Wing Airflow jangkauan jauh.',
-                'description' => 'AC inverter 1 PK dengan mode ECO dan Super Jetstream untuk pendinginan cepat dan nyaman.',
+                'id' => 16,
+                'sku' => 'YUD-AUD-016',
+                'name' => 'Lumment High-Quality Audio Cable Tipe 100Y',
+                'brand' => 'Lumment',
+                'category' => 'home-audio',
+                'category_label' => 'HOME AUDIO',
+                'wattage' => 'AUDIO CABLE',
+                'price' => 145000,
+                'highlight' => 'Kabel audio speaker serabut tembaga transparan tipe 100Y pilihan ukuran 2x80 & 2x120.',
+                'description' => 'Lumment High-Quality Audio Cable Tipe 100Y dengan serabut konduktor halus berkualitas untuk hantaran suara jernih tanpa noise pada speaker rumah, amplifier, dan sistem audio.',
                 'specs' => [
-                    'Kapasitas Pendinginan' => '1 PK (9.000 BTU/h)',
-                    'Konsumsi Daya' => '410 – 900 Watt',
-                    'Refrigeran' => 'R32',
-                    'Garansi' => '10 Tahun Kompresor',
+                    'Tipe Kabel' => 'Lumment Audio Cable Tipe 100Y',
+                    'Pilihan Ukuran' => '2x80 (Biru) & 2x120 (Emas Transparan)',
+                    'Kegunaan' => 'Khusus Kabel Speaker & Sistem Audio',
+                    'Kualitas' => 'Serabut Halus Low-Noise',
                 ],
-                'warranty' => 'Garansi Resmi Sharp 10 Tahun Kompresor',
+                'variants' => [
+                    ['label' => '2x80 (100Y)', 'price' => 115000],
+                    ['label' => '2x120 (100Y)', 'price' => 145000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Jaminan Kualitas Produk Baru',
                 'badge' => 'READY STOK',
                 'ready_pedungan' => true,
-                'negotiable' => true,
+                'negotiable' => false,
+                'popularity' => 89,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0446.jpg',
+            ],
+            [
+                'id' => 17,
+                'sku' => 'YUD-LMP-017',
+                'name' => 'Philips Eridani Essential LED Downlight 7.5W',
+                'brand' => 'Philips',
+                'category' => 'lampu-pencahayaan',
+                'category_label' => 'LAMPU & PENCAHAYAAN',
+                'wattage' => '7.5 WATT',
+                'price' => 55000,
+                'highlight' => 'Lampu plafon downlight LED Philips Eridani 59263 7.5W hemat energi & mudah dipasang.',
+                'description' => 'Philips Eridani 59263 Essential LED Downlight 7.5W memberikan pencahayaan plafon yang merata, nyaman di mata, hemat energi, dan tahan lama untuk hunian modern.',
+                'specs' => [
+                    'Seri / Model' => 'Philips Eridani Essential 59263',
+                    'Konsumsi Daya' => '7.5 Watt LED Hemat Energi',
+                    'Pemasangan' => 'Inbow Plafon (Easy Installation)',
+                    'Umur Lampu' => 'Long Life LED Light Source',
+                ],
+                'variants' => [
+                    ['label' => '7.5W Putih', 'price' => 55000],
+                    ['label' => '7.5W Warm White', 'price' => 55000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Resmi Philips 1 Tahun',
+                'badge' => 'HEMAT ENERGI',
+                'ready_pedungan' => true,
+                'negotiable' => false,
                 'popularity' => 90,
-                'rating' => 4.8,
-                'reviews_count' => 92,
-                'is_new' => false,
-                'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0433.jpg',
+            ],
+            [
+                'id' => 18,
+                'sku' => 'YUD-LMP-018',
+                'name' => 'MEGAMAN LED Bulb E27 Daylight 6500K',
+                'brand' => 'MEGAMAN',
+                'category' => 'lampu-pencahayaan',
+                'category_label' => 'LAMPU & PENCAHAYAAN',
+                'wattage' => '5W – 30W',
+                'price' => 28000,
+                'highlight' => 'Bohlam LED merek Jerman sejak 1994, terang hingga 140 lm/W dengan umur pakai 25.000 jam.',
+                'description' => 'MEGAMAN LED Bulb (German Brand since 1994) tersedia berbagai pilihan daya 5W hingga 30W, cahaya putih terang 6500K Daylight, fitting standar E27, dan awet hingga 25.000 jam.',
+                'specs' => [
+                    'Pilihan Daya' => '5W, 6W, 10W, 12W, 15W, 25W & 30W',
+                    'Warna Cahaya' => '6500K Cool Daylight (Putih Terang)',
+                    'Efisiensi' => '120 – 140 lm/W • Umur 25.000 Jam',
+                    'Fitting' => 'E27 Base Standar',
+                ],
+                'variants' => [
+                    ['label' => '5W (600 lm)', 'price' => 18000],
+                    ['label' => '10W (HB)', 'price' => 28000],
+                    ['label' => '15W (1800 lm)', 'price' => 42000],
+                    ['label' => '30W', 'price' => 75000],
+                ],
+                'default_variant_index' => 1,
+                'warranty' => 'Garansi Resmi MEGAMAN 1 Tahun',
+                'badge' => 'GERMAN BRAND',
+                'ready_pedungan' => true,
+                'negotiable' => false,
+                'popularity' => 94,
+                'is_new' => true,
+                'image' => 'images/belanja/IMG_0429.jpg',
             ],
         ];
     }
