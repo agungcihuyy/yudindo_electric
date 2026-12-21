@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdminAuthenticated;
 use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Middleware\EnsureCustomerAuthenticated;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin.auth' => EnsureAdminAuthenticated::class,
             'admin.only' => EnsureAdminRole::class,
+            'customer.auth' => EnsureCustomerAuthenticated::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

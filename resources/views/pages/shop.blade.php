@@ -2161,6 +2161,7 @@
                         sku: product.sku,
                         name: itemName,
                         variant: variantLabel,
+                        image: product.card_image || product.image || null,
                         price: unitPrice,
                         qty: 1,
                         withInstallation: this.withInstallation,
@@ -2223,14 +2224,13 @@
                     return;
                 }
 
-                this.drawerOpen = false;
-                window.dispatchEvent(new CustomEvent('midtrans:open-checkout', {
-                    detail: {
-                        items: this.cart,
-                        source: 'shop_cart_midtrans',
-                        clearCartOnSuccess: true,
-                    },
-                }));
+                try {
+                    window.sessionStorage.removeItem('yudindo_checkout_items');
+                } catch {
+                    // Ignore storage restrictions.
+                }
+
+                window.location.href = '{{ route('checkout.index') }}';
             },
 
             directWhatsappUrl(product) {

@@ -1032,6 +1032,7 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
                 sku: product.sku,
                 name: itemName,
                 variant: variantLabel,
+                image: product.card_image || product.image || null,
                 price: unitPrice,
                 withInstallation: this.withInstallation,
                 qty: 1,
@@ -1156,14 +1157,13 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
             return;
         }
 
-        this.cartDrawerOpen = false;
-        window.dispatchEvent(new CustomEvent('midtrans:open-checkout', {
-            detail: {
-                items: this.cart,
-                source: 'home_cart_midtrans',
-                clearCartOnSuccess: true,
-            },
-        }));
+        try {
+            window.sessionStorage.removeItem('yudindo_checkout_items');
+        } catch {
+            // Ignore storage restrictions.
+        }
+
+        window.location.href = '/checkout';
     },
 
     recordDirectWhatsappOrder(product) {

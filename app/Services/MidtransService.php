@@ -122,6 +122,11 @@ class MidtransService
             ],
         ];
 
+        $enabledPayments = $this->resolveEnabledPayments($orderData['payment_channel'] ?? null);
+        if ($enabledPayments !== null) {
+            $payload['enabled_payments'] = $enabledPayments;
+        }
+
         if (! empty($orderData['finish_url'])) {
             $payload['callbacks'] = [
                 'finish' => (string) $orderData['finish_url'],
@@ -191,6 +196,26 @@ class MidtransService
         $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
 
         return hash_equals($expected, $signatureKey);
+    }
+
+    /**
+     * Map the storefront payment channel choice to Midtrans Snap enabled_payments.
+     *
+     * @return list<string>|null
+     */
+    public function resolveEnabledPayments(?string $channel): ?array
+    {
+        return match ($channel) {
+            'qris' => ['other_qris', 'gopay', 'shopeepay'],
+            'gopay' => ['gopay', 'other_qris'],
+            'bca_va' => ['bca_va'],
+            'bri_va' => ['bri_va'],
+            'bni_va' => ['bni_va'],
+            'echannel' => ['echannel'],
+            'bank_transfer' => ['bca_va', 'bri_va', 'bni_va', 'echannel', 'permata_va', 'other_va'],
+            'credit_card' => ['credit_card'],
+            default => null,
+        };
     }
 
     /**

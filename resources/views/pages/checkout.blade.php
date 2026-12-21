@@ -1,0 +1,836 @@
+@extends('layouts.app')
+
+@section('title', 'Secure Checkout — Yudindo Elektrik')
+@section('meta_description', 'Halaman pembayaran aman Yudindo Elektrik dengan pemilihan metode pengiriman dan metode pembayaran Midtrans langsung di tempat.')
+
+@section('content')
+    @php
+        $fullName = trim((string) ($customer['name'] ?? ''));
+        $nameParts = $fullName !== '' ? preg_split('/\s+/', $fullName, 2) : ['', ''];
+        $firstName = $nameParts[0] ?? '';
+        $lastName = $nameParts[1] ?? '';
+
+        $checkoutConfig = [
+            'configured' => $midtransConfigured,
+            'isProduction' => $midtransIsProduction,
+            'clientKey' => $midtransClientKey,
+            'snapUrl' => $midtransSnapUrl,
+            'checkoutUrl' => route('checkout.midtrans.store'),
+            'shopUrl' => route('shop.index'),
+            'whatsapp' => $whatsapp,
+            'customer' => [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => (string) ($customer['email'] ?? ''),
+                'phone' => (string) ($customer['phone'] ?? ''),
+            ],
+        ];
+    @endphp
+
+    <div
+        x-data="secureCheckoutPage(@js($checkoutConfig))"
+        class="min-h-screen bg-white text-[#1D1B1A]"
+    >
+        {{-- 1. Minimalist Top Checkout Header (AERA Style) --}}
+        <header class="border-b border-[#ECEAE6] bg-white">
+            <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-extrabold tracking-[0.14em] text-[#1D1B1A] uppercase">
+                    <span>YUDINDO</span>
+                </a>
+
+                <div class="flex items-center gap-4">
+                    <div class="hidden items-center gap-2 text-xs text-[#6B6763] sm:flex">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#F3F1ED] text-[10px] font-bold uppercase text-[#1D1B1A]">
+                            {{ strtoupper(substr($fullName ?: 'P', 0, 1)) }}
+                        </span>
+                        <span class="max-w-[140px] truncate font-medium text-[#1D1B1A]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1B1A]">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 text-[#1D1B1A]" fill="currentColor" aria-hidden="true">
+                            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z" />
+                        </svg>
+                        <span>Secure Checkout</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {{-- 2. Horizontal 4-Step Progress Stepper (AERA Style) --}}
+        <div class="border-b border-[#F1EFEA] bg-white py-5">
+            <div class="mx-auto flex max-w-2xl items-center justify-between px-5 sm:px-8">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#D6D3CD] text-[11px] font-bold text-white">1</span>
+                    <span class="hidden font-medium text-[#8C8781] sm:inline">Keranjang</span>
+                </div>
+                <div class="mx-2 h-px flex-1 bg-[#1D1B1A] sm:mx-3"></div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span
+                        :class="step >= 2 ? 'bg-[#1D1B1A] text-white' : 'bg-[#D6D3CD] text-white'"
+                        class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
+                    >2</span>
+                    <span class="font-semibold text-[#1D1B1A]">Pengiriman</span>
+                </div>
+                <div class="mx-2 h-px flex-1 bg-[#E7E5E0] sm:mx-3"></div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span
+                        :class="step >= 3 ? 'bg-[#1D1B1A] text-white' : 'bg-[#D6D3CD] text-white'"
+                        class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
+                    >3</span>
+                    <span :class="step >= 3 ? 'font-semibold text-[#1D1B1A]' : 'font-medium text-[#8C8781]'" class="hidden sm:inline">Pembayaran</span>
+                </div>
+                <div class="mx-2 h-px flex-1 bg-[#E7E5E0] sm:mx-3"></div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#D6D3CD] text-[11px] font-bold text-white">4</span>
+                    <span class="hidden font-medium text-[#8C8781] sm:inline">Selesai</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- 3. Main 2-Column Checkout Body --}}
+        <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+            {{-- Empty Cart State --}}
+            <div
+                x-cloak
+                x-show="items.length === 0"
+                class="mx-auto max-w-lg rounded-2xl border border-dashed border-[#D6D3CD] bg-[#FAF9F7] px-6 py-14 text-center"
+            >
+                <p class="text-base font-bold text-[#1D1B1A]">Keranjang Checkout Masih Kosong</p>
+                <p class="mt-1.5 text-xs text-[#6B6763]">
+                    Pilih produk elektronik terlebih dahulu dari halaman katalog atau detail produk untuk melanjutkan pembayaran.
+                </p>
+                <a
+                    href="{{ route('shop.index') }}"
+                    class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#221F1D] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+                >
+                    <span>Mulai Belanja</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+
+            <form
+                x-show="items.length > 0"
+                @submit.prevent="placeOrder()"
+                class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
+            >
+                {{-- LEFT COLUMN: Shipping Information + Delivery Method + Payment Method (Inline) --}}
+                <div class="space-y-8 lg:col-span-7">
+                    {{-- Shipping Information --}}
+                    <section>
+                        <h1 class="text-lg font-bold tracking-[-0.02em] text-[#1D1B1A]">Informasi Pengiriman</h1>
+
+                        <div class="mt-4 space-y-4">
+                            <div>
+                                <label for="co-country" class="block text-xs font-medium text-[#6B6763]">Negara / Wilayah</label>
+                                <input
+                                    id="co-country"
+                                    type="text"
+                                    x-model="form.country"
+                                    readonly
+                                    class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] px-3.5 py-2.5 text-xs font-medium text-[#1D1B1A] focus:outline-none"
+                                >
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label for="co-first-name" class="block text-xs font-medium text-[#6B6763]">Nama Depan *</label>
+                                    <input
+                                        id="co-first-name"
+                                        type="text"
+                                        x-model="form.first_name"
+                                        required
+                                        placeholder="Nama depan"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="co-last-name" class="block text-xs font-medium text-[#6B6763]">Nama Belakang</label>
+                                    <input
+                                        id="co-last-name"
+                                        type="text"
+                                        x-model="form.last_name"
+                                        placeholder="Nama belakang (opsional)"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label for="co-email" class="block text-xs font-medium text-[#6B6763]">Alamat Email *</label>
+                                    <input
+                                        id="co-email"
+                                        type="email"
+                                        x-model="form.email"
+                                        required
+                                        placeholder="nama@email.com"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="co-phone" class="block text-xs font-medium text-[#6B6763]">Nomor WhatsApp / HP *</label>
+                                    <input
+                                        id="co-phone"
+                                        type="tel"
+                                        x-model="form.phone"
+                                        required
+                                        placeholder="081234567890"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="co-address" class="block text-xs font-medium text-[#6B6763]">Alamat Lengkap (Jalan, No. Rumah, Patokan) *</label>
+                                <input
+                                    id="co-address"
+                                    type="text"
+                                    x-model="form.address"
+                                    required
+                                    placeholder="Contoh: Jl. Pulau Belitung No. 18, Pedungan"
+                                    class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                >
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label for="co-city" class="block text-xs font-medium text-[#6B6763]">Kota / Kabupaten *</label>
+                                    <input
+                                        id="co-city"
+                                        type="text"
+                                        x-model="form.city"
+                                        required
+                                        placeholder="Denpasar"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="co-postal" class="block text-xs font-medium text-[#6B6763]">Kode Pos</label>
+                                    <input
+                                        id="co-postal"
+                                        type="text"
+                                        x-model="form.postal_code"
+                                        placeholder="80222"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="co-province" class="block text-xs font-medium text-[#6B6763]">Provinsi</label>
+                                    <select
+                                        id="co-province"
+                                        x-model="form.province"
+                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] focus:border-[#1D1B1A] focus:outline-none"
+                                    >
+                                        <option value="Bali">Bali</option>
+                                        <option value="DKI Jakarta">DKI Jakarta</option>
+                                        <option value="Jawa Barat">Jawa Barat</option>
+                                        <option value="Jawa Tengah">Jawa Tengah</option>
+                                        <option value="Jawa Timur">Jawa Timur</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <label class="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs text-[#52504D]">
+                                <input type="checkbox" x-model="saveAddress" class="h-4 w-4 rounded border-[#D6D3CD] accent-[#221F1D]">
+                                <span>Simpan alamat ini untuk pesanan berikutnya.</span>
+                            </label>
+                        </div>
+                    </section>
+
+                    {{-- Delivery Method (AERA 2-Card Radio Layout) --}}
+                    <section>
+                        <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pengiriman</h2>
+
+                        <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <button
+                                type="button"
+                                @click="deliveryMethod = 'standard'"
+                                :class="deliveryMethod === 'standard'
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all"
+                            >
+                                <div class="flex items-start gap-3">
+                                    <span
+                                        class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                                        :class="deliveryMethod === 'standard' ? 'border-[#1D1B1A]' : 'border-[#C7C3BC]'"
+                                    >
+                                        <span x-show="deliveryMethod === 'standard'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-bold text-[#1D1B1A]">Pengiriman Standar / Ambil Gerai</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763]">Estimasi 1–2 hari kerja</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 text-xs font-bold text-[#1D1B1A]">GRATIS</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click="deliveryMethod = 'express'"
+                                :class="deliveryMethod === 'express'
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all"
+                            >
+                                <div class="flex items-start gap-3">
+                                    <span
+                                        class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                                        :class="deliveryMethod === 'express' ? 'border-[#1D1B1A]' : 'border-[#C7C3BC]'"
+                                    >
+                                        <span x-show="deliveryMethod === 'express'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-bold text-[#1D1B1A]">Express + Instalasi Teknisi</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763]">Same-day area Denpasar</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]">Rp 50.000</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    {{-- Payment Method — Inline Selection Directly on This Page (AERA Style) --}}
+                    <section>
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pembayaran</h2>
+                            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0E8A80]">
+                                Midtrans {{ $midtransIsProduction ? 'Live' : 'Sandbox' }}
+                            </span>
+                        </div>
+
+                        <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            {{-- Option 1: QRIS / GoPay --}}
+                            <button
+                                type="button"
+                                @click="selectPaymentGroup('qris')"
+                                :class="paymentGroup === 'qris'
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                                    <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
+                                </svg>
+                                <span>QRIS / GoPay</span>
+                            </button>
+
+                            {{-- Option 2: Virtual Account --}}
+                            <button
+                                type="button"
+                                @click="selectPaymentGroup('va')"
+                                :class="paymentGroup === 'va'
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
+                                </svg>
+                                <span>Virtual Account</span>
+                            </button>
+
+                            {{-- Option 3: Credit / Debit Card --}}
+                            <button
+                                type="button"
+                                @click="selectPaymentGroup('card')"
+                                :class="paymentGroup === 'card'
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                    <line x1="2" y1="10" x2="22" y2="10" />
+                                </svg>
+                                <span>Kartu Kredit / Debit</span>
+                            </button>
+                        </div>
+
+                        {{-- Inline Dynamic Sub-Panel for Selected Payment Method --}}
+                        <div class="mt-3.5 rounded-xl border border-[#E7E5E0] bg-[#FAF9F7] p-4 text-xs">
+                            <template x-if="paymentGroup === 'qris'">
+                                <div class="flex flex-col gap-1.5">
+                                    <p class="font-bold text-[#1D1B1A]">Pembayaran Instan QRIS, GoPay &amp; ShopeePay</p>
+                                    <p class="text-[#6B6763]">
+                                        Setelah Anda klik <strong>Bayar Sekarang</strong>, kode QRIS Midtrans langsung muncul dan dapat dipindai dari aplikasi GoPay, OVO, DANA, BCA Mobile, Livin', atau BRImo.
+                                    </p>
+                                </div>
+                            </template>
+
+                            <template x-if="paymentGroup === 'va'">
+                                <div>
+                                    <p class="font-bold text-[#1D1B1A]">Pilih Bank Virtual Account:</p>
+                                    <div class="mt-2.5 flex flex-wrap gap-2">
+                                        <template x-for="bank in vaBanks" :key="bank.channel">
+                                            <button
+                                                type="button"
+                                                @click="selectedVaChannel = bank.channel"
+                                                :class="selectedVaChannel === bank.channel
+                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white'
+                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]'"
+                                                class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                                                x-text="bank.label"
+                                            ></button>
+                                        </template>
+                                    </div>
+                                    <p class="mt-2.5 text-[#6B6763]">
+                                        Nomor Virtual Account otomatis terbit dan pembayaran terverifikasi otomatis oleh Midtrans.
+                                    </p>
+                                </div>
+                            </template>
+
+                            <template x-if="paymentGroup === 'card'">
+                                <div class="flex flex-col gap-1.5">
+                                    <p class="font-bold text-[#1D1B1A]">Kartu Kredit / Debit (Visa, Mastercard, JCB — 3D Secure)</p>
+                                    <p class="text-[#6B6763]">
+                                        Detail kartu dienkripsi langsung oleh Midtrans PCI-DSS &amp; 3DS tanpa disimpan di server toko.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+
+                        @if (! $midtransConfigured)
+                            <div class="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                                <strong>Info Konfigurasi:</strong> Isi <code>MIDTRANS_SERVER_KEY</code> &amp; <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan popup Midtrans Snap.
+                            </div>
+                        @endif
+
+                        <div
+                            x-cloak
+                            x-show="errorMessage !== ''"
+                            class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+                            x-text="errorMessage"
+                        ></div>
+                    </section>
+                </div>
+
+                {{-- RIGHT COLUMN: Order Summary Card + Need Help Card (AERA Style) --}}
+                <aside class="space-y-4 lg:col-span-5 lg:sticky lg:top-8">
+                    {{-- Order Summary Box --}}
+                    <div class="rounded-2xl border border-[#ECEAE6] bg-[#F7F6F4] p-6">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
+                            <a href="{{ route('shop.index') }}" class="text-xs font-medium text-[#6B6763] underline underline-offset-4 hover:text-[#1D1B1A]">
+                                Ubah keranjang
+                            </a>
+                        </div>
+
+                        {{-- Itemized Products --}}
+                        <div class="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
+                            <template x-for="(item, idx) in items" :key="'co-item-' + idx">
+                                <div class="flex items-start gap-3.5 rounded-xl bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F5F5F5]">
+                                        <img
+                                            :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
+                                            :alt="item.name"
+                                            class="h-full w-full object-cover"
+                                            x-on:error="$event.target.src = 'https://placehold.co/120x120/F5F5F5/141414?text=Yudindo'"
+                                        >
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="line-clamp-1 text-xs font-bold text-[#1D1B1A]" x-text="item.name"></p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                        <div class="mt-2 flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                @click="updateItemQty(idx, -1)"
+                                                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                            >&minus;</button>
+                                            <span class="min-w-5 text-center text-[11px] font-bold tabular-nums" x-text="item.qty"></span>
+                                            <button
+                                                type="button"
+                                                @click="updateItemQty(idx, 1)"
+                                                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                            >+</button>
+                                        </div>
+                                    </div>
+                                    <span class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
+                                </div>
+                            </template>
+                        </div>
+
+                        {{-- Totals Breakdown --}}
+                        <div class="mt-5 space-y-2 border-t border-[#E5E2DC] pt-4 text-xs">
+                            <div class="flex items-center justify-between text-[#6B6763]">
+                                <span>Subtotal</span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(subtotalAmount)"></span>
+                            </div>
+                            <div class="flex items-center justify-between text-[#6B6763]">
+                                <span>Pengiriman</span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="shippingCost > 0 ? formatRupiah(shippingCost) : 'GRATIS'"></span>
+                            </div>
+                            <div class="flex items-center justify-between text-[#6B6763]">
+                                <span>Biaya Layanan / PPN</span>
+                                <span class="font-medium text-[#0E8A80]">Termasuk</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex items-center justify-between border-t border-[#E5E2DC] pt-4">
+                            <span class="text-sm font-bold text-[#1D1B1A]">Total</span>
+                            <span class="text-lg font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></span>
+                        </div>
+
+                        {{-- Primary Place Order Button (Exact AERA Charcoal Button) --}}
+                        <button
+                            type="submit"
+                            :disabled="submitting || items.length === 0"
+                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#221F1D] px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <svg x-show="!submitting" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                                <path d="M3 6h18" />
+                                <path d="M16 10a4 4 0 0 1-8 0" />
+                            </svg>
+                            <span x-show="!submitting" x-text="`Bayar Sekarang — ${formatRupiah(grandTotal)}`">Bayar Sekarang</span>
+                            <span x-cloak x-show="submitting">Memproses Midtrans...</span>
+                        </button>
+
+                        <p class="mt-3 text-[11px] leading-relaxed text-[#7D7872]">
+                            Dengan melakukan pemesanan, Anda menyetujui
+                            <a href="{{ route('home') }}#faq" class="underline underline-offset-2 hover:text-[#1D1B1A]">Syarat &amp; Ketentuan</a>
+                            serta Garansi Resmi Yudindo Elektrik.
+                        </p>
+                    </div>
+
+                    {{-- Need Help? Card (AERA 3-Column Mini Support Box) --}}
+                    <div class="rounded-2xl border border-[#ECEAE6] bg-[#F7F6F4] p-5">
+                        <h3 class="text-xs font-bold text-[#1D1B1A]">Butuh Bantuan?</h3>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                            <button
+                                type="button"
+                                @click="window.dispatchEvent(new CustomEvent('advisor:open'))"
+                                class="flex cursor-pointer flex-col items-start rounded-lg p-1.5 text-left transition-colors hover:bg-white"
+                            >
+                                <span class="font-semibold text-[#1D1B1A]">Live Chat AI</span>
+                                <span class="mt-0.5 text-[10px] text-[#6B6763]">Tanya produk</span>
+                            </button>
+
+                            <a
+                                href="mailto:{{ $supportEmail }}"
+                                class="flex flex-col items-start rounded-lg p-1.5 transition-colors hover:bg-white"
+                            >
+                                <span class="font-semibold text-[#1D1B1A]">Email Kami</span>
+                                <span class="mt-0.5 line-clamp-1 text-[10px] text-[#6B6763]">{{ $supportEmail }}</span>
+                            </a>
+
+                            <a
+                                href="https://wa.me/{{ $whatsapp }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex flex-col items-start rounded-lg p-1.5 transition-colors hover:bg-white"
+                            >
+                                <span class="font-semibold text-[#1D1B1A]">WhatsApp</span>
+                                <span class="mt-0.5 text-[10px] text-[#6B6763]">{{ $whatsappDisplay }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </form>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    const registerSecureCheckoutPage = () => {
+        Alpine.data('secureCheckoutPage', (config) => ({
+            config,
+            step: 2,
+            items: [],
+            isDirectCheckout: false,
+            deliveryMethod: 'standard',
+            paymentGroup: 'qris',
+            selectedVaChannel: 'bca_va',
+            vaBanks: [
+                { channel: 'bca_va', label: 'BCA VA' },
+                { channel: 'bri_va', label: 'BRI VA' },
+                { channel: 'bni_va', label: 'BNI VA' },
+                { channel: 'echannel', label: 'Mandiri Bill' },
+                { channel: 'bank_transfer', label: 'Semua Bank' },
+            ],
+            saveAddress: true,
+            submitting: false,
+            errorMessage: '',
+            form: {
+                country: 'Indonesia',
+                first_name: config.customer?.first_name || '',
+                last_name: config.customer?.last_name || '',
+                email: config.customer?.email || '',
+                phone: config.customer?.phone || '',
+                address: '',
+                city: 'Denpasar',
+                postal_code: '80222',
+                province: 'Bali',
+            },
+
+            init() {
+                try {
+                    const savedAddr = JSON.parse(window.localStorage.getItem('yudindo_saved_address') || 'null');
+                    if (savedAddr && typeof savedAddr === 'object') {
+                        this.form.address = savedAddr.address || this.form.address;
+                        this.form.city = savedAddr.city || this.form.city;
+                        this.form.postal_code = savedAddr.postal_code || this.form.postal_code;
+                        this.form.province = savedAddr.province || this.form.province;
+                    }
+                } catch {
+                    // Ignore storage restrictions.
+                }
+
+                // Prefer direct checkout items (from "Bayar Sekarang") if present, otherwise use cart.
+                try {
+                    const direct = JSON.parse(window.sessionStorage.getItem('yudindo_checkout_items') || 'null');
+                    if (Array.isArray(direct) && direct.length > 0) {
+                        this.items = direct;
+                        this.isDirectCheckout = true;
+                        return;
+                    }
+                } catch {
+                    // Ignore sessionStorage errors.
+                }
+
+                try {
+                    const cart = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                    if (Array.isArray(cart)) {
+                        this.items = cart;
+                    }
+                } catch {
+                    this.items = [];
+                }
+            },
+
+            selectPaymentGroup(group) {
+                this.paymentGroup = group;
+                this.step = 3;
+            },
+
+            get activePaymentChannel() {
+                if (this.paymentGroup === 'qris') {
+                    return 'qris';
+                }
+                if (this.paymentGroup === 'va') {
+                    return this.selectedVaChannel || 'bank_transfer';
+                }
+                if (this.paymentGroup === 'card') {
+                    return 'credit_card';
+                }
+                return 'all';
+            },
+
+            get subtotalAmount() {
+                return this.items.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            },
+
+            get shippingCost() {
+                return this.deliveryMethod === 'express' ? 50000 : 0;
+            },
+
+            get grandTotal() {
+                return this.subtotalAmount + this.shippingCost;
+            },
+
+            formatRupiah(value) {
+                return 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(value) || 0);
+            },
+
+            updateItemQty(index, delta) {
+                const item = this.items[index];
+                if (! item) {
+                    return;
+                }
+                item.qty = (Number(item.qty) || 1) + delta;
+                if (item.qty <= 0) {
+                    this.items.splice(index, 1);
+                }
+                this.syncStorage();
+            },
+
+            syncStorage() {
+                try {
+                    if (this.isDirectCheckout) {
+                        window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify(this.items));
+                    } else {
+                        window.localStorage.setItem('yudindo_cart', JSON.stringify(this.items));
+                    }
+                } catch {
+                    // Ignore storage errors.
+                }
+            },
+
+            ensureSnapLoaded(snapUrl, clientKey) {
+                return new Promise((resolve, reject) => {
+                    if (window.snap && typeof window.snap.pay === 'function') {
+                        resolve(window.snap);
+                        return;
+                    }
+
+                    const existing = document.querySelector('script[data-yudindo-midtrans-snap]');
+                    if (existing) {
+                        existing.addEventListener('load', () => resolve(window.snap), { once: true });
+                        existing.addEventListener('error', () => reject(new Error('Snap script failed')), { once: true });
+                        return;
+                    }
+
+                    const script = document.createElement('script');
+                    script.src = snapUrl;
+                    script.setAttribute('data-client-key', clientKey);
+                    script.setAttribute('data-yudindo-midtrans-snap', '1');
+                    script.async = true;
+                    script.onload = () => resolve(window.snap);
+                    script.onerror = () => reject(new Error('Gagal memuat Midtrans Snap.js'));
+                    document.head.appendChild(script);
+                });
+            },
+
+            clearAfterPayment() {
+                try {
+                    if (this.isDirectCheckout) {
+                        window.sessionStorage.removeItem('yudindo_checkout_items');
+                    } else {
+                        window.localStorage.setItem('yudindo_cart', '[]');
+                    }
+                } catch {
+                    // Ignore storage errors.
+                }
+            },
+
+            async placeOrder() {
+                if (this.submitting || this.items.length === 0) {
+                    return;
+                }
+
+                this.step = 3;
+                this.submitting = true;
+                this.errorMessage = '';
+
+                const fullName = `${this.form.first_name} ${this.form.last_name}`.trim();
+                const fullAddress = [
+                    this.form.address.trim(),
+                    this.form.city.trim(),
+                    this.form.province.trim(),
+                    this.form.postal_code.trim(),
+                ].filter(Boolean).join(', ');
+
+                if (this.saveAddress) {
+                    try {
+                        window.localStorage.setItem('yudindo_saved_address', JSON.stringify({
+                            address: this.form.address.trim(),
+                            city: this.form.city.trim(),
+                            postal_code: this.form.postal_code.trim(),
+                            province: this.form.province.trim(),
+                        }));
+                    } catch {
+                        // Ignore storage errors.
+                    }
+                }
+
+                try {
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+                    const response = await fetch(this.config.checkoutUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({
+                            customer_name: fullName,
+                            customer_email: this.form.email.trim(),
+                            customer_phone: this.form.phone.trim(),
+                            shipping_address: fullAddress,
+                            delivery_method: this.deliveryMethod,
+                            shipping_cost: this.shippingCost,
+                            payment_channel: this.activePaymentChannel,
+                            items: this.items.map((item) => ({
+                                name: String(item.name || 'Produk Yudindo'),
+                                sku: item.sku ? String(item.sku) : null,
+                                price: Math.max(1, Math.round(Number(item.price) || 0)),
+                                qty: Math.max(1, Math.round(Number(item.qty) || 1)),
+                                withInstallation: Boolean(item.withInstallation || this.deliveryMethod === 'express'),
+                            })),
+                            source: 'secure_checkout_midtrans',
+                        }),
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+
+                    if (response.status === 401 && data.redirect) {
+                        window.location.href = data.redirect;
+                        return;
+                    }
+
+                    if (! response.ok) {
+                        const firstValidation = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+                        this.errorMessage = firstValidation || data.message || 'Gagal memulai pembayaran Midtrans. Silakan coba lagi.';
+                        return;
+                    }
+
+                    const snapToken = data.snap_token;
+                    const redirectUrl = data.redirect_url;
+                    const statusUrl = data.status_url;
+                    const snapUrl = data.snap_url || this.config.snapUrl;
+                    const clientKey = data.client_key || this.config.clientKey;
+
+                    try {
+                        const snap = await this.ensureSnapLoaded(snapUrl, clientKey);
+
+                        if (snap && typeof snap.pay === 'function') {
+                            snap.pay(snapToken, {
+                                onSuccess: () => {
+                                    this.clearAfterPayment();
+                                    if (statusUrl) {
+                                        window.location.href = statusUrl;
+                                    }
+                                },
+                                onPending: () => {
+                                    this.clearAfterPayment();
+                                    if (statusUrl) {
+                                        window.location.href = statusUrl;
+                                    }
+                                },
+                                onError: () => {
+                                    if (statusUrl) {
+                                        window.location.href = statusUrl;
+                                    }
+                                },
+                                onClose: () => {
+                                    if (statusUrl) {
+                                        window.location.href = statusUrl;
+                                    }
+                                },
+                            });
+                            return;
+                        }
+                    } catch {
+                        // Fall back to hosted Midtrans redirect_url.
+                    }
+
+                    if (redirectUrl) {
+                        this.clearAfterPayment();
+                        window.location.href = redirectUrl;
+                        return;
+                    }
+
+                    if (statusUrl) {
+                        window.location.href = statusUrl;
+                    }
+                } catch {
+                    this.errorMessage = 'Koneksi bermasalah saat menghubungi Midtrans. Silakan coba beberapa saat lagi.';
+                } finally {
+                    this.submitting = false;
+                }
+            },
+        }));
+    };
+
+    if (window.Alpine && typeof window.Alpine.data === 'function') {
+        registerSecureCheckoutPage();
+    } else {
+        document.addEventListener('alpine:init', registerSecureCheckoutPage);
+    }
+</script>
+@endpush

@@ -71,7 +71,7 @@ class ShopController extends Controller
             ->sortByDesc('popularity')
             ->values();
 
-        $relatedProducts = $sameCategory->merge($otherPopular)->take(5)->values()->all();
+        $relatedProducts = $sameCategory->merge($otherPopular)->take(10)->values()->all();
 
         $popularProducts = collect($allProducts)
             ->filter(fn (array $item): bool => ($item['slug'] ?? '') !== ($product['slug'] ?? ''))

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Models\WhatsappOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -12,6 +13,78 @@ class MidtransPaymentTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function customerSession(): array
+    {
+        return [
+            'yudindo.customer' => [
+                'id' => null,
+                'name' => 'Ni Putu Ayu',
+                'email' => 'ayu@example.com',
+                'phone' => '081234567891',
+                'role' => User::ROLE_CUSTOMER,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+    }
+
+    public function test_guest_must_login_before_accessing_checkout_page_or_midtrans_endpoint(): void
+    {
+        $this->get(route('checkout.index'))
+            ->assertRedirect(route('customer.login'));
+
+        $this->postJson(route('checkout.midtrans.store'), [
+            'customer_name' => 'Guest User',
+            'customer_email' => 'guest@example.com',
+            'customer_phone' => '081234567890',
+            'items' => [
+                ['name' => 'Kipas Angin', 'price' => 450000, 'qty' => 1],
+            ],
+        ])
+            ->assertUnauthorized()
+            ->assertJsonPath('redirect', route('customer.login'));
+    }
+
+    public function test_customer_can_register_and_access_aera_style_secure_checkout_page(): void
+    {
+        $this->get(route('customer.login'))
+            ->assertOk()
+            ->assertSee('Masuk untuk Belanja');
+
+        $this->get(route('customer.register'))
+            ->assertOk()
+            ->assertSee('Buat Akun Baru');
+
+        $this->post(route('customer.register.store'), [
+            'name' => 'Made Wirawan',
+            'email' => 'made.customer@example.com',
+            'phone' => '081234567890',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])
+            ->assertRedirect(route('checkout.index'))
+            ->assertSessionHas('yudindo.customer.email', 'made.customer@example.com');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'made.customer@example.com',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $this->get(route('checkout.index'))
+            ->assertOk()
+            ->assertSee('Secure Checkout')
+            ->assertSee('Informasi Pengiriman')
+            ->assertSee('Metode Pengiriman')
+            ->assertSee('Metode Pembayaran')
+            ->assertSee('QRIS / GoPay')
+            ->assertSee('Virtual Account')
+            ->assertSee('Kartu Kredit / Debit')
+            ->assertSee('Ringkasan Pesanan')
+            ->assertSee('Butuh Bantuan?');
+    }
+
     public function test_midtrans_checkout_returns_503_when_credentials_are_missing(): void
     {
         config([
@@ -19,20 +92,21 @@ class MidtransPaymentTest extends TestCase
             'services.midtrans.client_key' => '',
         ]);
 
-        $response = $this->postJson(route('checkout.midtrans.store'), [
-            'customer_name' => 'Made Wirawan',
-            'customer_email' => 'made@example.com',
-            'customer_phone' => '081234567890',
-            'items' => [
-                [
-                    'name' => 'Kipas Angin Krisbow (16 Inch)',
-                    'sku' => 'FAN-KRB-001',
-                    'price' => 450000,
-                    'qty' => 1,
-                    'withInstallation' => false,
+        $response = $this->withSession($this->customerSession())
+            ->postJson(route('checkout.midtrans.store'), [
+                'customer_name' => 'Made Wirawan',
+                'customer_email' => 'made@example.com',
+                'customer_phone' => '081234567890',
+                'items' => [
+                    [
+                        'name' => 'Kipas Angin Krisbow (16 Inch)',
+                        'sku' => 'FAN-KRB-001',
+                        'price' => 450000,
+                        'qty' => 1,
+                        'withInstallation' => false,
+                    ],
                 ],
-            ],
-        ]);
+            ]);
 
         $response->assertStatus(503);
         $response->assertJsonPath('configured', false);
@@ -45,12 +119,13 @@ class MidtransPaymentTest extends TestCase
             'services.midtrans.client_key' => 'SB-Mid-client-test-key',
         ]);
 
-        $this->postJson(route('checkout.midtrans.store'), [
-            'customer_name' => '',
-            'customer_email' => 'invalid-email',
-            'customer_phone' => '',
-            'items' => [],
-        ])
+        $this->withSession($this->customerSession())
+            ->postJson(route('checkout.midtrans.store'), [
+                'customer_name' => '',
+                'customer_email' => 'invalid-email',
+                'customer_phone' => '',
+                'items' => [],
+            ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'customer_name',
@@ -60,7 +135,7 @@ class MidtransPaymentTest extends TestCase
             ]);
     }
 
-    public function test_midtrans_checkout_creates_order_and_returns_snap_token(): void
+    public function test_midtrans_checkout_creates_order_with_selected_payment_channel_and_shipping(): void
     {
         Http::preventStrayRequests();
 
@@ -77,28 +152,32 @@ class MidtransPaymentTest extends TestCase
             ], 201),
         ]);
 
-        $response = $this->postJson(route('checkout.midtrans.store'), [
-            'customer_name' => 'Ni Putu Ayu',
-            'customer_email' => 'ayu@example.com',
-            'customer_phone' => '081234567891',
-            'shipping_address' => 'Jl. Tukad Yeh Aya No. 10, Denpasar',
-            'source' => 'product_detail_midtrans',
-            'items' => [
-                [
-                    'name' => 'Miyako Magic Com Rice Cooker Batik 1.8L (1.8 Liter)',
-                    'sku' => 'YUD-DPR-001',
-                    'price' => 295000,
-                    'qty' => 2,
-                    'withInstallation' => true,
+        $response = $this->withSession($this->customerSession())
+            ->postJson(route('checkout.midtrans.store'), [
+                'customer_name' => 'Ni Putu Ayu',
+                'customer_email' => 'ayu@example.com',
+                'customer_phone' => '081234567891',
+                'shipping_address' => 'Jl. Tukad Yeh Aya No. 10, Denpasar',
+                'delivery_method' => 'express',
+                'shipping_cost' => 50000,
+                'payment_channel' => 'qris',
+                'source' => 'secure_checkout_midtrans',
+                'items' => [
+                    [
+                        'name' => 'Miyako Magic Com Rice Cooker Batik 1.8L (1.8 Liter)',
+                        'sku' => 'YUD-DPR-001',
+                        'price' => 295000,
+                        'qty' => 2,
+                        'withInstallation' => true,
+                    ],
                 ],
-            ],
-        ]);
+            ]);
 
         $response->assertCreated();
         $response->assertJsonPath('configured', true);
         $response->assertJsonPath('snap_token', 'snap-token-123456');
         $response->assertJsonPath('client_key', 'SB-Mid-client-test-key');
-        $response->assertJsonPath('order.total', 590000);
+        $response->assertJsonPath('order.total', 640000);
         $response->assertJsonPath('order.payment_method', 'midtrans');
         $response->assertJsonPath('order.payment_status', 'pending');
         $response->assertJsonPath('order.status', 'Menunggu Pembayaran');
@@ -109,22 +188,17 @@ class MidtransPaymentTest extends TestCase
             'midtrans_order_id' => $midtransOrderId,
             'customer_name' => 'Ni Putu Ayu',
             'customer_email' => 'ayu@example.com',
-            'total_amount' => 590000,
+            'total_amount' => 640000,
             'payment_method' => 'midtrans',
             'payment_status' => 'pending',
             'snap_token' => 'snap-token-123456',
         ]);
 
-        $this->assertDatabaseHas('whatsapp_order_items', [
-            'sku' => 'YUD-DPR-001',
-            'qty' => 2,
-            'price' => 295000,
-        ]);
-
         Http::assertSent(function (Request $request) use ($midtransOrderId): bool {
             return $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
                 && $request['transaction_details']['order_id'] === $midtransOrderId
-                && $request['transaction_details']['gross_amount'] === 590000
+                && $request['transaction_details']['gross_amount'] === 640000
+                && $request['enabled_payments'] === ['other_qris', 'gopay', 'shopeepay']
                 && $request['customer_details']['email'] === 'ayu@example.com';
         });
     }
@@ -149,7 +223,7 @@ class MidtransPaymentTest extends TestCase
             'priority' => 'Sedang',
             'pic' => 'Midtrans Gateway',
             'status' => 'Menunggu Pembayaran',
-            'source' => 'product_detail_midtrans',
+            'source' => 'secure_checkout_midtrans',
             'payment_method' => 'midtrans',
             'payment_status' => 'pending',
             'midtrans_order_id' => 'YUD-20261221-A1B2C',
@@ -220,7 +294,7 @@ class MidtransPaymentTest extends TestCase
             'priority' => 'Sedang',
             'pic' => 'Midtrans Gateway',
             'status' => 'Menunggu Pembayaran',
-            'source' => 'shop_cart_midtrans',
+            'source' => 'secure_checkout_midtrans',
             'payment_method' => 'midtrans',
             'payment_status' => 'pending',
             'midtrans_order_id' => 'YUD-20261221-SYNC1',

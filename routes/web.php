@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvisorController;
+use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -67,12 +68,27 @@ Route::delete('/dashboard/accounts/{user}', [AccountController::class, 'destroy'
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.accounts.destroy');
 
+Route::get('/masuk', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
+Route::post('/masuk', [CustomerAuthController::class, 'login'])
+    ->middleware('throttle:6,1')
+    ->name('customer.login.store');
+Route::get('/daftar', [CustomerAuthController::class, 'showRegister'])->name('customer.register');
+Route::post('/daftar', [CustomerAuthController::class, 'register'])
+    ->middleware('throttle:6,1')
+    ->name('customer.register.store');
+Route::post('/keluar', [CustomerAuthController::class, 'logout'])
+    ->name('customer.logout');
+
+Route::get('/checkout', [MidtransPaymentController::class, 'checkout'])
+    ->middleware('customer.auth')
+    ->name('checkout.index');
+
 Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
     ->middleware('throttle:20,1')
     ->name('checkout.whatsapp.store');
 
 Route::post('/checkout/midtrans', [MidtransPaymentController::class, 'store'])
-    ->middleware('throttle:20,1')
+    ->middleware(['customer.auth', 'throttle:20,1'])
     ->name('checkout.midtrans.store');
 
 Route::post('/midtrans/notification', [MidtransPaymentController::class, 'notification'])

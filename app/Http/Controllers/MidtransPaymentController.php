@@ -18,6 +18,32 @@ class MidtransPaymentController extends Controller
     ) {}
 
     /**
+     * Display the dedicated AERA-style secure checkout page (requires customer login).
+     */
+    public function checkout(Request $request): View
+    {
+        $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
+        $authUser = $request->user();
+
+        $customer = [
+            'name' => (string) ($sessionCustomer['name'] ?? $authUser?->name ?? ''),
+            'email' => (string) ($sessionCustomer['email'] ?? $authUser?->email ?? ''),
+            'phone' => (string) ($sessionCustomer['phone'] ?? $authUser?->phone ?? ''),
+        ];
+
+        return view('pages.checkout', [
+            'customer' => $customer,
+            'midtransClientKey' => $this->midtrans->clientKey(),
+            'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
+            'midtransConfigured' => $this->midtrans->isConfigured(),
+            'midtransIsProduction' => $this->midtrans->isProduction(),
+            'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
+            'supportEmail' => config('yudindo.brand.email', 'hello@yudindoelektrik.co.id'),
+            'whatsappDisplay' => config('yudindo.brand.whatsapp_display', '082115668611'),
+        ]);
+    }
+
+    /**
      * Create an order and generate a Midtrans Snap token for online checkout.
      */
     public function store(CreateMidtransCheckoutRequest $request): JsonResponse
@@ -30,6 +56,23 @@ class MidtransPaymentController extends Controller
         }
 
         $validated = $request->validated();
+        $items = array_values($validated['items']);
+        $shippingCost = ($validated['delivery_method'] ?? 'standard') === 'express'
+            ? max(0, (int) ($validated['shipping_cost'] ?? 50000))
+            : 0;
+
+        if ($shippingCost > 0) {
+            $items[] = [
+                'name' => 'Pengiriman Express & Instalasi',
+                'sku' => 'SHIP-EXPRESS',
+                'price' => $shippingCost,
+                'qty' => 1,
+                'withInstallation' => true,
+            ];
+        }
+
+        $validated['items'] = $items;
+
         $order = $this->orderStore->createMidtransOrder($validated);
         $midtransOrderId = (string) ($order['midtrans_order_id'] ?? $order['id']);
         $statusUrl = route('payment.show', ['orderId' => $midtransOrderId]);
@@ -42,7 +85,8 @@ class MidtransPaymentController extends Controller
                 'customer_email' => (string) $validated['customer_email'],
                 'customer_phone' => (string) $validated['customer_phone'],
                 'shipping_address' => $validated['shipping_address'] ?? null,
-                'items' => $validated['items'],
+                'payment_channel' => $validated['payment_channel'] ?? 'all',
+                'items' => $items,
                 'finish_url' => $statusUrl,
             ]);
         } catch (Throwable $exception) {

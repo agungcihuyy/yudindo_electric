@@ -4,7 +4,9 @@
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
     $isHome = request()->routeIs('home', 'company.profile');
     $isShop = request()->routeIs('shop.*');
-    $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show');
+    $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show', 'customer.*');
+    $customerSession = session('yudindo.customer');
+    $loggedCustomerName = is_array($customerSession) ? ($customerSession['name'] ?? null) : (auth()->check() ? auth()->user()?->name : null);
     $homeUrl = route('home');
 
     $links = $isShop
@@ -199,6 +201,28 @@
 
             <x-prefs-toggles :show-theme="! $isPublicStorefront" class="hidden sm:flex" />
 
+            @if ($loggedCustomerName)
+                <form method="POST" action="{{ route('customer.logout') }}" class="hidden sm:inline-flex">
+                    @csrf
+                    <button
+                        type="submit"
+                        title="Keluar dari akun pelanggan"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 px-3.5 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                    >
+                        <span class="max-w-[90px] truncate">{{ explode(' ', trim((string) $loggedCustomerName))[0] }}</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            @else
+                <a
+                    href="{{ route('customer.login') }}"
+                    class="hidden items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] sm:inline-flex"
+                >
+                    <span x-text="$store.prefs.t('nav.login')">Masuk</span>
+                </a>
+            @endif
+
             <a
                 href="{{ $whatsappUrl }}"
                 target="_blank"
@@ -333,6 +357,26 @@
         </div>
 
         <x-prefs-toggles :show-theme="! $isPublicStorefront" class="mt-3 justify-center sm:hidden" />
+
+        @if ($loggedCustomerName)
+            <form method="POST" action="{{ route('customer.logout') }}" class="mt-3">
+                @csrf
+                <button
+                    type="submit"
+                    class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#112428]/15 bg-white py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                >
+                    <span>{{ $loggedCustomerName }} &middot; Keluar</span>
+                </button>
+            </form>
+        @else
+            <a
+                href="{{ route('customer.login') }}"
+                @click="mobileOpen = false"
+                class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-[#112428]/20 bg-white py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80]"
+            >
+                <span x-text="$store.prefs.t('nav.login')">Masuk</span>
+            </a>
+        @endif
 
         <a
             href="{{ $whatsappUrl }}"
