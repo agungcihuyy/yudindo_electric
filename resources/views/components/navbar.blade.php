@@ -4,6 +4,7 @@
     $whatsappUrl = 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Halo Yudindo Elektrik, saya ingin berkonsultasi mengenai produk dan instalasi.');
     $isHome = request()->routeIs('home', 'company.profile');
     $isShop = request()->routeIs('shop.*');
+    $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show');
     $homeUrl = route('home');
 
     $links = $isShop
@@ -196,7 +197,7 @@
                 ></span>
             </button>
 
-            <x-prefs-toggles :show-theme="! ($isHome || $isShop)" class="hidden sm:flex" />
+            <x-prefs-toggles :show-theme="! $isPublicStorefront" class="hidden sm:flex" />
 
             <a
                 href="{{ $whatsappUrl }}"
@@ -331,7 +332,7 @@
             <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
         </div>
 
-        <x-prefs-toggles :show-theme="! ($isHome || $isShop)" class="mt-3 justify-center sm:hidden" />
+        <x-prefs-toggles :show-theme="! $isPublicStorefront" class="mt-3 justify-center sm:hidden" />
 
         <a
             href="{{ $whatsappUrl }}"

@@ -63,6 +63,7 @@
         })"
         @keydown.escape.window="closeDetail(); closeOfferModal(); drawerOpen = false; mobileFilterOpen = false; sortMenuOpen = false"
         @shop:open-cart.window="drawerOpen = true"
+        @shop:cart-cleared.window="cart = []"
         @shop:search.window="searchQuery = $event.detail?.query ?? ''; currentPage = 1"
         class="bg-[#F8F8F6] text-[#112428] dark:bg-[#0B1215] dark:text-[#F4F4F1]"
     >
@@ -1094,11 +1095,24 @@
                     </div>
                 </div>
 
-                <div class="border-t border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-5">
-                    <div class="mb-4 flex items-center justify-between text-sm">
+                <div class="space-y-2.5 border-t border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-5">
+                    <div class="mb-2 flex items-center justify-between text-sm">
                         <span class="font-medium text-[#5C6F73] dark:text-slate-400">Estimasi Total</span>
                         <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="formatRupiah(totalPrice)"></span>
                     </div>
+
+                    <button
+                        type="button"
+                        @click="checkoutMidtrans()"
+                        :disabled="cart.length === 0"
+                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg>
+                        <span>Bayar Online via Midtrans</span>
+                    </button>
 
                     <a
                         :href="cart.length > 0 ? checkoutWhatsappUrl() : '#'"
@@ -1511,6 +1525,8 @@
                 </div>
             </div>
         </div>
+
+        <x-midtrans-checkout-modal :whatsapp="$whatsapp" />
     </div>
 @endsection
 
@@ -2200,6 +2216,21 @@
 
                 this.cart = [];
                 this.showCartToast('Keranjang belanja dikosongkan');
+            },
+
+            checkoutMidtrans() {
+                if (this.cart.length === 0) {
+                    return;
+                }
+
+                this.drawerOpen = false;
+                window.dispatchEvent(new CustomEvent('midtrans:open-checkout', {
+                    detail: {
+                        items: this.cart,
+                        source: 'shop_cart_midtrans',
+                        clearCartOnSuccess: true,
+                    },
+                }));
             },
 
             directWhatsappUrl(product) {

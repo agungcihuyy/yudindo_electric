@@ -113,14 +113,17 @@
                             <ul class="mt-2.5 space-y-2">
                                 <template x-for="product in entry.products" :key="product.sku">
                                     <li class="flex items-center justify-between gap-2.5 rounded-xl border border-[#112428]/10 bg-white px-3 py-2.5 shadow-2xs transition-colors hover:border-[#0E8A80]/45 dark:border-white/10 dark:bg-[#131E24]">
-                                        <span class="min-w-0 flex-1">
-                                            <span class="block truncate text-[11.5px] font-bold text-[#112428] dark:text-[#F4F4F1]" x-text="product.name"></span>
+                                        <a
+                                            :href="product.slug ? ('/produk/' + product.slug) : '{{ route('shop.index') }}'"
+                                            class="min-w-0 flex-1"
+                                        >
+                                            <span class="block truncate text-[11.5px] font-bold text-[#112428] transition-colors hover:text-[#0E8A80] dark:text-[#F4F4F1]" x-text="product.name"></span>
                                             <span class="mt-0.5 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#5C6F73] dark:text-slate-400">
                                                 <span x-text="product.category"></span>
                                                 <span aria-hidden="true">&bull;</span>
                                                 <span class="font-semibold text-[#0E8A80]" x-text="formatPrice(product.price)"></span>
                                             </span>
-                                        </span>
+                                        </a>
                                         <a
                                             :href="productWhatsappUrl(product)"
                                             target="_blank"

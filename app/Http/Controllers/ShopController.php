@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\MidtransService;
 use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class ShopController extends Controller
 {
-    public function __construct(public ProductReviewStore $reviewStore) {}
+    public function __construct(
+        public ProductReviewStore $reviewStore,
+        public MidtransService $midtrans,
+    ) {}
 
     /**
      * Display the Yudindo Elektrik shopping catalog page.
@@ -27,7 +32,177 @@ class ShopController extends Controller
             'categories' => $this->categories(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
             'productReviews' => $this->reviewStore->approved(),
+            'midtransClientKey' => $this->midtrans->clientKey(),
+            'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
+            'midtransConfigured' => $this->midtrans->isConfigured(),
         ]);
+    }
+
+    /**
+     * Display a dedicated detail page for a single clicked product.
+     */
+    public function show(string $slug): View
+    {
+        $allProducts = $this->allEnrichedProducts();
+        $product = collect($allProducts)->first(
+            fn (array $item): bool => (string) ($item['slug'] ?? '') === $slug
+                || Str::lower((string) ($item['sku'] ?? '')) === Str::lower($slug)
+        );
+
+        if ($product === null) {
+            abort(404);
+        }
+
+        $productReviews = array_values(array_filter(
+            $this->reviewStore->approved(),
+            fn (array $review): bool => (
+                isset($product['id']) && isset($review['product_id']) && (int) $review['product_id'] === (int) $product['id']
+            ) || Str::lower((string) ($review['product'] ?? '')) === Str::lower((string) ($product['name'] ?? '')),
+        ));
+
+        $sameCategory = collect($allProducts)
+            ->filter(fn (array $item): bool => ($item['slug'] ?? '') !== ($product['slug'] ?? '')
+                && ($item['category'] ?? '') === ($product['category'] ?? ''))
+            ->values();
+
+        $otherPopular = collect($allProducts)
+            ->filter(fn (array $item): bool => ($item['slug'] ?? '') !== ($product['slug'] ?? '')
+                && ! $sameCategory->contains(fn (array $cat): bool => ($cat['slug'] ?? '') === ($item['slug'] ?? '')))
+            ->sortByDesc('popularity')
+            ->values();
+
+        $relatedProducts = $sameCategory->merge($otherPopular)->take(4)->values()->all();
+
+        return view('pages.product-show', [
+            'product' => $product,
+            'relatedProducts' => $relatedProducts,
+            'productReviews' => $productReviews,
+            'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
+            'midtransClientKey' => $this->midtrans->clientKey(),
+            'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
+            'midtransConfigured' => $this->midtrans->isConfigured(),
+        ]);
+    }
+
+    /**
+     * Return all enriched products across both shop catalog and curated homepage items.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function allEnrichedProducts(): array
+    {
+        $shopProducts = array_map(
+            fn (array $product): array => $this->enrichProductForCard($product),
+            self::catalogItems(),
+        );
+
+        $rawHomeProducts = self::homeProductsFromDatabase();
+        if ($rawHomeProducts === []) {
+            $rawHomeProducts = (array) config('yudindo.products', []);
+        }
+
+        $homeProducts = collect($rawHomeProducts)
+            ->sortBy('sort_order')
+            ->values()
+            ->map(fn (array $product, int $index): array => $this->normalizeHomeProduct($product, $index))
+            ->all();
+
+        $merged = [];
+        $seenSlugs = [];
+
+        foreach (array_merge($homeProducts, $shopProducts) as $item) {
+            $slug = (string) ($item['slug'] ?? '');
+            if ($slug === '' || isset($seenSlugs[$slug])) {
+                continue;
+            }
+
+            $seenSlugs[$slug] = true;
+            $merged[] = $item;
+        }
+
+        return $merged;
+    }
+
+    /**
+     * Normalize a homepage product into the shared enriched card/detail shape.
+     *
+     * @param  array<string, mixed>  $product
+     * @return array<string, mixed>
+     */
+    private function normalizeHomeProduct(array $product, int $index): array
+    {
+        $images = $this->resolveOptimizedImage((string) ($product['image'] ?? ''));
+        $slug = (string) ($product['slug'] ?? Str::slug((string) ($product['name'] ?? ('produk-'.$index))));
+
+        $specsMap = [];
+        foreach ((array) ($product['specs'] ?? []) as $specKey => $spec) {
+            if (! is_int($specKey)) {
+                $specsMap[(string) $specKey] = (string) $spec;
+
+                continue;
+            }
+
+            $specText = (string) $spec;
+            if (str_contains($specText, ':')) {
+                [$label, $value] = array_map('trim', explode(':', $specText, 2));
+                $specsMap[$label] = $value;
+            } else {
+                $specsMap['Keunggulan '.($specKey + 1)] = $specText;
+            }
+        }
+
+        $basePrice = (int) ($product['price'] ?? 0);
+        $baseOriginalPrice = isset($product['original_price']) ? (int) $product['original_price'] : null;
+        $variants = array_values((array) ($product['variants'] ?? []));
+
+        if ($variants === []) {
+            $variants = [
+                [
+                    'label' => 'Standard',
+                    'price' => $basePrice,
+                    'original_price' => $baseOriginalPrice,
+                ],
+            ];
+        }
+
+        return [
+            'id' => (int) ($product['id'] ?? (1001 + $index)),
+            'sku' => $product['sku'] ?? ('HOME-'.($index + 1)),
+            'name' => $product['name'] ?? '',
+            'slug' => $slug,
+            'detail_url' => route('products.show', ['slug' => $slug]),
+            'brand' => $product['brand'] ?? 'Yudindo',
+            'category' => $product['category'] ?? 'pendingin',
+            'category_label' => strtoupper((string) ($product['category_label'] ?? 'PRODUK')),
+            'price' => $basePrice,
+            'original_price' => $baseOriginalPrice,
+            'discount_label' => $product['discount_label'] ?? '',
+            'service_badge' => $product['service_badge'] ?? 'Garansi Resmi',
+            'rating' => 5.0,
+            'reviews_count' => 0,
+            'variants' => $variants,
+            'default_variant_index' => (int) ($product['default_variant_index'] ?? 0),
+            'highlight' => $product['highlight'] ?? ($product['description'] ?? ''),
+            'description' => $product['description'] ?? '',
+            'specs' => $specsMap,
+            'warranty' => $product['warranty'] ?? 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik',
+            'badge' => $product['tag'] ?? ($product['badge'] ?? 'READY STOK'),
+            'stock_status' => $product['stock_status'] ?? 'in_stock',
+            'stock_note' => $product['stock_note'] ?? 'Tersedia di gerai Pedungan, Denpasar Selatan.',
+            'ready_pedungan' => true,
+            'negotiable' => false,
+            'popularity' => 100 - $index,
+            'is_new' => true,
+            'image' => $images['fallback'],
+            'card_image' => $images['card_image'],
+            'card_image_lg' => $images['card_image_lg'],
+            'card_srcset' => $images['card_srcset'],
+            'tags' => array_values(array_filter([
+                $product['highlight'] ?? null,
+                $product['category_label'] ?? null,
+                $product['tag'] ?? null,
+            ])),
+        ];
     }
 
     /**
@@ -93,56 +268,7 @@ class ShopController extends Controller
         $homeItems = collect($rawHomeProducts)
             ->sortBy('sort_order')
             ->values()
-            ->map(function (array $product, int $index): array {
-                $images = $this->resolveOptimizedImage((string) ($product['image'] ?? ''));
-
-                $specsMap = [];
-                foreach ((array) ($product['specs'] ?? []) as $specIndex => $spec) {
-                    $specText = (string) $spec;
-                    if (str_contains($specText, ':')) {
-                        [$label, $value] = array_map('trim', explode(':', $specText, 2));
-                        $specsMap[$label] = $value;
-                    } else {
-                        $specsMap['Keunggulan '.($specIndex + 1)] = $specText;
-                    }
-                }
-
-                return [
-                    'id' => 1001 + $index,
-                    'sku' => $product['sku'] ?? ('HOME-'.($index + 1)),
-                    'name' => $product['name'] ?? '',
-                    'slug' => $product['slug'] ?? '',
-                    'brand' => $product['brand'] ?? 'Yudindo',
-                    'category' => $product['category'] ?? 'pendingin',
-                    'category_label' => strtoupper((string) ($product['category_label'] ?? 'PRODUK')),
-                    'price' => (int) ($product['price'] ?? 0),
-                    'original_price' => isset($product['original_price']) ? (int) $product['original_price'] : null,
-                    'discount_label' => $product['discount_label'] ?? '',
-                    'service_badge' => $product['service_badge'] ?? 'Garansi Resmi',
-                    'rating' => 5.0,
-                    'reviews_count' => 0,
-                    'variants' => array_values((array) ($product['variants'] ?? [])),
-                    'default_variant_index' => (int) ($product['default_variant_index'] ?? 0),
-                    'highlight' => $product['highlight'] ?? ($product['description'] ?? ''),
-                    'description' => $product['description'] ?? '',
-                    'specs' => $specsMap,
-                    'warranty' => 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik',
-                    'badge' => $product['tag'] ?? 'READY STOK',
-                    'ready_pedungan' => true,
-                    'negotiable' => false,
-                    'popularity' => 100 - $index,
-                    'is_new' => true,
-                    'image' => $images['fallback'],
-                    'card_image' => $images['card_image'],
-                    'card_image_lg' => $images['card_image_lg'],
-                    'card_srcset' => $images['card_srcset'],
-                    'tags' => array_values(array_filter([
-                        $product['highlight'] ?? null,
-                        $product['category_label'] ?? null,
-                        $product['tag'] ?? null,
-                    ])),
-                ];
-            })
+            ->map(fn (array $product, int $index): array => $this->normalizeHomeProduct($product, $index))
             ->all();
 
         $extraItems = collect($shopProducts)
@@ -169,6 +295,10 @@ class ShopController extends Controller
      */
     private function enrichProductForCard(array $product): array
     {
+        $slug = (string) ($product['slug'] ?? Str::slug((string) ($product['name'] ?? ($product['sku'] ?? 'produk'))));
+        $product['slug'] = $slug;
+        $product['detail_url'] = route('products.show', ['slug' => $slug]);
+
         $images = $this->resolveOptimizedImage((string) ($product['image'] ?? ''));
         $product['image'] = $images['fallback'];
         $product['card_image'] = $images['card_image'];
@@ -278,7 +408,7 @@ class ShopController extends Controller
      */
     public static function staticCatalogItems(): array
     {
-        return (new self(app(ProductReviewStore::class)))->catalogProducts();
+        return (new self(app(ProductReviewStore::class), app(MidtransService::class)))->catalogProducts();
     }
 
     /**
@@ -357,6 +487,7 @@ class ShopController extends Controller
             'id' => $product->id,
             'sku' => $product->sku,
             'name' => $product->name,
+            'slug' => $product->slug,
             'brand' => $product->brand?->name ?? 'Generic',
             'category' => $product->category?->slug ?? 'aksesoris-listrik',
             'category_label' => strtoupper($product->category?->name ?? 'PRODUK'),

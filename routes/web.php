@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\MidtransPaymentController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WhatsappOrderController;
@@ -17,6 +18,7 @@ Route::get('/company-profile', [HomeController::class, 'index'])->name('company.
 
 Route::get('/belanja', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.legacy');
+Route::get('/produk/{slug}', [ShopController::class, 'show'])->name('products.show');
 
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])
@@ -68,6 +70,20 @@ Route::delete('/dashboard/accounts/{user}', [AccountController::class, 'destroy'
 Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
     ->middleware('throttle:20,1')
     ->name('checkout.whatsapp.store');
+
+Route::post('/checkout/midtrans', [MidtransPaymentController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('checkout.midtrans.store');
+
+Route::post('/midtrans/notification', [MidtransPaymentController::class, 'notification'])
+    ->name('midtrans.notification');
+
+Route::get('/midtrans/status/{orderId}', [MidtransPaymentController::class, 'status'])
+    ->middleware('throttle:30,1')
+    ->name('midtrans.status');
+
+Route::get('/pembayaran/{orderId}', [MidtransPaymentController::class, 'show'])
+    ->name('payment.show');
 
 Route::post('/reviews', [ProductReviewController::class, 'store'])
     ->middleware('throttle:15,1')

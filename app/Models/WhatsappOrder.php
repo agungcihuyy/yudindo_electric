@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'user_id',
     'customer_name',
     'customer_phone',
+    'customer_email',
+    'shipping_address',
     'product_summary',
     'total_qty',
     'total_amount',
@@ -21,6 +23,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'pic',
     'status',
     'source',
+    'payment_method',
+    'payment_status',
+    'midtrans_order_id',
+    'midtrans_transaction_id',
+    'midtrans_payment_type',
+    'snap_token',
+    'snap_redirect_url',
+    'paid_at',
+    'payment_payload',
     'with_installation',
     'deadline_label',
     'reviewed_by',
@@ -40,6 +51,8 @@ class WhatsappOrder extends Model
             'total_qty' => 'integer',
             'total_amount' => 'integer',
             'with_installation' => 'boolean',
+            'paid_at' => 'datetime',
+            'payment_payload' => 'array',
             'reviewed_at' => 'datetime',
         ];
     }
@@ -77,6 +90,7 @@ class WhatsappOrder extends Model
     {
         $created = ($this->created_at ?? now())->copy()->timezone('Asia/Makassar');
         $reviewed = $this->reviewed_at?->copy()->timezone('Asia/Makassar');
+        $paid = $this->paid_at?->copy()->timezone('Asia/Makassar');
 
         return [
             'id' => $this->order_code,
@@ -90,11 +104,22 @@ class WhatsappOrder extends Model
             ])->values()->all(),
             'total_qty' => $this->total_qty,
             'customer' => $this->customer_name,
+            'customer_phone' => $this->customer_phone,
+            'customer_email' => $this->customer_email,
+            'shipping_address' => $this->shipping_address,
             'total' => $this->total_amount,
             'priority' => $this->priority,
             'pic' => $this->pic,
             'status' => $this->status,
             'source' => $this->source,
+            'payment_method' => $this->payment_method ?? 'whatsapp',
+            'payment_status' => $this->payment_status ?? 'unpaid',
+            'midtrans_order_id' => $this->midtrans_order_id,
+            'midtrans_transaction_id' => $this->midtrans_transaction_id,
+            'midtrans_payment_type' => $this->midtrans_payment_type,
+            'snap_token' => $this->snap_token,
+            'snap_redirect_url' => $this->snap_redirect_url,
+            'paid_at' => $paid?->toIso8601String(),
             'with_installation' => $this->with_installation,
             'date' => $created->format('d M Y'),
             'time' => $created->format('H:i').' WITA',
@@ -102,6 +127,7 @@ class WhatsappOrder extends Model
             'created_at' => $created->toIso8601String(),
             'reviewed_at' => $reviewed?->toIso8601String(),
             'is_whatsapp_order' => true,
+            'is_midtrans_order' => ($this->payment_method ?? 'whatsapp') === 'midtrans',
         ];
     }
 }

@@ -1,6 +1,7 @@
 @props([
     'variant' => 'default',
     'detailAction' => 'openDetail(product)',
+    'detailUrl' => "product.detail_url || ('/produk/' + (product.slug || ''))",
     'wishlistKey' => 'product.id',
     'imageSrc' => 'product.image',
     'imageSrcset' => null,
@@ -49,9 +50,9 @@
 >
     <div>
         {{-- Minimalist Rounded Light-Gray Image Box with Top-Right Category Pill --}}
-        <div
-            @click="{{ $detailAction }}"
-            class="relative aspect-square cursor-pointer overflow-hidden rounded-[18px] bg-[#F3F4F6] ring-1 ring-inset ring-[#112428]/[0.04] transition-shadow duration-300 group-hover:shadow-[0_12px_28px_-12px_rgba(17,36,40,0.16)] dark:bg-[#131E24] dark:ring-white/[0.06]"
+        <a
+            :href="{{ $detailUrl }}"
+            class="relative block aspect-square cursor-pointer overflow-hidden rounded-[18px] bg-[#F3F4F6] ring-1 ring-inset ring-[#112428]/[0.04] transition-shadow duration-300 group-hover:shadow-[0_12px_28px_-12px_rgba(17,36,40,0.16)] dark:bg-[#131E24] dark:ring-white/[0.06]"
         >
             <img
                 :src="{{ $imageSrc }}"
@@ -71,15 +72,13 @@
                 x-text="product.category_label"
                 class="absolute right-2.5 top-2.5 z-10 max-w-[78%] truncate rounded-full bg-white/95 px-2.5 py-0.5 text-[9.5px] font-semibold tracking-wide text-[#112428] shadow-2xs dark:bg-[#0D262D]/95 dark:text-[#F4F4F1] sm:text-[10px]"
             ></span>
-        </div>
+        </a>
 
         {{-- Title + Rating & Price Row --}}
         <div class="pt-3">
-            <h3
-                @click="{{ $detailAction }}"
-                class="line-clamp-1 cursor-pointer text-[13px] font-bold tracking-tight text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[14.5px]"
-                x-text="product.name"
-            ></h3>
+            <h3 class="line-clamp-1 text-[13px] font-bold tracking-tight text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[14.5px]">
+                <a :href="{{ $detailUrl }}" class="block truncate" x-text="product.name"></a>
+            </h3>
 
             <div class="mt-1 flex items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-1 text-[10.5px] sm:text-[11.5px]">
@@ -109,14 +108,13 @@
             <span x-cloak x-show="{{ $addedCheck }}" class="text-[#0E8A80]">✓ Ditambah</span>
         </button>
 
-        <button
-            type="button"
-            @click="{{ $detailAction }}"
+        <a
+            :href="{{ $detailUrl }}"
             class="flex-1 cursor-pointer truncate rounded-full bg-[#112428] px-2.5 py-1.5 text-center text-[10.5px] font-semibold text-white transition-colors hover:bg-[#0E8A80] active:scale-[0.98] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:py-2 sm:text-[11.5px]"
             x-text="$store.prefs.lang === 'en' ? 'Buy Now' : 'Beli Sekarang'"
         >
             Beli Sekarang
-        </button>
+        </a>
     </div>
 </article>
 @else
@@ -145,9 +143,9 @@
 >
     <div class="flex flex-1 flex-col">
         {{-- Bagian 1 — Kotak Foto Produk Membulat --}}
-        <div
-            @click="{{ $detailAction }}"
-            class="relative cursor-pointer overflow-hidden bg-[#E2E8F0] dark:bg-[#0D1A20] ring-1 ring-inset ring-[#112428]/[0.06] dark:ring-white/[0.06] {{ $imageBoxClasses }}"
+        <a
+            :href="{{ $detailUrl }}"
+            class="relative block cursor-pointer overflow-hidden bg-[#E2E8F0] dark:bg-[#0D1A20] ring-1 ring-inset ring-[#112428]/[0.06] dark:ring-white/[0.06] {{ $imageBoxClasses }}"
         >
             <img
                 :src="{{ $imageSrc }}"
@@ -181,7 +179,7 @@
                 </svg>
                 <span class="truncate" x-text="product.service_badge"></span>
             </span>
-        </div>
+        </a>
 
         {{-- Bagian 2 — Kategori, Rating, Judul, Spesifikasi & Pilihan Varian --}}
         <div class="{{ $bodyPaddingClasses }} flex-1 flex flex-col">
@@ -200,11 +198,9 @@
                 </div>
             </div>
 
-            <h3
-                @click="{{ $detailAction }}"
-                class="mt-1 line-clamp-1 cursor-pointer text-xs font-bold leading-snug text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[15px] lg:text-base"
-                x-text="product.name"
-            ></h3>
+            <h3 class="mt-1 line-clamp-1 text-xs font-bold leading-snug text-[#112428] transition-colors group-hover:text-[#0E8A80] dark:text-[#F4F4F1] sm:text-[15px] lg:text-base">
+                <a :href="{{ $detailUrl }}" class="block truncate" x-text="product.name"></a>
+            </h3>
 
             <p
                 class="mt-0.5 line-clamp-1 text-[10px] text-[#5C6F73] dark:text-slate-400 sm:text-xs"

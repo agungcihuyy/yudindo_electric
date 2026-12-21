@@ -23,6 +23,8 @@ class UpdateWhatsappOrderStatusRequest extends FormRequest
                 'string',
                 Rule::in([
                     'Menunggu ACC',
+                    'Menunggu Pembayaran',
+                    'Lunas (Midtrans)',
                     'Diterima',
                     'Ditolak',
                     'In Review',

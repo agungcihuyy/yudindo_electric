@@ -60,11 +60,13 @@
     $catalogProducts = collect($products ?? [])
         ->map(function ($product) use ($imageSources): array {
             $sources = $imageSources((string) data_get($product, 'image'));
+            $slug = (string) (data_get($product, 'slug') ?: \Illuminate\Support\Str::slug((string) data_get($product, 'name', 'produk')));
 
             return [
                 'sku' => data_get($product, 'sku'),
                 'name' => data_get($product, 'name'),
-                'slug' => data_get($product, 'slug'),
+                'slug' => $slug,
+                'detail_url' => route('products.show', ['slug' => $slug]),
                 'category' => data_get($product, 'category'),
                 'category_label' => data_get($product, 'category_label'),
                 'brand' => data_get($product, 'brand'),
@@ -104,6 +106,7 @@
     @catalog:search.window="applyHeroSearch($event.detail.query)"
     @filter-catalog.window="applyHeroSearch($event.detail.query)"
     @shop:open-cart.window="cartDrawerOpen = true"
+    @shop:cart-cleared.window="cart = []"
     @keydown.escape.window="cartDrawerOpen = false"
     class="relative z-20 -mt-[2px] overflow-hidden bg-[#F8F8F6] dark:bg-[#0B1215] py-16 sm:py-24"
 >
@@ -278,4 +281,5 @@
     </div>
 
     <x-product-drawer />
+    <x-midtrans-checkout-modal />
 </section>

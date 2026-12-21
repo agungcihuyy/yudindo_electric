@@ -1199,6 +1199,8 @@
                                         >
                                             <option value="all" x-text="$store.prefs.pick('Filter: Semua Status', 'Filter: All Statuses')">Filter: Semua Status</option>
                                             <option value="Menunggu ACC" x-text="$store.prefs.pick('Menunggu ACC', 'Pending Approval')">Menunggu ACC</option>
+                                            <option value="Menunggu Pembayaran" x-text="$store.prefs.pick('Menunggu Pembayaran', 'Awaiting Payment')">Menunggu Pembayaran</option>
+                                            <option value="Lunas (Midtrans)" x-text="$store.prefs.pick('Lunas (Midtrans)', 'Paid (Midtrans)')">Lunas (Midtrans)</option>
                                             <option value="Diterima" x-text="$store.prefs.pick('Diterima', 'Approved')">Diterima</option>
                                             <option value="Ditolak" x-text="$store.prefs.pick('Ditolak', 'Rejected')">Ditolak</option>
                                             <option value="In Review">In Review</option>
@@ -1292,6 +1294,8 @@
                                                                  aria-label="Ubah status pesanan"
                                                              >
                                                                  <option value="Menunggu ACC">Menunggu ACC</option>
+                                                                 <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                                                                 <option value="Lunas (Midtrans)">Lunas (Midtrans)</option>
                                                                  <option value="Diterima">Diterima</option>
                                                                  <option value="Ditolak">Ditolak</option>
                                                                  <option value="In Review">In Review</option>
@@ -1646,6 +1650,8 @@
                                                         aria-label="Ubah status pesanan"
                                                     >
                                                         <option value="Menunggu ACC">Menunggu ACC</option>
+                                                        <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                                                        <option value="Lunas (Midtrans)">Lunas (Midtrans)</option>
                                                         <option value="Diterima">Diterima</option>
                                                         <option value="Ditolak">Ditolak</option>
                                                         <option value="In Review">In Review</option>
@@ -3090,6 +3096,8 @@
 
                         orderStatusBadge(status) {
                             if (status === 'Menunggu ACC') return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30';
+                            if (status === 'Menunggu Pembayaran') return 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-sky-500/30';
+                            if (status === 'Lunas (Midtrans)') return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30';
                             if (status === 'Diterima') return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30';
                             if (status === 'Ditolak') return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
                             if (status === 'Terkirim') return 'bg-[#0E8A80]/15 text-[#0E8A80] dark:text-[#2DD4BF]';

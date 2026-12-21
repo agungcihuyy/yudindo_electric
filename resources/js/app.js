@@ -1151,6 +1151,21 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         }, 2400);
     },
 
+    checkoutMidtrans() {
+        if (this.cart.length === 0) {
+            return;
+        }
+
+        this.cartDrawerOpen = false;
+        window.dispatchEvent(new CustomEvent('midtrans:open-checkout', {
+            detail: {
+                items: this.cart,
+                source: 'home_cart_midtrans',
+                clearCartOnSuccess: true,
+            },
+        }));
+    },
+
     recordDirectWhatsappOrder(product) {
         if (! product) {
             return;
