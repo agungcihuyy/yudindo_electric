@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Secure Checkout — Yudindo Elektrik')
+@section('title', 'Checkout — Yudindo Elektrik')
 @section('meta_description', 'Halaman pembayaran aman Yudindo Elektrik dengan pemilihan metode pengiriman dan metode pembayaran Midtrans langsung di tempat.')
 
 @section('content')
@@ -31,66 +31,83 @@
         x-data="secureCheckoutPage(@js($checkoutConfig))"
         class="min-h-screen bg-white text-[#1D1B1A]"
     >
-        {{-- 1. Minimalist Top Checkout Header (AERA Style) --}}
+        {{-- 1. Top Checkout Header with Existing Brand Logo, Inline 4-Step Stepper & Live Account --}}
         <header class="border-b border-[#ECEAE6] bg-white">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-extrabold tracking-[0.14em] text-[#1D1B1A] uppercase">
-                    <span>YUDINDO</span>
+            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+                <a href="{{ route('home') }}" class="group flex shrink-0 items-center" aria-label="Yudindo Elektrik — Beranda">
+                    <img
+                        src="{{ asset('images/yudindo-logo.png') }}"
+                        alt="Yudindo Elektrik"
+                        width="480"
+                        height="156"
+                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
+                        loading="eager"
+                        decoding="async"
+                    />
                 </a>
 
-                <div class="flex items-center gap-4">
+                {{-- Inline 4-Step Progress Stepper (Identical to QRIS & Status Page) --}}
+                <nav aria-label="Tahap Checkout" class="hidden items-center gap-2 text-xs lg:flex">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
+                        <span>Keranjang</span>
+                    </span>
+                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
+
+                    <span
+                        :class="step >= 3
+                            ? 'inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]'
+                            : 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs'"
+                    >
+                        <span
+                            :class="step >= 3
+                                ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold'
+                                : 'flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]'"
+                            x-text="step >= 3 ? '✓' : '2'"
+                        >2</span>
+                        <span>Pengiriman</span>
+                    </span>
+                    <span class="h-px w-5" :class="step >= 3 ? 'bg-[#CFE4E0]' : 'bg-[#E7E5E0]'"></span>
+
+                    <span
+                        :class="step >= 3
+                            ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs'
+                            : 'inline-flex items-center gap-1.5 font-medium text-[#8C8781]'"
+                    >
+                        <span
+                            :class="step >= 3
+                                ? 'flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]'
+                                : 'flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]'"
+                        >3</span>
+                        <span>Pembayaran</span>
+                    </span>
+                    <span class="h-px w-5 bg-[#E7E5E0]"></span>
+
+                    <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]">4</span>
+                        <span>Orderan Selesai</span>
+                    </span>
+                </nav>
+
+                <div class="flex items-center gap-3">
                     <a
                         href="{{ route('customer.orders.index') }}"
-                        class="hidden items-center gap-2 text-xs text-[#6B6763] transition-colors hover:text-[#1D1B1A] sm:flex"
+                        class="flex items-center gap-2.5 rounded-full border border-[#ECEAE6] bg-[#FAF9F7] py-1 pl-1.5 pr-3.5 text-xs text-[#6B6763] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#1D1B1A]"
                     >
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#F3F1ED] text-[10px] font-bold uppercase text-[#1D1B1A]">
-                            {{ strtoupper(substr($fullName ?: 'P', 0, 1)) }}
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1E22] text-[11px] font-bold uppercase text-white">
+                            @if (! empty($customer['avatar']))
+                                <img src="{{ $customer['avatar'] }}" alt="{{ $fullName ?: 'Pelanggan' }}" class="h-full w-full object-cover">
+                            @else
+                                {{ strtoupper(substr($fullName ?: 'P', 0, 1)) }}
+                            @endif
                         </span>
-                        <span class="max-w-[140px] truncate font-medium text-[#1D1B1A]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
+                        <span class="max-w-[160px] truncate font-semibold text-[#1D1B1A]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
                     </a>
-
-                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1B1A]">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4 text-[#1D1B1A]" fill="currentColor" aria-hidden="true">
-                            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z" />
-                        </svg>
-                        <span>Secure Checkout</span>
-                    </div>
                 </div>
             </div>
         </header>
 
-        {{-- 2. Horizontal 4-Step Progress Stepper (AERA Style) --}}
-        <div class="border-b border-[#F1EFEA] bg-white py-5">
-            <div class="mx-auto flex max-w-2xl items-center justify-between px-5 sm:px-8">
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#D6D3CD] text-[11px] font-bold text-white">1</span>
-                    <span class="hidden font-medium text-[#8C8781] sm:inline">Keranjang</span>
-                </div>
-                <div class="mx-2 h-px flex-1 bg-[#1D1B1A] sm:mx-3"></div>
-                <div class="flex items-center gap-2 text-xs">
-                    <span
-                        :class="step >= 2 ? 'bg-[#1D1B1A] text-white' : 'bg-[#D6D3CD] text-white'"
-                        class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
-                    >2</span>
-                    <span class="font-semibold text-[#1D1B1A]">Pengiriman</span>
-                </div>
-                <div class="mx-2 h-px flex-1 bg-[#E7E5E0] sm:mx-3"></div>
-                <div class="flex items-center gap-2 text-xs">
-                    <span
-                        :class="step >= 3 ? 'bg-[#1D1B1A] text-white' : 'bg-[#D6D3CD] text-white'"
-                        class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
-                    >3</span>
-                    <span :class="step >= 3 ? 'font-semibold text-[#1D1B1A]' : 'font-medium text-[#8C8781]'" class="hidden sm:inline">Pembayaran</span>
-                </div>
-                <div class="mx-2 h-px flex-1 bg-[#E7E5E0] sm:mx-3"></div>
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#D6D3CD] text-[11px] font-bold text-white">4</span>
-                    <span class="hidden font-medium text-[#8C8781] sm:inline">Selesai</span>
-                </div>
-            </div>
-        </div>
-
-        {{-- 3. Main 2-Column Checkout Body --}}
+        {{-- 2. Main 2-Column Checkout Body --}}
         <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
             {{-- Empty Cart State --}}
             <div

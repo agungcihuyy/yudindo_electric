@@ -27,11 +27,21 @@ class MidtransPaymentController extends Controller
     {
         $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
         $authUser = $request->user();
+        $rawAvatar = $sessionCustomer['avatar'] ?? $authUser?->avatar_path ?? null;
+        $avatarUrl = null;
+
+        if (is_string($rawAvatar) && trim($rawAvatar) !== '') {
+            $trimmedAvatar = trim($rawAvatar);
+            $avatarUrl = preg_match('#^https?://#i', $trimmedAvatar) === 1 || str_starts_with($trimmedAvatar, '/')
+                ? $trimmedAvatar
+                : asset(ltrim($trimmedAvatar, '/'));
+        }
 
         $customer = [
             'name' => (string) ($sessionCustomer['name'] ?? $authUser?->name ?? ''),
             'email' => (string) ($sessionCustomer['email'] ?? $authUser?->email ?? ''),
             'phone' => (string) ($sessionCustomer['phone'] ?? $authUser?->phone ?? ''),
+            'avatar' => $avatarUrl,
         ];
 
         return view('pages.checkout', [

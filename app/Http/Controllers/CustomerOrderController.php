@@ -84,6 +84,8 @@ class CustomerOrderController extends Controller
             'password' => ['nullable', 'string', 'min:6', 'max:100', 'confirmed'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_avatar' => ['nullable', 'boolean'],
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'remove_banner' => ['nullable', 'boolean'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -94,6 +96,9 @@ class CustomerOrderController extends Controller
             'avatar.image' => 'File foto profil harus berupa gambar.',
             'avatar.mimes' => 'Format foto profil harus JPG, PNG, atau WebP.',
             'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
+            'banner.image' => 'File banner profil harus berupa gambar.',
+            'banner.mimes' => 'Format banner harus JPG, PNG, atau WebP.',
+            'banner.max' => 'Ukuran banner maksimal 4 MB.',
         ]);
 
         $newName = trim((string) $validated['name']);
@@ -104,16 +109,36 @@ class CustomerOrderController extends Controller
         $currentAvatarUrl = $customer['avatar'];
         $newAvatarPath = null;
         $avatarChanged = false;
+        $currentBannerUrl = $customer['banner'] ?? $currentAvatarUrl;
+        $newBannerPath = null;
+        $bannerChanged = false;
 
         if ($request->hasFile('avatar')) {
             $storedPath = Storage::disk('public')->putFile('uploads/avatars', $request->file('avatar'));
             $newAvatarPath = 'storage/'.$storedPath;
             $currentAvatarUrl = asset($newAvatarPath);
             $avatarChanged = true;
+            $newBannerPath = $newAvatarPath;
+            $currentBannerUrl = $currentAvatarUrl;
+            $bannerChanged = true;
         } elseif ($request->boolean('remove_avatar')) {
             $newAvatarPath = null;
             $currentAvatarUrl = null;
             $avatarChanged = true;
+            $newBannerPath = null;
+            $currentBannerUrl = null;
+            $bannerChanged = true;
+        }
+
+        if ($request->hasFile('banner')) {
+            $storedBannerPath = Storage::disk('public')->putFile('uploads/banners', $request->file('banner'));
+            $newBannerPath = 'storage/'.$storedBannerPath;
+            $currentBannerUrl = asset($newBannerPath);
+            $bannerChanged = true;
+        } elseif ($request->boolean('remove_banner')) {
+            $newBannerPath = null;
+            $currentBannerUrl = null;
+            $bannerChanged = true;
         }
 
         if ($canUseUsersTable) {
@@ -124,6 +149,7 @@ class CustomerOrderController extends Controller
 
                 if ($user !== null) {
                     $oldAvatarPath = (string) ($user->avatar_path ?? '');
+                    $oldBannerPath = (string) ($user->banner_path ?? '');
                     $user->name = $newName;
                     $user->email = $newEmail;
                     if (Schema::hasColumn('users', 'phone')) {
@@ -134,6 +160,12 @@ class CustomerOrderController extends Controller
                             Storage::disk('public')->delete(substr($oldAvatarPath, strlen('storage/')));
                         }
                         $user->avatar_path = $newAvatarPath;
+                    }
+                    if ($bannerChanged && Schema::hasColumn('users', 'banner_path')) {
+                        if (str_starts_with($oldBannerPath, 'storage/uploads/banners/')) {
+                            Storage::disk('public')->delete(substr($oldBannerPath, strlen('storage/')));
+                        }
+                        $user->banner_path = $newBannerPath;
                     }
                     if (! empty($validated['password'])) {
                         $user->password = Hash::make((string) $validated['password']);
@@ -152,6 +184,7 @@ class CustomerOrderController extends Controller
             'email' => $newEmail,
             'phone' => $newPhone !== '' ? $newPhone : null,
             'avatar' => $currentAvatarUrl,
+            'banner' => $currentBannerUrl,
         ]);
 
         $request->session()->put('yudindo.customer', $updatedCustomer);
@@ -174,6 +207,7 @@ class CustomerOrderController extends Controller
                     'email' => $newEmail,
                     'phone' => $newPhone !== '' ? $newPhone : null,
                     'avatar' => $currentAvatarUrl,
+                    'banner' => $currentBannerUrl,
                 ],
             ]);
         }
@@ -237,7 +271,7 @@ class CustomerOrderController extends Controller
     }
 
     /**
-     * @return array{id: ?int, name: string, email: string, phone: ?string, avatar: ?string}
+     * @return array{id: ?int, name: string, email: string, phone: ?string, avatar: ?string, banner: ?string}
      */
     private function resolveCustomer(Request $request): array
     {
@@ -246,21 +280,26 @@ class CustomerOrderController extends Controller
 
         $rawId = $session['id'] ?? $user?->id;
         $rawAvatar = $session['avatar'] ?? $user?->avatar_path ?? null;
-        $avatar = null;
+        $rawBanner = $session['banner'] ?? $user?->banner_path ?? null;
 
-        if (is_string($rawAvatar) && trim($rawAvatar) !== '') {
-            $trimmed = trim($rawAvatar);
-            $avatar = preg_match('#^https?://#i', $trimmed) === 1 || str_starts_with($trimmed, '/')
+        $resolveMedia = static function (mixed $raw): ?string {
+            if (! is_string($raw) || trim($raw) === '') {
+                return null;
+            }
+            $trimmed = trim($raw);
+
+            return preg_match('#^https?://#i', $trimmed) === 1 || str_starts_with($trimmed, '/')
                 ? $trimmed
                 : asset(ltrim($trimmed, '/'));
-        }
+        };
 
         return [
             'id' => is_numeric($rawId) ? (int) $rawId : null,
             'name' => (string) ($session['name'] ?? $user?->name ?? 'Pelanggan'),
             'email' => (string) ($session['email'] ?? $user?->email ?? ''),
             'phone' => isset($session['phone']) ? (string) $session['phone'] : ($user?->phone ? (string) $user->phone : null),
-            'avatar' => $avatar,
+            'avatar' => $resolveMedia($rawAvatar),
+            'banner' => $resolveMedia($rawBanner),
         ];
     }
 

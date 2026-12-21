@@ -135,9 +135,9 @@
             <div class="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <div class="mb-2.5 flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] uppercase {{ $heroPillClass }}">
+                        <!-- <span class="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] uppercase {{ $heroPillClass }}">
                             Bukti Pembayaran
-                        </span>
+                        </span> -->
                     </div>
 
                     <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] sm:text-3xl">

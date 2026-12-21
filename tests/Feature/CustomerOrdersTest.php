@@ -423,14 +423,17 @@ class CustomerOrdersTest extends TestCase
 
         $upload->assertOk();
         $avatarUrl = (string) $upload->json('customer.avatar');
+        $bannerUrl = (string) $upload->json('customer.banner');
         $this->assertStringContainsString('storage/uploads/avatars/', $avatarUrl);
+        $this->assertSame($avatarUrl, $bannerUrl);
 
         $user->refresh();
         $this->assertNotNull($user->avatar_path);
+        $this->assertSame($user->avatar_path, $user->banner_path);
         $relativePath = str_replace('storage/', '', (string) $user->avatar_path);
         Storage::disk('public')->assertExists($relativePath);
 
-        // Remove avatar cleanly.
+        // Removing avatar automatically removes banner as well.
         $remove = $this->withSession($this->customerSession('ayu@example.com', 'Ni Putu Ayu', $user->id))
             ->postJson(route('customer.profile.update'), [
                 '_method' => 'PATCH',
@@ -441,10 +444,12 @@ class CustomerOrdersTest extends TestCase
             ]);
 
         $remove->assertOk()
-            ->assertJsonPath('customer.avatar', null);
+            ->assertJsonPath('customer.avatar', null)
+            ->assertJsonPath('customer.banner', null);
 
         $user->refresh();
         $this->assertNull($user->avatar_path);
+        $this->assertNull($user->banner_path);
         Storage::disk('public')->assertMissing($relativePath);
     }
 }

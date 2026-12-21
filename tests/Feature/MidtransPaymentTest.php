@@ -74,7 +74,8 @@ class MidtransPaymentTest extends TestCase
 
         $this->get(route('checkout.index'))
             ->assertOk()
-            ->assertSee('Secure Checkout')
+            ->assertSee('images/yudindo-logo.png', false)
+            ->assertDontSee('Secure Checkout')
             ->assertSee('Informasi Pengiriman')
             ->assertSee('Metode Pengiriman')
             ->assertSee('Metode Pembayaran')

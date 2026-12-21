@@ -70,6 +70,14 @@ class CustomerAuthController extends Controller
                         : asset(ltrim($rawAvatar, '/'));
                 }
 
+                $bannerUrl = null;
+                if (is_string($user->banner_path ?? null) && trim((string) $user->banner_path) !== '') {
+                    $rawBanner = trim((string) $user->banner_path);
+                    $bannerUrl = preg_match('#^https?://#i', $rawBanner) === 1 || str_starts_with($rawBanner, '/')
+                        ? $rawBanner
+                        : asset(ltrim($rawBanner, '/'));
+                }
+
                 return $this->startCustomerSession($request, [
                     'id' => $user->id,
                     'name' => $user->name,
@@ -77,6 +85,7 @@ class CustomerAuthController extends Controller
                     'phone' => $user->phone,
                     'role' => $user->role,
                     'avatar' => $avatarUrl,
+                    'banner' => $bannerUrl,
                 ]);
             }
         }

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'role', 'phone', 'avatar_path', 'oauth_provider', 'oauth_provider_id', 'is_active', 'password', 'last_login_at'])]
+#[Fillable(['name', 'email', 'role', 'phone', 'avatar_path', 'banner_path', 'oauth_provider', 'oauth_provider_id', 'is_active', 'password', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
