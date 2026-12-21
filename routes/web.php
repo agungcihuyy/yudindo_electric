@@ -4,6 +4,8 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImageController;
@@ -79,9 +81,23 @@ Route::post('/daftar', [CustomerAuthController::class, 'register'])
 Route::post('/keluar', [CustomerAuthController::class, 'logout'])
     ->name('customer.logout');
 
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+    ->whereIn('provider', ['google', 'github'])
+    ->name('customer.social.redirect');
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+    ->whereIn('provider', ['google', 'github'])
+    ->name('customer.social.callback');
+
 Route::get('/checkout', [MidtransPaymentController::class, 'checkout'])
     ->middleware('customer.auth')
     ->name('checkout.index');
+
+Route::get('/pesanan-saya', [CustomerOrderController::class, 'index'])
+    ->middleware('customer.auth')
+    ->name('customer.orders.index');
+Route::post('/pesanan-saya/{orderId}/batal', [CustomerOrderController::class, 'cancel'])
+    ->middleware(['customer.auth', 'throttle:20,1'])
+    ->name('customer.orders.cancel');
 
 Route::post('/checkout/whatsapp', [WhatsappOrderController::class, 'store'])
     ->middleware('throttle:20,1')

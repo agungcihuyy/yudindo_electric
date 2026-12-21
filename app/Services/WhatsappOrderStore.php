@@ -200,7 +200,7 @@ class WhatsappOrderStore
             ): WhatsappOrder {
                 $attributes = [
                     'order_code' => $orderCode,
-                    'user_id' => Auth::id(),
+                    'user_id' => $payload['user_id'] ?? Auth::id(),
                     'customer_name' => $customerName,
                     'customer_phone' => $customerPhone,
                     'product_summary' => $productSummary,
@@ -294,6 +294,90 @@ class WhatsappOrderStore
         $this->saveToFile(array_slice($orders, 0, 100));
 
         return $order;
+    }
+
+    /**
+     * Retrieve all orders belonging to a specific customer (by user ID or email), newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function forCustomer(?int $userId, ?string $email): array
+    {
+        $normalizedEmail = $email !== null ? strtolower(trim($email)) : '';
+
+        if ($userId === null && $normalizedEmail === '') {
+            return [];
+        }
+
+        if ($this->useDatabase()) {
+            $query = WhatsappOrder::query()
+                ->with('items')
+                ->latest()
+                ->limit(100);
+
+            $query->where(function ($builder) use ($userId, $normalizedEmail): void {
+                if ($userId !== null) {
+                    $builder->where('user_id', $userId);
+                }
+
+                if ($normalizedEmail !== '' && $this->hasMidtransColumns()) {
+                    if ($userId !== null) {
+                        $builder->orWhereRaw('LOWER(customer_email) = ?', [$normalizedEmail]);
+                    } else {
+                        $builder->whereRaw('LOWER(customer_email) = ?', [$normalizedEmail]);
+                    }
+                }
+            });
+
+            return $query->get()
+                ->map(fn (WhatsappOrder $order): array => $order->toDashboardArray())
+                ->values()
+                ->all();
+        }
+
+        return array_values(array_filter(
+            $this->allFromFile(),
+            function (array $order) use ($normalizedEmail): bool {
+                $orderEmail = strtolower(trim((string) ($order['customer_email'] ?? '')));
+
+                return $normalizedEmail !== '' && $orderEmail === $normalizedEmail;
+            },
+        ));
+    }
+
+    /**
+     * Check whether an order belongs to the given authenticated customer.
+     *
+     * @param  array<string, mixed>  $order
+     */
+    public function orderBelongsToCustomer(array $order, ?int $userId, ?string $email): bool
+    {
+        $normalizedEmail = $email !== null ? strtolower(trim($email)) : '';
+        $orderEmail = strtolower(trim((string) ($order['customer_email'] ?? '')));
+
+        if ($normalizedEmail !== '' && $orderEmail !== '' && $orderEmail === $normalizedEmail) {
+            return true;
+        }
+
+        if ($userId !== null && $this->useDatabase()) {
+            $orderCode = (string) ($order['id'] ?? '');
+            $midtransId = (string) ($order['midtrans_order_id'] ?? '');
+
+            $query = WhatsappOrder::query()->where('user_id', $userId);
+
+            if ($midtransId !== '' && $this->hasMidtransColumns()) {
+                $query->where(function ($builder) use ($midtransId, $orderCode): void {
+                    $builder->where('midtrans_order_id', $midtransId)
+                        ->orWhere('order_code', $orderCode);
+                });
+            } else {
+                $query->where('order_code', $orderCode);
+            }
+
+            return $query->exists();
+        }
+
+        return false;
     }
 
     /**

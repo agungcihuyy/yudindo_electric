@@ -39,12 +39,15 @@
                 </a>
 
                 <div class="flex items-center gap-4">
-                    <div class="hidden items-center gap-2 text-xs text-[#6B6763] sm:flex">
+                    <a
+                        href="{{ route('customer.orders.index') }}"
+                        class="hidden items-center gap-2 text-xs text-[#6B6763] transition-colors hover:text-[#1D1B1A] sm:flex"
+                    >
                         <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#F3F1ED] text-[10px] font-bold uppercase text-[#1D1B1A]">
                             {{ strtoupper(substr($fullName ?: 'P', 0, 1)) }}
                         </span>
                         <span class="max-w-[140px] truncate font-medium text-[#1D1B1A]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
-                    </div>
+                    </a>
 
                     <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1B1A]">
                         <svg viewBox="0 0 24 24" class="h-4 w-4 text-[#1D1B1A]" fill="currentColor" aria-hidden="true">

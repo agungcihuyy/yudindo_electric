@@ -72,6 +72,10 @@ class MidtransPaymentController extends Controller
         }
 
         $validated['items'] = $items;
+        $sessionCustomerId = $request->session()->get('yudindo.customer.id');
+        if (is_numeric($sessionCustomerId)) {
+            $validated['user_id'] = (int) $sessionCustomerId;
+        }
 
         $order = $this->orderStore->createMidtransOrder($validated);
         $midtransOrderId = (string) ($order['midtrans_order_id'] ?? $order['id']);

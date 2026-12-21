@@ -7,6 +7,7 @@
     $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show', 'customer.*');
     $customerSession = session('yudindo.customer');
     $loggedCustomerName = is_array($customerSession) ? ($customerSession['name'] ?? null) : (auth()->check() ? auth()->user()?->name : null);
+    $loggedCustomerEmail = is_array($customerSession) ? ($customerSession['email'] ?? null) : (auth()->check() ? auth()->user()?->email : null);
     $homeUrl = route('home');
 
     $links = $isShop
@@ -201,25 +202,84 @@
 
             <x-prefs-toggles :show-theme="! $isPublicStorefront" class="hidden sm:flex" />
 
+            {{-- Ikon / Logo Akun & Login Pelanggan --}}
             @if ($loggedCustomerName)
-                <form method="POST" action="{{ route('customer.logout') }}" class="hidden sm:inline-flex">
-                    @csrf
+                <div class="relative" x-data="{ accountOpen: false }" @click.outside="accountOpen = false" @keydown.escape.window="accountOpen = false">
                     <button
-                        type="submit"
-                        title="Keluar dari akun pelanggan"
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 px-3.5 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                        type="button"
+                        @click="accountOpen = ! accountOpen"
+                        :aria-expanded="accountOpen.toString()"
+                        title="Akun & Pesanan Saya ({{ $loggedCustomerName }})"
+                        aria-label="Akun dan Pesanan Saya"
+                        class="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white/90 text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#0E8A80]"
                     >
-                        <span class="max-w-[90px] truncate">{{ explode(' ', trim((string) $loggedCustomerName))[0] }}</span>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>Keluar</span>
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 20a8 8 0 0 1 16 0" />
+                        </svg>
+                        <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#0E8A80] ring-2 ring-[#F8F8F6]" aria-hidden="true"></span>
                     </button>
-                </form>
+
+                    <div
+                        x-cloak
+                        x-show="accountOpen"
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 -translate-y-1 scale-95"
+                        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave="transition ease-in duration-100"
+                        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave-end="opacity-0 -translate-y-1 scale-95"
+                        class="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right overflow-hidden rounded-2xl border border-[#112428]/12 bg-white p-1.5 shadow-[0_20px_44px_-12px_rgba(17,36,40,0.22)]"
+                    >
+                        <div class="border-b border-[#112428]/8 px-3 py-2.5">
+                            <p class="truncate text-xs font-bold text-[#112428]">{{ $loggedCustomerName }}</p>
+                            @if ($loggedCustomerEmail)
+                                <p class="truncate text-[11px] text-[#5C6F73]">{{ $loggedCustomerEmail }}</p>
+                            @endif
+                        </div>
+
+                        <div class="mt-1 space-y-0.5">
+                            <a
+                                href="{{ route('customer.orders.index') }}"
+                                @click="accountOpen = false"
+                                class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#112428] transition-colors hover:bg-[#F4F6F6] hover:text-[#0E8A80]"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                                    <path d="M3 6h18" />
+                                    <path d="M16 10a4 4 0 0 1-8 0" />
+                                </svg>
+                                <span>Pesanan Saya</span>
+                            </a>
+
+                            <form method="POST" action="{{ route('customer.logout') }}">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" y1="12" x2="9" y2="12" />
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             @else
                 <a
-                    href="{{ route('customer.login') }}"
-                    class="hidden items-center gap-1.5 rounded-full border border-[#112428]/15 bg-white/90 px-4 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] sm:inline-flex"
+                    href="{{ route('customer.login', ['redirect' => request()->fullUrl()]) }}"
+                    title="Masuk / Daftar Pelanggan"
+                    aria-label="Masuk Pelanggan"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#112428]/10 bg-white/85 text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#0E8A80]"
                 >
-                    <span x-text="$store.prefs.t('nav.login')">Masuk</span>
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
                 </a>
             @endif
 
@@ -359,23 +419,24 @@
         <x-prefs-toggles :show-theme="! $isPublicStorefront" class="mt-3 justify-center sm:hidden" />
 
         @if ($loggedCustomerName)
-            <form method="POST" action="{{ route('customer.logout') }}" class="mt-3">
-                @csrf
-                <button
-                    type="submit"
-                    class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#112428]/15 bg-white py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                <a
+                    href="{{ route('customer.orders.index') }}"
+                    @click="mobileOpen = false"
+                    class="flex items-center justify-center gap-1.5 rounded-full border border-[#0E8A80]/30 bg-[#E6F4F2] py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white"
                 >
-                    <span>{{ $loggedCustomerName }} &middot; Keluar</span>
-                </button>
-            </form>
-        @else
-            <a
-                href="{{ route('customer.login') }}"
-                @click="mobileOpen = false"
-                class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-[#112428]/20 bg-white py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80]"
-            >
-                <span x-text="$store.prefs.t('nav.login')">Masuk</span>
-            </a>
+                    <span>Pesanan Saya</span>
+                </a>
+                <form method="POST" action="{{ route('customer.logout') }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                    >
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
         @endif
 
         <a

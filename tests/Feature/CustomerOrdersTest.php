@@ -1,0 +1,282 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\WhatsappOrder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class CustomerOrdersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function customerSession(string $email = 'ayu@example.com', string $name = 'Ni Putu Ayu', ?int $id = null): array
+    {
+        return [
+            'yudindo.customer' => [
+                'id' => $id,
+                'name' => $name,
+                'email' => $email,
+                'phone' => '081234567890',
+                'role' => User::ROLE_CUSTOMER,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+    }
+
+    public function test_guest_is_redirected_to_customer_login_when_visiting_pesanan_saya(): void
+    {
+        $this->get(route('customer.orders.index'))
+            ->assertRedirect(route('customer.login'));
+
+        // Navbar displays icon-only login link for guests.
+        $this->get('/belanja')
+            ->assertOk()
+            ->assertSee('aria-label="Masuk Pelanggan"', false);
+    }
+
+    public function test_logged_in_customer_sees_own_order_history_tabs_and_not_other_customers_orders(): void
+    {
+        WhatsappOrder::query()->create([
+            'order_code' => '#MT-OWN01',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_email' => 'ayu@example.com',
+            'customer_phone' => '081234567890',
+            'product_summary' => 'Kipas Angin Krisbow x1',
+            'total_qty' => 1,
+            'total_amount' => 450000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'midtrans_order_id' => 'YUD-OWN-001',
+        ]);
+
+        WhatsappOrder::query()->create([
+            'order_code' => '#MT-OWN02',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_email' => 'ayu@example.com',
+            'customer_phone' => '081234567890',
+            'product_summary' => 'Lampu Philips LED x2',
+            'total_qty' => 2,
+            'total_amount' => 90000,
+            'status' => 'Lunas (Midtrans)',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'paid',
+            'midtrans_order_id' => 'YUD-OWN-002',
+        ]);
+
+        WhatsappOrder::query()->create([
+            'order_code' => '#MT-OTHER',
+            'customer_name' => 'Orang Lain',
+            'customer_email' => 'other@example.com',
+            'customer_phone' => '089999999999',
+            'product_summary' => 'Bor Cordless Rahasia x1',
+            'total_qty' => 1,
+            'total_amount' => 485000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'midtrans_order_id' => 'YUD-OTHER-999',
+        ]);
+
+        $response = $this->withSession($this->customerSession())
+            ->get(route('customer.orders.index'));
+
+        $response->assertOk();
+        $response->assertSee('Pesanan Saya');
+        $response->assertSee('Belum Dibayar');
+        $response->assertSee('Sudah Dibayar');
+        $response->assertSee('Dibatalkan');
+        $response->assertSee('Batalkan Pesanan');
+        $response->assertSee('YUD-OWN-001', false);
+        $response->assertSee('YUD-OWN-002', false);
+        $response->assertDontSee('YUD-OTHER-999', false);
+        $response->assertDontSee('Bor Cordless Rahasia', false);
+    }
+
+    public function test_customer_can_cancel_own_unpaid_order_and_cannot_cancel_paid_or_foreign_orders(): void
+    {
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/cancel' => Http::response(['status_code' => '200'], 200),
+        ]);
+
+        config([
+            'services.midtrans.server_key' => 'SB-Mid-server-cancel',
+            'services.midtrans.client_key' => 'SB-Mid-client-cancel',
+            'services.midtrans.is_production' => false,
+        ]);
+
+        $unpaidOrder = WhatsappOrder::query()->create([
+            'order_code' => '#MT-CAN01',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_email' => 'ayu@example.com',
+            'customer_phone' => '081234567890',
+            'product_summary' => 'Miyako Magic Com x1',
+            'total_qty' => 1,
+            'total_amount' => 295000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'midtrans_order_id' => 'YUD-CAN-001',
+        ]);
+
+        $paidOrder = WhatsappOrder::query()->create([
+            'order_code' => '#MT-PAID1',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_email' => 'ayu@example.com',
+            'customer_phone' => '081234567890',
+            'product_summary' => 'JBL Speaker x1',
+            'total_qty' => 1,
+            'total_amount' => 325000,
+            'status' => 'Lunas (Midtrans)',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'paid',
+            'midtrans_order_id' => 'YUD-PAID-001',
+        ]);
+
+        $otherOrder = WhatsappOrder::query()->create([
+            'order_code' => '#MT-OTH01',
+            'customer_name' => 'Pelanggan Lain',
+            'customer_email' => 'lain@example.com',
+            'customer_phone' => '089888777666',
+            'product_summary' => 'Philips Solar x1',
+            'total_qty' => 1,
+            'total_amount' => 695000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'midtrans_order_id' => 'YUD-OTH-001',
+        ]);
+
+        // Cancel own unpaid order succeeds.
+        $this->withSession($this->customerSession())
+            ->postJson(route('customer.orders.cancel', ['orderId' => $unpaidOrder->midtrans_order_id]))
+            ->assertOk()
+            ->assertJsonPath('order.payment_status', 'cancelled')
+            ->assertJsonPath('order.status', 'Dibatalkan');
+
+        $this->assertDatabaseHas('whatsapp_orders', [
+            'midtrans_order_id' => 'YUD-CAN-001',
+            'payment_status' => 'cancelled',
+            'status' => 'Dibatalkan',
+        ]);
+
+        // Cannot cancel already paid order.
+        $this->withSession($this->customerSession())
+            ->postJson(route('customer.orders.cancel', ['orderId' => $paidOrder->midtrans_order_id]))
+            ->assertUnprocessable();
+
+        // Cannot cancel another customer's order.
+        $this->withSession($this->customerSession())
+            ->postJson(route('customer.orders.cancel', ['orderId' => $otherOrder->midtrans_order_id]))
+            ->assertForbidden();
+    }
+
+    public function test_login_returns_customer_to_last_visited_page_instead_of_checkout(): void
+    {
+        $targetUrl = url('/produk/kipas-angin-krisbow');
+
+        $this->get(route('customer.login', ['redirect' => $targetUrl]))
+            ->assertOk()
+            ->assertSee('Google')
+            ->assertSee('GitHub');
+
+        $this->post(route('customer.login.store'), [
+            'email' => 'pelanggan@yudindo.id',
+            'password' => 'pelanggan2026',
+        ])
+            ->assertRedirect($targetUrl)
+            ->assertSessionHas('yudindo.customer.email', 'pelanggan@yudindo.id');
+    }
+
+    public function test_google_and_github_social_login_authenticate_and_return_to_last_page(): void
+    {
+        Http::preventStrayRequests();
+
+        config([
+            'services.google.client_id' => 'google-client-id',
+            'services.google.client_secret' => 'google-client-secret',
+            'services.github.client_id' => 'github-client-id',
+            'services.github.client_secret' => 'github-client-secret',
+        ]);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response([
+                'access_token' => 'google-access-token',
+            ], 200),
+            'https://www.googleapis.com/oauth2/v3/userinfo' => Http::response([
+                'sub' => 'google-sub-12345',
+                'name' => 'Putu Google',
+                'email' => 'putu.google@example.com',
+                'picture' => 'https://example.com/avatar.png',
+            ], 200),
+            'https://github.com/login/oauth/access_token' => Http::response([
+                'access_token' => 'github-access-token',
+            ], 200),
+            'https://api.github.com/user' => Http::response([
+                'id' => 987654,
+                'login' => 'komangdev',
+                'name' => 'Komang GitHub',
+                'email' => null,
+                'avatar_url' => 'https://avatars.githubusercontent.com/u/987654',
+            ], 200),
+            'https://api.github.com/user/emails' => Http::response([
+                ['email' => 'komang.github@example.com', 'primary' => true, 'verified' => true],
+            ], 200),
+        ]);
+
+        // 1. Google OAuth returns to last page (/belanja).
+        $this->get(route('customer.login', ['redirect' => url('/belanja')]))->assertOk();
+
+        $googleRedirect = $this->get(route('customer.social.redirect', ['provider' => 'google']));
+        $googleRedirect->assertRedirect();
+        $this->assertStringContainsString('accounts.google.com', (string) $googleRedirect->headers->get('Location'));
+
+        $googleState = (string) session('yudindo.oauth_state');
+
+        $this->get(route('customer.social.callback', [
+            'provider' => 'google',
+            'state' => $googleState,
+            'code' => 'fake-google-code',
+        ]))
+            ->assertRedirect(url('/belanja'))
+            ->assertSessionHas('yudindo.customer.email', 'putu.google@example.com');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'putu.google@example.com',
+            'oauth_provider' => 'google',
+            'oauth_provider_id' => 'google-sub-12345',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        // 2. Logout and test GitHub OAuth with private email lookup.
+        $this->post(route('customer.logout'));
+        $this->get(route('customer.login', ['redirect' => url('/produk/lampu-philips-led')]))->assertOk();
+
+        $githubRedirect = $this->get(route('customer.social.redirect', ['provider' => 'github']));
+        $githubRedirect->assertRedirect();
+        $this->assertStringContainsString('github.com/login/oauth/authorize', (string) $githubRedirect->headers->get('Location'));
+
+        $githubState = (string) session('yudindo.oauth_state');
+
+        $this->get(route('customer.social.callback', [
+            'provider' => 'github',
+            'state' => $githubState,
+            'code' => 'fake-github-code',
+        ]))
+            ->assertRedirect(url('/produk/lampu-philips-led'))
+            ->assertSessionHas('yudindo.customer.email', 'komang.github@example.com');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'komang.github@example.com',
+            'oauth_provider' => 'github',
+            'oauth_provider_id' => '987654',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+    }
+}

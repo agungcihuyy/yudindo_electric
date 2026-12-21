@@ -64,7 +64,7 @@ class MidtransPaymentTest extends TestCase
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
         ])
-            ->assertRedirect(route('checkout.index'))
+            ->assertRedirect(route('home'))
             ->assertSessionHas('yudindo.customer.email', 'made.customer@example.com');
 
         $this->assertDatabaseHas('users', [

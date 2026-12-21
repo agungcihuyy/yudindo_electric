@@ -134,6 +134,31 @@
                         </button>
                     @endif
 
+                    @if ($paymentStatus === 'pending' && (session()->has('yudindo.customer') || auth()->check()))
+                        <form
+                            method="POST"
+                            action="{{ route('customer.orders.cancel', ['orderId' => $orderCode]) }}"
+                            onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')"
+                        >
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-5 py-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                            >
+                                <span>Batalkan Pesanan</span>
+                            </button>
+                        </form>
+                    @endif
+
+                    @if (session()->has('yudindo.customer') || auth()->check())
+                        <a
+                            href="{{ route('customer.orders.index') }}"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#112428]/18 bg-white px-5 py-3 text-xs font-bold text-[#112428] transition-colors hover:border-[#112428]"
+                        >
+                            <span>Pesanan Saya</span>
+                        </a>
+                    @endif
+
                     <a
                         href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}"
                         target="_blank"

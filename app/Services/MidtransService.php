@@ -179,6 +179,28 @@ class MidtransService
     }
 
     /**
+     * Request Midtrans Core API to cancel a pending transaction.
+     */
+    public function cancelTransaction(string $midtransOrderId): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        try {
+            $response = Http::connectTimeout(5)
+                ->timeout(10)
+                ->acceptJson()
+                ->withBasicAuth($this->serverKey(), '')
+                ->post($this->coreApiBaseUrl().'/'.rawurlencode($midtransOrderId).'/cancel');
+
+            return $response->successful();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * Verify a Midtrans webhook notification SHA-512 signature.
      */
     public function verifySignature(

@@ -18,8 +18,10 @@ class CustomerAuthController extends Controller
     public function showLogin(Request $request): View|RedirectResponse
     {
         if ($request->session()->has('yudindo.customer') || Auth::check()) {
-            return redirect()->intended(route('checkout.index'));
+            return redirect()->to($this->resolveReturnUrl($request));
         }
+
+        $this->rememberReturnUrl($request);
 
         return view('auth.customer-login');
     }
@@ -82,8 +84,10 @@ class CustomerAuthController extends Controller
     public function showRegister(Request $request): View|RedirectResponse
     {
         if ($request->session()->has('yudindo.customer') || Auth::check()) {
-            return redirect()->intended(route('checkout.index'));
+            return redirect()->to($this->resolveReturnUrl($request));
         }
+
+        $this->rememberReturnUrl($request);
 
         return view('auth.customer-register');
     }
@@ -158,6 +162,9 @@ class CustomerAuthController extends Controller
      */
     private function startCustomerSession(Request $request, array $customer): RedirectResponse
     {
+        $returnUrl = $request->session()->pull('yudindo.auth_return_url');
+        $intendedUrl = $request->session()->pull('url.intended');
+
         $request->session()->regenerate();
         $request->session()->put('yudindo.customer', [
             'id' => $customer['id'],
@@ -168,7 +175,72 @@ class CustomerAuthController extends Controller
             'logged_in_at' => now()->toIso8601String(),
         ]);
 
-        return redirect()->intended(route('checkout.index'));
+        if (is_string($returnUrl) && $this->isSafeReturnUrl($request, $returnUrl)) {
+            return redirect()->to($returnUrl);
+        }
+
+        if (is_string($intendedUrl) && $this->isSafeReturnUrl($request, $intendedUrl)) {
+            return redirect()->to($intendedUrl);
+        }
+
+        return redirect()->route('shop.index');
+    }
+
+    private function rememberReturnUrl(Request $request): void
+    {
+        $explicit = trim((string) $request->query('redirect', ''));
+
+        if ($explicit !== '' && $this->isSafeReturnUrl($request, $explicit)) {
+            $request->session()->forget('url.intended');
+            $request->session()->put('yudindo.auth_return_url', $explicit);
+
+            return;
+        }
+
+        if ($request->session()->has('url.intended') || $request->session()->has('yudindo.auth_return_url')) {
+            return;
+        }
+
+        $previous = url()->previous();
+        if ($this->isSafeReturnUrl($request, $previous)) {
+            $request->session()->put('yudindo.auth_return_url', $previous);
+        }
+    }
+
+    private function resolveReturnUrl(Request $request): string
+    {
+        $returnUrl = $request->session()->pull('yudindo.auth_return_url');
+        if (is_string($returnUrl) && $this->isSafeReturnUrl($request, $returnUrl)) {
+            return $returnUrl;
+        }
+
+        return route('shop.index');
+    }
+
+    private function isSafeReturnUrl(Request $request, string $url): bool
+    {
+        if ($url === '') {
+            return false;
+        }
+
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+            $path = parse_url($url, PHP_URL_PATH) ?: '/';
+        } else {
+            $parsedHost = parse_url($url, PHP_URL_HOST);
+            if (! is_string($parsedHost) || strcasecmp($parsedHost, $request->getHost()) !== 0) {
+                return false;
+            }
+            $path = parse_url($url, PHP_URL_PATH) ?: '/';
+        }
+
+        $blockedPrefixes = ['/masuk', '/daftar', '/keluar', '/login', '/logout', '/auth/'];
+        foreach ($blockedPrefixes as $prefix) {
+            if ($path === rtrim($prefix, '/') || str_starts_with($path, $prefix)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function canQueryUsersTable(): bool
