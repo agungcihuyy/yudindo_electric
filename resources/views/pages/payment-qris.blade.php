@@ -223,6 +223,18 @@
                                         :class="isExpired ? 'opacity-25 grayscale' : ''"
                                     >
                                 </div>
+
+                                <p class="mt-5 text-center text-xs font-medium text-[#6B7E82]">
+                                    Pindai dengan aplikasi pembayaran favorit Anda
+                                </p>
+
+                                <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                                    @foreach (['GoPay', 'OVO', 'DANA', 'ShopeePay', 'BCA Mobile', "Livin'"] as $wallet)
+                                        <span class="rounded-lg border border-[#E3ECEA] bg-white px-2.5 py-1 text-[10px] font-bold text-[#4D6367] shadow-2xs">
+                                            {{ $wallet }}
+                                        </span>
+                                    @endforeach
+                                </div>
                             @elseif ($coreMode === 'va' && $vaNumber !== '')
                                 <div class="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-[0_16px_40px_-18px_rgba(11,30,34,0.18)] ring-1 ring-[#E3ECEA]">
                                     <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B7E82]">
@@ -331,6 +343,95 @@
                                 </svg>
                                 <span x-text="checkingStatus ? 'Memeriksa...' : 'Cek Status Pembayaran'">Cek Status Pembayaran</span>
                             </button>
+                        </div>
+
+                        {{-- Collapsible How To Pay Accordion (Exact Mockup Style) --}}
+                        <div class="mt-4 overflow-hidden rounded-2xl border border-[#E3ECEA] bg-[#F9FBFB]">
+                            <button
+                                type="button"
+                                @click="guideOpen = !guideOpen"
+                                :aria-expanded="guideOpen.toString()"
+                                class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-[#0E1F22] transition-colors hover:bg-[#F1F6F5]"
+                            >
+                                <span class="inline-flex items-center gap-2.5">
+                                    <span class="flex h-5 w-5 items-center justify-center rounded-full border border-[#0E8A80]/30 bg-[#E3F5F2] text-[11px] font-extrabold text-[#0E8A80]">?</span>
+                                    <span>
+                                        @if ($coreMode === 'qris')
+                                            Cara Membayar dengan QRIS
+                                        @elseif ($coreMode === 'echannel')
+                                            Cara Membayar dengan Mandiri Bill
+                                        @else
+                                            Cara Membayar dengan Virtual Account {{ $bankCode }}
+                                        @endif
+                                    </span>
+                                </span>
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    class="h-4 w-4 text-[#6B7E82] transition-transform duration-200"
+                                    :class="guideOpen ? 'rotate-180' : ''"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </button>
+
+                            <div x-cloak x-show="guideOpen" x-transition class="border-t border-[#E3ECEA] bg-white px-5 py-4">
+                                @if ($coreMode === 'qris')
+                                    <ol class="space-y-2.5 text-xs leading-relaxed text-[#4D6367]">
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">1</span>
+                                            <span>Buka aplikasi <strong>GoPay, OVO, DANA, ShopeePay</strong>, atau <strong>Mobile Banking</strong> Anda.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">2</span>
+                                            <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu arahkan kamera ke kode QR di atas (atau klik <strong>Unduh Kode QRIS</strong> dan upload dari galeri).</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">3</span>
+                                            <span>Periksa nama merchant <strong>Yudindo Elektrik</strong> dan nominal <strong>Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong>, lalu konfirmasi dengan PIN Anda.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">4</span>
+                                            <span>Status pesanan otomatis berubah menjadi <strong>Lunas</strong> dalam beberapa detik setelah pembayaran berhasil.</span>
+                                        </li>
+                                    </ol>
+                                @elseif ($coreMode === 'echannel')
+                                    <ol class="space-y-2.5 text-xs leading-relaxed text-[#4D6367]">
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">1</span>
+                                            <span>Buka aplikasi <strong>Livin' by Mandiri</strong> atau ATM Mandiri, lalu pilih menu <strong>Bayar → Multipayment</strong>.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">2</span>
+                                            <span>Masukkan <strong>Kode Perusahaan</strong> <code>{{ $billerCode }}</code> dan <strong>Kode Pembayaran</strong> <code>{{ $billKey }}</code>.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">3</span>
+                                            <span>Pastikan total tagihan <strong>Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong> sesuai, lalu selesaikan pembayaran.</span>
+                                        </li>
+                                    </ol>
+                                @else
+                                    <ol class="space-y-2.5 text-xs leading-relaxed text-[#4D6367]">
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">1</span>
+                                            <span>Buka aplikasi <strong>Mobile Banking / Internet Banking / ATM {{ $bankCode }}</strong> Anda.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">2</span>
+                                            <span>Pilih menu <strong>Transfer → Virtual Account</strong>, lalu tempel nomor VA <code>{{ $vaNumber }}</code>.</span>
+                                        </li>
+                                        <li class="flex gap-2.5">
+                                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] text-[11px] font-bold text-[#0E8A80]">3</span>
+                                            <span>Pastikan nominal <strong>Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong> sudah sesuai, lalu konfirmasi dengan PIN Anda.</span>
+                                        </li>
+                                    </ol>
+                                @endif
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -488,6 +589,7 @@
         Alpine.data('qrisPaymentPage', (config) => ({
             config,
             paymentStatus: config.paymentStatus || 'pending',
+            guideOpen: false,
             countdownText: '15:00',
             isExpired: false,
             checkingStatus: false,

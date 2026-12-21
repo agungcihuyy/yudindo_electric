@@ -424,7 +424,7 @@ class MidtransPaymentTest extends TestCase
             ->assertSee('Cek Status Pembayaran')
             ->assertSee('Salin Nominal')
             ->assertSee('Rp 35.000')
-            ->assertDontSee('Cara Pembayaran QRIS')
+            ->assertSee('Cara Membayar dengan QRIS')
             ->assertDontSee('Buka Keranjang Belanja');
 
         // Download QRIS endpoint streams PNG as attachment.
