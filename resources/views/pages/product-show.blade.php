@@ -4,343 +4,481 @@
 @section('meta_description', $product['highlight'] ?: ($product['description'] ?: 'Detail spesifikasi, harga, garansi resmi, dan pembayaran online Midtrans di Yudindo Elektrik.'))
 
 @section('content')
+    @php
+        $mainImage = $product['card_image_lg'] ?: $product['image'];
+        $galleryImages = [
+            ['src' => $mainImage, 'label' => 'Tampak Utama', 'objectClass' => 'object-cover object-center'],
+            ['src' => $product['image'] ?: $mainImage, 'label' => 'Detail Produk', 'objectClass' => 'object-cover object-top scale-110'],
+            ['src' => $mainImage, 'label' => 'Sudut Kiri', 'objectClass' => 'object-cover object-left scale-105'],
+            ['src' => $mainImage, 'label' => 'Sudut Kanan', 'objectClass' => 'object-cover object-right scale-105'],
+            ['src' => $product['card_image'] ?: $mainImage, 'label' => 'Tampak Penuh', 'objectClass' => 'object-contain p-4'],
+        ];
+    @endphp
+
     <div
         x-data="productDetailPage({
             product: @js($product),
+            gallery: @js($galleryImages),
             reviews: @js($productReviews),
             whatsapp: @js($whatsapp),
         })"
-        @keydown.escape.window="cartDrawerOpen = false"
+        @keydown.escape.window="cartDrawerOpen = false; specsModalOpen = false"
         @shop:open-cart.window="cartDrawerOpen = true"
         @shop:cart-cleared.window="cart = []"
-        class="bg-[#F8F8F6] pb-20 pt-24 text-[#112428] sm:pt-28"
+        class="bg-white pb-20 pt-24 text-[#141414] sm:pt-28"
     >
         <div class="mx-auto max-w-7xl px-5 sm:px-8">
-            {{-- Breadcrumb --}}
-            <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#5C6F73]">
-                <a href="{{ route('home') }}" class="transition-colors hover:text-[#0E8A80]" x-text="$store.prefs.t('nav.home')">Beranda</a>
-                <span aria-hidden="true">/</span>
-                <a href="{{ route('shop.index') }}" class="transition-colors hover:text-[#0E8A80]" x-text="$store.prefs.t('nav.shop')">Belanja</a>
-                <span aria-hidden="true">/</span>
-                <span class="font-medium text-[#5C6F73]">{{ $product['category_label'] }}</span>
-                <span aria-hidden="true">/</span>
-                <span class="line-clamp-1 font-semibold text-[#112428]">{{ $product['name'] }}</span>
+            {{-- 1. Breadcrumb Bar (Figma Style with Dashed Divider) --}}
+            <nav aria-label="Breadcrumb" class="border-t border-dashed border-[#E4E4E7] py-4 text-xs text-[#71717A]">
+                <ol class="flex flex-wrap items-center gap-2">
+                    <li>
+                        <a href="{{ route('home') }}" class="transition-colors hover:text-[#141414]" x-text="$store.prefs.t('nav.home')">Beranda</a>
+                    </li>
+                    <li aria-hidden="true" class="text-[#A1A1AA]">&rsaquo;</li>
+                    <li>
+                        <a href="{{ route('shop.index') }}" class="transition-colors hover:text-[#141414]" x-text="$store.prefs.t('nav.shop')">Belanja</a>
+                    </li>
+                    <li aria-hidden="true" class="text-[#A1A1AA]">&rsaquo;</li>
+                    <li class="text-[#71717A]">{{ $product['category_label'] }}</li>
+                    <li aria-hidden="true" class="text-[#A1A1AA]">&rsaquo;</li>
+                    <li class="line-clamp-1 font-semibold text-[#141414]">{{ $product['name'] }}</li>
+                </ol>
             </nav>
 
-            {{-- Main 2-Column Product Showcase --}}
-            <section class="grid grid-cols-1 gap-8 rounded-[30px] border border-[#112428]/10 bg-white p-5 shadow-[0_18px_45px_-22px_rgba(17,36,40,0.12)] sm:p-8 lg:grid-cols-12 lg:gap-10">
-                {{-- Left Column: Product Photo & Highlights --}}
-                <div class="lg:col-span-6">
-                    <div class="relative aspect-square overflow-hidden rounded-[24px] bg-[#F1F5F4] ring-1 ring-inset ring-[#112428]/[0.06]">
-                        <img
-                            src="{{ $product['card_image_lg'] ?: $product['image'] }}"
-                            @if (! empty($product['card_srcset']))
-                                srcset="{{ $product['card_srcset'] }}"
-                                sizes="(min-width: 1024px) 46vw, 94vw"
-                            @endif
-                            alt="{{ $product['name'] }}"
-                            class="h-full w-full object-cover object-center"
-                            loading="eager"
-                            decoding="async"
-                            x-on:error="$event.target.src = 'https://placehold.co/800x800/E3E7E6/112428?text=Yudindo+Elektrik'"
-                        >
+            {{-- 2. Main Product Hero (2-Column Desktop ~45% Gallery / ~55% Info) --}}
+            <section class="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
+                {{-- Left Column (~45%): Main Studio Photo + Vertical Action Rail + 5-Thumbnail Strip --}}
+                <div class="lg:col-span-5">
+                    <div class="flex items-stretch gap-3">
+                        {{-- Main Studio Image Container --}}
+                        <div class="relative flex-1 aspect-[4/4.6] overflow-hidden rounded-xl bg-[#F5F5F5]">
+                            <img
+                                :src="activeGalleryImage.src"
+                                alt="{{ $product['name'] }}"
+                                :class="activeGalleryImage.objectClass"
+                                class="h-full w-full transition-all duration-300"
+                                loading="eager"
+                                decoding="async"
+                                x-on:error="$event.target.src = 'https://placehold.co/800x920/F5F5F5/141414?text=Yudindo+Elektrik'"
+                            >
 
-                        <span
-                            x-cloak
-                            x-show="discountText !== ''"
-                            x-text="discountText"
-                            class="absolute left-4 top-4 rounded-full bg-[#112428] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-xs"
-                        ></span>
-
-                        @if (! empty($product['service_badge']))
-                            <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#0E8A80] shadow-xs">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5" />
-                                </svg>
-                                <span>{{ $product['service_badge'] }}</span>
-                            </span>
-                        @endif
-                    </div>
-
-                    {{-- Trust Pillars --}}
-                    <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                        <div class="rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] px-3 py-2.5 text-center">
-                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">100% Asli</p>
-                            <p class="mt-0.5 text-[11px] font-medium text-[#5C6F73]">Garansi Resmi</p>
-                        </div>
-                        <div class="rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] px-3 py-2.5 text-center">
-                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">Midtrans</p>
-                            <p class="mt-0.5 text-[11px] font-medium text-[#5C6F73]">QRIS / VA / Kartu</p>
-                        </div>
-                        <div class="rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] px-3 py-2.5 text-center">
-                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">Ready Stok</p>
-                            <p class="mt-0.5 text-[11px] font-medium text-[#5C6F73]">Gerai Pedungan</p>
-                        </div>
-                        <div class="rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] px-3 py-2.5 text-center">
-                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">Teknisi</p>
-                            <p class="mt-0.5 text-[11px] font-medium text-[#5C6F73]">Opsi Instalasi</p>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Right Column: Details, Variant Picker, Quantity & Checkout Actions --}}
-                <div class="flex flex-col justify-between lg:col-span-6">
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="rounded-full bg-[#E6F4F2] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0E8A80]">
-                                    {{ $product['category_label'] }}
-                                </span>
-                                <span class="rounded-full border border-[#112428]/12 bg-[#F8F8F6] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5C6F73]">
-                                    {{ $product['brand'] }}
-                                </span>
-                                <span class="font-mono text-[11px] text-[#5C6F73]">SKU: {{ $product['sku'] }}</span>
-                            </div>
-
-                            <div class="flex items-center gap-1 text-xs">
-                                <svg class="h-4 w-4 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                                </svg>
-                                <span class="font-bold text-[#112428]" x-text="averageRating"></span>
-                                <span class="text-[#5C6F73]" x-text="'(' + reviews.length + ' ulasan)'"></span>
-                            </div>
-                        </div>
-
-                        <h1 class="mt-4 text-2xl font-extrabold leading-tight tracking-[-0.03em] text-[#112428] sm:text-3xl lg:text-[34px]">
-                            {{ $product['name'] }}
-                        </h1>
-
-                        {{-- Price Block --}}
-                        <div class="mt-4 flex flex-wrap items-baseline gap-3 rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] px-4 py-3.5">
-                            <span class="text-2xl font-extrabold tabular-nums tracking-[-0.02em] text-[#0E8A80] sm:text-3xl" x-text="formatRupiah(currentPrice)"></span>
-                            <span
-                                x-cloak
-                                x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
-                                class="text-sm font-medium text-[#94A3B8] line-through tabular-nums"
-                                x-text="formatRupiah(currentOriginalPrice)"
-                            ></span>
                             <span
                                 x-cloak
                                 x-show="discountText !== ''"
                                 x-text="discountText"
-                                class="rounded-full bg-[#112428] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white"
+                                class="absolute left-3.5 top-3.5 rounded-md bg-[#141414] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white"
                             ></span>
                         </div>
 
-                        <p class="mt-4 text-sm leading-relaxed text-[#5C6F73]">
+                        {{-- Vertical Icon Rail Right of Main Image (Share, Wishlist at top; Prev, Next at bottom) --}}
+                        <div class="flex w-10 shrink-0 flex-col justify-between">
+                            <div class="flex flex-col gap-2">
+                                <button
+                                    type="button"
+                                    @click="shareProduct()"
+                                    title="Bagikan produk"
+                                    aria-label="Bagikan produk"
+                                    class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F5F5F5] text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                                        <polyline points="16 6 12 2 8 6" />
+                                        <line x1="12" y1="2" x2="12" y2="15" />
+                                    </svg>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="toggleWishlist()"
+                                    :aria-pressed="wishlisted.toString()"
+                                    title="Simpan ke Wishlist"
+                                    aria-label="Simpan ke Wishlist"
+                                    :class="wishlisted ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200' : 'bg-[#F5F5F5] text-[#141414] hover:bg-[#141414] hover:text-white'"
+                                    class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" :fill="wishlisted ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <button
+                                    type="button"
+                                    @click="prevImage()"
+                                    aria-label="Foto sebelumnya"
+                                    class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F5F5F5] text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="15 18 9 12 15 6" />
+                                    </svg>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="nextImage()"
+                                    aria-label="Foto berikutnya"
+                                    class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#F5F5F5] text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="9 18 15 12 9 6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Horizontal 5-Thumbnail Strip Beneath Main Photo --}}
+                    <div class="mt-3 grid grid-cols-5 gap-2.5 pr-13">
+                        <template x-for="(img, gIdx) in gallery" :key="'thumb-' + gIdx">
+                            <button
+                                type="button"
+                                @click="activeImageIndex = gIdx"
+                                :aria-label="img.label"
+                                :class="activeImageIndex === gIdx
+                                    ? 'border-[#141414] ring-1 ring-[#141414]'
+                                    : 'border-transparent opacity-70 hover:opacity-100'"
+                                class="aspect-square cursor-pointer overflow-hidden rounded-lg border bg-[#F5F5F5] transition-all"
+                            >
+                                <img
+                                    :src="img.src"
+                                    :alt="img.label"
+                                    :class="img.objectClass"
+                                    class="h-full w-full"
+                                    loading="lazy"
+                                    decoding="async"
+                                >
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                {{-- Right Column (~55%): Brand, H1, Price & Sold/Rating, Inline Description, Variants, CTAs --}}
+                <div class="flex flex-col lg:col-span-7">
+                    <p class="text-xs font-medium text-[#71717A]">
+                        {{ $product['brand'] }} <span class="mx-1.5 text-[#D4D4D8]">&bull;</span> <span class="font-mono text-[11px]">SKU: {{ $product['sku'] }}</span>
+                    </p>
+
+                    <h1 class="mt-1.5 text-2xl font-bold leading-snug tracking-[-0.025em] text-[#141414] sm:text-[32px]">
+                        {{ $product['name'] }}
+                    </h1>
+
+                    {{-- Price & Social Proof Row (Figma Style) --}}
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-baseline gap-3">
+                            <span
+                                x-cloak
+                                x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
+                                class="text-base font-medium text-[#A1A1AA] line-through tabular-nums"
+                                x-text="formatRupiah(currentOriginalPrice)"
+                            ></span>
+                            <span class="text-2xl font-bold tabular-nums tracking-[-0.02em] text-[#141414] sm:text-[28px]" x-text="formatRupiah(currentPrice)"></span>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-[#52525B]">
+                            <span class="font-medium">{{ $product['badge'] ?? 'Ready Stok' }}</span>
+                            <span aria-hidden="true" class="text-[#D4D4D8]">&bull;</span>
+                            <span class="inline-flex items-center gap-1 font-bold text-[#141414]">
+                                <svg class="h-4 w-4 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                </svg>
+                                <span x-text="averageRating"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Dashed Divider --}}
+                    <hr class="my-5 border-t border-dashed border-[#E4E4E7]">
+
+                    {{-- Inline Description Block (with See More... toggle, matching Figma) --}}
+                    <div>
+                        <h2 class="text-sm font-bold text-[#141414]">Deskripsi:</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-[#52525B]" :class="descriptionExpanded ? '' : 'line-clamp-3'">
                             {{ $product['description'] ?: $product['highlight'] }}
+                            @if (! empty($product['warranty']))
+                                — {{ $product['warranty'] }}. {{ $product['stock_note'] ?? 'Tersedia di gerai Pedungan, Denpasar Selatan.' }}
+                            @endif
                         </p>
+                        <button
+                            type="button"
+                            @click="descriptionExpanded = ! descriptionExpanded"
+                            class="mt-1.5 cursor-pointer text-xs font-bold text-[#141414] underline underline-offset-4 hover:text-[#0E8A80]"
+                            x-text="descriptionExpanded ? 'Tutup Deskripsi' : 'Lihat Selengkapnya...'"
+                        >
+                            Lihat Selengkapnya...
+                        </button>
+                    </div>
 
-                        {{-- Interactive Variant Selector --}}
-                        <div x-show="Array.isArray(product.variants) && product.variants.length > 0" class="mt-5 border-t border-[#112428]/10 pt-5">
-                            <p class="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#5C6F73]" x-text="$store.prefs.t('drawer.selectVariant')">
-                                Pilih Jenis / Varian
-                            </p>
-                            <div class="mt-2.5 flex flex-wrap gap-2">
-                                <template x-for="(variant, vIdx) in (product.variants || [])" :key="variant.label">
-                                    <button
-                                        type="button"
-                                        @click="selectedVariantIndex = vIdx"
-                                        :aria-pressed="selectedVariantIndex === vIdx ? 'true' : 'false'"
-                                        :class="selectedVariantIndex === vIdx
-                                            ? 'border-[#0E8A80] bg-[#E6F4F2] text-[#0E8A80] font-bold shadow-2xs'
-                                            : 'border-[#112428]/14 bg-[#F8F8F6] text-[#112428] hover:border-[#0E8A80]/60'"
-                                        class="cursor-pointer rounded-full border px-4 py-2 font-mono text-xs transition-colors"
-                                    >
-                                        <span x-text="variant.label"></span>
-                                    </button>
-                                </template>
+                    {{-- Expandable Technical Specs Summary --}}
+                    @if (! empty($product['specs']) && is_array($product['specs']))
+                        <div class="mt-5 rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#141414]">Detail &amp; Kelengkapan Unit</span>
+                                <span class="text-[11px] font-medium text-[#0E8A80]">{{ $product['service_badge'] ?? 'Garansi Resmi' }}</span>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+                                @foreach ($product['specs'] as $specKey => $specVal)
+                                    <div class="flex items-start justify-between gap-2 border-b border-dashed border-[#E4E4E7]/80 pb-1.5">
+                                        <dt class="text-[#71717A]">{{ is_int($specKey) ? 'Spesifikasi '.($specKey + 1) : $specKey }}</dt>
+                                        <dd class="text-right font-semibold text-[#141414]">{{ $specVal }}</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        </div>
+                    @endif
+
+                    {{-- Variant / Capacity Selector (Figma Pill/Rounded-Rect Style) --}}
+                    <div x-show="Array.isArray(product.variants) && product.variants.length > 0" class="mt-6">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-[#71717A]">
+                                Varian: <strong class="text-[#141414]" x-text="activeVariant?.label || 'Standard'"></strong>
+                            </span>
+                            <button
+                                type="button"
+                                @click="specsModalOpen = ! specsModalOpen"
+                                class="cursor-pointer font-medium text-[#71717A] underline underline-offset-4 hover:text-[#141414]"
+                            >
+                                Info Garansi &amp; Pengiriman
+                            </button>
+                        </div>
+
+                        <div class="mt-2.5 flex flex-wrap gap-2">
+                            <template x-for="(variant, vIdx) in (product.variants || [])" :key="variant.label">
+                                <button
+                                    type="button"
+                                    @click="selectedVariantIndex = vIdx"
+                                    :aria-pressed="selectedVariantIndex === vIdx ? 'true' : 'false'"
+                                    :class="selectedVariantIndex === vIdx
+                                        ? 'border-[#141414] bg-[#F5F5F5] font-bold text-[#141414] ring-1 ring-[#141414]'
+                                        : 'border-[#E4E4E7] bg-white font-medium text-[#52525B] hover:border-[#141414]'"
+                                    class="min-w-[68px] cursor-pointer rounded-lg border px-4 py-2 text-xs transition-all"
+                                    x-text="variant.label"
+                                ></button>
+                            </template>
+                        </div>
+                    </div>
+
+                    {{-- Quantity + Installation Row --}}
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-[#71717A]">Jumlah:</span>
+                            <div class="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white">
+                                <button
+                                    type="button"
+                                    @click="qty = Math.max(1, qty - 1)"
+                                    aria-label="Kurangi jumlah"
+                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5]"
+                                >&minus;</button>
+                                <span class="min-w-8 text-center text-xs font-bold tabular-nums text-[#141414]" x-text="qty"></span>
+                                <button
+                                    type="button"
+                                    @click="qty = Math.min(99, qty + 1)"
+                                    aria-label="Tambah jumlah"
+                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5]"
+                                >+</button>
                             </div>
                         </div>
 
-                        {{-- Quantity & Subtotal --}}
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#112428]/10 pt-5">
-                            <div>
-                                <p class="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#5C6F73]">Jumlah Unit</p>
-                                <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-[#112428]/15 bg-[#F8F8F6] p-1">
-                                    <button
-                                        type="button"
-                                        @click="qty = Math.max(1, qty - 1)"
-                                        aria-label="Kurangi jumlah"
-                                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-sm font-bold text-[#112428] shadow-2xs transition-colors hover:bg-[#112428] hover:text-white"
-                                    >&minus;</button>
-                                    <span class="min-w-8 text-center text-sm font-extrabold tabular-nums text-[#112428]" x-text="qty"></span>
-                                    <button
-                                        type="button"
-                                        @click="qty = Math.min(99, qty + 1)"
-                                        aria-label="Tambah jumlah"
-                                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-sm font-bold text-[#112428] shadow-2xs transition-colors hover:bg-[#112428] hover:text-white"
-                                    >+</button>
-                                </div>
-                            </div>
-
-                            <div class="text-right">
-                                <p class="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#5C6F73]">Subtotal</p>
-                                <p class="mt-1 text-xl font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(subtotalPrice)"></p>
-                            </div>
-                        </div>
-
-                        {{-- Installation Service Checkbox --}}
-                        <label class="mt-5 flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[#112428]/10 bg-[#F8F8F6] px-4 py-3 text-xs transition-colors hover:border-[#0E8A80]/40">
-                            <input type="checkbox" x-model="withInstallation" class="h-4 w-4 accent-[#0E8A80]">
-                            <span class="font-medium text-[#112428]" x-text="$store.prefs.t('drawer.addInstallation')">Tambahkan jasa instalasi rapi teknisi Yudindo</span>
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-[#52525B]">
+                            <input type="checkbox" x-model="withInstallation" class="h-4 w-4 rounded border-[#D4D4D8] accent-[#141414]">
+                            <span>+ Jasa instalasi rapi teknisi Yudindo</span>
                         </label>
                     </div>
 
-                    {{-- Primary Action Buttons --}}
-                    <div class="mt-6 space-y-2.5">
+                    {{-- Side-by-Side Primary CTAs (Exact Figma Solid Black + White Outlined Pair) --}}
+                    <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <button
+                            type="button"
+                            @click="addCurrentToCart()"
+                            class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+                        >
+                            <span x-show="!justAdded">+ Keranjang</span>
+                            <span x-cloak x-show="justAdded">&#10003; Ditambahkan ke Keranjang</span>
+                        </button>
+
                         <button
                             type="button"
                             @click="buyNowWithMidtrans()"
-                            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(14,138,128,0.28)] transition-colors hover:bg-[#112428]"
+                            class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#141414] bg-white px-6 text-sm font-semibold text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
                         >
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="2" y="5" width="20" height="14" rx="2" />
-                                <line x1="2" y1="10" x2="22" y2="10" />
-                            </svg>
-                            <span x-text="$store.prefs.lang === 'en' ? 'Pay Now via Midtrans (QRIS / VA / Card)' : 'Bayar Sekarang via Midtrans (QRIS / VA / Kartu)'">
-                                Bayar Sekarang via Midtrans (QRIS / VA / Kartu)
-                            </span>
+                            <span>Bayar Sekarang via Midtrans</span>
                         </button>
+                    </div>
 
-                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                            <button
-                                type="button"
-                                @click="addCurrentToCart()"
-                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/18 bg-white px-5 py-3 text-xs font-bold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#E6F4F2]/50 hover:text-[#0E8A80]"
-                            >
-                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="8" cy="21" r="1" />
-                                    <circle cx="19" cy="21" r="1" />
-                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                                </svg>
-                                <span x-show="!justAdded" x-text="$store.prefs.t('drawer.addToCartBtn')">+ Keranjang</span>
-                                <span x-cloak x-show="justAdded" class="text-[#0E8A80]">✓ Ditambahkan ke Keranjang</span>
-                            </button>
-
-                            <a
-                                :href="directWhatsappUrl()"
-                                @click="recordDirectWhatsappOrder()"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#112428] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80]"
-                            >
-                                <span x-text="$store.prefs.t('drawer.orderWhatsapp')">Pesan WhatsApp</span>
-                                <span aria-hidden="true">&#8599;</span>
-                            </a>
-                        </div>
+                    {{-- Secondary Links Below CTAs (Matching Figma "Delivery T&C" Footer Line) --}}
+                    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#71717A]">
+                        <a
+                            :href="directWhatsappUrl()"
+                            @click="recordDirectWhatsappOrder()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="font-medium underline underline-offset-4 transition-colors hover:text-[#141414]"
+                        >
+                            Pesan WhatsApp &#8599;
+                        </a>
 
                         <button
                             type="button"
                             @click="askAiAdvisor()"
-                            class="w-full cursor-pointer rounded-full bg-[#E6F4F2] px-5 py-3 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#D7EEEA]"
-                            x-text="$store.prefs.t('drawer.askAiBtn')"
+                            class="cursor-pointer font-medium underline underline-offset-4 transition-colors hover:text-[#0E8A80]"
                         >
-                            Tanya Spesifikasi &amp; Rekomendasi via AI Advisor
+                            Tanya AI Advisor
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="specsModalOpen = ! specsModalOpen"
+                            class="cursor-pointer font-medium underline underline-offset-4 transition-colors hover:text-[#141414]"
+                        >
+                            Syarat Pengiriman &amp; Garansi
                         </button>
                     </div>
-                </div>
-            </section>
 
-            {{-- Specifications & Warranty Section --}}
-            <section class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div class="rounded-[26px] border border-[#112428]/10 bg-white p-6 shadow-2xs sm:p-7 lg:col-span-7">
-                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Spesifikasi Teknis</p>
-                    <h2 class="mt-1 text-lg font-extrabold tracking-tight text-[#112428]">Detail &amp; Kelengkapan Unit</h2>
-
-                    @if (! empty($product['specs']) && is_array($product['specs']))
-                        <dl class="mt-4 divide-y divide-[#112428]/8 text-xs sm:text-sm">
-                            @foreach ($product['specs'] as $specKey => $specVal)
-                                <div class="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center sm:gap-4">
-                                    <dt class="font-medium text-[#5C6F73]">
-                                        {{ is_int($specKey) ? 'Spesifikasi '.($specKey + 1) : $specKey }}
-                                    </dt>
-                                    <dd class="font-semibold text-[#112428] sm:text-right">{{ $specVal }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
-                    @else
-                        <p class="mt-4 text-xs text-[#5C6F73]">Hubungi tim Yudindo Elektrik atau AI Advisor untuk rincian teknis lengkap produk ini.</p>
-                    @endif
-                </div>
-
-                <div class="flex flex-col justify-between rounded-[26px] border border-[#112428]/10 bg-white p-6 shadow-2xs sm:p-7 lg:col-span-5">
-                    <div>
-                        <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Garansi &amp; Layanan Gerai</p>
-                        <h2 class="mt-1 text-lg font-extrabold tracking-tight text-[#112428]">Jaminan Yudindo Elektrik</h2>
-
-                        <ul class="mt-4 space-y-3 text-xs leading-relaxed text-[#5C6F73] sm:text-sm">
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F4F2] text-[10px] font-bold text-[#0E8A80]">&#10003;</span>
-                                <span><strong class="text-[#112428]">Garansi:</strong> {{ $product['warranty'] ?? 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik' }}</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F4F2] text-[10px] font-bold text-[#0E8A80]">&#10003;</span>
-                                <span><strong class="text-[#112428]">Ketersediaan:</strong> {{ $product['stock_note'] ?? 'Tersedia di gerai Pedungan, Denpasar Selatan.' }}</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F4F2] text-[10px] font-bold text-[#0E8A80]">&#10003;</span>
-                                <span><strong class="text-[#112428]">Pembayaran Online:</strong> Didukung Midtrans Snap (QRIS, e-Wallet, Transfer Virtual Account, &amp; Kartu Kredit/Debit).</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E6F4F2] text-[10px] font-bold text-[#0E8A80]">&#10003;</span>
-                                <span><strong class="text-[#112428]">Jam Operasional:</strong> Senin–Rabu &amp; Jumat–Minggu, 16.00–23.00 WITA (Kamis Tutup).</span>
-                            </li>
+                    {{-- Collapsible Delivery & Warranty Drawer Box --}}
+                    <div
+                        x-cloak
+                        x-show="specsModalOpen"
+                        x-transition
+                        class="mt-4 rounded-xl border border-dashed border-[#D4D4D8] bg-[#FAFAFA] p-4 text-xs leading-relaxed text-[#52525B]"
+                    >
+                        <p class="font-bold text-[#141414]">Ketentuan Pengiriman &amp; Garansi Yudindo Elektrik</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-4">
+                            <li><strong>Garansi:</strong> {{ $product['warranty'] ?? 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik' }}.</li>
+                            <li><strong>Pengiriman:</strong> Same-day area Denpasar &amp; pengiriman nasional. Gerai Pedungan buka Senin–Rabu &amp; Jumat–Minggu, 16.00–23.00 WITA (Kamis tutup).</li>
+                            <li><strong>Pembayaran:</strong> Aman &amp; terverifikasi via Midtrans (QRIS, GoPay, Virtual Account BCA/BRI/BNI/Mandiri, Kartu Kredit/Debit).</li>
                         </ul>
                     </div>
-
-                    <div class="mt-5 border-t border-[#112428]/10 pt-4">
-                        <a
-                            href="{{ route('shop.index') }}"
-                            class="inline-flex items-center gap-2 text-xs font-bold text-[#0E8A80] transition-colors hover:text-[#112428]"
-                        >
-                            <span>&larr;</span>
-                            <span>Kembali ke Semua Koleksi Belanja</span>
-                        </a>
-                    </div>
                 </div>
             </section>
 
-            {{-- Product Reviews & Comment Form --}}
-            <section id="ulasan-produk" class="mt-8 rounded-[26px] border border-[#112428]/10 bg-white p-6 shadow-2xs sm:p-8">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]" x-text="$store.prefs.t('drawer.reviewsEyebrow')">Ulasan Pembeli</p>
-                        <h2 class="mt-1 text-lg font-extrabold tracking-tight text-[#112428]">
-                            <span x-text="$store.prefs.t('drawer.reviewsTitle')">Komentar &amp; Rating Produk</span>
-                            <span class="ml-1.5 rounded-full bg-[#0E8A80]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-[#0E8A80]" x-text="reviews.length"></span>
-                        </h2>
+            {{-- 3. Related Product Grid (Figma 5-Column Row + Dashed Top Border) --}}
+            @if (! empty($relatedProducts))
+                <section class="mt-14 border-t border-dashed border-[#E4E4E7] pt-10">
+                    <div class="mb-6 flex items-center justify-between gap-4">
+                        <h2 class="text-xl font-bold tracking-[-0.02em] text-[#141414] sm:text-2xl">Produk Terkait</h2>
+                        <a href="{{ route('shop.index') }}" class="text-xs font-medium text-[#52525B] underline underline-offset-4 hover:text-[#141414]">
+                            Lihat Semua
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                        @foreach ($relatedProducts as $rel)
+                            <a href="{{ $rel['detail_url'] }}" class="group block">
+                                <div class="aspect-[4/4.5] overflow-hidden rounded-xl bg-[#F5F5F5]">
+                                    <img
+                                        src="{{ $rel['card_image'] ?: $rel['image'] }}"
+                                        alt="{{ $rel['name'] }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    >
+                                </div>
+                                <div class="pt-3">
+                                    <p class="text-xs font-bold text-[#141414]">{{ $rel['brand'] }}</p>
+                                    <p class="mt-0.5 text-sm font-bold tabular-nums text-[#141414]">
+                                        Rp {{ number_format((int) ($rel['price'] ?? 0), 0, ',', '.') }}
+                                    </p>
+                                    <h3 class="mt-1 line-clamp-1 text-xs text-[#71717A] transition-colors group-hover:text-[#141414]">
+                                        {{ $rel['name'] }}
+                                    </h3>
+                                    <div class="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#52525B]">
+                                        <span class="inline-flex items-center gap-0.5 font-semibold text-[#141414]">
+                                            <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                            <span>{{ number_format((float) ($rel['rating'] ?? 5.0), 1) }}</span>
+                                        </span>
+                                        <span class="text-[#D4D4D8]">&bull;</span>
+                                        <span class="truncate">{{ $rel['badge'] ?? 'Ready Stok' }}</span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            {{-- 4. Product Reviews Section (Figma Circular Gauge + 5-Tier Bar Breakdown + Filter Sidebar + Review List) --}}
+            <section id="ulasan-produk" class="mt-14 border-t border-dashed border-[#E4E4E7] pt-10">
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-bold tracking-[-0.02em] text-[#141414] sm:text-2xl">Ulasan Produk</h2>
+                    <button
+                        type="button"
+                        @click="showReviewForm = ! showReviewForm"
+                        class="cursor-pointer rounded-lg border border-[#141414] bg-white px-4 py-2 text-xs font-semibold text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
+                    >
+                        <span x-text="showReviewForm ? 'Tutup Form Ulasan' : '+ Tulis Ulasan'">+ Tulis Ulasan</span>
+                    </button>
+                </div>
+
+                {{-- Review Summary Card (Dashed Border) --}}
+                <div class="grid grid-cols-1 items-center gap-6 rounded-xl border border-dashed border-[#D4D4D8] p-6 lg:grid-cols-12">
+                    {{-- Left: Circular Orange Rating Gauge + Stars --}}
+                    <div class="flex items-center gap-5 lg:col-span-5">
+                        <div class="relative flex h-20 w-20 shrink-0 items-center justify-center">
+                            <svg class="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+                                <circle cx="40" cy="40" r="34" fill="none" stroke="#F4F4F5" stroke-width="5" />
+                                <circle
+                                    cx="40"
+                                    cy="40"
+                                    r="34"
+                                    fill="none"
+                                    stroke="#F59E0B"
+                                    stroke-width="5"
+                                    stroke-linecap="round"
+                                    :stroke-dasharray="213.6"
+                                    :stroke-dashoffset="213.6 - (213.6 * (Number(averageRating) / 5))"
+                                />
+                            </svg>
+                            <span class="absolute text-lg font-bold tabular-nums text-[#141414]" x-text="averageRating"></span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-0.5 text-[#F59E0B]" aria-hidden="true">
+                                <template x-for="s in 5" :key="'sum-star-' + s">
+                                    <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                                        <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                    </svg>
+                                </template>
+                            </div>
+                            <p class="mt-1 text-xs text-[#71717A]">
+                                dari <strong class="text-[#141414]" x-text="reviews.length"></strong> ulasan terverifikasi
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Right: 5-Tier Rating Breakdown Bar Chart --}}
+                    <div class="space-y-2 lg:col-span-7">
+                        <template x-for="tier in [5, 4, 3, 2, 1]" :key="'tier-' + tier">
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex w-11 shrink-0 items-center gap-1 font-semibold tabular-nums text-[#141414]">
+                                    <span x-text="tier + '.0'"></span>
+                                    <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                    </svg>
+                                </span>
+                                <div class="h-2 flex-1 overflow-hidden rounded-full bg-[#F4F4F5]">
+                                    <div
+                                        class="h-full rounded-full bg-[#141414] transition-all duration-300"
+                                        :style="`width: ${ratingPercent(tier)}%`"
+                                    ></div>
+                                </div>
+                                <span class="w-8 shrink-0 text-right font-semibold tabular-nums text-[#141414]" x-text="ratingCount(tier)"></span>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
-                <div class="mt-5 space-y-3" x-show="reviews.length > 0">
-                    <template x-for="rev in reviews" :key="'detail-rev-' + rev.id">
-                        <div class="rounded-2xl border border-[#112428]/10 bg-[#F8F8F6] px-4 py-3.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-[#112428]" x-text="rev.customer"></span>
-                                    <span class="flex items-center gap-0.5 text-amber-400" aria-hidden="true">
-                                        <template x-for="s in 5" :key="'drs-' + rev.id + '-' + s">
-                                            <svg viewBox="0 0 20 20" class="h-3.5 w-3.5" :class="s <= rev.rating ? 'text-amber-400' : 'text-[#112428]/15'" fill="currentColor">
-                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
-                                            </svg>
-                                        </template>
-                                    </span>
-                                </div>
-                                <span class="text-[11px] text-[#5C6F73]" x-text="rev.date || 'Baru saja'"></span>
-                            </div>
-                            <p class="mt-2 text-xs leading-relaxed text-[#5C6F73]" x-text="rev.comment"></p>
-                        </div>
-                    </template>
-                </div>
-
-                <p x-show="reviews.length === 0" class="mt-4 rounded-2xl border border-dashed border-[#112428]/15 bg-[#F8F8F6] px-4 py-5 text-center text-xs text-[#5C6F73]" x-text="$store.prefs.t('drawer.noReviews')">
-                    Belum ada komentar untuk produk ini. Jadilah yang pertama memberikan ulasan!
-                </p>
-
-                <form @submit.prevent="submitReview()" class="mt-5 rounded-2xl border border-[#112428]/12 bg-[#F8F8F6] p-4 sm:p-5">
+                {{-- Collapsible Write Review Form --}}
+                <form
+                    x-cloak
+                    x-show="showReviewForm"
+                    x-transition
+                    @submit.prevent="submitReview()"
+                    class="mt-6 rounded-xl border border-dashed border-[#D4D4D8] bg-[#FAFAFA] p-5"
+                >
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#112428]" x-text="$store.prefs.t('drawer.writeReview')">Tulis Komentar Anda</span>
+                        <span class="text-sm font-bold text-[#141414]">Tulis Ulasan &amp; Rating Anda</span>
                         <div class="flex items-center gap-1" role="radiogroup" aria-label="Pilih rating bintang">
                             <template x-for="star in 5" :key="'detail-star-' + star">
                                 <button
@@ -349,12 +487,12 @@
                                     :aria-label="'Beri rating ' + star + ' bintang'"
                                     class="cursor-pointer p-0.5 transition-transform hover:scale-110"
                                 >
-                                    <svg viewBox="0 0 20 20" class="h-4 w-4" :class="star <= reviewForm.rating ? 'text-amber-400' : 'text-[#112428]/20'" fill="currentColor">
+                                    <svg viewBox="0 0 20 20" class="h-5 w-5" :class="star <= reviewForm.rating ? 'text-[#F59E0B]' : 'text-[#D4D4D8]'" fill="currentColor">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
                                     </svg>
                                 </button>
                             </template>
-                            <span class="ml-1 font-mono text-[11px] font-bold text-[#112428]" x-text="reviewForm.rating + '.0'"></span>
+                            <span class="ml-1 font-mono text-xs font-bold text-[#141414]" x-text="reviewForm.rating + '.0'"></span>
                         </div>
                     </div>
 
@@ -368,7 +506,7 @@
                                 required
                                 maxlength="100"
                                 placeholder="Nama Anda"
-                                class="w-full rounded-xl border border-[#112428]/16 bg-white px-3.5 py-2.5 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:outline-none"
+                                class="w-full rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2.5 text-xs text-[#141414] placeholder:text-[#A1A1AA] focus:border-[#141414] focus:outline-none"
                             >
                         </div>
                         <div class="sm:col-span-2">
@@ -379,55 +517,210 @@
                                 x-model="reviewForm.comment"
                                 required
                                 maxlength="600"
-                                placeholder="Tulis pengalaman atau pertanyaan Anda tentang produk ini..."
-                                class="w-full rounded-xl border border-[#112428]/16 bg-white px-3.5 py-2.5 text-xs text-[#112428] placeholder:text-[#5C6F73] focus:border-[#0E8A80] focus:outline-none"
+                                placeholder="Tulis pengalaman Anda tentang produk ini..."
+                                class="w-full rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2.5 text-xs text-[#141414] placeholder:text-[#A1A1AA] focus:border-[#141414] focus:outline-none"
                             >
                         </div>
                     </div>
 
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <p x-show="reviewError !== ''" x-text="reviewError" class="text-xs font-semibold text-rose-600"></p>
-                        <p x-show="reviewError === ''" class="text-[11px] text-[#5C6F73]">Komentar akan tampil dan tercatat langsung di dashboard admin.</p>
+                        <p x-show="reviewError === ''" class="text-[11px] text-[#71717A]">Ulasan langsung tampil dan tercatat di dashboard admin.</p>
                         <button
                             type="submit"
                             :disabled="reviewSubmitting"
-                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0E8A80] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-60"
+                            class="cursor-pointer rounded-lg bg-[#141414] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] disabled:opacity-50"
                         >
-                            <span x-show="!reviewSubmitting">Kirim Komentar</span>
+                            <span x-show="!reviewSubmitting">Kirim Ulasan</span>
                             <span x-cloak x-show="reviewSubmitting">Mengirim...</span>
                         </button>
                     </div>
                 </form>
+
+                {{-- Two-Column Reviews Body (25% Filter Sidebar + 75% Review List) --}}
+                <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    {{-- Left Sidebar: Reviews Filter (Dashed Border) --}}
+                    <aside class="lg:col-span-3">
+                        <div class="rounded-xl border border-dashed border-[#D4D4D8] p-5">
+                            <div class="flex items-center justify-between border-b border-dashed border-[#E4E4E7] pb-3">
+                                <h3 class="text-sm font-bold text-[#141414]">Filter Ulasan</h3>
+                                <button
+                                    type="button"
+                                    x-cloak
+                                    x-show="selectedRatings.length > 0"
+                                    @click="selectedRatings = []"
+                                    class="cursor-pointer text-[11px] font-semibold text-[#0E8A80] hover:underline"
+                                >Reset</button>
+                            </div>
+
+                            <div class="mt-4">
+                                <p class="text-xs font-bold text-[#141414]">Rating</p>
+                                <div class="mt-2.5 space-y-2">
+                                    <template x-for="star in [5, 4, 3, 2, 1]" :key="'flt-star-' + star">
+                                        <label class="flex cursor-pointer items-center gap-2.5 text-xs text-[#52525B]">
+                                            <input
+                                                type="checkbox"
+                                                :value="star"
+                                                x-model.number="selectedRatings"
+                                                class="h-4 w-4 rounded border-[#D4D4D8] accent-[#141414]"
+                                            >
+                                            <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                            <span class="font-medium text-[#141414]" x-text="star"></span>
+                                        </label>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 border-t border-dashed border-[#E4E4E7] pt-4">
+                                <p class="text-xs font-bold text-[#141414]">Topik Ulasan</p>
+                                <div class="mt-2.5 space-y-2">
+                                    @foreach (['Kualitas Produk', 'Pelayanan Toko', 'Harga Produk', 'Pengiriman', 'Sesuai Deskripsi'] as $topic)
+                                        <label class="flex cursor-pointer items-center gap-2.5 text-xs text-[#52525B]">
+                                            <input type="checkbox" class="h-4 w-4 rounded border-[#D4D4D8] accent-[#141414]">
+                                            <span>{{ $topic }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {{-- Right Main Column: Review Lists --}}
+                    <div class="lg:col-span-9">
+                        <h3 class="text-sm font-bold text-[#141414]">Daftar Ulasan</h3>
+
+                        {{-- Filter Pill Tabs --}}
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                @click="reviewTab = 'all'"
+                                :class="reviewTab === 'all' ? 'border-[#141414] bg-[#F5F5F5] font-semibold text-[#141414]' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141414]'"
+                                class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs transition-colors"
+                            >Semua Ulasan</button>
+                            <button
+                                type="button"
+                                @click="reviewTab = 'five'"
+                                :class="reviewTab === 'five' ? 'border-[#141414] bg-[#F5F5F5] font-semibold text-[#141414]' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141414]'"
+                                class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs transition-colors"
+                            >Bintang 5</button>
+                            <button
+                                type="button"
+                                @click="reviewTab = 'described'"
+                                :class="reviewTab === 'described' ? 'border-[#141414] bg-[#F5F5F5] font-semibold text-[#141414]' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141414]'"
+                                class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs transition-colors"
+                            >Dengan Deskripsi</button>
+                        </div>
+
+                        {{-- Review Items --}}
+                        <div class="mt-5 divide-y divide-dashed divide-[#E4E4E7]" x-show="filteredReviews.length > 0">
+                            <template x-for="rev in filteredReviews" :key="'figma-rev-' + rev.id">
+                                <article class="py-5 first:pt-2">
+                                    <div class="flex items-center gap-0.5 text-[#F59E0B]" aria-hidden="true">
+                                        <template x-for="s in 5" :key="'frs-' + rev.id + '-' + s">
+                                            <svg class="h-4 w-4" :class="s <= rev.rating ? 'fill-current text-[#F59E0B]' : 'fill-current text-[#E4E4E7]'" viewBox="0 0 24 24">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                        </template>
+                                    </div>
+
+                                    <p class="mt-2.5 text-sm font-semibold text-[#141414]" x-text="rev.comment"></p>
+                                    <p class="mt-1 text-[11px] text-[#A1A1AA]" x-text="rev.date || 'Baru saja'"></p>
+
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                        <div class="flex items-center gap-2.5">
+                                            <span
+                                                class="flex h-7 w-7 items-center justify-center rounded-full bg-[#141414] text-[10px] font-bold uppercase text-white"
+                                                x-text="String(rev.customer || 'P').slice(0, 2)"
+                                            ></span>
+                                            <span class="text-xs font-semibold text-[#141414]" x-text="rev.customer"></span>
+                                        </div>
+
+                                        <div class="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                @click="voteReview(rev.id, 'up')"
+                                                :class="reviewVotes[rev.id] === 'up' ? 'border-[#141414] bg-[#141414] text-white' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141414]'"
+                                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors"
+                                            >
+                                                <span>&#128077;</span>
+                                                <span class="tabular-nums" x-text="reviewVotes[rev.id] === 'up' ? 1 : 0"></span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                @click="voteReview(rev.id, 'down')"
+                                                :class="reviewVotes[rev.id] === 'down' ? 'border-[#141414] bg-[#141414] text-white' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141414]'"
+                                                class="inline-flex cursor-pointer items-center justify-center rounded-lg border px-2.5 py-1 text-[11px] transition-colors"
+                                                aria-label="Tidak membantu"
+                                            >
+                                                <span>&#128078;</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+
+                        <div x-show="filteredReviews.length === 0" class="mt-5 rounded-xl border border-dashed border-[#D4D4D8] bg-[#FAFAFA] px-5 py-10 text-center">
+                            <p class="text-xs font-medium text-[#71717A]">
+                                Belum ada ulasan untuk filter ini. Jadilah yang pertama memberikan ulasan!
+                            </p>
+                            <button
+                                type="button"
+                                @click="showReviewForm = true"
+                                class="mt-3 cursor-pointer rounded-lg bg-[#141414] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80]"
+                            >
+                                Tulis Ulasan Pertama
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            {{-- Related Products --}}
-            @if (! empty($relatedProducts))
-                <section class="mt-12">
-                    <div class="mb-6 flex items-end justify-between gap-4">
-                        <div>
-                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Produk Terkait</p>
-                            <h2 class="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[#112428]">
-                                Pilihan Lainnya di <span class="font-serif font-normal italic text-[#0E8A80]">Yudindo Elektrik</span>
-                            </h2>
-                        </div>
-                        <a href="{{ route('shop.index') }}" class="text-xs font-bold text-[#0E8A80] hover:underline">Lihat Semua &rarr;</a>
+            {{-- 5. Popular This Week Grid (Figma 5-Column Row + Dashed Top Border) --}}
+            @if (! empty($popularProducts))
+                <section class="mt-14 border-t border-dashed border-[#E4E4E7] pt-10">
+                    <div class="mb-6 flex items-center justify-between gap-4">
+                        <h2 class="text-xl font-bold tracking-[-0.02em] text-[#141414] sm:text-2xl">Populer Minggu Ini</h2>
+                        <a href="{{ route('shop.index') }}" class="text-xs font-medium text-[#52525B] underline underline-offset-4 hover:text-[#141414]">
+                            Lihat Semua
+                        </a>
                     </div>
 
-                    <div
-                        x-data="{ related: @js($relatedProducts) }"
-                        class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
-                    >
-                        <template x-for="product in related" :key="'rel-' + product.slug">
-                            <x-product-card
-                                :soft-shadow="true"
-                                :compact="true"
-                                imageSrc="product.card_image || product.image"
-                                imageSrcset="product.card_srcset"
-                                formatFn="formatRupiah"
-                                ctaAction="addRelatedToCart(product, activeVariant)"
-                                addedCheck="addedRelatedSlug === product.slug"
-                            />
-                        </template>
+                    <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                        @foreach ($popularProducts as $pop)
+                            <a href="{{ $pop['detail_url'] }}" class="group block">
+                                <div class="aspect-[4/4.5] overflow-hidden rounded-xl bg-[#F5F5F5]">
+                                    <img
+                                        src="{{ $pop['card_image'] ?: $pop['image'] }}"
+                                        alt="{{ $pop['name'] }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    >
+                                </div>
+                                <div class="pt-3">
+                                    <p class="text-xs font-bold text-[#141414]">{{ $pop['brand'] }}</p>
+                                    <p class="mt-0.5 text-sm font-bold tabular-nums text-[#141414]">
+                                        Rp {{ number_format((int) ($pop['price'] ?? 0), 0, ',', '.') }}
+                                    </p>
+                                    <h3 class="mt-1 line-clamp-1 text-xs text-[#71717A] transition-colors group-hover:text-[#141414]">
+                                        {{ $pop['name'] }}
+                                    </h3>
+                                    <div class="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#52525B]">
+                                        <span class="inline-flex items-center gap-0.5 font-semibold text-[#141414]">
+                                            <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                            <span>{{ number_format((float) ($pop['rating'] ?? 5.0), 1) }}</span>
+                                        </span>
+                                        <span class="text-[#D4D4D8]">&bull;</span>
+                                        <span class="truncate">{{ $pop['badge'] ?? 'Terlaris' }}</span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
                     </div>
                 </section>
             @endif
@@ -443,7 +736,7 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 translate-y-3 scale-95"
-            class="fixed bottom-20 left-5 z-[990] flex items-center gap-2 rounded-full bg-[#112428] px-4 py-2.5 text-xs font-semibold text-white shadow-xl"
+            class="fixed bottom-20 left-5 z-[990] flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2.5 text-xs font-semibold text-white shadow-xl"
             role="status"
             aria-live="polite"
         >
@@ -464,7 +757,7 @@
                 x-show="cartDrawerOpen"
                 x-transition.opacity.duration.200ms
                 @click="cartDrawerOpen = false"
-                class="fixed inset-0 bg-[#112428]/50 backdrop-blur-xs"
+                class="fixed inset-0 bg-[#141414]/50 backdrop-blur-xs"
             ></div>
 
             <div
@@ -478,10 +771,10 @@
                 data-lenis-prevent
                 class="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
             >
-                <div class="flex items-center justify-between border-b border-[#112428]/10 px-6 py-5">
+                <div class="flex items-center justify-between border-b border-dashed border-[#E4E4E7] px-6 py-5">
                     <div>
-                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0E8A80]">Keranjang Belanja</p>
-                        <h2 id="detail-cart-drawer-title" class="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#112428]">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#71717A]">Keranjang Belanja</p>
+                        <h2 id="detail-cart-drawer-title" class="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#141414]">
                             Ringkasan Daftar Pesanan
                         </h2>
                     </div>
@@ -491,7 +784,7 @@
                             type="button"
                             x-show="cart.length > 0"
                             @click="clearCart()"
-                            class="cursor-pointer rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-600 transition-colors hover:bg-red-100"
+                            class="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-600 transition-colors hover:bg-red-100"
                         >
                             Hapus Semua
                         </button>
@@ -499,26 +792,26 @@
                             type="button"
                             @click="cartDrawerOpen = false"
                             aria-label="Tutup keranjang"
-                            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/10 text-[#112428] transition-colors hover:bg-[#F4F4F1]"
+                            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] text-[#141414] transition-colors hover:bg-[#F5F5F5]"
                         >&times;</button>
                     </div>
                 </div>
 
                 <div class="flex-1 overflow-y-auto px-6 py-5">
                     <template x-if="cart.length === 0">
-                        <p class="py-12 text-center text-xs text-[#5C6F73]">
+                        <p class="py-12 text-center text-xs text-[#71717A]">
                             Keranjang belanja Anda masih kosong.
                         </p>
                     </template>
 
-                    <div class="space-y-4">
+                    <div class="space-y-3">
                         <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
-                            <div class="flex items-start justify-between gap-3 rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] p-3.5">
+                            <div class="flex items-start justify-between gap-3 rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
                                 <div class="min-w-0 flex-1">
-                                    <p class="line-clamp-1 text-xs font-semibold text-[#112428]" x-text="item.name"></p>
-                                    <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80]" x-text="formatRupiah(item.price)"></p>
+                                    <p class="line-clamp-1 text-xs font-semibold text-[#141414]" x-text="item.name"></p>
+                                    <p class="mt-0.5 text-xs font-bold text-[#141414]" x-text="formatRupiah(item.price)"></p>
                                     <template x-if="item.withInstallation">
-                                        <span class="mt-1 inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[#5C6F73]">
+                                        <span class="mt-1 inline-block rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#71717A]">
                                             + Jasa Instalasi Rapi
                                         </span>
                                     </template>
@@ -528,13 +821,13 @@
                                     <button
                                         type="button"
                                         @click="updateCartQty(index, -1)"
-                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white text-xs font-bold text-[#112428] hover:bg-[#F4F4F1]"
+                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-xs font-bold text-[#141414] hover:bg-[#F5F5F5]"
                                     >&minus;</button>
                                     <span class="w-5 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
                                     <button
                                         type="button"
                                         @click="updateCartQty(index, 1)"
-                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white text-xs font-bold text-[#112428] hover:bg-[#F4F4F1]"
+                                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-xs font-bold text-[#141414] hover:bg-[#F5F5F5]"
                                     >+</button>
                                 </div>
                             </div>
@@ -542,17 +835,17 @@
                     </div>
                 </div>
 
-                <div class="space-y-2.5 border-t border-[#112428]/10 bg-[#F8F8F6] px-6 py-5">
+                <div class="space-y-2.5 border-t border-dashed border-[#E4E4E7] bg-[#FAFAFA] px-6 py-5">
                     <div class="mb-2 flex items-center justify-between text-sm">
-                        <span class="font-medium text-[#5C6F73]">Estimasi Total</span>
-                        <span class="text-base font-bold tabular-nums text-[#112428]" x-text="formatRupiah(totalCartPrice)"></span>
+                        <span class="font-medium text-[#71717A]">Estimasi Total</span>
+                        <span class="text-base font-bold tabular-nums text-[#141414]" x-text="formatRupiah(totalCartPrice)"></span>
                     </div>
 
                     <button
                         type="button"
                         @click="checkoutCartWithMidtrans()"
                         :disabled="cart.length === 0"
-                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-40"
+                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <span>Bayar Online via Midtrans</span>
                     </button>
@@ -562,7 +855,7 @@
                         @click="recordCartWhatsappCheckout()"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="flex w-full items-center justify-center gap-2 rounded-full bg-[#112428] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+                        class="flex w-full items-center justify-center gap-2 rounded-lg border border-[#141414] bg-white px-5 py-3 text-xs font-semibold text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
                         :class="cart.length === 0 ? 'pointer-events-none opacity-40' : ''"
                     >
                         <span>Checkout via WhatsApp Admin</span> <span aria-hidden="true">&#8599;</span>
@@ -578,19 +871,27 @@
 @push('scripts')
 <script>
     const registerProductDetailPage = () => {
-        Alpine.data('productDetailPage', ({ product, reviews = [], whatsapp = '6282115668611' }) => ({
+        Alpine.data('productDetailPage', ({ product, gallery = [], reviews = [], whatsapp = '6282115668611' }) => ({
             product,
+            gallery,
             reviews,
             whatsapp,
+            activeImageIndex: 0,
             selectedVariantIndex: product.default_variant_index ?? 0,
             qty: 1,
             withInstallation: false,
+            descriptionExpanded: false,
+            specsModalOpen: false,
+            wishlisted: false,
             cart: [],
             cartDrawerOpen: false,
             justAdded: false,
-            addedRelatedSlug: null,
             toast: '',
             toastTimer: null,
+            showReviewForm: false,
+            reviewTab: 'all',
+            selectedRatings: [],
+            reviewVotes: {},
             reviewForm: { customer: '', rating: 5, comment: '' },
             reviewSubmitting: false,
             reviewError: '',
@@ -603,6 +904,15 @@
                     }
                 } catch {
                     this.cart = [];
+                }
+
+                try {
+                    const savedWishlist = JSON.parse(window.localStorage.getItem('yudindo_wishlist') || '[]');
+                    if (Array.isArray(savedWishlist)) {
+                        this.wishlisted = savedWishlist.includes(this.product.sku) || savedWishlist.includes(this.product.id);
+                    }
+                } catch {
+                    this.wishlisted = false;
                 }
 
                 window.dispatchEvent(new CustomEvent('shop:cart-updated', {
@@ -622,6 +932,75 @@
                 }, { deep: true });
             },
 
+            get activeGalleryImage() {
+                return this.gallery[this.activeImageIndex] ?? {
+                    src: this.product.card_image_lg || this.product.image,
+                    label: this.product.name,
+                    objectClass: 'object-cover object-center',
+                };
+            },
+
+            prevImage() {
+                if (! this.gallery.length) {
+                    return;
+                }
+                this.activeImageIndex = (this.activeImageIndex - 1 + this.gallery.length) % this.gallery.length;
+            },
+
+            nextImage() {
+                if (! this.gallery.length) {
+                    return;
+                }
+                this.activeImageIndex = (this.activeImageIndex + 1) % this.gallery.length;
+            },
+
+            toggleWishlist() {
+                let list = [];
+                try {
+                    list = JSON.parse(window.localStorage.getItem('yudindo_wishlist') || '[]');
+                    if (! Array.isArray(list)) {
+                        list = [];
+                    }
+                } catch {
+                    list = [];
+                }
+
+                if (this.wishlisted) {
+                    list = list.filter((id) => id !== this.product.sku && id !== this.product.id);
+                    this.wishlisted = false;
+                    this.showToast('Dihapus dari wishlist');
+                } else {
+                    list.push(this.product.sku);
+                    this.wishlisted = true;
+                    this.showToast('Disimpan ke wishlist');
+                }
+
+                try {
+                    window.localStorage.setItem('yudindo_wishlist', JSON.stringify(list));
+                } catch {
+                    // Ignore storage errors.
+                }
+            },
+
+            async shareProduct() {
+                const url = window.location.href;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: this.product.name, url });
+                        return;
+                    } catch {
+                        // User cancelled share dialog.
+                    }
+                }
+
+                try {
+                    await navigator.clipboard.writeText(url);
+                    this.showToast('Link produk disalin ke clipboard');
+                } catch {
+                    this.showToast('Salin URL dari address bar browser');
+                }
+            },
+
             get activeVariant() {
                 const variants = Array.isArray(this.product?.variants) ? this.product.variants : [];
                 return variants[this.selectedVariantIndex] ?? null;
@@ -634,10 +1013,6 @@
             get currentOriginalPrice() {
                 const orig = this.activeVariant?.original_price ?? this.product?.original_price ?? null;
                 return orig ? Number(orig) : null;
-            },
-
-            get subtotalPrice() {
-                return this.currentPrice * Math.max(1, Number(this.qty) || 1);
             },
 
             get discountText() {
@@ -654,6 +1029,37 @@
                 }
                 const sum = this.reviews.reduce((acc, item) => acc + (Number(item.rating) || 5), 0);
                 return (sum / this.reviews.length).toFixed(1);
+            },
+
+            ratingCount(tier) {
+                return this.reviews.filter((rev) => Math.round(Number(rev.rating) || 5) === tier).length;
+            },
+
+            ratingPercent(tier) {
+                if (! this.reviews.length) {
+                    return tier === 5 ? 100 : 0;
+                }
+                return Math.round((this.ratingCount(tier) / this.reviews.length) * 100);
+            },
+
+            get filteredReviews() {
+                return this.reviews.filter((rev) => {
+                    const rating = Math.round(Number(rev.rating) || 5);
+                    if (this.selectedRatings.length > 0 && ! this.selectedRatings.includes(rating)) {
+                        return false;
+                    }
+                    if (this.reviewTab === 'five' && rating !== 5) {
+                        return false;
+                    }
+                    if (this.reviewTab === 'described' && String(rev.comment || '').trim().length < 10) {
+                        return false;
+                    }
+                    return true;
+                });
+            },
+
+            voteReview(id, dir) {
+                this.reviewVotes[id] = this.reviewVotes[id] === dir ? null : dir;
             },
 
             get totalCartItems() {
@@ -735,39 +1141,6 @@
                 }, 1300);
 
                 this.showToast(`${this.product.name} ditambahkan ke keranjang`);
-            },
-
-            addRelatedToCart(product, variant = null) {
-                const variantLabel = variant?.label ?? null;
-                const unitPrice = Number(variant?.price ?? product.price);
-                const itemName = variantLabel ? `${product.name} (${variantLabel})` : product.name;
-
-                const existing = this.cart.find(
-                    (entry) => entry.sku === product.sku
-                        && ! entry.withInstallation
-                        && (entry.variant ?? null) === variantLabel
-                );
-
-                if (existing) {
-                    existing.qty += 1;
-                } else {
-                    this.cart.push({
-                        id: product.id,
-                        sku: product.sku,
-                        name: itemName,
-                        variant: variantLabel,
-                        price: unitPrice,
-                        qty: 1,
-                        withInstallation: false,
-                    });
-                }
-
-                this.addedRelatedSlug = product.slug;
-                window.setTimeout(() => {
-                    this.addedRelatedSlug = null;
-                }, 900);
-
-                this.showToast(`${product.name} ditambahkan ke keranjang`);
             },
 
             updateCartQty(index, delta) {
@@ -889,7 +1262,8 @@
                         this.reviews.unshift(data.review);
                     }
                     this.reviewForm = { customer: '', rating: 5, comment: '' };
-                    this.showToast('Komentar berhasil dikirim & tercatat di admin');
+                    this.showReviewForm = false;
+                    this.showToast('Ulasan berhasil dikirim & tercatat di admin');
                 } catch {
                     this.reviewError = 'Koneksi bermasalah. Silakan coba lagi.';
                 } finally {

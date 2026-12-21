@@ -71,11 +71,19 @@ class ShopController extends Controller
             ->sortByDesc('popularity')
             ->values();
 
-        $relatedProducts = $sameCategory->merge($otherPopular)->take(4)->values()->all();
+        $relatedProducts = $sameCategory->merge($otherPopular)->take(5)->values()->all();
+
+        $popularProducts = collect($allProducts)
+            ->filter(fn (array $item): bool => ($item['slug'] ?? '') !== ($product['slug'] ?? ''))
+            ->sortByDesc('popularity')
+            ->take(5)
+            ->values()
+            ->all();
 
         return view('pages.product-show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
+            'popularProducts' => $popularProducts,
             'productReviews' => $productReviews,
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
             'midtransClientKey' => $this->midtrans->clientKey(),

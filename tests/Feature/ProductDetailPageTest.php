@@ -40,8 +40,11 @@ class ProductDetailPageTest extends TestCase
         $response->assertSee('+ Keranjang');
         $response->assertSee('Pesan WhatsApp');
         $response->assertSee('Detail &amp; Kelengkapan Unit', false);
-        $response->assertSee('Pilihan Lainnya di');
-        $response->assertSee('Komentar &amp; Rating Produk', false);
+        $response->assertSee('Produk Terkait');
+        $response->assertSee('Ulasan Produk');
+        $response->assertSee('Filter Ulasan');
+        $response->assertSee('Daftar Ulasan');
+        $response->assertSee('Populer Minggu Ini');
     }
 
     public function test_home_product_detail_page_renders_correctly(): void
