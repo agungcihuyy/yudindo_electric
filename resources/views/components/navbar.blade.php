@@ -276,6 +276,18 @@
                                 <span>Pesanan Saya</span>
                             </a>
 
+                            <a
+                                href="{{ route('customer.account.edit') }}"
+                                @click="accountOpen = false"
+                                class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#112428] transition-colors hover:bg-[#F4F6F6] hover:text-[#0E8A80]"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                </svg>
+                                <span>Edit Akun</span>
+                            </a>
+
                             <form method="POST" action="{{ route('customer.logout') }}">
                                 @csrf
                                 <input type="hidden" name="redirect" value="{{ request()->fullUrl() }}">

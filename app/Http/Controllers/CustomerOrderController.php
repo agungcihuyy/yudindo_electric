@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\MidtransService;
 use App\Services\WhatsappOrderStore;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Throwable;
 
 class CustomerOrderController extends Controller
 {
@@ -22,7 +28,9 @@ class CustomerOrderController extends Controller
     public function index(Request $request): View
     {
         $customer = $this->resolveCustomer($request);
-        $orders = $this->orderStore->forCustomer($customer['id'], $customer['email']);
+        $orders = self::enrichOrderItemsWithImages(
+            $this->orderStore->forCustomer($customer['id'], $customer['email']),
+        );
 
         return view('pages.customer-orders', [
             'customer' => $customer,
@@ -31,6 +39,118 @@ class CustomerOrderController extends Controller
             'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
         ]);
+    }
+
+    /**
+     * Display the dedicated customer account customization page.
+     */
+    public function editProfile(Request $request): View
+    {
+        return view('pages.customer-account', [
+            'customer' => $this->resolveCustomer($request),
+        ]);
+    }
+
+    /**
+     * Allow the authenticated customer to customize their profile (name, email, phone, and optional password).
+     */
+    public function updateProfile(Request $request): JsonResponse|RedirectResponse
+    {
+        $customer = $this->resolveCustomer($request);
+        $userId = $customer['id'];
+
+        $emailRules = ['required', 'email', 'max:150'];
+        $canUseUsersTable = false;
+
+        try {
+            $canUseUsersTable = Schema::hasTable('users');
+        } catch (Throwable) {
+            $canUseUsersTable = false;
+        }
+
+        if ($canUseUsersTable) {
+            $uniqueRule = Rule::unique('users', 'email');
+            if ($userId !== null) {
+                $uniqueRule = $uniqueRule->ignore($userId);
+            }
+            $emailRules[] = $uniqueRule;
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'email' => $emailRules,
+            'phone' => ['nullable', 'string', 'max:32'],
+            'password' => ['nullable', 'string', 'min:6', 'max:100', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email tersebut sudah digunakan akun lain.',
+            'password.min' => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $newName = trim((string) $validated['name']);
+        $newEmail = strtolower(trim((string) $validated['email']));
+        $newPhone = trim((string) ($validated['phone'] ?? ''));
+
+        if ($canUseUsersTable) {
+            try {
+                $user = $userId !== null
+                    ? User::query()->find($userId)
+                    : ($customer['email'] !== '' ? User::query()->where('email', $customer['email'])->first() : null);
+
+                if ($user !== null) {
+                    $user->name = $newName;
+                    $user->email = $newEmail;
+                    if (Schema::hasColumn('users', 'phone')) {
+                        $user->phone = $newPhone !== '' ? $newPhone : null;
+                    }
+                    if (! empty($validated['password'])) {
+                        $user->password = Hash::make((string) $validated['password']);
+                    }
+                    $user->save();
+                    $userId = $user->id;
+                }
+            } catch (Throwable) {
+                // Keep session profile updated even if database is temporarily unavailable.
+            }
+        }
+
+        $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
+        $updatedCustomer = array_merge($sessionCustomer, [
+            'id' => $userId,
+            'name' => $newName,
+            'email' => $newEmail,
+            'phone' => $newPhone !== '' ? $newPhone : null,
+        ]);
+
+        $request->session()->put('yudindo.customer', $updatedCustomer);
+
+        if (is_array($request->session()->get('yudindo.admin'))) {
+            $adminSession = (array) $request->session()->get('yudindo.admin');
+            if (($adminSession['email'] ?? '') === $customer['email']) {
+                $adminSession['name'] = $newName;
+                $adminSession['email'] = $newEmail;
+                $request->session()->put('yudindo.admin', $adminSession);
+            }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Profil akun berhasil diperbarui.',
+                'customer' => [
+                    'id' => $userId,
+                    'name' => $newName,
+                    'email' => $newEmail,
+                    'phone' => $newPhone !== '' ? $newPhone : null,
+                ],
+            ]);
+        }
+
+        return redirect()
+            ->route('customer.account.edit')
+            ->with('status', 'Profil akun berhasil diperbarui.');
     }
 
     /**
@@ -102,6 +222,145 @@ class CustomerOrderController extends Controller
             'email' => (string) ($session['email'] ?? $user?->email ?? ''),
             'phone' => isset($session['phone']) ? (string) $session['phone'] : ($user?->phone ? (string) $user->phone : null),
         ];
+    }
+
+    /**
+     * Attach catalog product images & detail links to a single order.
+     *
+     * @param  array<string, mixed>  $order
+     * @return array<string, mixed>
+     */
+    public static function enrichSingleOrder(array $order): array
+    {
+        return self::enrichOrderItemsWithImages([$order])[0] ?? $order;
+    }
+
+    /**
+     * Attach catalog product images & detail links to every order item for the order history & receipt UI.
+     * Merges shop catalog items, homepage database products, and config fallback products.
+     *
+     * @param  list<array<string, mixed>>  $orders
+     * @return list<array<string, mixed>>
+     */
+    public static function enrichOrderItemsWithImages(array $orders): array
+    {
+        $bySku = [];
+        $catalogEntries = [];
+
+        $allProducts = array_merge(
+            ShopController::catalogItems(),
+            ShopController::homeProductsFromDatabase(),
+            (array) config('yudindo.products', []),
+        );
+
+        $normalizeName = static function (?string $raw): string {
+            $cleaned = preg_replace('/\s*\([^)]*\)\s*/', ' ', (string) $raw) ?? (string) $raw;
+            $cleaned = preg_replace('/\s*x\d+\b.*$/i', '', $cleaned) ?? $cleaned;
+            $cleaned = preg_replace('/\s+/', ' ', trim($cleaned)) ?? trim($cleaned);
+
+            return Str::lower($cleaned);
+        };
+
+        foreach ($allProducts as $product) {
+            if (! is_array($product)) {
+                continue;
+            }
+
+            $rawImage = trim((string) ($product['image'] ?? ($product['card_image'] ?? '')));
+            if ($rawImage === '') {
+                continue;
+            }
+
+            $imageUrl = preg_match('#^https?://#i', $rawImage) === 1 || str_starts_with($rawImage, '/')
+                ? $rawImage
+                : asset(ltrim($rawImage, '/'));
+
+            $name = trim((string) ($product['name'] ?? ''));
+            $slug = trim((string) ($product['slug'] ?? Str::slug($name)));
+            $detailUrl = $slug !== '' ? route('products.show', ['slug' => $slug]) : null;
+            $normalized = $normalizeName($name);
+            $meta = [
+                'image' => $imageUrl,
+                'detail_url' => $detailUrl,
+                'normalized_name' => $normalized,
+            ];
+
+            $sku = Str::upper(trim((string) ($product['sku'] ?? '')));
+            if ($sku !== '' && ! isset($bySku[$sku])) {
+                $bySku[$sku] = $meta;
+            }
+
+            if ($normalized !== '') {
+                $catalogEntries[] = $meta;
+            }
+        }
+
+        $resolveMeta = static function (?string $sku, ?string $name) use ($bySku, $catalogEntries, $normalizeName): ?array {
+            $normalizedSku = Str::upper(trim((string) $sku));
+            if ($normalizedSku !== '' && isset($bySku[$normalizedSku])) {
+                return $bySku[$normalizedSku];
+            }
+
+            $normalizedName = $normalizeName($name);
+            if ($normalizedName === '') {
+                return null;
+            }
+
+            foreach ($catalogEntries as $entry) {
+                if ($entry['normalized_name'] === $normalizedName) {
+                    return $entry;
+                }
+            }
+
+            foreach ($catalogEntries as $entry) {
+                if (
+                    str_starts_with($normalizedName, $entry['normalized_name'])
+                    || str_starts_with($entry['normalized_name'], $normalizedName)
+                    || str_contains($normalizedName, $entry['normalized_name'])
+                    || str_contains($entry['normalized_name'], $normalizedName)
+                ) {
+                    return $entry;
+                }
+            }
+
+            return null;
+        };
+
+        return array_map(function (array $order) use ($resolveMeta): array {
+            $items = is_array($order['items'] ?? null) ? $order['items'] : [];
+
+            foreach ($items as $idx => $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                if (! empty($item['image'])) {
+                    continue;
+                }
+
+                $meta = $resolveMeta(
+                    isset($item['sku']) ? (string) $item['sku'] : null,
+                    isset($item['name']) ? (string) $item['name'] : null,
+                );
+
+                $items[$idx]['image'] = $meta['image'] ?? null;
+                $items[$idx]['detail_url'] = $meta['detail_url'] ?? null;
+            }
+
+            $order['items'] = $items;
+
+            if (empty($order['thumbnail'])) {
+                $firstItemImage = $items[0]['image'] ?? null;
+                if ($firstItemImage) {
+                    $order['thumbnail'] = $firstItemImage;
+                } else {
+                    $fallbackMeta = $resolveMeta(null, isset($order['product']) ? (string) $order['product'] : null);
+                    $order['thumbnail'] = $fallbackMeta['image'] ?? null;
+                }
+            }
+
+            return $order;
+        }, $orders);
     }
 
     private function respondError(Request $request, string $message, int $status): JsonResponse|RedirectResponse

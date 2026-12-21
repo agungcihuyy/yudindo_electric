@@ -293,13 +293,15 @@ class MidtransPaymentTest extends TestCase
         $this->assertSame('midtrans-tx-778899', $order->midtrans_transaction_id);
         $this->assertNotNull($order->paid_at);
 
-        // Receipt page renders the paid transaction cleanly.
+        // Receipt page renders the paid transaction cleanly without Sandbox / Midtrans Payment badges.
         $this->get(route('payment.show', ['orderId' => $order->midtrans_order_id]))
             ->assertOk()
             ->assertSee('Pembayaran Berhasil (Lunas)')
             ->assertSee('YUD-20261221-A1B2C')
             ->assertSee('Ketut Bagus')
-            ->assertSee('QRIS');
+            ->assertSee('QRIS')
+            ->assertDontSee('Sandbox Test')
+            ->assertDontSee('Midtrans Payment Receipt');
     }
 
     public function test_midtrans_status_endpoint_synchronizes_pending_order_from_core_api(): void
@@ -425,6 +427,9 @@ class MidtransPaymentTest extends TestCase
             ->assertSee('Salin Nominal')
             ->assertSee('Rp 35.000')
             ->assertSee('Cara Membayar dengan QRIS')
+            ->assertSee('Orderan Selesai')
+            ->assertSee('images/yudindo-logo.png', false)
+            ->assertDontSee('Sandbox Test')
             ->assertDontSee('Buka Keranjang Belanja');
 
         // Download QRIS endpoint streams PNG as attachment.

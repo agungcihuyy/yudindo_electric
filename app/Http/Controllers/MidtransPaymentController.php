@@ -263,6 +263,7 @@ class MidtransPaymentController extends Controller
             return redirect()->route('payment.show', ['orderId' => $orderId]);
         }
 
+        $order = CustomerOrderController::enrichSingleOrder($order);
         $qris = is_array($order['qris'] ?? null) ? $order['qris'] : [];
         $corePayment = is_array($order['core_payment'] ?? null) ? $order['core_payment'] : [];
         $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
@@ -324,14 +325,16 @@ class MidtransPaymentController extends Controller
             abort(404);
         }
 
-        $order = $this->syncStatusFromMidtrans($order);
+        $order = CustomerOrderController::enrichSingleOrder(
+            $this->syncStatusFromMidtrans($order),
+        );
 
         return view('pages.payment-status', [
             'order' => $order,
-            'midtransClientKey' => $this->midtrans->clientKey(),
-            'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
-            'midtransConfigured' => $this->midtrans->isConfigured(),
+            'customerLoggedIn' => session()->has('yudindo.customer') || auth()->check(),
+            'midtransIsProduction' => $this->midtrans->isProduction(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
+            'whatsappDisplay' => config('yudindo.brand.whatsapp_display', '082115668611'),
         ]);
     }
 

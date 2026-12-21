@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\WhatsappOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -322,5 +323,75 @@ class CustomerOrdersTest extends TestCase
             ->assertOk()
             ->assertSee($dashboardUrl, false)
             ->assertSee('Dashboard');
+    }
+
+    public function test_customer_can_customize_account_profile_and_password(): void
+    {
+        $user = User::query()->create([
+            'name' => 'Ni Putu Ayu',
+            'email' => 'ayu@example.com',
+            'phone' => '081234567890',
+            'role' => User::ROLE_CUSTOMER,
+            'password' => bcrypt('password-lama'),
+        ]);
+
+        $response = $this->withSession($this->customerSession('ayu@example.com', 'Ni Putu Ayu', $user->id))
+            ->patchJson(route('customer.profile.update'), [
+                'name' => 'Ni Putu Ayu Sari',
+                'email' => 'ayusari@example.com',
+                'phone' => '081999000111',
+                'password' => 'password-baru-2026',
+                'password_confirmation' => 'password-baru-2026',
+            ]);
+
+        $response->assertOk()
+            ->assertJsonPath('customer.name', 'Ni Putu Ayu Sari')
+            ->assertJsonPath('customer.email', 'ayusari@example.com')
+            ->assertJsonPath('customer.phone', '081999000111')
+            ->assertSessionHas('yudindo.customer.name', 'Ni Putu Ayu Sari')
+            ->assertSessionHas('yudindo.customer.email', 'ayusari@example.com');
+
+        $user->refresh();
+        $this->assertSame('Ni Putu Ayu Sari', $user->name);
+        $this->assertSame('ayusari@example.com', $user->email);
+        $this->assertSame('081999000111', $user->phone);
+        $this->assertTrue(Hash::check('password-baru-2026', $user->password));
+    }
+
+    public function test_order_history_resolves_homepage_product_image_even_with_variant_suffix(): void
+    {
+        $order = WhatsappOrder::query()->create([
+            'order_code' => '#MT-IMG01',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_email' => 'ayu@example.com',
+            'customer_phone' => '081234567890',
+            'product_summary' => 'Kipas Angin Krisbow (16 Inch) x1',
+            'total_qty' => 1,
+            'total_amount' => 450000,
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'midtrans_order_id' => 'YUD-IMG-001',
+        ]);
+
+        $order->items()->create([
+            'product_name' => 'Kipas Angin Krisbow (16 Inch)',
+            'sku' => 'YUD-KIPAS-TEST',
+            'price' => 450000,
+            'qty' => 1,
+            'with_installation' => false,
+        ]);
+
+        $this->withSession($this->customerSession())
+            ->get(route('customer.orders.index'))
+            ->assertOk()
+            ->assertSee('kipas1.jpeg', false)
+            ->assertDontSee('Customize Akun');
+
+        $this->withSession($this->customerSession())
+            ->get(route('customer.account.edit'))
+            ->assertOk()
+            ->assertSee('Detail Profil Pelanggan')
+            ->assertSee('Ubah Kata Sandi');
     }
 }

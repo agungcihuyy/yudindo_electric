@@ -33,9 +33,9 @@
 
     $expiryIso = $expiryCarbon->toIso8601String();
     $acquirerLabel = match ($coreMode) {
-        'va' => ($bankCode !== '' ? $bankCode : 'Bank').' Virtual Account • Midtrans Core API',
-        'echannel' => 'Mandiri Bill Payment • Midtrans Core API',
-        default => ($qrisChannel === 'shopeepay' ? 'ShopeePay / Midtrans' : 'GoPay / Midtrans'),
+        'va' => ($bankCode !== '' ? $bankCode : 'Bank').' Virtual Account',
+        'echannel' => 'Mandiri Bill Payment',
+        default => 'QRIS Pembayaran Instan',
     };
     $methodBadge = match ($coreMode) {
         'va' => ($bankCode !== '' ? $bankCode.' VA' : 'VA'),
@@ -58,8 +58,7 @@
 
 @section('content')
     <div
-        class="min-h-screen text-[#0E1F22]"
-        style="background-color: #F4F8F7; background-image: linear-gradient(to right, rgba(14, 138, 128, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(14, 138, 128, 0.045) 1px, transparent 1px); background-size: 36px 36px;"
+        class="min-h-screen bg-white text-[#1D1B1A]"
         x-data="qrisPaymentPage({
             orderId: @js($midtransOrderId),
             totalAmount: @js($totalAmount),
@@ -70,37 +69,42 @@
             cancelUrl: @js(route('customer.orders.cancel', ['orderId' => $midtransOrderId])),
         })"
     >
-        {{-- Single Top Navigation Header with Inline Stepper --}}
-        <header class="border-b border-[#E3ECEA] bg-white/95 backdrop-blur-sm">
+        {{-- Single Top Navigation Header with Existing Brand Logo & 4-Step Stepper --}}
+        <header class="border-b border-[#ECEAE6] bg-white">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-                {{-- Brand Mark --}}
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-[#0E1F22]">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full border border-[#0E1F22]/15 bg-[#F4F8F7] text-[#0E8A80]">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" />
-                        </svg>
-                    </span>
-                    <span class="leading-none">
-                        <span class="block text-xs font-extrabold tracking-[0.14em] uppercase">YUDINDO</span>
-                        <span class="block text-[9px] font-semibold tracking-[0.2em] text-[#64787B] uppercase">ELEKTRIK</span>
-                    </span>
+                {{-- Existing Yudindo Logo --}}
+                <a href="{{ route('home') }}" class="group flex shrink-0 items-center" aria-label="Yudindo Elektrik — Beranda">
+                    <img
+                        src="{{ asset('images/yudindo-logo.png') }}"
+                        alt="Yudindo Elektrik"
+                        width="480"
+                        height="156"
+                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
+                        loading="eager"
+                        decoding="async"
+                    />
                 </a>
 
-                {{-- Inline Checkout Stepper --}}
-                <nav aria-label="Tahap Pembayaran" class="hidden items-center gap-2.5 text-xs md:flex">
+                {{-- Inline 4-Step Checkout Stepper --}}
+                <nav aria-label="Tahap Pembayaran" class="hidden items-center gap-2 text-xs lg:flex">
                     <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
                         <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
                         <span>Keranjang</span>
                     </span>
-                    <span class="h-px w-6 bg-[#CFE4E0]"></span>
+                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
                     <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
                         <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
                         <span>Pengiriman</span>
                     </span>
-                    <span class="h-px w-6 bg-[#CFE4E0]"></span>
+                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs">
                         <span class="flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]">3</span>
                         <span>{{ $stepLabel }}</span>
+                    </span>
+                    <span class="h-px w-5 bg-[#E7E5E0]"></span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]">4</span>
+                        <span>Orderan Selesai</span>
                     </span>
                 </nav>
 
@@ -124,11 +128,6 @@
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]"></span>
                             Pembayaran Instan
                         </span>
-                        @if (! $midtransIsProduction)
-                            <span class="inline-flex items-center rounded-full bg-[#FEF3D7] px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] text-[#B45309] uppercase">
-                                Sandbox Test
-                            </span>
-                        @endif
                     </div>
 
                     <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] sm:text-3xl">
@@ -482,12 +481,16 @@
                             @forelse ($items as $item)
                                 <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#EAF0EF] bg-[#F7FAFA] p-3.5">
                                     <div class="flex min-w-0 items-center gap-3">
-                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0E8A80] shadow-xs ring-1 ring-[#E3ECEA]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M9 18h6" />
-                                                <path d="M10 22h4" />
-                                                <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
-                                            </svg>
+                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#0E8A80] shadow-xs ring-1 ring-[#E3ECEA]">
+                                            @if (! empty($item['image']))
+                                                <img src="{{ $item['image'] }}" alt="{{ $item['name'] ?? 'Produk' }}" class="h-full w-full object-cover" loading="lazy">
+                                            @else
+                                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M9 18h6" />
+                                                    <path d="M10 22h4" />
+                                                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+                                                </svg>
+                                            @endif
                                         </span>
                                         <div class="min-w-0">
                                             <p class="truncate text-xs font-bold text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>

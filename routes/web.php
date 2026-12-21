@@ -92,6 +92,13 @@ Route::get('/checkout', [MidtransPaymentController::class, 'checkout'])
     ->middleware('customer.auth')
     ->name('checkout.index');
 
+Route::get('/akun', [CustomerOrderController::class, 'editProfile'])
+    ->middleware('customer.auth')
+    ->name('customer.account.edit');
+Route::patch('/akun', [CustomerOrderController::class, 'updateProfile'])
+    ->middleware(['customer.auth', 'throttle:15,1'])
+    ->name('customer.profile.update');
+
 Route::get('/pesanan-saya', [CustomerOrderController::class, 'index'])
     ->middleware('customer.auth')
     ->name('customer.orders.index');
