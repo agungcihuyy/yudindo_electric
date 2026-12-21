@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -81,6 +82,8 @@ class CustomerOrderController extends Controller
             'email' => $emailRules,
             'phone' => ['nullable', 'string', 'max:32'],
             'password' => ['nullable', 'string', 'min:6', 'max:100', 'confirmed'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_avatar' => ['nullable', 'boolean'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -88,11 +91,30 @@ class CustomerOrderController extends Controller
             'email.unique' => 'Alamat email tersebut sudah digunakan akun lain.',
             'password.min' => 'Password baru minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'avatar.image' => 'File foto profil harus berupa gambar.',
+            'avatar.mimes' => 'Format foto profil harus JPG, PNG, atau WebP.',
+            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
         $newName = trim((string) $validated['name']);
         $newEmail = strtolower(trim((string) $validated['email']));
         $newPhone = trim((string) ($validated['phone'] ?? ''));
+
+        $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
+        $currentAvatarUrl = $customer['avatar'];
+        $newAvatarPath = null;
+        $avatarChanged = false;
+
+        if ($request->hasFile('avatar')) {
+            $storedPath = Storage::disk('public')->putFile('uploads/avatars', $request->file('avatar'));
+            $newAvatarPath = 'storage/'.$storedPath;
+            $currentAvatarUrl = asset($newAvatarPath);
+            $avatarChanged = true;
+        } elseif ($request->boolean('remove_avatar')) {
+            $newAvatarPath = null;
+            $currentAvatarUrl = null;
+            $avatarChanged = true;
+        }
 
         if ($canUseUsersTable) {
             try {
@@ -101,10 +123,17 @@ class CustomerOrderController extends Controller
                     : ($customer['email'] !== '' ? User::query()->where('email', $customer['email'])->first() : null);
 
                 if ($user !== null) {
+                    $oldAvatarPath = (string) ($user->avatar_path ?? '');
                     $user->name = $newName;
                     $user->email = $newEmail;
                     if (Schema::hasColumn('users', 'phone')) {
                         $user->phone = $newPhone !== '' ? $newPhone : null;
+                    }
+                    if ($avatarChanged && Schema::hasColumn('users', 'avatar_path')) {
+                        if (str_starts_with($oldAvatarPath, 'storage/uploads/avatars/')) {
+                            Storage::disk('public')->delete(substr($oldAvatarPath, strlen('storage/')));
+                        }
+                        $user->avatar_path = $newAvatarPath;
                     }
                     if (! empty($validated['password'])) {
                         $user->password = Hash::make((string) $validated['password']);
@@ -117,12 +146,12 @@ class CustomerOrderController extends Controller
             }
         }
 
-        $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
         $updatedCustomer = array_merge($sessionCustomer, [
             'id' => $userId,
             'name' => $newName,
             'email' => $newEmail,
             'phone' => $newPhone !== '' ? $newPhone : null,
+            'avatar' => $currentAvatarUrl,
         ]);
 
         $request->session()->put('yudindo.customer', $updatedCustomer);
@@ -144,6 +173,7 @@ class CustomerOrderController extends Controller
                     'name' => $newName,
                     'email' => $newEmail,
                     'phone' => $newPhone !== '' ? $newPhone : null,
+                    'avatar' => $currentAvatarUrl,
                 ],
             ]);
         }
@@ -207,7 +237,7 @@ class CustomerOrderController extends Controller
     }
 
     /**
-     * @return array{id: ?int, name: string, email: string, phone: ?string}
+     * @return array{id: ?int, name: string, email: string, phone: ?string, avatar: ?string}
      */
     private function resolveCustomer(Request $request): array
     {
@@ -215,12 +245,22 @@ class CustomerOrderController extends Controller
         $user = $request->user();
 
         $rawId = $session['id'] ?? $user?->id;
+        $rawAvatar = $session['avatar'] ?? $user?->avatar_path ?? null;
+        $avatar = null;
+
+        if (is_string($rawAvatar) && trim($rawAvatar) !== '') {
+            $trimmed = trim($rawAvatar);
+            $avatar = preg_match('#^https?://#i', $trimmed) === 1 || str_starts_with($trimmed, '/')
+                ? $trimmed
+                : asset(ltrim($trimmed, '/'));
+        }
 
         return [
             'id' => is_numeric($rawId) ? (int) $rawId : null,
             'name' => (string) ($session['name'] ?? $user?->name ?? 'Pelanggan'),
             'email' => (string) ($session['email'] ?? $user?->email ?? ''),
             'phone' => isset($session['phone']) ? (string) $session['phone'] : ($user?->phone ? (string) $user->phone : null),
+            'avatar' => $avatar,
         ];
     }
 

@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\WhatsappOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CustomerOrdersTest extends TestCase
@@ -392,6 +394,57 @@ class CustomerOrdersTest extends TestCase
             ->get(route('customer.account.edit'))
             ->assertOk()
             ->assertSee('Detail Profil Pelanggan')
+            ->assertSee('Foto Profil')
             ->assertSee('Ubah Kata Sandi');
+    }
+
+    public function test_customer_can_upload_and_remove_profile_photo(): void
+    {
+        Storage::fake('public');
+
+        $user = User::query()->create([
+            'name' => 'Ni Putu Ayu',
+            'email' => 'ayu@example.com',
+            'phone' => '081234567890',
+            'role' => User::ROLE_CUSTOMER,
+            'password' => bcrypt('password-lama'),
+        ]);
+
+        $photo = UploadedFile::fake()->create('avatar.png', 120, 'image/png');
+
+        $upload = $this->withSession($this->customerSession('ayu@example.com', 'Ni Putu Ayu', $user->id))
+            ->postJson(route('customer.profile.update'), [
+                '_method' => 'PATCH',
+                'name' => 'Ni Putu Ayu',
+                'email' => 'ayu@example.com',
+                'phone' => '081234567890',
+                'avatar' => $photo,
+            ]);
+
+        $upload->assertOk();
+        $avatarUrl = (string) $upload->json('customer.avatar');
+        $this->assertStringContainsString('storage/uploads/avatars/', $avatarUrl);
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar_path);
+        $relativePath = str_replace('storage/', '', (string) $user->avatar_path);
+        Storage::disk('public')->assertExists($relativePath);
+
+        // Remove avatar cleanly.
+        $remove = $this->withSession($this->customerSession('ayu@example.com', 'Ni Putu Ayu', $user->id))
+            ->postJson(route('customer.profile.update'), [
+                '_method' => 'PATCH',
+                'name' => 'Ni Putu Ayu',
+                'email' => 'ayu@example.com',
+                'phone' => '081234567890',
+                'remove_avatar' => true,
+            ]);
+
+        $remove->assertOk()
+            ->assertJsonPath('customer.avatar', null);
+
+        $user->refresh();
+        $this->assertNull($user->avatar_path);
+        Storage::disk('public')->assertMissing($relativePath);
     }
 }

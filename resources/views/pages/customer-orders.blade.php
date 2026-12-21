@@ -14,17 +14,20 @@
             clientKey: @js($midtransClientKey),
             whatsapp: @js($whatsapp),
         })"
-        class="min-h-screen bg-[#F5F8F7] pb-12 pt-24 text-[#0E1F22] sm:pt-26"
+        class="min-h-screen bg-[#F5F8F7] pb-12 pt-32 text-[#0E1F22] sm:pt-36"
     >
         <div class="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10">
             {{-- Top Profile Header + Compact Stat Pills --}}
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div class="flex items-center gap-3.5">
                     <div class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0B1E22] text-base font-extrabold uppercase text-white shadow-xs">
-                        <span x-text="(profile.name || 'P').trim().charAt(0).toUpperCase()">
-                            {{ strtoupper(substr((string) ($customer['name'] ?? 'P'), 0, 1)) }}
-                        </span>
-                        <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#F5F8F7] bg-[#0E8A80]"></span>
+                        @if (! empty($customer['avatar']))
+                            <img src="{{ $customer['avatar'] }}" alt="{{ $customer['name'] }}" class="h-full w-full rounded-2xl object-cover">
+                        @else
+                            <span x-text="(profile.name || 'P').trim().charAt(0).toUpperCase()">
+                                {{ strtoupper(substr((string) ($customer['name'] ?? 'P'), 0, 1)) }}
+                            </span>
+                        @endif
                     </div>
 
                     <div>
@@ -42,14 +45,13 @@
                     </div>
                 </div>
 
-                {{-- Right Summary Stat Pills + Edit Akun + Keluar --}}
+                {{-- Right Summary Stat Pills + Keluar --}}
                 <div class="flex flex-wrap items-center gap-2">
                     <button
                         type="button"
                         @click="setTab('all')"
                         class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-[#0E1F22]"
                     >
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#0E1F22]"></span>
                         <span>Total</span>
                         <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="orders.length">0</strong>
                     </button>
@@ -59,7 +61,6 @@
                         @click="setTab('unpaid')"
                         class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-amber-400"
                     >
-                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
                         <span>Menunggu</span>
                         <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="countByTab('unpaid')">0</strong>
                     </button>
@@ -69,7 +70,6 @@
                         @click="setTab('completed')"
                         class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-[#0E8A80]"
                     >
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]"></span>
                         <span>Selesai</span>
                         <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="countByTab('completed') + countByTab('paid')">0</strong>
                     </button>
@@ -193,9 +193,8 @@
                                         <span class="truncate font-mono text-[10.5px] font-bold text-[#64787B]" x-text="order.id || order.midtrans_order_id"></span>
                                         <span
                                             :class="badgeClass(order)"
-                                            class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                                            class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold"
                                         >
-                                            <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
                                             <span x-text="statusLabel(order)"></span>
                                         </span>
                                     </div>
@@ -257,9 +256,8 @@
 
                                 <span
                                     :class="badgeClass(selectedOrder)"
-                                    class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold"
+                                    class="inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-bold"
                                 >
-                                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
                                     <span x-text="statusLabel(selectedOrder)"></span>
                                 </span>
                             </div>

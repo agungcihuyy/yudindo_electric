@@ -123,13 +123,6 @@
             {{-- Page Title Row + Order ID Pill --}}
             <div class="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <div class="mb-2.5 flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E3F5F2] px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] text-[#0E8A80] uppercase">
-                            <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80]"></span>
-                            Pembayaran Instan
-                        </span>
-                    </div>
-
                     <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] sm:text-3xl">
                         Selesaikan Pembayaran
                         <span class="font-serif italic font-normal text-[#0E8A80]">{{ $headlineAccent }}</span>
@@ -179,11 +172,12 @@
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Main Layout --}}
-            <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+            {{-- 2-Column Main Layout (Equal-Height Aligned Cards) --}}
+            <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
                 {{-- LEFT COLUMN: Large QRIS Card --}}
-                <div class="lg:col-span-7">
-                    <section class="rounded-[28px] border border-[#E3ECEA] bg-white p-6 shadow-[0_18px_48px_-28px_rgba(11,30,34,0.18)] sm:p-7">
+                <div class="flex flex-col lg:col-span-7">
+                    <section class="flex h-full flex-col justify-between rounded-[28px] border border-[#E3ECEA] bg-white p-6 shadow-[0_18px_48px_-28px_rgba(11,30,34,0.18)] sm:p-7">
+                        <div>
                         {{-- Card Header: Merchant + Countdown Pill --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-5">
                             <div class="flex items-center gap-3">
@@ -200,7 +194,6 @@
                                 class="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold"
                                 :class="isExpired ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-[#F7DFB0] bg-[#FFF8EA] text-[#9A5B09]'"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full" :class="isExpired ? 'bg-rose-500' : 'bg-[#D97706]'"></span>
                                 <span x-text="isExpired ? 'Kedaluwarsa' : 'Bayar dalam'">Bayar dalam</span>
                                 <span x-show="!isExpired" class="font-mono font-extrabold tabular-nums text-[#0E1F22]" x-text="countdownText">15:00</span>
                             </div>
@@ -290,6 +283,7 @@
                             @endif
                         </div>
 
+                        <div>
                         {{-- Separated Action Buttons Below Payment Box --}}
                         <div class="mt-5 grid gap-3 sm:grid-cols-2">
                             @if ($coreMode === 'qris' && $qrCodeUrl !== '')
@@ -344,13 +338,13 @@
                             </button>
                         </div>
 
-                        {{-- Collapsible How To Pay Accordion (Exact Mockup Style) --}}
+                        {{-- How To Pay: Always expanded on Desktop (lg+), Collapsible Accordion on Mobile/Responsive --}}
                         <div class="mt-4 overflow-hidden rounded-2xl border border-[#E3ECEA] bg-[#F9FBFB]">
                             <button
                                 type="button"
-                                @click="guideOpen = !guideOpen"
+                                @click="if (window.innerWidth < 1024) { guideOpen = !guideOpen; }"
                                 :aria-expanded="guideOpen.toString()"
-                                class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-[#0E1F22] transition-colors hover:bg-[#F1F6F5]"
+                                class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-[#0E1F22] transition-colors hover:bg-[#F1F6F5] lg:cursor-default lg:hover:bg-transparent"
                             >
                                 <span class="inline-flex items-center gap-2.5">
                                     <span class="flex h-5 w-5 items-center justify-center rounded-full border border-[#0E8A80]/30 bg-[#E3F5F2] text-[11px] font-extrabold text-[#0E8A80]">?</span>
@@ -366,7 +360,7 @@
                                 </span>
                                 <svg
                                     viewBox="0 0 24 24"
-                                    class="h-4 w-4 text-[#6B7E82] transition-transform duration-200"
+                                    class="h-4 w-4 text-[#6B7E82] transition-transform duration-200 lg:hidden"
                                     :class="guideOpen ? 'rotate-180' : ''"
                                     fill="none"
                                     stroke="currentColor"
@@ -379,7 +373,10 @@
                                 </svg>
                             </button>
 
-                            <div x-cloak x-show="guideOpen" x-transition class="border-t border-[#E3ECEA] bg-white px-5 py-4">
+                            <div
+                                :class="guideOpen ? 'block' : 'hidden lg:block'"
+                                class="border-t border-[#E3ECEA] bg-white px-5 py-4"
+                            >
                                 @if ($coreMode === 'qris')
                                     <ol class="space-y-2.5 text-xs leading-relaxed text-[#4D6367]">
                                         <li class="flex gap-2.5">
@@ -432,20 +429,20 @@
                                 @endif
                             </div>
                         </div>
+                        </div>
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: 3 Cleanly Separated Cards --}}
-                <aside class="space-y-5 lg:sticky lg:top-6 lg:col-span-5">
+                {{-- RIGHT COLUMN: 3 Cleanly Separated Cards (Equal-Height Aligned) --}}
+                <aside class="flex h-full flex-col gap-5 lg:col-span-5">
                     {{-- 1. Dark Total Pembayaran Card --}}
-                    <div class="rounded-[24px] bg-[#0B1E22] p-6 text-white shadow-[0_18px_40px_-24px_rgba(11,30,34,0.45)]">
+                    <div class="shrink-0 rounded-[24px] bg-[#0B1E22] p-6 text-white shadow-[0_18px_40px_-24px_rgba(11,30,34,0.45)]">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase">Total Pembayaran</span>
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold"
+                                class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold"
                                 :class="statusPillClass"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full" :class="statusDotClass"></span>
                                 <span x-text="statusLabel">Menunggu Pembayaran</span>
                             </span>
                         </div>
@@ -470,7 +467,7 @@
                     </div>
 
                     {{-- 2. Ringkasan Pesanan Card --}}
-                    <div class="rounded-[24px] border border-[#E3ECEA] bg-white p-6 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.14)]">
+                    <div class="flex-1 rounded-[24px] border border-[#E3ECEA] bg-white p-6 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.14)]">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-sm font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
                             <span class="font-mono text-[11px] font-semibold text-[#6B7E82]">{{ $orderCode }}</span>

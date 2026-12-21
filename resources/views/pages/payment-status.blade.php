@@ -135,8 +135,7 @@
             <div class="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <div class="mb-2.5 flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] uppercase {{ $heroPillClass }}">
-                            <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] uppercase {{ $heroPillClass }}">
                             Bukti Pembayaran
                         </span>
                     </div>
@@ -304,8 +303,7 @@
                     <div class="shrink-0 rounded-[24px] bg-[#0B1E22] p-6 text-white shadow-[0_18px_40px_-24px_rgba(11,30,34,0.45)]">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase">Total Pembayaran</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
-                                <span class="h-1.5 w-1.5 rounded-full {{ $darkStatusDotClass }}"></span>
+                            <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
                                 <span>{{ $isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai') }}</span>
                             </span>
                         </div>

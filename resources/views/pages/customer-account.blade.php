@@ -16,9 +16,14 @@
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div class="flex items-center gap-3.5">
                     <div class="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#0B1E22] text-lg font-extrabold uppercase text-white shadow-xs">
-                        <span x-text="(profile.name || 'P').trim().charAt(0).toUpperCase()">
-                            {{ strtoupper(substr((string) ($customer['name'] ?? 'P'), 0, 1)) }}
-                        </span>
+                        <template x-if="activeAvatar">
+                            <img :src="activeAvatar" :alt="profile.name" class="h-full w-full rounded-2xl object-cover">
+                        </template>
+                        <template x-if="!activeAvatar">
+                            <span x-text="(profile.name || 'P').trim().charAt(0).toUpperCase()">
+                                {{ strtoupper(substr((string) ($customer['name'] ?? 'P'), 0, 1)) }}
+                            </span>
+                        </template>
                         <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#F5F8F7] bg-[#0E8A80]"></span>
                     </div>
 
@@ -79,6 +84,53 @@
             {{-- Main Account Customization Form Card --}}
             <section class="mt-6 rounded-[26px] border border-[#E3ECEA] bg-white p-6 shadow-[0_14px_38px_-26px_rgba(11,30,34,0.16)] sm:p-8">
                 <form @submit.prevent="saveProfile()" class="space-y-6">
+                    {{-- Foto Profil Upload & Live Preview --}}
+                    <div class="flex flex-col items-start gap-5 border-b border-dashed border-[#E3ECEA] pb-6 sm:flex-row sm:items-center">
+                        <div class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#DCE6E4] bg-[#0B1E22] text-2xl font-extrabold uppercase text-white shadow-xs">
+                            <template x-if="activeAvatar">
+                                <img :src="activeAvatar" :alt="profile.name" class="h-full w-full object-cover">
+                            </template>
+                            <template x-if="!activeAvatar">
+                                <span x-text="(form.name || profile.name || 'P').trim().charAt(0).toUpperCase()"></span>
+                            </template>
+                        </div>
+
+                        <div class="flex-1">
+                            <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Foto Profil</p>
+                            <p class="mt-1 text-xs text-[#64787B]">
+                                Gunakan foto profil persegi agar tampilan di navbar dan pesanan terlihat rapi. Format JPG, PNG, atau WebP (maks. 2 MB).
+                            </p>
+
+                            <div class="mt-3 flex flex-wrap items-center gap-2.5">
+                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0B1E22] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80]">
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" />
+                                        <line x1="12" y1="3" x2="12" y2="15" />
+                                    </svg>
+                                    <span x-text="activeAvatar ? 'Ganti Foto' : 'Upload Foto'">Upload Foto</span>
+                                    <input
+                                        type="file"
+                                        x-ref="avatarInput"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        @change="onAvatarSelected($event)"
+                                        class="sr-only"
+                                    >
+                                </label>
+
+                                <button
+                                    type="button"
+                                    x-cloak
+                                    x-show="activeAvatar"
+                                    @click="markRemoveAvatar()"
+                                    class="inline-flex cursor-pointer items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                                >
+                                    Hapus Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Informasi Pribadi</p>
                         <h2 class="mt-1 text-base font-extrabold text-[#0E1F22]">Detail Profil Pelanggan</h2>
@@ -195,6 +247,7 @@
                 name: customer?.name || 'Pelanggan',
                 email: customer?.email || '',
                 phone: customer?.phone || '',
+                avatar: customer?.avatar || null,
             },
             form: {
                 name: customer?.name || '',
@@ -203,9 +256,56 @@
                 password: '',
                 password_confirmation: '',
             },
+            avatarFile: null,
+            avatarPreview: null,
+            removeAvatar: false,
             saving: false,
             feedback: '',
             errorMsg: '',
+
+            get activeAvatar() {
+                if (this.avatarPreview) {
+                    return this.avatarPreview;
+                }
+                if (this.removeAvatar) {
+                    return null;
+                }
+                return this.profile.avatar || null;
+            },
+
+            onAvatarSelected(event) {
+                const file = event?.target?.files?.[0];
+                if (! file) {
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    this.errorMsg = 'Ukuran foto profil maksimal 2 MB.';
+                    event.target.value = '';
+                    return;
+                }
+
+                this.errorMsg = '';
+                this.avatarFile = file;
+                this.removeAvatar = false;
+
+                if (this.avatarPreview) {
+                    URL.revokeObjectURL(this.avatarPreview);
+                }
+                this.avatarPreview = URL.createObjectURL(file);
+            },
+
+            markRemoveAvatar() {
+                this.avatarFile = null;
+                if (this.avatarPreview) {
+                    URL.revokeObjectURL(this.avatarPreview);
+                    this.avatarPreview = null;
+                }
+                this.removeAvatar = true;
+                if (this.$refs.avatarInput) {
+                    this.$refs.avatarInput.value = '';
+                }
+            },
 
             async saveProfile() {
                 if (this.saving || ! this.updateUrl) {
@@ -218,14 +318,30 @@
 
                 try {
                     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+                    const formData = new FormData();
+                    formData.append('_method', 'PATCH');
+                    formData.append('name', this.form.name);
+                    formData.append('email', this.form.email);
+                    formData.append('phone', this.form.phone || '');
+
+                    if (this.form.password) {
+                        formData.append('password', this.form.password);
+                        formData.append('password_confirmation', this.form.password_confirmation || '');
+                    }
+                    if (this.avatarFile) {
+                        formData.append('avatar', this.avatarFile);
+                    }
+                    if (this.removeAvatar) {
+                        formData.append('remove_avatar', '1');
+                    }
+
                     const response = await fetch(this.updateUrl, {
-                        method: 'PATCH',
+                        method: 'POST',
                         headers: {
                             'Accept': 'application/json',
-                            'Content-Type': 'application/json',
                             'X-CSRF-TOKEN': csrf,
                         },
-                        body: JSON.stringify(this.form),
+                        body: formData,
                     });
 
                     const data = await response.json().catch(() => ({}));
@@ -240,6 +356,17 @@
                         this.profile.name = data.customer.name || this.profile.name;
                         this.profile.email = data.customer.email || this.profile.email;
                         this.profile.phone = data.customer.phone || '';
+                        this.profile.avatar = data.customer.avatar || null;
+                    }
+
+                    this.avatarFile = null;
+                    if (this.avatarPreview) {
+                        URL.revokeObjectURL(this.avatarPreview);
+                        this.avatarPreview = null;
+                    }
+                    this.removeAvatar = false;
+                    if (this.$refs.avatarInput) {
+                        this.$refs.avatarInput.value = '';
                     }
 
                     this.form.password = '';

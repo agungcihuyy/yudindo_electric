@@ -62,12 +62,21 @@ class CustomerAuthController extends Controller
                     ]);
                 }
 
+                $avatarUrl = null;
+                if (is_string($user->avatar_path) && trim($user->avatar_path) !== '') {
+                    $rawAvatar = trim($user->avatar_path);
+                    $avatarUrl = preg_match('#^https?://#i', $rawAvatar) === 1 || str_starts_with($rawAvatar, '/')
+                        ? $rawAvatar
+                        : asset(ltrim($rawAvatar, '/'));
+                }
+
                 return $this->startCustomerSession($request, [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'phone' => $user->phone,
                     'role' => $user->role,
+                    'avatar' => $avatarUrl,
                 ]);
             }
         }

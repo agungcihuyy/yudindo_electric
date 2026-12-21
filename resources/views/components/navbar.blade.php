@@ -13,6 +13,16 @@
     $loggedCustomerEmail = is_array($customerSession)
         ? ($customerSession['email'] ?? null)
         : (is_array($adminSession) ? ($adminSession['email'] ?? null) : (auth()->check() ? auth()->user()?->email : null));
+    $rawNavAvatar = is_array($customerSession)
+        ? ($customerSession['avatar'] ?? null)
+        : (auth()->check() ? auth()->user()?->avatar_path : null);
+    $loggedCustomerAvatar = null;
+    if (is_string($rawNavAvatar) && trim($rawNavAvatar) !== '') {
+        $trimmedAvatar = trim($rawNavAvatar);
+        $loggedCustomerAvatar = preg_match('#^https?://#i', $trimmedAvatar) === 1 || str_starts_with($trimmedAvatar, '/')
+            ? $trimmedAvatar
+            : asset(ltrim($trimmedAvatar, '/'));
+    }
     $canAccessAdminDashboard = is_array($adminSession)
         || (is_array($customerSession) && in_array($customerSession['role'] ?? '', [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_STAFF], true))
         || (auth()->check() && auth()->user()?->canAccessDashboard());
@@ -56,7 +66,7 @@
         class="pointer-events-auto relative flex transform-gpu items-center justify-between border transition-all duration-300 will-change-transform"
         :class="scrolled
             ? 'mx-3 mt-3 max-w-6xl rounded-full border-white/60 bg-white/70 px-4 py-2.5 shadow-[0_12px_34px_rgba(17,36,40,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-[#0B1215]/75 dark:shadow-[0_12px_34px_rgba(0,0,0,0.45)] sm:mx-auto sm:px-6'
-            : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8'"
+            : '{{ request()->routeIs('customer.orders.*') ? 'mx-auto mt-0 w-full max-w-[1680px] rounded-none border-x-0 border-t-0 border-b border-[#112428]/10 bg-transparent px-4 py-4 sm:px-6 lg:px-8 xl:px-10' : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8' }}'"
     >
         {{-- Brand logo --}}
         <a
@@ -221,10 +231,14 @@
                         aria-label="Akun dan Pesanan Saya"
                         class="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white/90 text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#0E8A80]"
                     >
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20a8 8 0 0 1 16 0" />
-                        </svg>
+                        @if ($loggedCustomerAvatar)
+                            <img src="{{ $loggedCustomerAvatar }}" alt="{{ $loggedCustomerName }}" class="h-full w-full rounded-full object-cover">
+                        @else
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M4 20a8 8 0 0 1 16 0" />
+                            </svg>
+                        @endif
                         <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#0E8A80] ring-2 ring-[#F8F8F6]" aria-hidden="true"></span>
                     </button>
 
