@@ -279,4 +279,48 @@ class CustomerOrdersTest extends TestCase
             'role' => User::ROLE_CUSTOMER,
         ]);
     }
+
+    public function test_logout_returns_to_last_public_page_and_falls_back_to_home_from_protected_pages(): void
+    {
+        $productUrl = url('/produk/kipas-angin-krisbow');
+
+        $this->withSession($this->customerSession())
+            ->post(route('customer.logout'), ['redirect' => $productUrl])
+            ->assertRedirect($productUrl)
+            ->assertSessionMissing('yudindo.customer');
+
+        $this->withSession($this->customerSession())
+            ->post(route('customer.logout'), ['redirect' => route('customer.orders.index')])
+            ->assertRedirect(route('home'));
+
+        $this->withSession($this->customerSession())
+            ->post(route('customer.logout'), ['redirect' => 'https://evil.example/phish'])
+            ->assertRedirect(route('home'));
+    }
+
+    public function test_admin_sees_dashboard_link_in_navbar_while_customer_and_guest_do_not(): void
+    {
+        $dashboardUrl = route('admin.dashboard');
+
+        $this->get('/belanja')
+            ->assertOk()
+            ->assertDontSee($dashboardUrl, false);
+
+        $this->withSession($this->customerSession())
+            ->get('/belanja')
+            ->assertOk()
+            ->assertDontSee($dashboardUrl, false);
+
+        $this->withSession([
+            'yudindo.admin' => [
+                'name' => 'Admin Yudindo',
+                'email' => 'admin@yudindo.id',
+                'role' => User::ROLE_ADMIN,
+            ],
+        ])
+            ->get('/belanja')
+            ->assertOk()
+            ->assertSee($dashboardUrl, false)
+            ->assertSee('Dashboard');
+    }
 }

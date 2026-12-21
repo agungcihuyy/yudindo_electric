@@ -114,6 +114,15 @@ Route::get('/midtrans/status/{orderId}', [MidtransPaymentController::class, 'sta
     ->middleware('throttle:30,1')
     ->name('midtrans.status');
 
+Route::get('/pembayaran/{orderId}/bayar', [MidtransPaymentController::class, 'showQris'])
+    ->name('payment.pay');
+
+Route::get('/pembayaran/{orderId}/qris', [MidtransPaymentController::class, 'showQris'])
+    ->name('payment.qris');
+
+Route::get('/pembayaran/{orderId}/qris/download', [MidtransPaymentController::class, 'downloadQris'])
+    ->name('payment.qris.download');
+
 Route::get('/pembayaran/{orderId}', [MidtransPaymentController::class, 'show'])
     ->name('payment.show');
 

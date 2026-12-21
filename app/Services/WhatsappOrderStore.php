@@ -487,6 +487,7 @@ class WhatsappOrderStore
                     'snap_token',
                     'snap_redirect_url',
                     'paid_at',
+                    'payment_payload',
                 ] as $field) {
                     if (array_key_exists($field, $attributes)) {
                         $value = $attributes[$field];
@@ -494,6 +495,39 @@ class WhatsappOrderStore
                             ? $value->format(\DateTimeInterface::ATOM)
                             : $value;
                     }
+                }
+
+                $payload = is_array($orders[$index]['payment_payload'] ?? null)
+                    ? $orders[$index]['payment_payload']
+                    : [];
+
+                if (
+                    ! empty($payload['core_mode'])
+                    || ! empty($payload['qr_code_url'])
+                    || ! empty($payload['va_number'])
+                    || ! empty($payload['bill_key'])
+                ) {
+                    $orders[$index]['core_payment'] = [
+                        'mode' => (string) ($payload['core_mode'] ?? (! empty($payload['qr_code_url']) ? 'qris' : (! empty($payload['bill_key']) ? 'echannel' : 'va'))),
+                        'channel' => (string) ($payload['qris_channel'] ?? $payload['payment_channel'] ?? 'qris'),
+                        'qr_code_url' => isset($payload['qr_code_url']) ? (string) $payload['qr_code_url'] : null,
+                        'qr_string' => isset($payload['qr_string']) ? (string) $payload['qr_string'] : null,
+                        'bank' => isset($payload['bank']) ? (string) $payload['bank'] : null,
+                        'va_number' => isset($payload['va_number']) ? (string) $payload['va_number'] : null,
+                        'biller_code' => isset($payload['biller_code']) ? (string) $payload['biller_code'] : null,
+                        'bill_key' => isset($payload['bill_key']) ? (string) $payload['bill_key'] : null,
+                        'redirect_url' => isset($payload['redirect_url']) ? (string) $payload['redirect_url'] : null,
+                        'expiry_time' => isset($payload['expiry_time']) ? (string) $payload['expiry_time'] : null,
+                    ];
+                }
+
+                if (! empty($payload['qr_code_url']) || ! empty($payload['qr_string']) || ! empty($payload['qris_channel'])) {
+                    $orders[$index]['qris'] = [
+                        'qr_code_url' => isset($payload['qr_code_url']) ? (string) $payload['qr_code_url'] : null,
+                        'qr_string' => isset($payload['qr_string']) ? (string) $payload['qr_string'] : null,
+                        'expiry_time' => isset($payload['expiry_time']) ? (string) $payload['expiry_time'] : null,
+                        'channel' => isset($payload['qris_channel']) ? (string) $payload['qris_channel'] : 'qris',
+                    ];
                 }
 
                 $updated = $orders[$index];

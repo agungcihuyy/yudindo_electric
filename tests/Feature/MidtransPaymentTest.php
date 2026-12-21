@@ -135,7 +135,7 @@ class MidtransPaymentTest extends TestCase
             ]);
     }
 
-    public function test_midtrans_checkout_creates_order_with_selected_payment_channel_and_shipping(): void
+    public function test_midtrans_checkout_creates_order_with_core_api_virtual_account_and_shipping(): void
     {
         Http::preventStrayRequests();
 
@@ -146,10 +146,25 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         Http::fake([
-            'https://app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
-                'token' => 'snap-token-123456',
-                'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-123456',
-            ], 201),
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'status_message' => 'Success, Bank Transfer transaction is created',
+                'transaction_id' => 'tx-va-123456',
+                'payment_type' => 'bank_transfer',
+                'transaction_status' => 'pending',
+                'expiry_time' => now('Asia/Jakarta')->addHours(24)->format('Y-m-d H:i:s'),
+                'va_numbers' => [
+                    [
+                        'bank' => 'bca',
+                        'va_number' => '1234567890123456',
+                    ],
+                ],
+            ], 200),
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'transaction_id' => 'tx-va-123456',
+                'payment_type' => 'bank_transfer',
+                'transaction_status' => 'pending',
+            ], 200),
         ]);
 
         $response = $this->withSession($this->customerSession())
@@ -160,7 +175,7 @@ class MidtransPaymentTest extends TestCase
                 'shipping_address' => 'Jl. Tukad Yeh Aya No. 10, Denpasar',
                 'delivery_method' => 'express',
                 'shipping_cost' => 50000,
-                'payment_channel' => 'qris',
+                'payment_channel' => 'bca_va',
                 'source' => 'secure_checkout_midtrans',
                 'items' => [
                     [
@@ -175,14 +190,18 @@ class MidtransPaymentTest extends TestCase
 
         $response->assertCreated();
         $response->assertJsonPath('configured', true);
-        $response->assertJsonPath('snap_token', 'snap-token-123456');
-        $response->assertJsonPath('client_key', 'SB-Mid-client-test-key');
+        $response->assertJsonPath('api_mode', 'core_api');
+        $response->assertJsonPath('payment_mode', 'va_page');
+        $response->assertJsonPath('bank', 'bca');
+        $response->assertJsonPath('va_number', '1234567890123456');
         $response->assertJsonPath('order.total', 640000);
         $response->assertJsonPath('order.payment_method', 'midtrans');
         $response->assertJsonPath('order.payment_status', 'pending');
         $response->assertJsonPath('order.status', 'Menunggu Pembayaran');
 
         $midtransOrderId = (string) $response->json('midtrans_order_id');
+        $expectedPayUrl = route('payment.pay', ['orderId' => $midtransOrderId]);
+        $response->assertJsonPath('payment_page_url', $expectedPayUrl);
 
         $this->assertDatabaseHas('whatsapp_orders', [
             'midtrans_order_id' => $midtransOrderId,
@@ -191,16 +210,26 @@ class MidtransPaymentTest extends TestCase
             'total_amount' => 640000,
             'payment_method' => 'midtrans',
             'payment_status' => 'pending',
-            'snap_token' => 'snap-token-123456',
+            'midtrans_transaction_id' => 'tx-va-123456',
+            'midtrans_payment_type' => 'bank_transfer',
         ]);
 
         Http::assertSent(function (Request $request) use ($midtransOrderId): bool {
-            return $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
+            return $request->url() === 'https://api.sandbox.midtrans.com/v2/charge'
+                && $request['payment_type'] === 'bank_transfer'
+                && $request['bank_transfer']['bank'] === 'bca'
                 && $request['transaction_details']['order_id'] === $midtransOrderId
                 && $request['transaction_details']['gross_amount'] === 640000
-                && $request['enabled_payments'] === ['other_qris', 'gopay', 'shopeepay']
                 && $request['customer_details']['email'] === 'ayu@example.com';
         });
+
+        // Custom Virtual Account page renders the VA number cleanly without Snap.
+        $this->withSession($this->customerSession())
+            ->get($expectedPayUrl)
+            ->assertOk()
+            ->assertSee('1234567890123456')
+            ->assertSee('Salin Nomor VA')
+            ->assertSee('Rp 640.000');
     }
 
     public function test_midtrans_webhook_verifies_signature_and_marks_order_as_paid(): void
@@ -317,5 +346,116 @@ class MidtransPaymentTest extends TestCase
             ->assertJsonPath('order.payment_status', 'paid')
             ->assertJsonPath('order.status', 'Lunas (Midtrans)')
             ->assertJsonPath('order.midtrans_payment_type', 'bank_transfer');
+    }
+
+    public function test_qris_checkout_uses_core_api_and_renders_dedicated_qris_payment_page_and_download(): void
+    {
+        Http::preventStrayRequests();
+
+        config([
+            'services.midtrans.server_key' => 'SB-Mid-server-qris',
+            'services.midtrans.client_key' => 'SB-Mid-client-qris',
+            'services.midtrans.is_production' => false,
+        ]);
+
+        $qrImageUrl = 'https://api.sandbox.midtrans.com/v2/qris/tx-qris-001/qr-code';
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code' => '201',
+                'status_message' => 'QRIS transaction is created',
+                'transaction_id' => 'tx-qris-001',
+                'payment_type' => 'qris',
+                'transaction_status' => 'pending',
+                'expiry_time' => now('Asia/Jakarta')->addMinutes(15)->format('Y-m-d H:i:s'),
+                'qr_string' => '00020101021226590014ID.CO.GOPAY.WWW',
+                'actions' => [
+                    [
+                        'name' => 'generate-qr-code',
+                        'method' => 'GET',
+                        'url' => $qrImageUrl,
+                    ],
+                ],
+            ], 200),
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'transaction_id' => 'tx-qris-001',
+                'payment_type' => 'qris',
+                'transaction_status' => 'pending',
+            ], 200),
+            $qrImageUrl => Http::response('fake-png-binary', 200, ['Content-Type' => 'image/png']),
+        ]);
+
+        $response = $this->withSession($this->customerSession())
+            ->postJson(route('checkout.midtrans.store'), [
+                'customer_name' => 'Ni Putu Ayu',
+                'customer_email' => 'ayu@example.com',
+                'customer_phone' => '081234567891',
+                'shipping_address' => 'Jl. Tukad Yeh Aya No. 10, Denpasar',
+                'delivery_method' => 'standard',
+                'shipping_cost' => 0,
+                'payment_channel' => 'qris',
+                'source' => 'secure_checkout_midtrans',
+                'items' => [
+                    [
+                        'name' => 'Lampu Orenchi (9W)',
+                        'sku' => 'YUD-LMP-009',
+                        'price' => 35000,
+                        'qty' => 1,
+                        'withInstallation' => false,
+                    ],
+                ],
+            ]);
+
+        $response->assertCreated();
+        $response->assertJsonPath('payment_mode', 'qris_page');
+        $response->assertJsonPath('qr_code_url', $qrImageUrl);
+
+        $midtransOrderId = (string) $response->json('midtrans_order_id');
+        $expectedQrisPageUrl = route('payment.qris', ['orderId' => $midtransOrderId]);
+        $response->assertJsonPath('qris_page_url', $expectedQrisPageUrl);
+
+        // Dedicated QRIS payment page displays large QR image + separated Download & Check Status buttons (no double navbar).
+        $this->withSession($this->customerSession())
+            ->get($expectedQrisPageUrl)
+            ->assertOk()
+            ->assertSee('Pembayaran QRIS')
+            ->assertSee($qrImageUrl, false)
+            ->assertSee('Unduh Kode QRIS')
+            ->assertSee('Cek Status Pembayaran')
+            ->assertSee('Salin Nominal')
+            ->assertSee('Rp 35.000')
+            ->assertDontSee('Cara Pembayaran QRIS')
+            ->assertDontSee('Buka Keranjang Belanja');
+
+        // Download QRIS endpoint streams PNG as attachment.
+        $download = $this->get(route('payment.qris.download', ['orderId' => $midtransOrderId]));
+        $download->assertOk();
+        $download->assertHeader('Content-Type', 'image/png');
+        $this->assertStringContainsString(
+            'attachment; filename="QRIS-'.$midtransOrderId.'.png"',
+            (string) $download->headers->get('Content-Disposition'),
+        );
+    }
+
+    public function test_paid_qris_order_redirects_from_qris_page_to_receipt_page(): void
+    {
+        $order = WhatsappOrder::query()->create([
+            'order_code' => '#MT-QPAID',
+            'customer_name' => 'Ni Putu Ayu',
+            'customer_phone' => '081234567891',
+            'customer_email' => 'ayu@example.com',
+            'product_summary' => 'Lampu Orenchi (9W) x1',
+            'total_qty' => 1,
+            'total_amount' => 35000,
+            'status' => 'Lunas (Midtrans)',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'paid',
+            'midtrans_order_id' => 'YUD-20261221-QPAID',
+            'midtrans_payment_type' => 'qris',
+            'paid_at' => now(),
+        ]);
+
+        $this->get(route('payment.qris', ['orderId' => $order->midtrans_order_id]))
+            ->assertRedirect(route('payment.show', ['orderId' => $order->midtrans_order_id]));
     }
 }

@@ -14,7 +14,7 @@
             'configured' => $midtransConfigured,
             'isProduction' => $midtransIsProduction,
             'clientKey' => $midtransClientKey,
-            'snapUrl' => $midtransSnapUrl,
+            'core3dsUrl' => $midtrans3dsUrl,
             'checkoutUrl' => route('checkout.midtrans.store'),
             'shopUrl' => route('shop.index'),
             'whatsapp' => $whatsapp,
@@ -357,17 +357,30 @@
                         {{-- Inline Dynamic Sub-Panel for Selected Payment Method --}}
                         <div class="mt-3.5 rounded-xl border border-[#E7E5E0] bg-[#FAF9F7] p-4 text-xs">
                             <template x-if="paymentGroup === 'qris'">
-                                <div class="flex flex-col gap-1.5">
-                                    <p class="font-bold text-[#1D1B1A]">Pembayaran Instan QRIS, GoPay &amp; ShopeePay</p>
-                                    <p class="text-[#6B6763]">
-                                        Setelah Anda klik <strong>Bayar Sekarang</strong>, kode QRIS Midtrans langsung muncul dan dapat dipindai dari aplikasi GoPay, OVO, DANA, BCA Mobile, Livin', atau BRImo.
+                                <div>
+                                    <p class="font-bold text-[#1D1B1A]">Pilih Channel QR / e-Wallet (Langsung Muncul QR):</p>
+                                    <div class="mt-2.5 flex flex-wrap gap-2">
+                                        <template x-for="wallet in qrisChannels" :key="wallet.channel">
+                                            <button
+                                                type="button"
+                                                @click="selectedQrisChannel = wallet.channel"
+                                                :class="selectedQrisChannel === wallet.channel
+                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white'
+                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]'"
+                                                class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                                                x-text="wallet.label"
+                                            ></button>
+                                        </template>
+                                    </div>
+                                    <p class="mt-2.5 text-[#6B6763]">
+                                        Setelah Anda klik <strong>Bayar Sekarang</strong>, kode QR langsung tampil tanpa layar pemilihan ulang.
                                     </p>
                                 </div>
                             </template>
 
                             <template x-if="paymentGroup === 'va'">
                                 <div>
-                                    <p class="font-bold text-[#1D1B1A]">Pilih Bank Virtual Account:</p>
+                                    <p class="font-bold text-[#1D1B1A]">Pilih Bank Virtual Account (Langsung Muncul Nomor VA):</p>
                                     <div class="mt-2.5 flex flex-wrap gap-2">
                                         <template x-for="bank in vaBanks" :key="bank.channel">
                                             <button
@@ -382,16 +395,66 @@
                                         </template>
                                     </div>
                                     <p class="mt-2.5 text-[#6B6763]">
-                                        Nomor Virtual Account otomatis terbit dan pembayaran terverifikasi otomatis oleh Midtrans.
+                                        Nomor Virtual Account bank pilihan Anda langsung terbit tanpa memilih ulang.
                                     </p>
                                 </div>
                             </template>
 
                             <template x-if="paymentGroup === 'card'">
-                                <div class="flex flex-col gap-1.5">
-                                    <p class="font-bold text-[#1D1B1A]">Kartu Kredit / Debit (Visa, Mastercard, JCB — 3D Secure)</p>
-                                    <p class="text-[#6B6763]">
-                                        Detail kartu dienkripsi langsung oleh Midtrans PCI-DSS &amp; 3DS tanpa disimpan di server toko.
+                                <div class="space-y-3">
+                                    <p class="font-bold text-[#1D1B1A]">Kartu Kredit / Debit (Visa, Mastercard, JCB — Midtrans Core API 3DS)</p>
+                                    <div class="grid gap-3 sm:grid-cols-12">
+                                        <div class="sm:col-span-6">
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Nomor Kartu</label>
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                autocomplete="cc-number"
+                                                x-model="card.number"
+                                                placeholder="4811 1111 1111 1114"
+                                                maxlength="19"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                            >
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Bulan</label>
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                autocomplete="cc-exp-month"
+                                                x-model="card.exp_month"
+                                                placeholder="12"
+                                                maxlength="2"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                            >
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Tahun</label>
+                                            <input
+                                                type="text"
+                                                inputmode="numeric"
+                                                autocomplete="cc-exp-year"
+                                                x-model="card.exp_year"
+                                                placeholder="2028"
+                                                maxlength="4"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                            >
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">CVV</label>
+                                            <input
+                                                type="password"
+                                                inputmode="numeric"
+                                                autocomplete="cc-csc"
+                                                x-model="card.cvv"
+                                                placeholder="123"
+                                                maxlength="4"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                            >
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-[#6B6763]">
+                                        Data kartu dienkripsi langsung ke Midtrans Core API (PCI-DSS &amp; 3DS) dan tidak pernah disimpan di server kami.
                                     </p>
                                 </div>
                             </template>
@@ -399,7 +462,7 @@
 
                         @if (! $midtransConfigured)
                             <div class="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-                                <strong>Info Konfigurasi:</strong> Isi <code>MIDTRANS_SERVER_KEY</code> &amp; <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan popup Midtrans Snap.
+                                <strong>Info Konfigurasi:</strong> Isi <code>MIDTRANS_SERVER_KEY</code> &amp; <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan Midtrans Core API.
                             </div>
                         @endif
 
@@ -548,17 +611,28 @@
             isDirectCheckout: false,
             deliveryMethod: 'standard',
             paymentGroup: 'qris',
+            selectedQrisChannel: 'qris',
+            qrisChannels: [
+                { channel: 'qris', label: 'QRIS (Semua E-Wallet & Bank)' },
+                { channel: 'gopay', label: 'GoPay' },
+                { channel: 'shopeepay', label: 'ShopeePay' },
+            ],
             selectedVaChannel: 'bca_va',
             vaBanks: [
                 { channel: 'bca_va', label: 'BCA VA' },
                 { channel: 'bri_va', label: 'BRI VA' },
                 { channel: 'bni_va', label: 'BNI VA' },
                 { channel: 'echannel', label: 'Mandiri Bill' },
-                { channel: 'bank_transfer', label: 'Semua Bank' },
             ],
             saveAddress: true,
             submitting: false,
             errorMessage: '',
+            card: {
+                number: '',
+                exp_month: '',
+                exp_year: '',
+                cvv: '',
+            },
             form: {
                 country: 'Indonesia',
                 first_name: config.customer?.first_name || '',
@@ -613,15 +687,15 @@
 
             get activePaymentChannel() {
                 if (this.paymentGroup === 'qris') {
-                    return 'qris';
+                    return this.selectedQrisChannel || 'qris';
                 }
                 if (this.paymentGroup === 'va') {
-                    return this.selectedVaChannel || 'bank_transfer';
+                    return this.selectedVaChannel || 'bca_va';
                 }
                 if (this.paymentGroup === 'card') {
                     return 'credit_card';
                 }
-                return 'all';
+                return 'qris';
             },
 
             get subtotalAmount() {
@@ -664,28 +738,68 @@
                 }
             },
 
-            ensureSnapLoaded(snapUrl, clientKey) {
+            ensureMidtrans3dsLoaded() {
                 return new Promise((resolve, reject) => {
-                    if (window.snap && typeof window.snap.pay === 'function') {
-                        resolve(window.snap);
+                    if (window.MidtransNew3ds && typeof window.MidtransNew3ds.getCardToken === 'function') {
+                        resolve(window.MidtransNew3ds);
                         return;
                     }
 
-                    const existing = document.querySelector('script[data-yudindo-midtrans-snap]');
+                    const existing = document.querySelector('script[data-yudindo-midtrans-3ds]');
                     if (existing) {
-                        existing.addEventListener('load', () => resolve(window.snap), { once: true });
-                        existing.addEventListener('error', () => reject(new Error('Snap script failed')), { once: true });
+                        existing.addEventListener('load', () => resolve(window.MidtransNew3ds), { once: true });
+                        existing.addEventListener('error', () => reject(new Error('Gagal memuat Midtrans 3DS')), { once: true });
                         return;
                     }
 
                     const script = document.createElement('script');
-                    script.src = snapUrl;
-                    script.setAttribute('data-client-key', clientKey);
-                    script.setAttribute('data-yudindo-midtrans-snap', '1');
+                    script.id = 'midtrans-script';
+                    script.type = 'text/javascript';
+                    script.src = this.config.core3dsUrl;
+                    script.setAttribute('data-environment', this.config.isProduction ? 'production' : 'sandbox');
+                    script.setAttribute('data-client-key', this.config.clientKey);
+                    script.setAttribute('data-yudindo-midtrans-3ds', '1');
                     script.async = true;
-                    script.onload = () => resolve(window.snap);
-                    script.onerror = () => reject(new Error('Gagal memuat Midtrans Snap.js'));
+                    script.onload = () => resolve(window.MidtransNew3ds);
+                    script.onerror = () => reject(new Error('Gagal memuat Midtrans Core API 3DS script'));
                     document.head.appendChild(script);
+                });
+            },
+
+            async tokenizeCreditCard() {
+                const number = this.card.number.replace(/\D/g, '');
+                const expMonth = this.card.exp_month.replace(/\D/g, '').padStart(2, '0');
+                const expYearRaw = this.card.exp_year.replace(/\D/g, '');
+                const expYear = expYearRaw.length === 2 ? `20${expYearRaw}` : expYearRaw;
+                const cvv = this.card.cvv.replace(/\D/g, '');
+
+                if (number.length < 13 || expMonth.length !== 2 || expYear.length !== 4 || cvv.length < 3) {
+                    throw new Error('Lengkapi Nomor Kartu, Bulan, Tahun, dan CVV dengan benar.');
+                }
+
+                const midtrans3ds = await this.ensureMidtrans3dsLoaded();
+
+                return new Promise((resolve, reject) => {
+                    midtrans3ds.getCardToken(
+                        {
+                            card_number: number,
+                            card_exp_month: expMonth,
+                            card_exp_year: expYear,
+                            card_cvv: cvv,
+                        },
+                        {
+                            onSuccess: (response) => {
+                                if (response && response.token_id) {
+                                    resolve(response.token_id);
+                                } else {
+                                    reject(new Error('Midtrans tidak mengembalikan token kartu yang valid.'));
+                                }
+                            },
+                            onFailure: (response) => {
+                                reject(new Error(response?.status_message || 'Data kartu ditolak oleh Midtrans.'));
+                            },
+                        },
+                    );
                 });
             },
 
@@ -732,6 +846,11 @@
                 }
 
                 try {
+                    let cardTokenId = null;
+                    if (this.activePaymentChannel === 'credit_card') {
+                        cardTokenId = await this.tokenizeCreditCard();
+                    }
+
                     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
                     const response = await fetch(this.config.checkoutUrl, {
                         method: 'POST',
@@ -748,6 +867,7 @@
                             delivery_method: this.deliveryMethod,
                             shipping_cost: this.shippingCost,
                             payment_channel: this.activePaymentChannel,
+                            card_token_id: cardTokenId,
                             items: this.items.map((item) => ({
                                 name: String(item.name || 'Produk Yudindo'),
                                 sku: item.sku ? String(item.sku) : null,
@@ -768,61 +888,18 @@
 
                     if (! response.ok) {
                         const firstValidation = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
-                        this.errorMessage = firstValidation || data.message || 'Gagal memulai pembayaran Midtrans. Silakan coba lagi.';
+                        this.errorMessage = firstValidation || data.message || 'Gagal memulai pembayaran Midtrans Core API. Silakan coba lagi.';
                         return;
                     }
 
-                    const snapToken = data.snap_token;
-                    const redirectUrl = data.redirect_url;
-                    const statusUrl = data.status_url;
-                    const snapUrl = data.snap_url || this.config.snapUrl;
-                    const clientKey = data.client_key || this.config.clientKey;
-
-                    try {
-                        const snap = await this.ensureSnapLoaded(snapUrl, clientKey);
-
-                        if (snap && typeof snap.pay === 'function') {
-                            snap.pay(snapToken, {
-                                onSuccess: () => {
-                                    this.clearAfterPayment();
-                                    if (statusUrl) {
-                                        window.location.href = statusUrl;
-                                    }
-                                },
-                                onPending: () => {
-                                    this.clearAfterPayment();
-                                    if (statusUrl) {
-                                        window.location.href = statusUrl;
-                                    }
-                                },
-                                onError: () => {
-                                    if (statusUrl) {
-                                        window.location.href = statusUrl;
-                                    }
-                                },
-                                onClose: () => {
-                                    if (statusUrl) {
-                                        window.location.href = statusUrl;
-                                    }
-                                },
-                            });
-                            return;
-                        }
-                    } catch {
-                        // Fall back to hosted Midtrans redirect_url.
-                    }
-
-                    if (redirectUrl) {
+                    const destinationUrl = data.payment_page_url || data.qris_page_url || data.redirect_url || data.status_url;
+                    if (destinationUrl) {
                         this.clearAfterPayment();
-                        window.location.href = redirectUrl;
+                        window.location.href = destinationUrl;
                         return;
                     }
-
-                    if (statusUrl) {
-                        window.location.href = statusUrl;
-                    }
-                } catch {
-                    this.errorMessage = 'Koneksi bermasalah saat menghubungi Midtrans. Silakan coba beberapa saat lagi.';
+                } catch (err) {
+                    this.errorMessage = err?.message || 'Koneksi bermasalah saat menghubungi Midtrans Core API. Silakan coba beberapa saat lagi.';
                 } finally {
                     this.submitting = false;
                 }

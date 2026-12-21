@@ -49,7 +49,7 @@
             Lewati ke konten utama
         </a>
 
-        @unless (request()->routeIs('admin.dashboard', 'checkout.index'))
+        @unless (request()->routeIs('admin.dashboard', 'checkout.index', 'payment.qris', 'payment.pay'))
             <x-navbar />
         @endunless
 

@@ -6,8 +6,16 @@
     $isShop = request()->routeIs('shop.*');
     $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show', 'customer.*');
     $customerSession = session('yudindo.customer');
-    $loggedCustomerName = is_array($customerSession) ? ($customerSession['name'] ?? null) : (auth()->check() ? auth()->user()?->name : null);
-    $loggedCustomerEmail = is_array($customerSession) ? ($customerSession['email'] ?? null) : (auth()->check() ? auth()->user()?->email : null);
+    $adminSession = session('yudindo.admin');
+    $loggedCustomerName = is_array($customerSession)
+        ? ($customerSession['name'] ?? null)
+        : (is_array($adminSession) ? ($adminSession['name'] ?? null) : (auth()->check() ? auth()->user()?->name : null));
+    $loggedCustomerEmail = is_array($customerSession)
+        ? ($customerSession['email'] ?? null)
+        : (is_array($adminSession) ? ($adminSession['email'] ?? null) : (auth()->check() ? auth()->user()?->email : null));
+    $canAccessAdminDashboard = is_array($adminSession)
+        || (is_array($customerSession) && in_array($customerSession['role'] ?? '', [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_STAFF], true))
+        || (auth()->check() && auth()->user()?->canAccessDashboard());
     $homeUrl = route('home');
 
     $links = $isShop
@@ -239,6 +247,22 @@
                         </div>
 
                         <div class="mt-1 space-y-0.5">
+                            @if ($canAccessAdminDashboard)
+                                <a
+                                    href="{{ route('admin.dashboard') }}"
+                                    @click="accountOpen = false"
+                                    class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#112428] transition-colors hover:bg-[#F4F6F6] hover:text-[#0E8A80]"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                                        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                                        <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                                        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                                    </svg>
+                                    <span x-text="$store.prefs.t('nav.dashboard')">Dashboard</span>
+                                </a>
+                            @endif
+
                             <a
                                 href="{{ route('customer.orders.index') }}"
                                 @click="accountOpen = false"
@@ -254,6 +278,7 @@
 
                             <form method="POST" action="{{ route('customer.logout') }}">
                                 @csrf
+                                <input type="hidden" name="redirect" value="{{ request()->fullUrl() }}">
                                 <button
                                     type="submit"
                                     class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
@@ -419,23 +444,35 @@
         <x-prefs-toggles :show-theme="! $isPublicStorefront" class="mt-3 justify-center sm:hidden" />
 
         @if ($loggedCustomerName)
-            <div class="mt-3 grid grid-cols-2 gap-2">
-                <a
-                    href="{{ route('customer.orders.index') }}"
-                    @click="mobileOpen = false"
-                    class="flex items-center justify-center gap-1.5 rounded-full border border-[#0E8A80]/30 bg-[#E6F4F2] py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white"
-                >
-                    <span>Pesanan Saya</span>
-                </a>
-                <form method="POST" action="{{ route('customer.logout') }}">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+            <div class="mt-3 flex flex-col gap-2">
+                @if ($canAccessAdminDashboard)
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        @click="mobileOpen = false"
+                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#112428] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
                     >
-                        <span>Keluar</span>
-                    </button>
-                </form>
+                        <span x-text="$store.prefs.t('nav.dashboard')">Dashboard</span>
+                    </a>
+                @endif
+                <div class="grid grid-cols-2 gap-2">
+                    <a
+                        href="{{ route('customer.orders.index') }}"
+                        @click="mobileOpen = false"
+                        class="flex items-center justify-center gap-1.5 rounded-full border border-[#0E8A80]/30 bg-[#E6F4F2] py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white"
+                    >
+                        <span>Pesanan Saya</span>
+                    </a>
+                    <form method="POST" action="{{ route('customer.logout') }}">
+                        @csrf
+                        <input type="hidden" name="redirect" value="{{ request()->fullUrl() }}">
+                        <button
+                            type="submit"
+                            class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                        >
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         @endif
 

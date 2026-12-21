@@ -7,7 +7,10 @@ use App\Services\MidtransService;
 use App\Services\WhatsappOrderStore;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class MidtransPaymentController extends Controller
@@ -34,7 +37,7 @@ class MidtransPaymentController extends Controller
         return view('pages.checkout', [
             'customer' => $customer,
             'midtransClientKey' => $this->midtrans->clientKey(),
-            'midtransSnapUrl' => $this->midtrans->snapScriptUrl(),
+            'midtrans3dsUrl' => $this->midtrans->coreApi3dsScriptUrl(),
             'midtransConfigured' => $this->midtrans->isConfigured(),
             'midtransIsProduction' => $this->midtrans->isProduction(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
@@ -80,19 +83,24 @@ class MidtransPaymentController extends Controller
         $order = $this->orderStore->createMidtransOrder($validated);
         $midtransOrderId = (string) ($order['midtrans_order_id'] ?? $order['id']);
         $statusUrl = route('payment.show', ['orderId' => $midtransOrderId]);
+        $qrisPageUrl = route('payment.qris', ['orderId' => $midtransOrderId]);
+        $payPageUrl = route('payment.pay', ['orderId' => $midtransOrderId]);
+        $paymentChannel = (string) ($validated['payment_channel'] ?? 'qris');
+
+        $orderPayload = [
+            'midtrans_order_id' => $midtransOrderId,
+            'total' => (int) $order['total'],
+            'customer_name' => (string) $validated['customer_name'],
+            'customer_email' => (string) $validated['customer_email'],
+            'customer_phone' => (string) $validated['customer_phone'],
+            'shipping_address' => $validated['shipping_address'] ?? null,
+            'payment_channel' => $paymentChannel,
+            'card_token_id' => $validated['card_token_id'] ?? null,
+            'items' => $items,
+        ];
 
         try {
-            $snap = $this->midtrans->createSnapTransaction([
-                'midtrans_order_id' => $midtransOrderId,
-                'total' => (int) $order['total'],
-                'customer_name' => (string) $validated['customer_name'],
-                'customer_email' => (string) $validated['customer_email'],
-                'customer_phone' => (string) $validated['customer_phone'],
-                'shipping_address' => $validated['shipping_address'] ?? null,
-                'payment_channel' => $validated['payment_channel'] ?? 'all',
-                'items' => $items,
-                'finish_url' => $statusUrl,
-            ]);
+            $charge = $this->midtrans->chargeCoreApi($orderPayload);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -103,27 +111,71 @@ class MidtransPaymentController extends Controller
 
             return response()->json([
                 'configured' => true,
-                'message' => 'Gagal menghubungi Midtrans Payment Gateway. Pastikan kredensial Midtrans valid dan coba lagi.',
+                'message' => $exception->getMessage() ?: 'Gagal menghubungi Midtrans Core API. Pastikan izin Core API aktif pada Server Key Midtrans.',
             ], 502);
         }
 
-        $updatedOrder = $this->orderStore->updateMidtransPayment($midtransOrderId, [
-            'snap_token' => $snap['token'],
-            'snap_redirect_url' => $snap['redirect_url'],
-            'payment_status' => 'pending',
-            'status' => 'Menunggu Pembayaran',
-        ]) ?? $order;
+        $mapped = $this->midtrans->resolveStatus($charge['transaction_status'], $charge['fraud_status']);
+        $paymentPayload = [
+            'core_mode' => $charge['mode'],
+            'payment_channel' => $charge['channel'],
+            'qris_channel' => $charge['mode'] === 'qris' ? $charge['channel'] : null,
+            'qr_code_url' => $charge['qr_code_url'],
+            'qr_string' => $charge['qr_string'],
+            'bank' => $charge['bank'],
+            'va_number' => $charge['va_number'],
+            'biller_code' => $charge['biller_code'],
+            'bill_key' => $charge['bill_key'],
+            'redirect_url' => $charge['redirect_url'],
+            'expiry_time' => $charge['expiry_time'],
+            'core_response' => $charge['raw'],
+        ];
+
+        $updates = [
+            'midtrans_transaction_id' => $charge['transaction_id'],
+            'midtrans_payment_type' => $charge['payment_type'],
+            'payment_status' => $mapped['payment_status'],
+            'status' => $mapped['order_status'],
+            'payment_payload' => $paymentPayload,
+        ];
+
+        if ($mapped['is_paid']) {
+            $updates['paid_at'] = now();
+        }
+
+        $updatedOrder = $this->orderStore->updateMidtransPayment($midtransOrderId, $updates) ?? $order;
+
+        if ($mapped['is_paid']) {
+            $paymentMode = 'paid';
+            $paymentPageUrl = $statusUrl;
+        } elseif ($charge['mode'] === 'credit_card' && ! empty($charge['redirect_url'])) {
+            $paymentMode = 'credit_card_3ds';
+            $paymentPageUrl = (string) $charge['redirect_url'];
+        } elseif ($charge['mode'] === 'qris') {
+            $paymentMode = 'qris_page';
+            $paymentPageUrl = $qrisPageUrl;
+        } else {
+            $paymentMode = 'va_page';
+            $paymentPageUrl = $payPageUrl;
+        }
 
         return response()->json([
             'configured' => true,
+            'api_mode' => 'core_api',
+            'payment_mode' => $paymentMode,
             'order' => $updatedOrder,
             'midtrans_order_id' => $midtransOrderId,
-            'snap_token' => $snap['token'],
-            'redirect_url' => $snap['redirect_url'],
-            'client_key' => $this->midtrans->clientKey(),
-            'snap_url' => $this->midtrans->snapScriptUrl(),
+            'payment_page_url' => $paymentPageUrl,
+            'qris_page_url' => $charge['mode'] === 'qris' ? $qrisPageUrl : null,
+            'qr_code_url' => $charge['qr_code_url'],
+            'bank' => $charge['bank'],
+            'va_number' => $charge['va_number'],
+            'biller_code' => $charge['biller_code'],
+            'bill_key' => $charge['bill_key'],
+            'redirect_url' => $charge['redirect_url'] ?? $paymentPageUrl,
+            'expiry_time' => $charge['expiry_time'],
             'status_url' => $statusUrl,
-            'message' => 'Transaksi Midtrans berhasil dibuat.',
+            'message' => 'Transaksi Midtrans Core API berhasil dibuat.',
         ], 201);
     }
 
@@ -159,7 +211,7 @@ class MidtransPaymentController extends Controller
             'status' => $mapped['order_status'],
             'midtrans_transaction_id' => (string) $request->input('transaction_id', ''),
             'midtrans_payment_type' => (string) $request->input('payment_type', ''),
-            'payment_payload' => $request->all(),
+            'payment_payload' => $this->mergeQrisPayload($existingOrder, $request->all()),
         ];
 
         if ($mapped['is_paid'] && empty($existingOrder['paid_at'])) {
@@ -195,6 +247,73 @@ class MidtransPaymentController extends Controller
     }
 
     /**
+     * Display the dedicated e-commerce QRIS payment page for a pending order.
+     */
+    public function showQris(Request $request, string $orderId): View|RedirectResponse
+    {
+        $order = $this->orderStore->findByMidtransOrderId($orderId);
+
+        if ($order === null) {
+            abort(404);
+        }
+
+        $order = $this->syncStatusFromMidtrans($order);
+
+        if (($order['payment_status'] ?? 'pending') === 'paid') {
+            return redirect()->route('payment.show', ['orderId' => $orderId]);
+        }
+
+        $qris = is_array($order['qris'] ?? null) ? $order['qris'] : [];
+        $corePayment = is_array($order['core_payment'] ?? null) ? $order['core_payment'] : [];
+        $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
+
+        return view('pages.payment-qris', [
+            'order' => $order,
+            'qris' => $qris,
+            'corePayment' => $corePayment,
+            'customerLoggedIn' => ! empty($sessionCustomer['email']) || $request->user() !== null,
+            'midtransIsProduction' => $this->midtrans->isProduction(),
+            'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
+            'supportEmail' => config('yudindo.brand.email', 'hello@yudindoelektrik.co.id'),
+            'whatsappDisplay' => config('yudindo.brand.whatsapp_display', '082115668611'),
+        ]);
+    }
+
+    /**
+     * Download the Midtrans QRIS PNG image cleanly as an attachment.
+     */
+    public function downloadQris(string $orderId): Response
+    {
+        $order = $this->orderStore->findByMidtransOrderId($orderId);
+
+        if ($order === null) {
+            abort(404);
+        }
+
+        $qrCodeUrl = trim((string) ($order['qris']['qr_code_url'] ?? ''));
+
+        if ($qrCodeUrl === '') {
+            abort(404);
+        }
+
+        $imageResponse = Http::connectTimeout(5)
+            ->timeout(12)
+            ->get($qrCodeUrl);
+
+        if (! $imageResponse->successful()) {
+            abort(502, 'Gagal mengunduh gambar QRIS dari Midtrans.');
+        }
+
+        $safeOrderId = preg_replace('/[^A-Za-z0-9_-]/', '', $orderId) ?: 'yudindo';
+
+        return response($imageResponse->body(), 200, [
+            'Content-Type' => $imageResponse->header('Content-Type') ?: 'image/png',
+            'Content-Disposition' => 'attachment; filename="QRIS-'.$safeOrderId.'.png"',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
+    /**
      * Display the dedicated customer payment status & receipt page.
      */
     public function show(string $orderId): View
@@ -214,6 +333,42 @@ class MidtransPaymentController extends Controller
             'midtransConfigured' => $this->midtrans->isConfigured(),
             'whatsapp' => config('yudindo.brand.whatsapp', '6282115668611'),
         ]);
+    }
+
+    /**
+     * Preserve QRIS metadata keys when merging incoming status/webhook payloads.
+     *
+     * @param  array<string, mixed>  $order
+     * @param  array<string, mixed>  $incoming
+     * @return array<string, mixed>
+     */
+    private function mergeQrisPayload(array $order, array $incoming): array
+    {
+        $core = is_array($order['core_payment'] ?? null) ? $order['core_payment'] : [];
+        $qris = is_array($order['qris'] ?? null) ? $order['qris'] : [];
+        $merged = $incoming;
+
+        $preserve = [
+            'core_mode' => $core['mode'] ?? null,
+            'payment_channel' => $core['channel'] ?? ($qris['channel'] ?? null),
+            'qris_channel' => $qris['channel'] ?? null,
+            'qr_code_url' => $core['qr_code_url'] ?? ($qris['qr_code_url'] ?? null),
+            'qr_string' => $core['qr_string'] ?? ($qris['qr_string'] ?? null),
+            'bank' => $core['bank'] ?? null,
+            'va_number' => $core['va_number'] ?? null,
+            'biller_code' => $core['biller_code'] ?? null,
+            'bill_key' => $core['bill_key'] ?? null,
+            'redirect_url' => $core['redirect_url'] ?? null,
+            'expiry_time' => $core['expiry_time'] ?? ($qris['expiry_time'] ?? null),
+        ];
+
+        foreach ($preserve as $key => $value) {
+            if ($value !== null && $value !== '' && empty($merged[$key])) {
+                $merged[$key] = $value;
+            }
+        }
+
+        return $merged;
     }
 
     /**
@@ -251,7 +406,7 @@ class MidtransPaymentController extends Controller
                 'status' => $mapped['order_status'],
                 'midtrans_transaction_id' => isset($remote['transaction_id']) ? (string) $remote['transaction_id'] : null,
                 'midtrans_payment_type' => isset($remote['payment_type']) ? (string) $remote['payment_type'] : null,
-                'payment_payload' => $remote,
+                'payment_payload' => $this->mergeQrisPayload($order, $remote),
             ];
 
             if ($mapped['is_paid'] && empty($order['paid_at'])) {

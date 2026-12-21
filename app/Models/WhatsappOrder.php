@@ -91,6 +91,38 @@ class WhatsappOrder extends Model
         $created = ($this->created_at ?? now())->copy()->timezone('Asia/Makassar');
         $reviewed = $this->reviewed_at?->copy()->timezone('Asia/Makassar');
         $paid = $this->paid_at?->copy()->timezone('Asia/Makassar');
+        $payload = is_array($this->payment_payload) ? $this->payment_payload : [];
+        $qris = null;
+        $corePayment = null;
+
+        if (
+            ! empty($payload['core_mode'])
+            || ! empty($payload['qr_code_url'])
+            || ! empty($payload['va_number'])
+            || ! empty($payload['bill_key'])
+        ) {
+            $corePayment = [
+                'mode' => (string) ($payload['core_mode'] ?? (! empty($payload['qr_code_url']) ? 'qris' : (! empty($payload['bill_key']) ? 'echannel' : 'va'))),
+                'channel' => (string) ($payload['qris_channel'] ?? $payload['payment_channel'] ?? 'qris'),
+                'qr_code_url' => isset($payload['qr_code_url']) ? (string) $payload['qr_code_url'] : null,
+                'qr_string' => isset($payload['qr_string']) ? (string) $payload['qr_string'] : null,
+                'bank' => isset($payload['bank']) ? (string) $payload['bank'] : null,
+                'va_number' => isset($payload['va_number']) ? (string) $payload['va_number'] : null,
+                'biller_code' => isset($payload['biller_code']) ? (string) $payload['biller_code'] : null,
+                'bill_key' => isset($payload['bill_key']) ? (string) $payload['bill_key'] : null,
+                'redirect_url' => isset($payload['redirect_url']) ? (string) $payload['redirect_url'] : null,
+                'expiry_time' => isset($payload['expiry_time']) ? (string) $payload['expiry_time'] : null,
+            ];
+        }
+
+        if (! empty($payload['qr_code_url']) || ! empty($payload['qr_string']) || ! empty($payload['qris_channel'])) {
+            $qris = [
+                'qr_code_url' => isset($payload['qr_code_url']) ? (string) $payload['qr_code_url'] : null,
+                'qr_string' => isset($payload['qr_string']) ? (string) $payload['qr_string'] : null,
+                'expiry_time' => isset($payload['expiry_time']) ? (string) $payload['expiry_time'] : null,
+                'channel' => isset($payload['qris_channel']) ? (string) $payload['qris_channel'] : 'qris',
+            ];
+        }
 
         return [
             'id' => $this->order_code,
@@ -119,6 +151,8 @@ class WhatsappOrder extends Model
             'midtrans_payment_type' => $this->midtrans_payment_type,
             'snap_token' => $this->snap_token,
             'snap_redirect_url' => $this->snap_redirect_url,
+            'qris' => $qris,
+            'core_payment' => $corePayment,
             'paid_at' => $paid?->toIso8601String(),
             'with_installation' => $this->with_installation,
             'date' => $created->format('d M Y'),

@@ -167,9 +167,25 @@
                                 {{-- Action for Unpaid Orders: Pay Now + Cancel --}}
                                 <template x-if="isUnpaid(order)">
                                     <div class="flex flex-wrap items-center gap-2">
+                                        <a
+                                            x-show="(order.qris || order.midtrans_payment_type === 'qris') && order.midtrans_order_id"
+                                            :href="'/pembayaran/' + encodeURIComponent(order.midtrans_order_id) + '/qris'"
+                                            class="rounded-full bg-[#0E8A80] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428]"
+                                        >
+                                            Bayar QRIS
+                                        </a>
+
+                                        <a
+                                            x-show="order.core_payment && !(order.qris || order.midtrans_payment_type === 'qris') && order.midtrans_order_id"
+                                            :href="'/pembayaran/' + encodeURIComponent(order.midtrans_order_id) + '/bayar'"
+                                            class="rounded-full bg-[#0E8A80] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428]"
+                                        >
+                                            Bayar Sekarang
+                                        </a>
+
                                         <button
                                             type="button"
-                                            x-show="order.snap_token"
+                                            x-show="order.snap_token && !order.core_payment && !(order.qris || order.midtrans_payment_type === 'qris')"
                                             @click="payNow(order)"
                                             class="cursor-pointer rounded-full bg-[#0E8A80] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#112428]"
                                         >

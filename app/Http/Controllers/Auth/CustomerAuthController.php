@@ -52,6 +52,16 @@ class CustomerAuthController extends Controller
                 $user->forceFill(['last_login_at' => now()])->save();
                 Auth::login($user);
 
+                if ($user->canAccessDashboard()) {
+                    $request->session()->put('yudindo.admin', [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'role' => $user->role,
+                        'logged_in_at' => now()->toIso8601String(),
+                    ]);
+                }
+
                 return $this->startCustomerSession($request, [
                     'id' => $user->id,
                     'name' => $user->name,
@@ -146,15 +156,22 @@ class CustomerAuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->forget('yudindo.customer');
-
-        if (! $request->session()->has('yudindo.admin')) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        $redirectTarget = trim((string) $request->input('redirect', ''));
+        if ($redirectTarget === '') {
+            $redirectTarget = url()->previous();
         }
 
-        return redirect()->route('shop.index')->with('status', 'Anda telah keluar dari akun pelanggan.');
+        $safeRedirect = $this->isSafeLogoutReturnUrl($request, $redirectTarget)
+            ? $redirectTarget
+            : route('home');
+
+        $request->session()->forget('yudindo.customer');
+        $request->session()->forget('yudindo.admin');
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->to($safeRedirect)->with('status', 'Anda telah keluar dari akun.');
     }
 
     /**
@@ -236,6 +253,22 @@ class CustomerAuthController extends Controller
         $blockedPrefixes = ['/masuk', '/daftar', '/keluar', '/login', '/logout', '/auth/'];
         foreach ($blockedPrefixes as $prefix) {
             if ($path === rtrim($prefix, '/') || str_starts_with($path, $prefix)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function isSafeLogoutReturnUrl(Request $request, string $url): bool
+    {
+        if (! $this->isSafeReturnUrl($request, $url)) {
+            return false;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH) ?: '/';
+        foreach (['/checkout', '/pesanan-saya', '/dashboard'] as $protected) {
+            if ($path === $protected || str_starts_with($path, $protected.'/')) {
                 return false;
             }
         }
