@@ -7,21 +7,42 @@
     $isPublicStorefront = $isHome || $isShop || request()->routeIs('products.show', 'payment.show', 'customer.*');
     $customerSession = session('yudindo.customer');
     $adminSession = session('yudindo.admin');
+    $authUser = auth()->user();
     $loggedCustomerName = is_array($customerSession)
-        ? ($customerSession['name'] ?? null)
-        : (is_array($adminSession) ? ($adminSession['name'] ?? null) : (auth()->check() ? auth()->user()?->name : null));
+        ? ($customerSession['name'] ?? $authUser?->name)
+        : (is_array($adminSession) ? ($adminSession['name'] ?? $authUser?->name) : $authUser?->name);
     $loggedCustomerEmail = is_array($customerSession)
-        ? ($customerSession['email'] ?? null)
-        : (is_array($adminSession) ? ($adminSession['email'] ?? null) : (auth()->check() ? auth()->user()?->email : null));
-    $rawNavAvatar = is_array($customerSession)
-        ? ($customerSession['avatar'] ?? null)
-        : (auth()->check() ? auth()->user()?->avatar_path : null);
+        ? ($customerSession['email'] ?? $authUser?->email)
+        : (is_array($adminSession) ? ($adminSession['email'] ?? $authUser?->email) : $authUser?->email);
+    $rawNavAvatar = (is_array($customerSession) ? ($customerSession['avatar'] ?? null) : null)
+        ?? (is_array($adminSession) ? ($adminSession['avatar'] ?? null) : null)
+        ?? $authUser?->avatar_path;
+
+    if ((! is_string($rawNavAvatar) || trim($rawNavAvatar) === '') && is_string($loggedCustomerEmail) && trim($loggedCustomerEmail) !== '') {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('users') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'avatar_path')) {
+                $rawNavAvatar = \App\Models\User::query()
+                    ->whereRaw('LOWER(email) = ?', [strtolower(trim($loggedCustomerEmail))])
+                    ->value('avatar_path');
+            }
+        } catch (\Throwable) {
+            $rawNavAvatar = null;
+        }
+    }
+
     $loggedCustomerAvatar = null;
     if (is_string($rawNavAvatar) && trim($rawNavAvatar) !== '') {
         $trimmedAvatar = trim($rawNavAvatar);
-        $loggedCustomerAvatar = preg_match('#^https?://#i', $trimmedAvatar) === 1 || str_starts_with($trimmedAvatar, '/')
-            ? $trimmedAvatar
-            : asset(ltrim($trimmedAvatar, '/'));
+        if (preg_match('#^https?://#i', $trimmedAvatar) === 1) {
+            $parsedPath = parse_url($trimmedAvatar, PHP_URL_PATH);
+            $loggedCustomerAvatar = is_string($parsedPath) && str_starts_with($parsedPath, '/storage/')
+                ? $parsedPath
+                : $trimmedAvatar;
+        } elseif (str_starts_with($trimmedAvatar, '/')) {
+            $loggedCustomerAvatar = $trimmedAvatar;
+        } else {
+            $loggedCustomerAvatar = '/'.ltrim($trimmedAvatar, '/');
+        }
     }
     $canAccessAdminDashboard = is_array($adminSession)
         || (is_array($customerSession) && in_array($customerSession['role'] ?? '', [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_STAFF], true))
@@ -229,16 +250,23 @@
                         :aria-expanded="accountOpen.toString()"
                         title="Akun & Pesanan Saya ({{ $loggedCustomerName }})"
                         aria-label="Akun dan Pesanan Saya"
-                        class="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white/90 text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#0E8A80]"
+                        class="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#112428]/15 bg-white/90 p-0 text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#0E8A80]"
                     >
-                        @if ($loggedCustomerAvatar)
-                            <img src="{{ $loggedCustomerAvatar }}" alt="{{ $loggedCustomerName }}" class="h-full w-full rounded-full object-cover">
-                        @else
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M4 20a8 8 0 0 1 16 0" />
-                            </svg>
-                        @endif
+                        <span class="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+                            @if ($loggedCustomerAvatar)
+                                <img
+                                    src="{{ $loggedCustomerAvatar }}"
+                                    alt="{{ $loggedCustomerName }}"
+                                    referrerpolicy="no-referrer"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M4 20a8 8 0 0 1 16 0" />
+                                </svg>
+                            @endif
+                        </span>
                         <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#0E8A80] ring-2 ring-[#F8F8F6]" aria-hidden="true"></span>
                     </button>
 

@@ -25,6 +25,7 @@
             'clientKey' => $midtransClientKey,
             'core3dsUrl' => $midtrans3dsUrl,
             'checkoutUrl' => route('checkout.midtrans.store'),
+            'whatsappCheckoutUrl' => route('checkout.whatsapp.store'),
             'shopUrl' => route('shop.index'),
             'whatsapp' => $whatsapp,
             'customer' => [
@@ -554,12 +555,14 @@
                     <section>
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pembayaran</h2>
-                            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0E8A80]">
-                                Midtrans {{ $midtransIsProduction ? 'Live' : 'Sandbox' }}
-                            </span>
+                            <span
+                                class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em]"
+                                :class="paymentGroup === 'whatsapp' ? 'text-[#16A34A]' : 'text-[#0E8A80]'"
+                                x-text="paymentGroup === 'whatsapp' ? 'Konfirmasi Admin WA' : 'Midtrans {{ $midtransIsProduction ? 'Live' : 'Sandbox' }}'"
+                            ></span>
                         </div>
 
-                        <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div class="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                             {{-- Option 1: QRIS / GoPay --}}
                             <button
                                 type="button"
@@ -567,7 +570,7 @@
                                 :class="paymentGroup === 'qris'
                                     ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
                                     : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
                             >
                                 <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -585,7 +588,7 @@
                                 :class="paymentGroup === 'va'
                                     ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
                                     : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
                             >
                                 <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
@@ -600,13 +603,28 @@
                                 :class="paymentGroup === 'card'
                                     ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
                                     : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
                             >
                                 <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="2" y="5" width="20" height="14" rx="2" />
                                     <line x1="2" y1="10" x2="22" y2="10" />
                                 </svg>
-                                <span>Kartu Kredit / Debit</span>
+                                <span>Kartu Kredit</span>
+                            </button>
+
+                            {{-- Option 4: WhatsApp --}}
+                            <button
+                                type="button"
+                                @click="selectPaymentGroup('whatsapp')"
+                                :class="paymentGroup === 'whatsapp'
+                                    ? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#16A34A]/50'"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                            >
+                                <svg viewBox="0 0 32 32" class="h-4 w-4 shrink-0 fill-[#25D366]" aria-hidden="true">
+                                    <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
+                                </svg>
+                                <span>WhatsApp</span>
                             </button>
                         </div>
 
@@ -714,6 +732,15 @@
                                     </p>
                                 </div>
                             </template>
+
+                            <template x-if="paymentGroup === 'whatsapp'">
+                                <div class="space-y-1.5">
+                                    <p class="font-bold text-[#1D1B1A]">Pembayaran &amp; Konfirmasi via WhatsApp Admin</p>
+                                    <p class="leading-relaxed text-[#5C5854]">
+                                        Pesanan Anda akan tercatat otomatis lalu langsung membuka WhatsApp Admin Yudindo Elektrik (<strong class="text-[#1D1B1A]">{{ $whatsappDisplay }}</strong>) lengkap dengan rincian produk, alamat pengiriman, dan total tagihan untuk konfirmasi transfer bank atau COD.
+                                    </p>
+                                </div>
+                            </template>
                         </div>
 
                         @if (! $midtransConfigured)
@@ -805,15 +832,28 @@
                         <button
                             type="submit"
                             :disabled="submitting || items.length === 0"
-                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#221F1D] px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-50"
+                            :class="paymentGroup === 'whatsapp'
+                                ? 'bg-[#16A34A] hover:bg-[#15803D]'
+                                : 'bg-[#221F1D] hover:bg-[#0E8A80]'"
+                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <svg x-show="!submitting" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg x-show="!submitting && paymentGroup !== 'whatsapp'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                 <path d="M3 6h18" />
                                 <path d="M16 10a4 4 0 0 1-8 0" />
                             </svg>
-                            <span x-show="!submitting" x-text="`Bayar Sekarang — ${formatRupiah(grandTotal)}`">Bayar Sekarang</span>
-                            <span x-cloak x-show="submitting">Memproses Pembayaran...</span>
+                            <svg x-cloak x-show="!submitting && paymentGroup === 'whatsapp'" viewBox="0 0 32 32" class="h-4 w-4 fill-current" aria-hidden="true">
+                                <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
+                            </svg>
+                            <span
+                                x-show="!submitting"
+                                x-text="paymentGroup === 'whatsapp' ? `Pesan via WhatsApp — ${formatRupiah(grandTotal)}` : `Bayar Sekarang — ${formatRupiah(grandTotal)}`"
+                            >Bayar Sekarang</span>
+                            <span
+                                x-cloak
+                                x-show="submitting"
+                                x-text="paymentGroup === 'whatsapp' ? 'Membuka WhatsApp...' : 'Memproses Pembayaran...'"
+                            >Memproses Pembayaran...</span>
                         </button>
 
                         <p class="mt-3 text-[11px] leading-relaxed text-[#7D7872]">
@@ -823,35 +863,43 @@
                         </p>
                     </div>
 
-                    {{-- Minimalist Need Help Strip --}}
-                    <div class="border-t border-[#ECEAE6] pt-5">
+                    {{-- Minimalist Need Help Strip — Gemini AI & WhatsApp Logos Only --}}
+                    <div class="flex items-center justify-between border-t border-[#ECEAE6] pt-5">
                         <h3 class="text-xs font-bold text-[#1D1B1A]">Butuh Bantuan?</h3>
-                        <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                        <div class="flex items-center gap-2.5">
                             <button
                                 type="button"
                                 @click="window.dispatchEvent(new CustomEvent('advisor:open'))"
-                                class="flex cursor-pointer flex-col items-start rounded-lg p-1.5 text-left transition-colors hover:bg-white"
+                                aria-label="Tanya AI Gemini"
+                                title="Tanya AI Gemini"
+                                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#4285F4]/50 hover:shadow-sm"
                             >
-                                <span class="font-semibold text-[#1D1B1A]">Live Chat AI</span>
-                                <span class="mt-0.5 text-[10px] text-[#6B6763]">Tanya produk</span>
+                                <svg viewBox="0 0 28 28" class="h-6 w-6" fill="none" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="checkout-gemini-grad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#4285F4" />
+                                            <stop offset="52%" stop-color="#9B72CB" />
+                                            <stop offset="100%" stop-color="#D96570" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path
+                                        d="M14 2C14 8.627 19.373 14 26 14C19.373 14 14 19.373 14 26C14 19.373 8.627 14 2 14C8.627 14 14 8.627 14 2Z"
+                                        fill="url(#checkout-gemini-grad)"
+                                    />
+                                </svg>
                             </button>
-
-                            <a
-                                href="mailto:{{ $supportEmail }}"
-                                class="flex flex-col items-start rounded-lg p-1.5 transition-colors hover:bg-white"
-                            >
-                                <span class="font-semibold text-[#1D1B1A]">Email Kami</span>
-                                <span class="mt-0.5 line-clamp-1 text-[10px] text-[#6B6763]">{{ $supportEmail }}</span>
-                            </a>
 
                             <a
                                 href="https://wa.me/{{ $whatsapp }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="flex flex-col items-start rounded-lg p-1.5 transition-colors hover:bg-white"
+                                aria-label="Hubungi WhatsApp"
+                                title="Hubungi WhatsApp"
+                                class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#25D366]/60 hover:shadow-sm"
                             >
-                                <span class="font-semibold text-[#1D1B1A]">WhatsApp</span>
-                                <span class="mt-0.5 text-[10px] text-[#6B6763]">{{ $whatsappDisplay }}</span>
+                                <svg viewBox="0 0 32 32" class="h-6 w-6 fill-[#25D366]" aria-hidden="true">
+                                    <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
+                                </svg>
                             </a>
                         </div>
                     </div>
@@ -1227,6 +1275,9 @@
                 if (this.paymentGroup === 'card') {
                     return 'credit_card';
                 }
+                if (this.paymentGroup === 'whatsapp') {
+                    return 'whatsapp';
+                }
                 return 'qris';
             },
 
@@ -1384,12 +1435,76 @@
                 }
 
                 try {
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+                    const normalizedItems = this.items.map((item) => ({
+                        name: String(item.name || 'Produk Yudindo'),
+                        sku: item.sku ? String(item.sku) : null,
+                        price: Math.max(1, Math.round(Number(item.price) || 0)),
+                        qty: Math.max(1, Math.round(Number(item.qty) || 1)),
+                        withInstallation: Boolean(item.withInstallation || this.deliveryMethod === 'express'),
+                    }));
+
+                    if (this.paymentGroup === 'whatsapp') {
+                        const waResponse = await fetch(this.config.whatsappCheckoutUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': csrf,
+                            },
+                            body: JSON.stringify({
+                                items: normalizedItems,
+                                total: Math.max(0, Math.round(this.grandTotal)),
+                                customer: fullName || this.form.email.trim(),
+                                source: 'checkout_whatsapp',
+                            }),
+                        });
+
+                        const waData = await waResponse.json().catch(() => ({}));
+                        if (! waResponse.ok) {
+                            const firstValidation = waData?.errors ? Object.values(waData.errors)[0]?.[0] : null;
+                            this.errorMessage = firstValidation || waData.message || 'Gagal mencatat pesanan WhatsApp. Silakan coba lagi.';
+                            return;
+                        }
+
+                        const orderCode = waData?.order?.code ? `*Kode Pesanan:* ${waData.order.code}\n` : '';
+                        const deliveryLabel = this.deliveryMethod === 'express'
+                            ? 'Express + Instalasi Teknisi (Rp 50.000)'
+                            : 'Pengiriman Standar / Ambil Gerai (GRATIS)';
+                        const mapsLink = (this.form.lat && this.form.lng)
+                            ? `\n*Lokasi Maps:* https://www.google.com/maps?q=${this.form.lat},${this.form.lng}`
+                            : '';
+                        const itemLines = normalizedItems
+                            .map((item, idx) => `${idx + 1}. ${item.name} (${item.qty}x) — ${this.formatRupiah(item.price * item.qty)}`)
+                            .join('\n');
+
+                        const message = [
+                            'Halo Admin Yudindo Elektrik, saya ingin memesan dan menyelesaikan pembayaran via WhatsApp:',
+                            '',
+                            `${orderCode}*Nama:* ${fullName}`,
+                            `*No. HP:* ${this.form.phone.trim()}`,
+                            `*Email:* ${this.form.email.trim()}`,
+                            `*Pengiriman:* ${deliveryLabel}`,
+                            `*Alamat:* ${fullAddress}${mapsLink}`,
+                            '',
+                            '*Rincian Pesanan:*',
+                            itemLines,
+                            '',
+                            `*Total Pembayaran:* ${this.formatRupiah(this.grandTotal)}`,
+                            '',
+                            'Mohon info rekening transfer / konfirmasi pesanan ini. Terima kasih!',
+                        ].join('\n');
+
+                        this.clearAfterPayment();
+                        window.location.href = `https://wa.me/${this.config.whatsapp}?text=${encodeURIComponent(message)}`;
+                        return;
+                    }
+
                     let cardTokenId = null;
                     if (this.activePaymentChannel === 'credit_card') {
                         cardTokenId = await this.tokenizeCreditCard();
                     }
 
-                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
                     const response = await fetch(this.config.checkoutUrl, {
                         method: 'POST',
                         headers: {
@@ -1406,13 +1521,7 @@
                             shipping_cost: this.shippingCost,
                             payment_channel: this.activePaymentChannel,
                             card_token_id: cardTokenId,
-                            items: this.items.map((item) => ({
-                                name: String(item.name || 'Produk Yudindo'),
-                                sku: item.sku ? String(item.sku) : null,
-                                price: Math.max(1, Math.round(Number(item.price) || 0)),
-                                qty: Math.max(1, Math.round(Number(item.qty) || 1)),
-                                withInstallation: Boolean(item.withInstallation || this.deliveryMethod === 'express'),
-                            })),
+                            items: normalizedItems,
                             source: 'secure_checkout_midtrans',
                         }),
                     });

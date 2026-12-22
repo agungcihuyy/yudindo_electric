@@ -68,7 +68,7 @@
             @yield('content')
         </main>
 
-        @unless (request()->routeIs('checkout.index', 'payment.qris', 'payment.pay', 'payment.show', 'customer.orders.index'))
+        @unless (request()->routeIs('checkout.index', 'payment.qris', 'payment.pay', 'payment.show', 'customer.orders.index', 'customer.account.*'))
             <x-footer />
         @endunless
         <x-gemini-advisor />

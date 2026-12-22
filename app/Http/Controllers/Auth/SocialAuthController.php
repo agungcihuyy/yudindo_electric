@@ -148,6 +148,8 @@ class SocialAuthController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->role,
+                'avatar' => $user->avatar_path ?: ($socialUser['avatar'] ?? null),
+                'banner' => $user->banner_path ?? null,
             ];
         }
 
@@ -161,6 +163,8 @@ class SocialAuthController extends Controller
             'email' => $customerData['email'],
             'phone' => $customerData['phone'],
             'role' => $customerData['role'],
+            'avatar' => $customerData['avatar'] ?? ($socialUser['avatar'] ?? null),
+            'banner' => $customerData['banner'] ?? null,
             'provider' => $socialUser['provider'],
             'logged_in_at' => now()->toIso8601String(),
         ]);
