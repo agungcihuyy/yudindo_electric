@@ -3,6 +3,15 @@
 @section('title', 'Checkout — Yudindo Elektrik')
 @section('meta_description', 'Halaman pembayaran aman Yudindo Elektrik dengan pemilihan metode pengiriman dan metode pembayaran Midtrans langsung di tempat.')
 
+@push('head')
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+@endpush
+
 @section('content')
     @php
         $fullName = trim((string) ($customer['name'] ?? ''));
@@ -29,7 +38,8 @@
 
     <div
         x-data="secureCheckoutPage(@js($checkoutConfig))"
-        class="min-h-screen bg-white text-[#1D1B1A]"
+        class="min-h-screen text-[#1D1B1A]"
+        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
     >
         {{-- 1. Top Checkout Header with Existing Brand Logo, Inline 4-Step Stepper & Live Account --}}
         <header class="border-b border-[#ECEAE6] bg-white">
@@ -137,122 +147,351 @@
                 <div class="space-y-8 lg:col-span-7">
                     {{-- Shipping Information --}}
                     <section>
-                        <h1 class="text-lg font-bold tracking-[-0.02em] text-[#1D1B1A]">Informasi Pengiriman</h1>
+                        <div class="border-b border-[#ECEAE6] pb-3">
+                            <h1 class="text-lg font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Informasi Pengiriman</h1>
+                            <p class="mt-0.5 text-xs text-[#6B6763]">Lengkapi data penerima dan tandai titik alamat pengiriman Anda.</p>
+                        </div>
 
-                        <div class="mt-4 space-y-4">
+                        <div class="mt-5 space-y-4">
+                            {{-- Locked Country Field --}}
                             <div>
-                                <label for="co-country" class="block text-xs font-medium text-[#6B6763]">Negara / Wilayah</label>
-                                <input
-                                    id="co-country"
-                                    type="text"
-                                    x-model="form.country"
-                                    readonly
-                                    class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] px-3.5 py-2.5 text-xs font-medium text-[#1D1B1A] focus:outline-none"
-                                >
+                                <label for="co-country" class="block text-xs font-bold text-[#1D1B1A]">Negara / Wilayah</label>
+                                <div class="relative mt-1.5">
+                                    <input
+                                        id="co-country"
+                                        type="text"
+                                        value="Indonesia"
+                                        readonly
+                                        disabled
+                                        aria-readonly="true"
+                                        class="w-full cursor-not-allowed rounded-xl border-[1.5px] border-[#D8D4CE] bg-[#F2F1ED] py-3 pl-4 pr-24 text-sm font-semibold text-[#5C5854] select-none focus:outline-none"
+                                    >
+                                    <span class="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#6B6763] ring-1 ring-[#D8D4CE]">
+                                        <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                        </svg>
+                                        <span>Tetap</span>
+                                    </span>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label for="co-first-name" class="block text-xs font-medium text-[#6B6763]">Nama Depan *</label>
+                                    <label for="co-first-name" class="block text-xs font-bold text-[#1D1B1A]">Nama Depan <span class="text-rose-600">*</span></label>
                                     <input
                                         id="co-first-name"
                                         type="text"
                                         x-model="form.first_name"
                                         required
                                         placeholder="Nama depan"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
                                     >
                                 </div>
                                 <div>
-                                    <label for="co-last-name" class="block text-xs font-medium text-[#6B6763]">Nama Belakang</label>
+                                    <label for="co-last-name" class="block text-xs font-bold text-[#1D1B1A]">Nama Belakang</label>
                                     <input
                                         id="co-last-name"
                                         type="text"
                                         x-model="form.last_name"
                                         placeholder="Nama belakang (opsional)"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
                                     >
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label for="co-email" class="block text-xs font-medium text-[#6B6763]">Alamat Email *</label>
+                                    <label for="co-email" class="block text-xs font-bold text-[#1D1B1A]">Alamat Email <span class="text-rose-600">*</span></label>
                                     <input
                                         id="co-email"
                                         type="email"
                                         x-model="form.email"
                                         required
                                         placeholder="nama@email.com"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
                                     >
                                 </div>
                                 <div>
-                                    <label for="co-phone" class="block text-xs font-medium text-[#6B6763]">Nomor WhatsApp / HP *</label>
+                                    <label for="co-phone" class="block text-xs font-bold text-[#1D1B1A]">Nomor WhatsApp / HP <span class="text-rose-600">*</span></label>
                                     <input
                                         id="co-phone"
                                         type="tel"
                                         x-model="form.phone"
                                         required
                                         placeholder="081234567890"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
                                     >
                                 </div>
                             </div>
 
+                            {{-- Cascading Searchable Provinsi -> Kota/Kabupaten + Kode Pos --}}
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                {{-- Custom Searchable Provinsi Dropdown (Always Opens Downward) --}}
+                                <div class="relative" @click.outside="provinceOpen = false" @keydown.escape.window="provinceOpen = false">
+                                    <label for="co-province-btn" class="block text-xs font-bold text-[#1D1B1A]">Provinsi <span class="text-rose-600">*</span></label>
+                                    <button
+                                        id="co-province-btn"
+                                        type="button"
+                                        @click="toggleProvinceDropdown()"
+                                        :aria-expanded="provinceOpen.toString()"
+                                        :class="provinceOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20' : 'border-[#C9C5BE] hover:border-[#1D1B1A]'"
+                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none"
+                                    >
+                                        <span class="truncate" x-text="form.province || 'Pilih Provinsi'">Bali</span>
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200"
+                                            :class="provinceOpen ? 'rotate-180 text-[#0E8A80]' : ''"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <polyline points="6 9 12 15 18 9" />
+                                        </svg>
+                                    </button>
+
+                                    <div
+                                        x-cloak
+                                        x-show="provinceOpen"
+                                        x-transition:enter="transition ease-out duration-150"
+                                        x-transition:enter-start="opacity-0 -translate-y-1"
+                                        x-transition:enter-end="opacity-100 translate-y-0"
+                                        x-transition:leave="transition ease-in duration-100"
+                                        x-transition:leave-start="opacity-100 translate-y-0"
+                                        x-transition:leave-end="opacity-0 -translate-y-1"
+                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)]"
+                                    >
+                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2">
+                                            <div class="relative">
+                                                <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <circle cx="11" cy="11" r="8" />
+                                                    <path d="m21 21-4.3-4.3" />
+                                                </svg>
+                                                <input
+                                                    type="text"
+                                                    x-ref="provinceSearchInput"
+                                                    x-model="provinceQuery"
+                                                    @keydown.enter.prevent="if (filteredProvinces.length > 0) selectProvince(filteredProvinces[0])"
+                                                    placeholder="Ketik provinsi..."
+                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none"
+                                                >
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            data-lenis-prevent
+                                            @wheel.stop
+                                            @touchmove.stop
+                                            class="max-h-56 overflow-y-auto overscroll-contain p-1.5"
+                                        >
+                                            <template x-for="prov in filteredProvinces" :key="prov">
+                                                <button
+                                                    type="button"
+                                                    @click="selectProvince(prov)"
+                                                    :class="form.province === prov
+                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58]'
+                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7]'"
+                                                    class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors"
+                                                >
+                                                    <span class="truncate" x-text="prov"></span>
+                                                    <svg x-show="form.province === prov" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <polyline points="20 6 9 17 4 12" />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                            <p x-show="filteredProvinces.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094]">
+                                                Provinsi tidak ditemukan
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Custom Searchable Kota / Kabupaten Dropdown (Always Opens Downward) --}}
+                                <div class="relative" @click.outside="cityOpen = false" @keydown.escape.window="cityOpen = false">
+                                    <label for="co-city-btn" class="block text-xs font-bold text-[#1D1B1A]">Kota / Kabupaten <span class="text-rose-600">*</span></label>
+                                    <button
+                                        id="co-city-btn"
+                                        type="button"
+                                        @click="toggleCityDropdown()"
+                                        :aria-expanded="cityOpen.toString()"
+                                        :class="cityOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20' : 'border-[#C9C5BE] hover:border-[#1D1B1A]'"
+                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none"
+                                    >
+                                        <span class="truncate" x-text="form.city || 'Pilih Kota / Kab'">Kota Denpasar</span>
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200"
+                                            :class="cityOpen ? 'rotate-180 text-[#0E8A80]' : ''"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <polyline points="6 9 12 15 18 9" />
+                                        </svg>
+                                    </button>
+
+                                    <div
+                                        x-cloak
+                                        x-show="cityOpen"
+                                        x-transition:enter="transition ease-out duration-150"
+                                        x-transition:enter-start="opacity-0 -translate-y-1"
+                                        x-transition:enter-end="opacity-100 translate-y-0"
+                                        x-transition:leave="transition ease-in duration-100"
+                                        x-transition:leave-start="opacity-100 translate-y-0"
+                                        x-transition:leave-end="opacity-0 -translate-y-1"
+                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)]"
+                                    >
+                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2">
+                                            <div class="relative">
+                                                <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <circle cx="11" cy="11" r="8" />
+                                                    <path d="m21 21-4.3-4.3" />
+                                                </svg>
+                                                <input
+                                                    type="text"
+                                                    x-ref="citySearchInput"
+                                                    x-model="cityQuery"
+                                                    @keydown.enter.prevent="if (filteredCities.length > 0) selectCity(filteredCities[0])"
+                                                    placeholder="Ketik kota/kab..."
+                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none"
+                                                >
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            data-lenis-prevent
+                                            @wheel.stop
+                                            @touchmove.stop
+                                            class="max-h-56 overflow-y-auto overscroll-contain p-1.5"
+                                        >
+                                            <template x-for="cityName in filteredCities" :key="cityName">
+                                                <button
+                                                    type="button"
+                                                    @click="selectCity(cityName)"
+                                                    :class="form.city === cityName
+                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58]'
+                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7]'"
+                                                    class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors"
+                                                >
+                                                    <span class="truncate" x-text="cityName"></span>
+                                                    <svg x-show="form.city === cityName" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <polyline points="20 6 9 17 4 12" />
+                                                    </svg>
+                                                </button>
+                                            </template>
+                                            <p x-show="filteredCities.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094]">
+                                                Kota / Kabupaten tidak ditemukan
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="co-postal" class="block text-xs font-bold text-[#1D1B1A]">Kode Pos</label>
+                                    <input
+                                        id="co-postal"
+                                        type="text"
+                                        inputmode="numeric"
+                                        maxlength="10"
+                                        x-model="form.postal_code"
+                                        placeholder="80222"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+
+                            {{-- Full Address + Interactive Map Pin Picker --}}
                             <div>
-                                <label for="co-address" class="block text-xs font-medium text-[#6B6763]">Alamat Lengkap (Jalan, No. Rumah, Patokan) *</label>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="co-address" class="block text-xs font-bold text-[#1D1B1A]">Alamat Lengkap (Jalan, No. Rumah, Patokan) <span class="text-rose-600">*</span></label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            @click="toggleMapPicker()"
+                                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0E8A80]/40 bg-[#E3F5F2] px-3 py-1 text-[11px] font-bold text-[#0B5F58] transition-colors hover:bg-[#0E8A80] hover:text-white"
+                                        >
+                                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                                <circle cx="12" cy="10" r="3" />
+                                            </svg>
+                                            <span x-text="mapOpen ? 'Tutup Peta' : 'Tandai di Maps'">Tandai di Maps</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            @click="useCurrentLocation()"
+                                            :disabled="locatingMap"
+                                            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C9C5BE] bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] disabled:opacity-50"
+                                        >
+                                            <span x-text="locatingMap ? 'Mencari GPS...' : 'Lokasi Saya'">Lokasi Saya</span>
+                                        </button>
+                                    </div>
+                                </div>
+
                                 <input
                                     id="co-address"
                                     type="text"
                                     x-model="form.address"
                                     required
                                     placeholder="Contoh: Jl. Pulau Belitung No. 18, Pedungan"
-                                    class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
+                                    class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
                                 >
+
+                                {{-- Pinned Coordinates Indicator --}}
+                                <div x-cloak x-show="form.lat && form.lng" class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E8A80]/25 bg-[#F2FAF8] px-3.5 py-2 text-[11px]">
+                                    <span class="font-medium text-[#0B5F58]">
+                                        Titik Maps ditandai:
+                                        <strong class="font-mono" x-text="`${Number(form.lat).toFixed(5)}, ${Number(form.lng).toFixed(5)}`"></strong>
+                                    </span>
+                                    <div class="flex items-center gap-3">
+                                        <a
+                                            :href="`https://www.google.com/maps?q=${form.lat},${form.lng}`"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-bold text-[#0E8A80] hover:underline"
+                                        >
+                                            Buka Google Maps ↗
+                                        </a>
+                                        <button
+                                            type="button"
+                                            @click="clearMapPin()"
+                                            class="cursor-pointer font-bold text-rose-600 hover:underline"
+                                        >
+                                            Hapus Pin
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {{-- Interactive Leaflet Map Box --}}
+                                <div
+                                    x-cloak
+                                    x-show="mapOpen"
+                                    x-transition
+                                    class="mt-3 overflow-hidden rounded-2xl border-[1.5px] border-[#C9C5BE] bg-white shadow-sm"
+                                >
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE6] bg-[#FAF9F7] px-3.5 py-2 text-[11px] text-[#5C5854]">
+                                        <span>Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
+                                        <span x-show="geocodingMap" class="font-semibold text-[#0E8A80]">Mengambil nama alamat...</span>
+                                    </div>
+                                    <div
+                                        id="checkout-map-picker"
+                                        data-lenis-prevent
+                                        @wheel.stop
+                                        @touchmove.stop
+                                        class="h-64 w-full z-0"
+                                    ></div>
+                                </div>
                             </div>
 
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                <div>
-                                    <label for="co-city" class="block text-xs font-medium text-[#6B6763]">Kota / Kabupaten *</label>
-                                    <input
-                                        id="co-city"
-                                        type="text"
-                                        x-model="form.city"
-                                        required
-                                        placeholder="Denpasar"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
-                                    >
-                                </div>
-                                <div>
-                                    <label for="co-postal" class="block text-xs font-medium text-[#6B6763]">Kode Pos</label>
-                                    <input
-                                        id="co-postal"
-                                        type="text"
-                                        x-model="form.postal_code"
-                                        placeholder="80222"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] placeholder:text-[#A8A39D] focus:border-[#1D1B1A] focus:outline-none"
-                                    >
-                                </div>
-                                <div>
-                                    <label for="co-province" class="block text-xs font-medium text-[#6B6763]">Provinsi</label>
-                                    <select
-                                        id="co-province"
-                                        x-model="form.province"
-                                        class="mt-1.5 w-full rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2.5 text-xs text-[#1D1B1A] focus:border-[#1D1B1A] focus:outline-none"
-                                    >
-                                        <option value="Bali">Bali</option>
-                                        <option value="DKI Jakarta">DKI Jakarta</option>
-                                        <option value="Jawa Barat">Jawa Barat</option>
-                                        <option value="Jawa Tengah">Jawa Tengah</option>
-                                        <option value="Jawa Timur">Jawa Timur</option>
-                                        <option value="Lainnya">Lainnya</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <label class="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs text-[#52504D]">
-                                <input type="checkbox" x-model="saveAddress" class="h-4 w-4 rounded border-[#D6D3CD] accent-[#221F1D]">
+                            <label class="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-[#4A4744]">
+                                <input type="checkbox" x-model="saveAddress" class="h-4 w-4 rounded border-[#C9C5BE] accent-[#0E8A80]">
                                 <span>Simpan alamat ini untuk pesanan berikutnya.</span>
                             </label>
                         </div>
@@ -492,22 +731,26 @@
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: Order Summary Card + Need Help Card (AERA Style) --}}
-                <aside class="space-y-4 lg:col-span-5 lg:sticky lg:top-8">
-                    {{-- Order Summary Box --}}
-                    <div class="rounded-2xl border border-[#ECEAE6] bg-[#F7F6F4] p-6">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
-                            <a href="{{ route('shop.index') }}" class="text-xs font-medium text-[#6B6763] underline underline-offset-4 hover:text-[#1D1B1A]">
+                {{-- RIGHT COLUMN: Minimalist Order Summary (Large Items + Easy Wheel Scroll) --}}
+                <aside class="space-y-6 lg:col-span-5 lg:border-l lg:border-[#ECEAE6] lg:pl-10 lg:sticky lg:top-8">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#ECEAE6]">
+                            <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
+                            <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
                                 Ubah keranjang
                             </a>
                         </div>
 
-                        {{-- Itemized Products --}}
-                        <div class="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
+                        {{-- Itemized Products (Larger & Wheel-Scrollable) --}}
+                        <div
+                            data-lenis-prevent
+                            @wheel.stop
+                            @touchmove.stop
+                            class="mt-4 max-h-[360px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2"
+                        >
                             <template x-for="(item, idx) in items" :key="'co-item-' + idx">
-                                <div class="flex items-start gap-3.5 rounded-xl bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F5F5F5]">
+                                <div class="flex items-center gap-4 py-4 first:pt-1 last:pb-1">
+                                    <div class="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
                                         <img
                                             :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
                                             :alt="item.name"
@@ -516,29 +759,29 @@
                                         >
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <p class="line-clamp-1 text-xs font-bold text-[#1D1B1A]" x-text="item.name"></p>
-                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
-                                        <div class="mt-2 flex items-center gap-1.5">
+                                        <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
+                                        <p class="mt-1 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                        <div class="mt-2.5 flex items-center gap-2">
                                             <button
                                                 type="button"
                                                 @click="updateItemQty(idx, -1)"
-                                                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
                                             >&minus;</button>
-                                            <span class="min-w-5 text-center text-[11px] font-bold tabular-nums" x-text="item.qty"></span>
+                                            <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
                                             <button
                                                 type="button"
                                                 @click="updateItemQty(idx, 1)"
-                                                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
                                             >+</button>
                                         </div>
                                     </div>
-                                    <span class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
+                                    <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
                                 </div>
                             </template>
                         </div>
 
                         {{-- Totals Breakdown --}}
-                        <div class="mt-5 space-y-2 border-t border-[#E5E2DC] pt-4 text-xs">
+                        <div class="mt-5 space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs">
                             <div class="flex items-center justify-between text-[#6B6763]">
                                 <span>Subtotal</span>
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(subtotalAmount)"></span>
@@ -549,20 +792,20 @@
                             </div>
                             <div class="flex items-center justify-between text-[#6B6763]">
                                 <span>Biaya Layanan / PPN</span>
-                                <span class="font-medium text-[#0E8A80]">Termasuk</span>
+                                <span class="font-semibold text-[#0E8A80]">Termasuk</span>
                             </div>
                         </div>
 
-                        <div class="mt-4 flex items-center justify-between border-t border-[#E5E2DC] pt-4">
+                        <div class="mt-4 flex items-center justify-between border-t border-[#ECEAE6] pt-4">
                             <span class="text-sm font-bold text-[#1D1B1A]">Total</span>
-                            <span class="text-lg font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></span>
+                            <span class="text-xl font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></span>
                         </div>
 
-                        {{-- Primary Place Order Button (Exact AERA Charcoal Button) --}}
+                        {{-- Primary Place Order Button --}}
                         <button
                             type="submit"
                             :disabled="submitting || items.length === 0"
-                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#221F1D] px-6 py-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-50"
+                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#221F1D] px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <svg x-show="!submitting" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -570,7 +813,7 @@
                                 <path d="M16 10a4 4 0 0 1-8 0" />
                             </svg>
                             <span x-show="!submitting" x-text="`Bayar Sekarang — ${formatRupiah(grandTotal)}`">Bayar Sekarang</span>
-                            <span x-cloak x-show="submitting">Memproses Midtrans...</span>
+                            <span x-cloak x-show="submitting">Memproses Pembayaran...</span>
                         </button>
 
                         <p class="mt-3 text-[11px] leading-relaxed text-[#7D7872]">
@@ -580,8 +823,8 @@
                         </p>
                     </div>
 
-                    {{-- Need Help? Card (AERA 3-Column Mini Support Box) --}}
-                    <div class="rounded-2xl border border-[#ECEAE6] bg-[#F7F6F4] p-5">
+                    {{-- Minimalist Need Help Strip --}}
+                    <div class="border-t border-[#ECEAE6] pt-5">
                         <h3 class="text-xs font-bold text-[#1D1B1A]">Butuh Bantuan?</h3>
                         <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
                             <button
@@ -619,7 +862,67 @@
 @endsection
 
 @push('scripts')
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
 <script>
+    const INDONESIA_REGIONS = {
+        'Bali': ['Kota Denpasar', 'Kabupaten Badung', 'Kabupaten Gianyar', 'Kabupaten Tabanan', 'Kabupaten Klungkung', 'Kabupaten Bangli', 'Kabupaten Karangasem', 'Kabupaten Buleleng', 'Kabupaten Jembrana'],
+        'DKI Jakarta': ['Jakarta Selatan', 'Jakarta Pusat', 'Jakarta Barat', 'Jakarta Timur', 'Jakarta Utara', 'Kepulauan Seribu'],
+        'Jawa Barat': ['Kota Bandung', 'Kabupaten Bandung', 'Kota Bekasi', 'Kabupaten Bekasi', 'Kota Bogor', 'Kabupaten Bogor', 'Kota Depok', 'Kota Cimahi', 'Kota Cirebon', 'Kota Sukabumi', 'Kota Tasikmalaya', 'Kabupaten Karawang', 'Kabupaten Garut', 'Kabupaten Purwakarta'],
+        'Jawa Tengah': ['Kota Semarang', 'Kota Surakarta (Solo)', 'Kota Magelang', 'Kota Pekalongan', 'Kota Tegal', 'Kota Salatiga', 'Kabupaten Banyumas', 'Kabupaten Cilacap', 'Kabupaten Klaten', 'Kabupaten Kudus', 'Kabupaten Sleman', 'Kabupaten Jepara'],
+        'DI Yogyakarta': ['Kota Yogyakarta', 'Kabupaten Sleman', 'Kabupaten Bantul', 'Kabupaten Kulon Progo', 'Kabupaten Gunungkidul'],
+        'Jawa Timur': ['Kota Surabaya', 'Kota Malang', 'Kabupaten Malang', 'Kabupaten Sidoarjo', 'Kabupaten Gresik', 'Kota Kediri', 'Kota Batu', 'Kota Madiun', 'Kota Mojokerto', 'Kota Pasuruan', 'Kota Probolinggo', 'Kabupaten Banyuwangi', 'Kabupaten Jember'],
+        'Banten': ['Kota Tangerang', 'Kota Tangerang Selatan', 'Kabupaten Tangerang', 'Kota Serang', 'Kabupaten Serang', 'Kota Cilegon', 'Kabupaten Lebak', 'Kabupaten Pandeglang'],
+        'Aceh': ['Kota Banda Aceh', 'Kota Lhokseumawe', 'Kota Sabang', 'Kota Langsa', 'Kabupaten Aceh Besar', 'Kabupaten Pidie'],
+        'Sumatera Utara': ['Kota Medan', 'Kota Binjai', 'Kota Pematangsiantar', 'Kota Tebing Tinggi', 'Kabupaten Deli Serdang', 'Kabupaten Karo', 'Kabupaten Simalungun'],
+        'Sumatera Barat': ['Kota Padang', 'Kota Bukittinggi', 'Kota Payakumbuh', 'Kota Pariaman', 'Kota Solok', 'Kabupaten Agam', 'Kabupaten Tanah Datar'],
+        'Riau': ['Kota Pekanbaru', 'Kota Dumai', 'Kabupaten Kampar', 'Kabupaten Siak', 'Kabupaten Bengkalis'],
+        'Kepulauan Riau': ['Kota Batam', 'Kota Tanjungpinang', 'Kabupaten Bintan', 'Kabupaten Karimun'],
+        'Jambi': ['Kota Jambi', 'Kota Sungai Penuh', 'Kabupaten Muaro Jambi', 'Kabupaten Bungo'],
+        'Sumatera Selatan': ['Kota Palembang', 'Kota Lubuklinggau', 'Kota Prabumulih', 'Kota Pagar Alam', 'Kabupaten Banyuasin', 'Kabupaten Muara Enim'],
+        'Bengkulu': ['Kota Bengkulu', 'Kabupaten Rejang Lebong', 'Kabupaten Bengkulu Tengah'],
+        'Lampung': ['Kota Bandar Lampung', 'Kota Metro', 'Kabupaten Lampung Selatan', 'Kabupaten Lampung Tengah', 'Kabupaten Pesawaran'],
+        'Kepulauan Bangka Belitung': ['Kota Pangkalpinang', 'Kabupaten Bangka', 'Kabupaten Belitung'],
+        'Nusa Tenggara Barat': ['Kota Mataram', 'Kota Bima', 'Kabupaten Lombok Barat', 'Kabupaten Lombok Tengah', 'Kabupaten Lombok Timur', 'Kabupaten Lombok Utara', 'Kabupaten Sumbawa'],
+        'Nusa Tenggara Timur': ['Kota Kupang', 'Kabupaten Manggarai Barat (Labuan Bajo)', 'Kabupaten Sikka', 'Kabupaten Ende', 'Kabupaten Sumba Timur'],
+        'Kalimantan Barat': ['Kota Pontianak', 'Kota Singkawang', 'Kabupaten Kubu Raya', 'Kabupaten Sambas', 'Kabupaten Ketapang'],
+        'Kalimantan Tengah': ['Kota Palangka Raya', 'Kabupaten Kotawaringin Barat', 'Kabupaten Kotawaringin Timur', 'Kabupaten Kapuas'],
+        'Kalimantan Selatan': ['Kota Banjarmasin', 'Kota Banjarbaru', 'Kabupaten Banjar', 'Kabupaten Tanah Laut'],
+        'Kalimantan Timur': ['Kota Samarinda', 'Kota Balikpapan', 'Kota Bontang', 'Kabupaten Kutai Kartanegara', 'Kabupaten Penajam Paser Utara'],
+        'Kalimantan Utara': ['Kota Tarakan', 'Kabupaten Bulungan', 'Kabupaten Nunukan'],
+        'Sulawesi Utara': ['Kota Manado', 'Kota Bitung', 'Kota Tomohon', 'Kota Kotamobagu', 'Kabupaten Minahasa'],
+        'Sulawesi Tengah': ['Kota Palu', 'Kabupaten Donggala', 'Kabupaten Poso', 'Kabupaten Morowali'],
+        'Sulawesi Selatan': ['Kota Makassar', 'Kota Parepare', 'Kota Palopo', 'Kabupaten Gowa', 'Kabupaten Maros', 'Kabupaten Bone'],
+        'Sulawesi Tenggara': ['Kota Kendari', 'Kota Baubau', 'Kabupaten Konawe', 'Kabupaten Kolaka'],
+        'Gorontalo': ['Kota Gorontalo', 'Kabupaten Gorontalo', 'Kabupaten Bone Bolango'],
+        'Sulawesi Barat': ['Kabupaten Mamuju', 'Kabupaten Polewali Mandar', 'Kabupaten Majene'],
+        'Maluku': ['Kota Ambon', 'Kota Tual', 'Kabupaten Maluku Tengah'],
+        'Maluku Utara': ['Kota Ternate', 'Kota Tidore Kepulauan', 'Kabupaten Halmahera Utara'],
+        'Papua': ['Kota Jayapura', 'Kabupaten Jayapura', 'Kabupaten Biak Numfor'],
+        'Papua Barat': ['Kabupaten Manokwari', 'Kabupaten Fakfak', 'Kabupaten Kaimana'],
+        'Papua Barat Daya': ['Kota Sorong', 'Kabupaten Sorong', 'Kabupaten Raja Ampat'],
+        'Papua Selatan': ['Kabupaten Merauke', 'Kabupaten Asmat'],
+        'Papua Tengah': ['Kabupaten Mimika', 'Kabupaten Nabire'],
+        'Papua Pegunungan': ['Kabupaten Jayawijaya', 'Kabupaten Yahukimo'],
+    };
+
+    const PROVINCE_CENTERS = {
+        'Bali': [-8.6705, 115.2126],
+        'DKI Jakarta': [-6.2088, 106.8456],
+        'Jawa Barat': [-6.9175, 107.6191],
+        'Jawa Tengah': [-6.9667, 110.4167],
+        'DI Yogyakarta': [-7.7956, 110.3695],
+        'Jawa Timur': [-7.2575, 112.7521],
+        'Banten': [-6.1200, 106.1503],
+        'Nusa Tenggara Barat': [-8.5833, 116.1167],
+        'Sumatera Utara': [3.5952, 98.6722],
+        'Sulawesi Selatan': [-5.1477, 119.4327],
+        'Kalimantan Timur': [-1.2379, 116.8529],
+    };
+
     const registerSecureCheckoutPage = () => {
         Alpine.data('secureCheckoutPage', (config) => ({
             config,
@@ -641,6 +944,16 @@
                 { channel: 'bni_va', label: 'BNI VA' },
                 { channel: 'echannel', label: 'Mandiri Bill' },
             ],
+            provinceList: Object.keys(INDONESIA_REGIONS),
+            provinceOpen: false,
+            provinceQuery: '',
+            cityOpen: false,
+            cityQuery: '',
+            mapOpen: false,
+            locatingMap: false,
+            geocodingMap: false,
+            mapInstance: null,
+            mapMarker: null,
             saveAddress: true,
             submitting: false,
             errorMessage: '',
@@ -657,9 +970,200 @@
                 email: config.customer?.email || '',
                 phone: config.customer?.phone || '',
                 address: '',
-                city: 'Denpasar',
+                city: 'Kota Denpasar',
                 postal_code: '80222',
                 province: 'Bali',
+                lat: null,
+                lng: null,
+            },
+
+            get availableCities() {
+                return INDONESIA_REGIONS[this.form.province] || ['Kota Denpasar'];
+            },
+
+            get filteredProvinces() {
+                const q = this.provinceQuery.trim().toLowerCase();
+                if (! q) {
+                    return this.provinceList;
+                }
+                return this.provinceList.filter((p) => p.toLowerCase().includes(q));
+            },
+
+            get filteredCities() {
+                const q = this.cityQuery.trim().toLowerCase();
+                if (! q) {
+                    return this.availableCities;
+                }
+                return this.availableCities.filter((c) => c.toLowerCase().includes(q));
+            },
+
+            toggleProvinceDropdown() {
+                this.cityOpen = false;
+                this.provinceOpen = ! this.provinceOpen;
+                if (this.provinceOpen) {
+                    this.provinceQuery = '';
+                    this.$nextTick(() => this.$refs.provinceSearchInput?.focus({ preventScroll: true }));
+                }
+            },
+
+            selectProvince(prov) {
+                this.form.province = prov;
+                this.provinceOpen = false;
+                this.provinceQuery = '';
+                this.onProvinceChange();
+            },
+
+            toggleCityDropdown() {
+                this.provinceOpen = false;
+                this.cityOpen = ! this.cityOpen;
+                if (this.cityOpen) {
+                    this.cityQuery = '';
+                    this.$nextTick(() => this.$refs.citySearchInput?.focus({ preventScroll: true }));
+                }
+            },
+
+            selectCity(cityName) {
+                this.form.city = cityName;
+                this.cityOpen = false;
+                this.cityQuery = '';
+            },
+
+            onProvinceChange() {
+                const cities = this.availableCities;
+                if (! cities.includes(this.form.city)) {
+                    this.form.city = cities[0] || '';
+                }
+
+                if (this.mapInstance && PROVINCE_CENTERS[this.form.province]) {
+                    const [lat, lng] = PROVINCE_CENTERS[this.form.province];
+                    this.mapInstance.setView([lat, lng], 11);
+                }
+            },
+
+            toggleMapPicker() {
+                this.mapOpen = ! this.mapOpen;
+                if (this.mapOpen) {
+                    this.$nextTick(() => this.initMap());
+                }
+            },
+
+            initMap() {
+                if (typeof window.L === 'undefined') {
+                    this.errorMessage = 'Peta belum siap dimuat. Pastikan koneksi internet aktif lalu coba lagi.';
+                    return;
+                }
+
+                const container = document.getElementById('checkout-map-picker');
+                if (! container) {
+                    return;
+                }
+
+                const defaultCenter = PROVINCE_CENTERS[this.form.province] || [-8.6705, 115.2126];
+                const startLat = this.form.lat ? Number(this.form.lat) : defaultCenter[0];
+                const startLng = this.form.lng ? Number(this.form.lng) : defaultCenter[1];
+
+                if (! this.mapInstance) {
+                    this.mapInstance = window.L.map(container).setView([startLat, startLng], this.form.lat ? 16 : 12);
+                    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap',
+                    }).addTo(this.mapInstance);
+
+                    this.mapInstance.on('click', (e) => {
+                        this.setMapPin(e.latlng.lat, e.latlng.lng, true);
+                    });
+
+                    if (this.form.lat && this.form.lng) {
+                        this.setMapPin(startLat, startLng, false);
+                    }
+                } else {
+                    this.mapInstance.invalidateSize();
+                }
+
+                window.setTimeout(() => {
+                    this.mapInstance?.invalidateSize();
+                }, 200);
+            },
+
+            setMapPin(lat, lng, shouldReverseGeocode = true) {
+                this.form.lat = Number(lat);
+                this.form.lng = Number(lng);
+
+                if (this.mapInstance && typeof window.L !== 'undefined') {
+                    if (this.mapMarker) {
+                        this.mapMarker.setLatLng([this.form.lat, this.form.lng]);
+                    } else {
+                        this.mapMarker = window.L.marker([this.form.lat, this.form.lng], { draggable: true }).addTo(this.mapInstance);
+                        this.mapMarker.on('dragend', () => {
+                            const pos = this.mapMarker.getLatLng();
+                            this.setMapPin(pos.lat, pos.lng, true);
+                        });
+                    }
+                    this.mapInstance.panTo([this.form.lat, this.form.lng]);
+                }
+
+                if (shouldReverseGeocode) {
+                    this.reverseGeocode(this.form.lat, this.form.lng);
+                }
+            },
+
+            async reverseGeocode(lat, lng) {
+                this.geocodingMap = true;
+                try {
+                    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await response.json().catch(() => null);
+                    if (data && data.display_name) {
+                        const addr = data.address || {};
+                        const road = [addr.road, addr.house_number, addr.suburb || addr.village || addr.neighbourhood].filter(Boolean).join(', ');
+                        this.form.address = road || data.display_name.split(',').slice(0, 3).join(', ').trim();
+                        if (addr.postcode) {
+                            this.form.postal_code = String(addr.postcode);
+                        }
+                    }
+                } catch {
+                    // Keep coordinates even if reverse geocoding is offline.
+                } finally {
+                    this.geocodingMap = false;
+                }
+            },
+
+            useCurrentLocation() {
+                if (! navigator.geolocation) {
+                    this.errorMessage = 'Browser Anda tidak mendukung deteksi lokasi GPS.';
+                    return;
+                }
+
+                this.locatingMap = true;
+                this.errorMessage = '';
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        this.locatingMap = false;
+                        this.mapOpen = true;
+                        this.$nextTick(() => {
+                            this.initMap();
+                            this.setMapPin(position.coords.latitude, position.coords.longitude, true);
+                            this.mapInstance?.setView([position.coords.latitude, position.coords.longitude], 16);
+                        });
+                    },
+                    () => {
+                        this.locatingMap = false;
+                        this.errorMessage = 'Izin lokasi ditolak. Anda bisa menandai langsung di peta secara manual.';
+                        this.mapOpen = true;
+                        this.$nextTick(() => this.initMap());
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 },
+                );
+            },
+
+            clearMapPin() {
+                this.form.lat = null;
+                this.form.lng = null;
+                if (this.mapMarker && this.mapInstance) {
+                    this.mapInstance.removeLayer(this.mapMarker);
+                    this.mapMarker = null;
+                }
             },
 
             init() {
@@ -667,9 +1171,20 @@
                     const savedAddr = JSON.parse(window.localStorage.getItem('yudindo_saved_address') || 'null');
                     if (savedAddr && typeof savedAddr === 'object') {
                         this.form.address = savedAddr.address || this.form.address;
-                        this.form.city = savedAddr.city || this.form.city;
                         this.form.postal_code = savedAddr.postal_code || this.form.postal_code;
-                        this.form.province = savedAddr.province || this.form.province;
+                        if (savedAddr.province && INDONESIA_REGIONS[savedAddr.province]) {
+                            this.form.province = savedAddr.province;
+                        }
+                        const cities = this.availableCities;
+                        if (savedAddr.city && cities.includes(savedAddr.city)) {
+                            this.form.city = savedAddr.city;
+                        } else {
+                            this.form.city = cities[0] || this.form.city;
+                        }
+                        if (savedAddr.lat && savedAddr.lng) {
+                            this.form.lat = Number(savedAddr.lat);
+                            this.form.lng = Number(savedAddr.lng);
+                        }
                     }
                 } catch {
                     // Ignore storage restrictions.
@@ -842,11 +1357,15 @@
                 this.errorMessage = '';
 
                 const fullName = `${this.form.first_name} ${this.form.last_name}`.trim();
+                const pinNote = (this.form.lat && this.form.lng)
+                    ? `(Maps: ${Number(this.form.lat).toFixed(5)}, ${Number(this.form.lng).toFixed(5)})`
+                    : '';
                 const fullAddress = [
                     this.form.address.trim(),
                     this.form.city.trim(),
                     this.form.province.trim(),
                     this.form.postal_code.trim(),
+                    pinNote,
                 ].filter(Boolean).join(', ');
 
                 if (this.saveAddress) {
@@ -856,6 +1375,8 @@
                             city: this.form.city.trim(),
                             postal_code: this.form.postal_code.trim(),
                             province: this.form.province.trim(),
+                            lat: this.form.lat,
+                            lng: this.form.lng,
                         }));
                     } catch {
                         // Ignore storage errors.

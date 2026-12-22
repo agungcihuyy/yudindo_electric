@@ -14,7 +14,8 @@
             clientKey: @js($midtransClientKey),
             whatsapp: @js($whatsapp),
         })"
-        class="min-h-screen bg-[#F5F8F7] pb-12 pt-32 text-[#0E1F22] sm:pt-36"
+        class="min-h-screen pb-16 pt-32 text-[#0E1F22] sm:pt-36"
+        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
     >
         <div class="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10">
             {{-- Top Profile Header + Compact Stat Pills --}}
@@ -112,10 +113,10 @@
                 <button type="button" @click="errorMsg = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Split Master-Detail Layout (Full-Viewport Height on Desktop) --}}
-            <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-stretch">
+            {{-- 2-Column Split Master-Detail Layout (Cardless Clean Split) --}}
+            <div class="mt-8 grid gap-8 border-t border-[#ECEAE6] pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
                 {{-- LEFT PANEL: Search + Filter Tabs + Wheel-Scrollable Order List --}}
-                <aside class="flex flex-col rounded-[26px] border border-[#E3ECEA] bg-white p-4 shadow-[0_14px_38px_-26px_rgba(11,30,34,0.16)] sm:p-5 lg:col-span-5 lg:h-[calc(100vh-12.5rem)] lg:min-h-[540px] xl:col-span-4">
+                <aside class="flex flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r lg:border-[#ECEAE6] lg:pr-8 xl:col-span-4">
                     {{-- Search Bar --}}
                     <div class="relative shrink-0">
                         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -228,13 +229,8 @@
                     </div>
                 </aside>
 
-                {{-- RIGHT PANEL: Selected Order Detail Card --}}
-                <section
-                    data-lenis-prevent
-                    @wheel.stop
-                    @touchmove.stop
-                    class="flex flex-col overflow-y-auto overscroll-contain rounded-[26px] border border-[#E3ECEA] bg-white p-6 shadow-[0_14px_38px_-26px_rgba(11,30,34,0.16)] sm:p-7 lg:col-span-7 lg:h-[calc(100vh-12.5rem)] lg:min-h-[540px] xl:col-span-8"
-                >
+                {{-- RIGHT PANEL: Selected Order Detail (Allows Natural Page Scroll) --}}
+                <section class="flex flex-col lg:col-span-7 lg:pl-8 xl:col-span-8">
                     <template x-if="selectedOrder">
                         <div>
                             {{-- Detail Header --}}

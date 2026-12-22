@@ -58,7 +58,8 @@
 
 @section('content')
     <div
-        class="min-h-screen bg-white text-[#1D1B1A]"
+        class="min-h-screen text-[#1D1B1A]"
+        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
         x-data="qrisPaymentPage({
             orderId: @js($midtransOrderId),
             totalAmount: @js($totalAmount),
@@ -172,11 +173,11 @@
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Main Layout (Equal-Height Aligned Cards) --}}
-            <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-                {{-- LEFT COLUMN: Large QRIS Card --}}
-                <div class="flex flex-col lg:col-span-7">
-                    <section class="flex h-full flex-col justify-between rounded-[28px] border border-[#E3ECEA] bg-white p-6 shadow-[0_18px_48px_-28px_rgba(11,30,34,0.18)] sm:p-7">
+            {{-- 2-Column Main Layout (Cardless Clean Editorial Split) --}}
+            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+                {{-- LEFT COLUMN: Large QRIS / VA Section (Cardless) --}}
+                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10">
+                    <section class="flex h-full flex-col justify-between">
                         <div>
                         {{-- Card Header: Merchant + Countdown Pill --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-5">
@@ -433,10 +434,10 @@
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: 3 Cleanly Separated Cards (Equal-Height Aligned) --}}
-                <aside class="flex h-full flex-col gap-5 lg:col-span-5">
-                    {{-- 1. Dark Total Pembayaran Card --}}
-                    <div class="shrink-0 rounded-[24px] bg-[#0B1E22] p-6 text-white shadow-[0_18px_40px_-24px_rgba(11,30,34,0.45)]">
+                {{-- RIGHT COLUMN: Total Pembayaran + Cardless Ringkasan & Bantuan --}}
+                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:pl-10">
+                    {{-- 1. Dark Total Pembayaran Banner --}}
+                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase">Total Pembayaran</span>
                             <span
@@ -466,23 +467,28 @@
                         </div>
                     </div>
 
-                    {{-- 2. Ringkasan Pesanan Card --}}
-                    <div class="flex-1 rounded-[24px] border border-[#E3ECEA] bg-white p-6 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.14)]">
+                    {{-- 2. Ringkasan Pesanan Section (Minimalist Large Items + Easy Wheel Scroll) --}}
+                    <div class="flex-1 border-t border-[#ECEAE6] pt-6">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-sm font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
-                            <span class="font-mono text-[11px] font-semibold text-[#6B7E82]">{{ $orderCode }}</span>
+                            <h2 class="text-base font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
+                            <span class="font-mono text-xs font-semibold text-[#6B7E82]">{{ $orderCode }}</span>
                         </div>
 
-                        {{-- Item List --}}
-                        <div class="mt-4 space-y-2.5">
+                        {{-- Item List (Larger & Wheel-Scrollable) --}}
+                        <div
+                            data-lenis-prevent
+                            @wheel.stop
+                            @touchmove.stop
+                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2"
+                        >
                             @forelse ($items as $item)
-                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#EAF0EF] bg-[#F7FAFA] p-3.5">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#0E8A80] shadow-xs ring-1 ring-[#E3ECEA]">
+                                <div class="flex items-center justify-between gap-4 py-4 first:pt-1 last:pb-1">
+                                    <div class="flex min-w-0 items-center gap-4">
+                                        <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] text-[#0E8A80]">
                                             @if (! empty($item['image']))
                                                 <img src="{{ $item['image'] }}" alt="{{ $item['name'] ?? 'Produk' }}" class="h-full w-full object-cover" loading="lazy">
                                             @else
-                                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M9 18h6" />
                                                     <path d="M10 22h4" />
                                                     <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
@@ -490,8 +496,8 @@
                                             @endif
                                         </span>
                                         <div class="min-w-0">
-                                            <p class="truncate text-xs font-bold text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
-                                            <p class="mt-0.5 text-[11px] text-[#6B7E82]">
+                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
+                                            <p class="mt-1 text-xs text-[#6B7E82]">
                                                 Qty: {{ (int) ($item['qty'] ?? 1) }}
                                                 @if (! empty($item['sku']))
                                                     &bull; {{ $item['sku'] }}
@@ -499,12 +505,12 @@
                                             </p>
                                         </div>
                                     </div>
-                                    <p class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E1F22]">
+                                    <p class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22]">
                                         Rp {{ number_format(((int) ($item['price'] ?? 0)) * ((int) ($item['qty'] ?? 1)), 0, ',', '.') }}
                                     </p>
                                 </div>
                             @empty
-                                <p class="text-xs font-semibold text-[#0E1F22]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
+                                <p class="py-2 text-sm font-semibold text-[#0E1F22]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
                             @endforelse
                         </div>
 
@@ -552,8 +558,8 @@
                         </div>
                     </div>
 
-                    {{-- 3. Butuh Bantuan Pembayaran Card --}}
-                    <div class="rounded-[24px] border border-[#E3ECEA] bg-white p-5 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.12)]">
+                    {{-- 3. Butuh Bantuan Pembayaran Section (Cardless) --}}
+                    <div class="border-t border-[#ECEAE6] pt-5">
                         <div class="flex items-center gap-2.5">
                             <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#E3F5F2] text-[#0E8A80]">
                                 <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

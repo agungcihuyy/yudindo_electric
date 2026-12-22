@@ -64,7 +64,8 @@
 
 @section('content')
     <div
-        class="min-h-screen bg-white text-[#1D1B1A]"
+        class="min-h-screen text-[#1D1B1A]"
+        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
         x-data="paymentStatusPage({
             statusEndpoint: @js(route('midtrans.status', ['orderId' => $midtransOrderId])),
         })"
@@ -174,11 +175,11 @@
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Main Layout (Equal-Height Aligned Cards) --}}
-            <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-                {{-- LEFT COLUMN: Status Hero & Transaction Receipt --}}
-                <div class="flex flex-col lg:col-span-7">
-                    <section class="flex h-full flex-col justify-between rounded-[28px] border border-[#ECEAE6] bg-white p-6 shadow-[0_18px_48px_-28px_rgba(11,30,34,0.14)] sm:p-7">
+            {{-- 2-Column Main Layout (Cardless Clean Editorial Split) --}}
+            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+                {{-- LEFT COLUMN: Status Hero & Transaction Receipt (Cardless) --}}
+                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10">
+                    <section class="flex h-full flex-col justify-between">
                         <div>
                         {{-- Status Hero Box --}}
                         <div class="flex flex-col items-center rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-6 py-8 text-center">
@@ -297,10 +298,10 @@
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: Dark Total Card + Ringkasan Pesanan (Equal-Height Flex) + Support --}}
-                <aside class="flex h-full flex-col gap-5 lg:col-span-5">
-                    {{-- 1. Dark Total Pembayaran Card --}}
-                    <div class="shrink-0 rounded-[24px] bg-[#0B1E22] p-6 text-white shadow-[0_18px_40px_-24px_rgba(11,30,34,0.45)]">
+                {{-- RIGHT COLUMN: Total Pembayaran + Cardless Ringkasan & Bantuan --}}
+                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:pl-10">
+                    {{-- 1. Dark Total Pembayaran Banner --}}
+                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase">Total Pembayaran</span>
                             <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
@@ -313,18 +314,23 @@
                         </p>
                     </div>
 
-                    {{-- 2. Ringkasan Pesanan Card with Product Photos --}}
-                    <div class="flex-1 rounded-[24px] border border-[#ECEAE6] bg-white p-6 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.12)]">
+                    {{-- 2. Ringkasan Pesanan Section (Minimalist Large Items + Easy Wheel Scroll) --}}
+                    <div class="flex-1 border-t border-[#ECEAE6] pt-6">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-sm font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
-                            <span class="font-mono text-[11px] font-semibold text-[#6B7E82]">{{ $orderCode }}</span>
+                            <h2 class="text-base font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
+                            <span class="font-mono text-xs font-semibold text-[#6B7E82]">{{ $orderCode }}</span>
                         </div>
 
-                        <div class="mt-4 space-y-2.5">
+                        <div
+                            data-lenis-prevent
+                            @wheel.stop
+                            @touchmove.stop
+                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2"
+                        >
                             @forelse ($items as $item)
-                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] p-3">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ECEAE6] bg-white">
+                                <div class="flex items-center justify-between gap-4 py-4 first:pt-1 last:pb-1">
+                                    <div class="flex min-w-0 items-center gap-4">
+                                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
                                             @if (! empty($item['image']))
                                                 <img
                                                     src="{{ $item['image'] }}"
@@ -333,7 +339,7 @@
                                                     loading="lazy"
                                                 >
                                             @else
-                                                <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" class="h-6 w-6 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                                     <path d="M3 6h18" />
                                                     <path d="M16 10a4 4 0 0 1-8 0" />
@@ -341,18 +347,18 @@
                                             @endif
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="truncate text-xs font-bold text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
-                                            <p class="mt-0.5 text-[11px] text-[#6B7E82]">
+                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
+                                            <p class="mt-1 text-xs text-[#6B7E82]">
                                                 {{ (int) ($item['qty'] ?? 1) }} &times; Rp {{ number_format((int) ($item['price'] ?? 0), 0, ',', '.') }}
                                             </p>
                                         </div>
                                     </div>
-                                    <p class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E1F22]">
+                                    <p class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22]">
                                         Rp {{ number_format(((int) ($item['price'] ?? 0)) * ((int) ($item['qty'] ?? 1)), 0, ',', '.') }}
                                     </p>
                                 </div>
                             @empty
-                                <p class="text-xs font-semibold text-[#0E1F22]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
+                                <p class="py-2 text-sm font-semibold text-[#0E1F22]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
                             @endforelse
                         </div>
 
@@ -383,8 +389,8 @@
                         </div>
                     </div>
 
-                    {{-- 3. Butuh Bantuan Card --}}
-                    <div class="rounded-[24px] border border-[#ECEAE6] bg-white p-5 shadow-[0_14px_36px_-24px_rgba(11,30,34,0.1)] print:hidden">
+                    {{-- 3. Butuh Bantuan Section (Cardless) --}}
+                    <div class="border-t border-[#ECEAE6] pt-5 print:hidden">
                         <div class="flex items-center gap-2.5">
                             <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#E3F5F2] text-[#0E8A80]">
                                 <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

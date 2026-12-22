@@ -68,7 +68,9 @@
             @yield('content')
         </main>
 
-        <x-footer />
+        @unless (request()->routeIs('checkout.index', 'payment.qris', 'payment.pay', 'payment.show', 'customer.orders.index'))
+            <x-footer />
+        @endunless
         <x-gemini-advisor />
 
         @stack('scripts')
