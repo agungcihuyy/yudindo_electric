@@ -193,32 +193,6 @@
                 </button>
             @endif
 
-            {{-- Tombol ubah warna palet tema khusus layar responsif/mobile (< md) di navbar --}}
-            @if ($isHome)
-                <button
-                    type="button"
-                    data-navbar-palette-toggle
-                    @click="$store.prefs.togglePalette($event)"
-                    :aria-pressed="$store.prefs.isWarm.toString()"
-                    :aria-label="$store.prefs.isWarm
-                        ? $store.prefs.pick('Kembalikan warna tema ke Teal', 'Switch theme color back to Teal')
-                        : $store.prefs.pick('Ubah warna tema ke Warm Amber', 'Switch theme color to Warm Amber')"
-                    :title="$store.prefs.isWarm
-                        ? $store.prefs.pick('Warna: Warm Amber (klik untuk Teal)', 'Color: Warm Amber (click for Teal)')
-                        : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')"
-                    :class="$store.prefs.isWarm
-                        ? 'border-amber-400/50 bg-amber-50 text-amber-600 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
-                        : 'border-[#112428]/10 bg-white/85 text-[#0E8A80] hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-[#2DD4BF]'"
-                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95 md:hidden"
-                >
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 18h6" />
-                        <path d="M10 22h4" />
-                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
-                    </svg>
-                </button>
-            @endif
-
             <button
                 type="button"
                 @click="window.dispatchEvent(new CustomEvent('shop:open-cart'))"
@@ -495,7 +469,33 @@
             <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
         </div>
 
-        <x-prefs-toggles :show-theme="! $isPublicStorefront" class="mt-3 justify-center sm:hidden" />
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-between">
+            <x-prefs-toggles :show-theme="! $isPublicStorefront" class="justify-center sm:hidden" />
+
+            @if ($isHome)
+                <button
+                    type="button"
+                    data-navbar-palette-toggle
+                    @click="$store.prefs.togglePalette($event)"
+                    :aria-pressed="$store.prefs.isWarm.toString()"
+                    :class="$store.prefs.isWarm
+                        ? 'border-amber-400/60 bg-amber-50 text-amber-700 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
+                        : 'border-[#112428]/15 bg-white text-[#112428] hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:bg-white/5 dark:text-white'"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 md:hidden"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18h6" />
+                        <path d="M10 22h4" />
+                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+                    </svg>
+                    <span
+                        x-text="$store.prefs.isWarm
+                            ? $store.prefs.pick('Warna Tema: Warm Amber', 'Theme: Warm Amber')
+                            : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')"
+                    >Ubah Warna Tema</span>
+                </button>
+            @endif
+        </div>
 
         @if ($loggedCustomerName)
             <div class="mt-3 flex flex-col gap-2">

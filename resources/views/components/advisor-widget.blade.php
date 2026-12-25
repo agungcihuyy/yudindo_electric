@@ -244,27 +244,27 @@
         </form>
     </div>
 
-    {{-- Floating Trigger Button (Obsidian Petrol + Teal Theme) --}}
+    {{-- Floating Trigger Button (Icon-only on responsive/mobile, full pill on desktop) --}}
     <button
         type="button"
-        class="group flex h-12 cursor-pointer items-center gap-3 rounded-full border border-white/15 bg-[#112428] pl-4 pr-2.5 text-white shadow-[0_14px_34px_-8px_rgba(9,25,31,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0E8A80] active:scale-95 dark:bg-[#0E8A80] dark:hover:bg-[#0F766E]"
+        class="group flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#112428] p-0 text-white shadow-[0_14px_34px_-8px_rgba(9,25,31,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0E8A80] active:scale-95 dark:bg-[#0E8A80] dark:hover:bg-[#0F766E] md:w-auto md:gap-3 md:pl-4 md:pr-2.5"
         @click="toggle()"
         :aria-expanded="open.toString()"
         aria-controls="advisor-message"
         aria-label="Buka Yudindo AI Advisor"
     >
-        <span class="flex flex-col items-start leading-none">
+        <span class="hidden flex-col items-start leading-none md:flex">
             <span class="text-[11.5px] font-semibold tracking-[-0.01em]" x-text="$store.prefs.t('advisor.buttonLabel')">Tanya Advisor</span>
             <span class="mt-1 inline-flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.16em] text-[#2DD4BF] transition-colors group-hover:text-white/90">
                 <span class="h-1.5 w-1.5 rounded-full bg-[#2DD4BF] group-hover:bg-white" aria-hidden="true"></span>
                 Yudindo · AI
             </span>
         </span>
-        <span class="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/10 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-            <svg x-show="!open" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <span class="relative flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105 md:h-8 md:w-8 md:bg-white/10" aria-hidden="true">
+            <svg x-show="!open" viewBox="0 0 24 24" class="h-5 w-5 md:h-4 md:w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z" />
             </svg>
-            <svg x-cloak x-show="open" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg x-cloak x-show="open" viewBox="0 0 24 24" class="h-5 w-5 md:h-4 md:w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M6 6l12 12M18 6L6 18" />
             </svg>
         </span>
