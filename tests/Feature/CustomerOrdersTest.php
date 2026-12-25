@@ -306,6 +306,7 @@ class CustomerOrdersTest extends TestCase
                 'name' => 'Ni Putu Ayu Sari',
                 'email' => 'ayusari@example.com',
                 'phone' => '081999000111',
+                'current_password' => 'password-lama',
                 'password' => 'password-baru-2026',
                 'password_confirmation' => 'password-baru-2026',
             ]);
@@ -357,7 +358,7 @@ class CustomerOrdersTest extends TestCase
         $this->withSession($this->customerSession())
             ->get(route('customer.account.edit'))
             ->assertOk()
-            ->assertSee('Kelengkapan Profil')
+            ->assertSee('Alamat Lengkap Pengiriman')
             ->assertSee('Foto Profil')
             ->assertSee('Simpan Perubahan');
     }
@@ -515,5 +516,60 @@ class CustomerOrdersTest extends TestCase
 
         $user->refresh();
         $this->assertTrue(Hash::check('password-baru-2026', $user->password));
+    }
+
+    public function test_edit_account_saves_shipping_address_and_requires_current_password_to_change_password(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Ketut Alamat',
+            'email' => 'ketut.alamat@example.com',
+            'role' => User::ROLE_CUSTOMER,
+            'password' => Hash::make('rahasia-lama'),
+            'is_active' => true,
+        ]);
+
+        // 1. Save shipping address without changing password.
+        $this->withSession($this->customerSession('ketut.alamat@example.com', 'Ketut Alamat', $user->id))
+            ->patchJson(route('customer.profile.update'), [
+                'name' => 'Ketut Alamat',
+                'email' => 'ketut.alamat@example.com',
+                'phone' => '081234567899',
+                'province' => 'Bali',
+                'city' => 'Kabupaten Badung',
+                'postal_code' => '80361',
+                'address' => 'Jl. Raya Canggu No. 88',
+            ])
+            ->assertOk()
+            ->assertJsonPath('customer.shipping_address.address', 'Jl. Raya Canggu No. 88')
+            ->assertJsonPath('customer.shipping_address.city', 'Kabupaten Badung');
+
+        $user->refresh();
+        $this->assertSame('Jl. Raya Canggu No. 88', $user->shipping_address['address'] ?? null);
+
+        // 2. Attempting password change with wrong current_password fails validation.
+        $this->withSession($this->customerSession('ketut.alamat@example.com', 'Ketut Alamat', $user->id))
+            ->patchJson(route('customer.profile.update'), [
+                'name' => 'Ketut Alamat',
+                'email' => 'ketut.alamat@example.com',
+                'current_password' => 'salah-banget',
+                'password' => 'rahasia-baru',
+                'password_confirmation' => 'rahasia-baru',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+
+        // 3. Changing password with correct current_password succeeds.
+        $this->withSession($this->customerSession('ketut.alamat@example.com', 'Ketut Alamat', $user->id))
+            ->patchJson(route('customer.profile.update'), [
+                'name' => 'Ketut Alamat',
+                'email' => 'ketut.alamat@example.com',
+                'current_password' => 'rahasia-lama',
+                'password' => 'rahasia-baru',
+                'password_confirmation' => 'rahasia-baru',
+            ])
+            ->assertOk();
+
+        $user->refresh();
+        $this->assertTrue(Hash::check('rahasia-baru', $user->password));
     }
 }

@@ -33,6 +33,7 @@
                 'last_name' => $lastName,
                 'email' => (string) ($customer['email'] ?? ''),
                 'phone' => (string) ($customer['phone'] ?? ''),
+                'shipping_address' => is_array($customer['shipping_address'] ?? null) ? $customer['shipping_address'] : null,
             ],
         ];
     @endphp
@@ -1168,10 +1169,10 @@
                 last_name: config.customer?.last_name || '',
                 email: config.customer?.email || '',
                 phone: config.customer?.phone || '',
-                address: '',
-                city: 'Kota Denpasar',
-                postal_code: '80222',
-                province: 'Bali',
+                address: config.customer?.shipping_address?.address || '',
+                city: config.customer?.shipping_address?.city || 'Kota Denpasar',
+                postal_code: config.customer?.shipping_address?.postal_code || '80222',
+                province: config.customer?.shipping_address?.province || 'Bali',
                 lat: null,
                 lng: null,
             },

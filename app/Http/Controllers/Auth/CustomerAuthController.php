@@ -86,6 +86,7 @@ class CustomerAuthController extends Controller
                     'role' => $user->role,
                     'avatar' => $avatarUrl,
                     'banner' => $bannerUrl,
+                    'shipping_address' => is_array($user->shipping_address ?? null) ? $user->shipping_address : null,
                 ]);
             }
         }

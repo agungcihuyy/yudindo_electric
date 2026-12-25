@@ -169,7 +169,7 @@
                                     id="forgot-email"
                                     name="email"
                                     type="email"
-                                    value="{{ old('email') }}"
+                                    value="{{ old('email', $email ?? '') }}"
                                     required
                                     autofocus
                                     autocomplete="email"

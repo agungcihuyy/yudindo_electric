@@ -37,11 +37,14 @@ class MidtransPaymentController extends Controller
                 : asset(ltrim($trimmedAvatar, '/'));
         }
 
+        $rawAddress = $sessionCustomer['shipping_address'] ?? $authUser?->shipping_address ?? null;
+
         $customer = [
             'name' => (string) ($sessionCustomer['name'] ?? $authUser?->name ?? ''),
             'email' => (string) ($sessionCustomer['email'] ?? $authUser?->email ?? ''),
             'phone' => (string) ($sessionCustomer['phone'] ?? $authUser?->phone ?? ''),
             'avatar' => $avatarUrl,
+            'shipping_address' => is_array($rawAddress) ? $rawAddress : null,
         ];
 
         return view('pages.checkout', [

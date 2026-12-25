@@ -177,7 +177,7 @@
             Lewati ke konten utama
         </a>
 
-        @unless (request()->routeIs('admin.dashboard', 'checkout.index', 'payment.qris', 'payment.pay', 'payment.show'))
+        @unless (request()->routeIs('admin.dashboard', 'checkout.index', 'payment.qris', 'payment.pay', 'payment.show', 'customer.account.*'))
             <x-navbar />
         @endunless
 

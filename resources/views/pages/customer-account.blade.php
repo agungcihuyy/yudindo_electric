@@ -1,89 +1,98 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Akun — Yudindo Elektrik')
-@section('meta_description', 'Kelola foto profil, banner, informasi pribadi, dan keamanan kata sandi akun pelanggan Yudindo Elektrik.')
+@section('title', 'Akun | Yudindo Elektrik')
+@section('meta_description', 'Kelola foto profil, informasi akun, alamat pengiriman, dan keamanan kata sandi pelanggan Yudindo Elektrik.')
+
+@push('head')
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+@endpush
 
 @section('content')
-    @php
-        $whatsapp = config('yudindo.brand.whatsapp', '6282115668611');
-    @endphp
-
     <div
         x-data="customerAccountPage({
             customer: @js($customer),
             updateUrl: @js(route('customer.profile.update')),
+            forgotPasswordBaseUrl: @js(route('password.request')),
         })"
-        class="min-h-screen w-full overflow-x-clip pt-[73px] text-[#0E1F22]"
-        style="background-color: #F6F9F8; background-image: radial-gradient(circle at 12% 24%, rgba(14, 138, 128, 0.07), transparent 40%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
+        class="min-h-screen w-full overflow-x-clip bg-white text-[#09191F] dark:bg-[#0B1215] dark:text-[#F4F4F1]"
     >
-        {{-- 1. Full-Width Cover Banner (Flush directly below flat white navbar, 0px gap) --}}
-        <div class="relative h-52 w-full overflow-hidden bg-gradient-to-br from-[#09191F] via-[#103037] to-[#0E6A63] sm:h-64 lg:h-72">
-            <template x-if="activeBanner">
-                <img
-                    :src="activeBanner"
-                    alt="Banner Profil"
-                    referrerpolicy="no-referrer"
-                    class="h-full w-full object-cover transition-transform duration-500"
-                >
-            </template>
-
-            <template x-if="!activeBanner">
-                <div class="relative h-full w-full overflow-hidden">
-                    <div
-                        class="absolute inset-0 opacity-40"
-                        style="background-image: radial-gradient(circle at 18% 25%, rgba(45, 212, 191, 0.55), transparent 45%), radial-gradient(circle at 82% 75%, rgba(14, 138, 128, 0.5), transparent 50%);"
-                    ></div>
-                    <div
-                        class="absolute inset-0 opacity-15"
-                        style="background-image: linear-gradient(to right, rgba(255,255,255,0.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.24) 1px, transparent 1px); background-size: 36px 36px;"
-                    ></div>
-                </div>
-            </template>
-
-            {{-- Subtle Vignette Overlay --}}
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/15"></div>
-
-            {{-- Banner Upload / Remove Controls (Top Right) --}}
-            <div class="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-8 sm:top-5">
-                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-black/65">
-                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                        <circle cx="12" cy="13" r="4" />
-                    </svg>
-                    <span x-text="activeBanner ? 'Ganti Banner' : 'Upload Banner'">Upload Banner</span>
-                    <input
-                        type="file"
-                        x-ref="bannerInput"
-                        accept="image/jpeg,image/png,image/webp"
-                        @change="onBannerSelected($event)"
-                        class="sr-only"
+        {{-- 1. Atmospheric Misty-Fade Profile Hero --}}
+        <section class="relative w-full">
+            {{-- Scenic / User Photo Backdrop --}}
+            <div class="pointer-events-none absolute inset-0 overflow-hidden">
+                <template x-if="activeBackdrop">
+                    <img
+                        :src="activeBackdrop"
+                        alt=""
+                        aria-hidden="true"
+                        referrerpolicy="no-referrer"
+                        class="h-full w-full scale-105 object-cover object-center opacity-85 blur-[1px]"
                     >
-                </label>
+                </template>
+                <template x-if="!activeBackdrop">
+                    <div
+                        class="h-full w-full"
+                        style="background: linear-gradient(125deg, #b8c9c4 0%, #5e847b 42%, #244b48 76%, #132c2d 100%);"
+                    ></div>
+                </template>
 
-                <button
-                    type="button"
-                    x-cloak
-                    x-show="activeBanner"
-                    @click="markRemoveBanner()"
-                    class="inline-flex cursor-pointer items-center rounded-full border border-white/20 bg-black/45 px-3 py-2 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:border-rose-400 hover:bg-rose-600 hover:text-white"
-                    title="Hapus Banner"
-                >
-                    Hapus
-                </button>
+                {{-- Silky Multi-Stop Mist Fade into Pure White --}}
+                <div
+                    class="absolute inset-0 dark:hidden"
+                    style="background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.42) 38%, rgba(255,255,255,0.88) 70%, #ffffff 94%);"
+                ></div>
+                <div
+                    class="absolute inset-0 dark:hidden"
+                    style="background: linear-gradient(90deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.28) 45%, rgba(255,255,255,0.02) 100%);"
+                ></div>
+
+                {{-- Dark Mode Soft Dissolve --}}
+                <div
+                    class="absolute inset-0 hidden dark:block"
+                    style="background: linear-gradient(180deg, rgba(11,18,21,0.18) 0%, rgba(11,18,21,0.58) 42%, rgba(11,18,21,0.92) 74%, #0B1215 95%);"
+                ></div>
+                <div
+                    class="absolute inset-0 hidden dark:block"
+                    style="background: linear-gradient(90deg, rgba(11,18,21,0.72) 0%, rgba(11,18,21,0.3) 50%, rgba(11,18,21,0.05) 100%);"
+                ></div>
             </div>
-        </div>
 
-        {{-- 2. Crisp Full-Width White Identity Header Strip --}}
-        <div class="relative -mt-8 rounded-t-[28px] border-b-[1.5px] border-[#C5D4D1] bg-white px-5 pb-6 pt-5 shadow-[0_8px_24px_-18px_rgba(11,30,34,0.12)] sm:px-10 lg:px-14">
-            <div class="mx-auto flex max-w-[1360px] flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
-                    {{-- Overlapping Circular Avatar --}}
-                    <div class="relative -mt-18 shrink-0 sm:-mt-22">
-                        <div class="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-[5px] border-white bg-[#0B1E22] text-3xl font-extrabold uppercase text-white shadow-[0_14px_32px_-8px_rgba(11,30,34,0.4)] ring-1 ring-[#C5D4D1] sm:h-32 sm:w-32">
+            {{-- Hero Foreground Content --}}
+            <div class="relative mx-auto w-full max-w-5xl px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
+                {{-- Top Floating Controls Row --}}
+                <div class="flex items-center justify-between gap-3">
+                    <a
+                        href="{{ route('home') }}"
+                        class="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-[#09191F] shadow-[0_6px_20px_-6px_rgba(9,25,31,0.18)] backdrop-blur-md transition-all hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:bg-[#131E24]/85 dark:text-[#F4F4F1] dark:hover:bg-[#131E24]"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        <span>Kembali ke Halaman Utama</span>
+                    </a>
+                </div>
+
+                {{-- Profile Identity Block Floating Over the Soft Dissolve --}}
+                <div class="mt-14 sm:mt-20">
+                    {{-- Circular Avatar with Unified Camera Menu (Ganti / Hapus Foto) --}}
+                    <div
+                        class="relative inline-block"
+                        @click.outside="avatarMenuOpen = false"
+                        @keydown.escape.window="avatarMenuOpen = false"
+                    >
+                        <div class="flex h-22 w-22 items-center justify-center overflow-hidden rounded-full bg-[#11181C] text-2xl font-bold text-white ring-4 ring-white shadow-[0_12px_28px_-8px_rgba(9,25,31,0.28)] dark:bg-[#131E24] dark:ring-[#0B1215] sm:h-26 sm:w-26">
                             <template x-if="activeAvatar">
                                 <img
                                     :src="activeAvatar"
-                                    :alt="profile.name"
+                                    :alt="'Foto Profil ' + profile.name"
+                                    width="104"
+                                    height="104"
+                                    fetchpriority="high"
                                     referrerpolicy="no-referrer"
                                     class="h-full w-full object-cover"
                                 >
@@ -95,90 +104,133 @@
                             </template>
                         </div>
 
-                        {{-- Camera Overlay Button on Avatar --}}
-                        <label
-                            title="Ubah Foto Profil"
-                            class="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#0E8A80] text-white shadow-md transition-transform hover:scale-105 hover:bg-[#0B1E22]"
+                        <input
+                            type="file"
+                            x-ref="avatarInput"
+                            accept="image/jpeg,image/png,image/webp"
+                            @change="onAvatarSelected($event)"
+                            class="sr-only"
                         >
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                        <button
+                            type="button"
+                            @click="onCameraClick()"
+                            :aria-expanded="avatarMenuOpen ? 'true' : 'false'"
+                            aria-haspopup="menu"
+                            title="Ubah atau Hapus Foto Profil"
+                            aria-label="Ubah atau Hapus Foto Profil"
+                            class="absolute bottom-0 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-white bg-[#11181C] text-white shadow-md transition-all hover:scale-105 hover:bg-[#0B6E66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:border-[#0B1215] dark:bg-white dark:text-[#0B1215] dark:hover:bg-[#2DD4BF]"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                                 <circle cx="12" cy="13" r="4" />
                             </svg>
-                            <input
-                                type="file"
-                                x-ref="avatarInput"
-                                accept="image/jpeg,image/png,image/webp"
-                                @change="onAvatarSelected($event)"
-                                class="sr-only"
+                        </button>
+
+                        {{-- Camera Dropdown Menu (Ganti Foto / Hapus Foto) --}}
+                        <div
+                            x-cloak
+                            x-show="avatarMenuOpen"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            role="menu"
+                            class="absolute left-0 top-full z-30 mt-2.5 w-48 origin-top-left overflow-hidden rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(9,25,31,0.28)] dark:border-white/15 dark:bg-[#131E24]"
+                        >
+                            <button
+                                type="button"
+                                role="menuitem"
+                                @click="avatarMenuOpen = false; $refs.avatarInput.click()"
+                                class="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#09191F] transition-colors hover:bg-[#F2F7F6] dark:text-[#F4F4F1] dark:hover:bg-white/10"
                             >
-                        </label>
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0B6E66] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                    <circle cx="12" cy="13" r="4" />
+                                </svg>
+                                <span>Ganti Foto Profil</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                role="menuitem"
+                                x-show="activeAvatar"
+                                @click="avatarMenuOpen = false; markRemoveAvatar()"
+                                class="mt-0.5 flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18" />
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                </svg>
+                                <span>Hapus Foto</span>
+                            </button>
+                        </div>
                     </div>
 
-                    {{-- Profile Identity --}}
-                    <div class="pb-0.5">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-2xl font-black tracking-tight text-[#09191F] sm:text-[26px]" x-text="profile.name">
+                    {{-- Name, Meta Info & Right Pill Actions --}}
+                    <div class="mt-4 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                        <div class="min-w-0">
+                            <h1
+                                class="truncate text-2xl font-bold tracking-tight text-[#09191F] dark:text-[#F4F4F1] sm:text-[30px]"
+                                x-text="profile.name"
+                            >
                                 {{ $customer['name'] }}
                             </h1>
-                            <span class="inline-flex items-center gap-1 rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B6D65]">
-                                <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20 6 9 17l-5-5" />
-                                </svg>
-                                <span>Pelanggan Aktif</span>
-                            </span>
-                        </div>
-                        <p class="mt-1 text-xs font-medium text-[#5A7074]">
-                            <span x-text="profile.email">{{ $customer['email'] }}</span>
-                            <template x-if="profile.phone">
-                                <span> &bull; <span x-text="profile.phone"></span></span>
-                            </template>
-                        </p>
+                            <p class="mt-1 text-sm font-medium text-[#3B5155] dark:text-[#B8C7CA]" x-text="profile.email">
+                                {{ $customer['email'] }}
+                            </p>
 
-                        <div class="mt-2.5 flex flex-wrap items-center gap-3">
-                            <button
-                                type="button"
-                                @click="$refs.avatarInput.click()"
-                                class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#0E8A80]/35 bg-[#F2FAF8] px-3 py-1 text-[11px] font-bold text-[#0B6D65] transition-colors hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white"
+                            <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[#5B7074] dark:text-[#9CB0B5]">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                        <circle cx="12" cy="10" r="3" />
+                                    </svg>
+                                    <span x-text="form.city + ', ' + form.province">Kota Denpasar, Bali</span>
+                                </span>
+
+                                <template x-if="profile.phone">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                        </svg>
+                                        <span x-text="profile.phone"></span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+
+                        {{-- Sleek Right Pill Actions --}}
+                        <div class="flex flex-wrap items-center gap-2.5 sm:justify-end">
+                            <a
+                                href="{{ route('shop.index') }}"
+                                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#9EB2AF] bg-white px-5 py-2.5 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:border-white/25 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
                             >
-                                <span x-text="activeAvatar ? 'Ganti Foto Profil' : 'Upload Foto Profil'">Foto Profil</span>
-                            </button>
-                            <button
-                                type="button"
-                                x-cloak
-                                x-show="activeAvatar"
-                                @click="markRemoveAvatar()"
-                                class="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline"
+                                Katalog Produk
+                            </a>
+                            <a
+                                href="{{ route('customer.orders.index') }}"
+                                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#11181C] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6E66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:bg-white dark:text-[#0B1215] dark:hover:bg-[#2DD4BF]"
                             >
-                                Hapus Foto
-                            </button>
+                                Pesanan Saya
+                            </a>
                         </div>
                     </div>
                 </div>
-
-                {{-- Quick Action Pills --}}
-                <div class="flex flex-wrap items-center gap-2.5 sm:justify-end">
-                    <a
-                        href="{{ route('customer.orders.index') }}"
-                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#C5D4D1] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] shadow-2xs transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80]"
-                    >
-                        <span>Pesanan Saya</span>
-                    </a>
-                    <a
-                        href="{{ route('shop.index') }}"
-                        class="inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-[#0E8A80]"
-                    >
-                        <span>Belanja</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
             </div>
-        </div>
+        </section>
 
-        {{-- 3. Rich 2-Column Body on Soft Textured Canvas --}}
-        <div class="mx-auto max-w-[1360px] px-5 py-8 sm:px-10 lg:px-14">
-            {{-- Feedback Banners --}}
+        {{-- 2. Main Clean White Unified Single-View Settings Area --}}
+        <section class="mx-auto w-full max-w-5xl px-5 pb-16 sm:px-8">
+            {{-- Feedback & Error Messages --}}
             @if (session('status'))
-                <div class="mb-6 rounded-2xl border border-[#0E8A80]/30 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58]">
+                <div
+                    role="status"
+                    class="mb-6 rounded-2xl border-[1.5px] border-[#0B6E66] bg-[#F2FAF8] px-4 py-3 text-sm font-semibold text-[#09191F] dark:border-[#2DD4BF]/50 dark:bg-[#0E2A28] dark:text-[#F4F4F1]"
+                >
                     {{ session('status') }}
                 </div>
             @endif
@@ -186,346 +238,470 @@
             <div
                 x-cloak
                 x-show="feedback !== ''"
-                x-transition
-                class="mb-6 flex items-center justify-between rounded-2xl border border-[#0E8A80]/30 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58]"
+                role="status"
+                aria-live="polite"
+                class="mb-6 flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#0B6E66] bg-[#F2FAF8] px-4 py-3 text-sm font-semibold text-[#09191F] dark:border-[#2DD4BF]/50 dark:bg-[#0E2A28] dark:text-[#F4F4F1]"
             >
                 <span x-text="feedback"></span>
-                <button type="button" @click="feedback = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
+                <button
+                    type="button"
+                    @click="feedback = ''"
+                    aria-label="Tutup pemberitahuan"
+                    class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#09191F] hover:bg-black/5 dark:text-[#F4F4F1] dark:hover:bg-white/10"
+                >
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
 
             <div
                 x-cloak
                 x-show="errorMsg !== ''"
-                x-transition
-                class="mb-6 flex items-center justify-between rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+                role="alert"
+                aria-live="assertive"
+                class="mb-6 flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#B91C1C] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#7F1D1D] dark:border-rose-400/60 dark:bg-rose-950/60 dark:text-rose-100"
             >
                 <span x-text="errorMsg"></span>
-                <button type="button" @click="errorMsg = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
+                <button
+                    type="button"
+                    @click="errorMsg = ''"
+                    aria-label="Tutup pesan kesalahan"
+                    class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#7F1D1D] hover:bg-black/5 dark:text-rose-100 dark:hover:bg-white/10"
+                >
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
 
-            <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-                {{-- LEFT COLUMN: Live Profile Completeness & Quick Access Cards --}}
-                <aside class="space-y-5 lg:col-span-4">
-                    {{-- Profile Completeness Card --}}
-                    <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-5 shadow-[0_10px_28px_-20px_rgba(11,30,34,0.16)]">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-extrabold uppercase tracking-wider text-[#09191F]">Kelengkapan Profil</p>
-                            <span class="rounded-full bg-[#E6F5F3] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#0B6D65]" x-text="profileCompleteness + '%'"></span>
-                        </div>
-
-                        <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E7EFED]">
-                            <div
-                                class="h-full rounded-full bg-gradient-to-r from-[#0E8A80] to-[#14B8A6] transition-all duration-500"
-                                :style="`width: ${profileCompleteness}%`"
-                            ></div>
-                        </div>
-
-                        <ul class="mt-4 space-y-2.5 text-xs">
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="flex items-center gap-2 text-[#4D6367]">
-                                    <span
-                                        class="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
-                                        :class="form.name.trim() ? 'bg-[#0E8A80] text-white' : 'bg-[#E7EFED] text-[#7B9094]'"
-                                    >&#10003;</span>
-                                    <span>Nama Lengkap</span>
-                                </span>
-                                <span class="font-semibold" :class="form.name.trim() ? 'text-[#0E8A80]' : 'text-[#8FA2A5]'" x-text="form.name.trim() ? 'Terisi' : 'Belum'"></span>
-                            </li>
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="flex items-center gap-2 text-[#4D6367]">
-                                    <span
-                                        class="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
-                                        :class="form.email.trim() ? 'bg-[#0E8A80] text-white' : 'bg-[#E7EFED] text-[#7B9094]'"
-                                    >&#10003;</span>
-                                    <span>Alamat Email</span>
-                                </span>
-                                <span class="font-semibold" :class="form.email.trim() ? 'text-[#0E8A80]' : 'text-[#8FA2A5]'" x-text="form.email.trim() ? 'Aktif' : 'Belum'"></span>
-                            </li>
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="flex items-center gap-2 text-[#4D6367]">
-                                    <span
-                                        class="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
-                                        :class="form.phone.trim() ? 'bg-[#0E8A80] text-white' : 'bg-[#E7EFED] text-[#7B9094]'"
-                                    >&#10003;</span>
-                                    <span>Nomor WhatsApp</span>
-                                </span>
-                                <span class="font-semibold" :class="form.phone.trim() ? 'text-[#0E8A80]' : 'text-[#8FA2A5]'" x-text="form.phone.trim() ? 'Terisi' : 'Opsional'"></span>
-                            </li>
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="flex items-center gap-2 text-[#4D6367]">
-                                    <span
-                                        class="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
-                                        :class="activeAvatar ? 'bg-[#0E8A80] text-white' : 'bg-[#E7EFED] text-[#7B9094]'"
-                                    >&#10003;</span>
-                                    <span>Foto Profil</span>
-                                </span>
-                                <span class="font-semibold" :class="activeAvatar ? 'text-[#0E8A80]' : 'text-[#8FA2A5]'" x-text="activeAvatar ? 'Terpasang' : 'Belum'"></span>
-                            </li>
-                        </ul>
+            {{-- Unified Single-View Form --}}
+            <form @submit.prevent="saveProfile()" class="space-y-9 border-t-[1.5px] border-[#C5D4D1] pt-8 dark:border-white/15">
+                {{-- Bagian 1: Profil & Kontak --}}
+                <div class="space-y-5">
+                    <div>
+                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Profil & Kontak</h2>
+                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                            Data penerima untuk bukti transaksi dan konfirmasi pesanan. Klik ikon kamera pada foto untuk mengubah Foto Profil.
+                        </p>
                     </div>
 
-                    {{-- Quick Shortcuts Card --}}
-                    <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 shadow-[0_10px_28px_-20px_rgba(11,30,34,0.16)]">
-                        <div class="space-y-1.5">
-                            <a
-                                href="{{ route('customer.orders.index') }}"
-                                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F2FAF8]"
-                            >
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6F5F3] text-[#0E8A80]">
-                                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                                            <path d="M3 6h18" />
-                                            <path d="M16 10a4 4 0 0 1-8 0" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <p class="text-xs font-bold text-[#09191F] group-hover:text-[#0E8A80]">Riwayat Pesanan</p>
-                                        <p class="text-[11px] text-[#64787B]">Pantau status &amp; struk transaksi</p>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-bold text-[#7B9094] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0E8A80]">&rarr;</span>
-                            </a>
-
-                            <a
-                                href="{{ route('shop.index') }}"
-                                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F2FAF8]"
-                            >
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F1F5F4] text-[#09191F]">
-                                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <circle cx="9" cy="21" r="1" />
-                                            <circle cx="20" cy="21" r="1" />
-                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <p class="text-xs font-bold text-[#09191F] group-hover:text-[#0E8A80]">Katalog Produk</p>
-                                        <p class="text-[11px] text-[#64787B]">Jelajahi perangkat elektronik resmi</p>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-bold text-[#7B9094] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0E8A80]">&rarr;</span>
-                            </a>
-
-                            <a
-                                href="https://wa.me/{{ $whatsapp }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F0FDF4]"
-                            >
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#16A34A]">
-                                        <svg viewBox="0 0 32 32" class="h-4 w-4 fill-current" aria-hidden="true">
-                                            <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <p class="text-xs font-bold text-[#09191F] group-hover:text-[#16A34A]">Bantuan Admin</p>
-                                        <p class="text-[11px] text-[#64787B]">Hubungi tim Yudindo via WhatsApp</p>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-bold text-[#7B9094] transition-transform group-hover:translate-x-0.5 group-hover:text-[#16A34A]">&#8599;</span>
-                            </a>
-                        </div>
-                    </div>
-                </aside>
-
-                {{-- RIGHT COLUMN: Elevated Profile Form Card + Session Strip --}}
-                <div class="space-y-5 lg:col-span-8">
-                    <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-6 shadow-[0_12px_32px_-20px_rgba(11,30,34,0.16)] sm:p-8">
-                        <form @submit.prevent="saveProfile()" class="space-y-6">
-                            <div class="grid gap-5 sm:grid-cols-2">
-                                <div class="sm:col-span-2">
-                                    <label for="acc-name" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#33494D]">Nama Lengkap</label>
-                                    <div class="relative">
-                                        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6F8488]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <circle cx="12" cy="8" r="4" />
-                                                <path d="M4 20a8 8 0 0 1 16 0" />
-                                            </svg>
-                                        </span>
-                                        <input
-                                            id="acc-name"
-                                            type="text"
-                                            required
-                                            x-model="form.name"
-                                            placeholder="Nama lengkap Anda"
-                                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-3.5 pl-11 pr-4 text-sm font-medium text-[#09191F] shadow-2xs placeholder:text-[#93A5A8] transition-all focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 focus:outline-none"
-                                        >
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="acc-email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#33494D]">Alamat Email</label>
-                                    <div class="relative">
-                                        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6F8488]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="3" y="5" width="18" height="14" rx="2" />
-                                                <path d="m3 7 9 6 9-6" />
-                                            </svg>
-                                        </span>
-                                        <input
-                                            id="acc-email"
-                                            type="email"
-                                            required
-                                            x-model="form.email"
-                                            placeholder="email@contoh.com"
-                                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-3.5 pl-11 pr-4 text-sm font-medium text-[#09191F] shadow-2xs placeholder:text-[#93A5A8] transition-all focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 focus:outline-none"
-                                        >
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="acc-phone" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#33494D]">Nomor WhatsApp / HP</label>
-                                    <div class="relative">
-                                        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6F8488]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                                            </svg>
-                                        </span>
-                                        <input
-                                            id="acc-phone"
-                                            type="text"
-                                            x-model="form.phone"
-                                            placeholder="081234567890"
-                                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-3.5 pl-11 pr-4 text-sm font-medium text-[#09191F] shadow-2xs placeholder:text-[#93A5A8] transition-all focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 focus:outline-none"
-                                        >
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="grid gap-5 border-t-[1.5px] border-[#E3ECEA] pt-6 sm:grid-cols-2">
-                                <div>
-                                    <label for="acc-password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#33494D]">
-                                        Password Baru <span class="font-normal normal-case tracking-normal text-[#6F8488]">(opsional)</span>
-                                    </label>
-                                    <div class="relative">
-                                        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6F8488]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="3" y="11" width="18" height="11" rx="2" />
-                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                            </svg>
-                                        </span>
-                                        <input
-                                            id="acc-password"
-                                            :type="showPassword ? 'text' : 'password'"
-                                            autocomplete="new-password"
-                                            x-model="form.password"
-                                            placeholder="Minimal 6 karakter"
-                                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-3.5 pl-11 pr-11 text-sm font-medium text-[#09191F] shadow-2xs placeholder:text-[#93A5A8] transition-all focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 focus:outline-none"
-                                        >
-                                        <button
-                                            type="button"
-                                            @click="showPassword = ! showPassword"
-                                            :aria-label="showPassword ? 'Sembunyikan password' : 'Lihat password'"
-                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#6F8488] transition-colors hover:text-[#09191F]"
-                                        >
-                                            <svg x-show="!showPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                                                <circle cx="12" cy="12" r="3" />
-                                            </svg>
-                                            <svg x-cloak x-show="showPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="m2 2 20 20" />
-                                                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-                                                <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3" />
-                                                <path d="M6.2 6.7A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.1-.8" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="acc-password-confirm" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#33494D]">Konfirmasi Password</label>
-                                    <div class="relative">
-                                        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6F8488]">
-                                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                                                <path d="m9 12 2 2 4-4" />
-                                            </svg>
-                                        </span>
-                                        <input
-                                            id="acc-password-confirm"
-                                            :type="showPasswordConfirm ? 'text' : 'password'"
-                                            autocomplete="new-password"
-                                            x-model="form.password_confirmation"
-                                            placeholder="Ulangi password baru"
-                                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-3.5 pl-11 pr-11 text-sm font-medium text-[#09191F] shadow-2xs placeholder:text-[#93A5A8] transition-all focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/15 focus:outline-none"
-                                        >
-                                        <button
-                                            type="button"
-                                            @click="showPasswordConfirm = ! showPasswordConfirm"
-                                            :aria-label="showPasswordConfirm ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'"
-                                            class="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#6F8488] transition-colors hover:text-[#09191F]"
-                                        >
-                                            <svg x-show="!showPasswordConfirm" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                                                <circle cx="12" cy="12" r="3" />
-                                            </svg>
-                                            <svg x-cloak x-show="showPasswordConfirm" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="m2 2 20 20" />
-                                                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-                                                <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3" />
-                                                <path d="M6.2 6.7A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.1-.8" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- Action Bar --}}
-                            <div class="flex flex-wrap items-center justify-end gap-3 border-t-[1.5px] border-[#E3ECEA] pt-6">
-                                <a
-                                    href="{{ route('customer.orders.index') }}"
-                                    class="rounded-full border-[1.5px] border-[#C5D4D1] bg-white px-6 py-3 text-xs font-bold text-[#4D6367] transition-colors hover:border-[#09191F] hover:text-[#09191F]"
-                                >
-                                    Kembali
-                                </a>
-
-                                <button
-                                    type="submit"
-                                    :disabled="saving"
-                                    class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0E8A80] px-8 py-3 text-xs font-bold text-white shadow-[0_12px_28px_-10px_rgba(14,138,128,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#0B1E22] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    <svg x-show="!saving" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                                        <polyline points="17 21 17 13 7 13 7 21" />
-                                        <polyline points="7 3 7 8 15 8" />
-                                    </svg>
-                                    <span x-show="!saving">Simpan Perubahan</span>
-                                    <span x-cloak x-show="saving">Menyimpan...</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    {{-- Session Logout Strip --}}
-                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-rose-200 bg-white px-6 py-4 shadow-[0_10px_28px_-20px_rgba(11,30,34,0.12)]">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <p class="text-xs font-bold text-[#09191F]">Sesi Akun</p>
-                            <p class="mt-0.5 text-[11px] text-[#5F7377]">Keluar dari akun Anda di perangkat ini kapan saja. Keranjang Anda tetap tersimpan di akun.</p>
-                        </div>
-                        <form method="POST" action="{{ route('customer.logout') }}">
-                            @csrf
-                            <input type="hidden" name="redirect" value="{{ route('home') }}">
-                            <button
-                                type="submit"
-                                class="cursor-pointer rounded-full border border-rose-300 bg-rose-50 px-5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                            <label for="acc-name" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Nama Lengkap
+                            </label>
+                            <input
+                                id="acc-name"
+                                type="text"
+                                required
+                                autocomplete="name"
+                                x-model="form.name"
+                                placeholder="Nama lengkap Anda"
+                                class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                             >
-                                Keluar dari Akun
+                        </div>
+
+                        <div>
+                            <label for="acc-phone" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Nomor WhatsApp / HP
+                            </label>
+                            <input
+                                id="acc-phone"
+                                type="tel"
+                                autocomplete="tel"
+                                x-model="form.phone"
+                                placeholder="08xxxxxxxxxx"
+                                class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="acc-email" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            Alamat Email
+                        </label>
+                        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                            <input
+                                id="acc-email"
+                                x-ref="emailInput"
+                                type="email"
+                                required
+                                autocomplete="email"
+                                :readonly="!editingEmail"
+                                x-model="form.email"
+                                placeholder="nama@domain.com"
+                                :class="editingEmail
+                                    ? 'border-[#0B6E66] bg-white text-[#09191F] ring-2 ring-[#0B6E66]/20 dark:border-[#2DD4BF] dark:bg-[#131E24] dark:text-[#F4F4F1]'
+                                    : 'border-[#8FA3A0] bg-[#F4F8F7] text-[#1E3236] dark:border-white/25 dark:bg-[#101A1F] dark:text-[#D1DDE0]'"
+                                class="min-h-[48px] w-full rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-medium shadow-[0_1px_2px_rgba(9,25,31,0.05)] transition-all focus:border-[#0B6E66] focus:outline-none sm:max-w-md"
+                            >
+                            <button
+                                type="button"
+                                @click="toggleEditEmail()"
+                                class="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-5 py-2 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] hover:bg-[#F4F8F7] dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
+                                x-text="editingEmail ? 'Selesai' : 'Ubah Email'"
+                            >
+                                Ubah Email
                             </button>
-                        </form>
+                        </div>
+                        <p class="mt-1.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                            Digunakan untuk masuk ke akun dan menerima bukti pembayaran.
+                        </p>
                     </div>
                 </div>
-            </div>
-        </div>
+
+                {{-- Bagian 2: Alamat Pengiriman & Peta Lokasi --}}
+                <div class="space-y-5 border-t-[1.5px] border-[#C5D4D1] pt-8 dark:border-white/15">
+                    <div>
+                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Alamat Pengiriman</h2>
+                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                            Alamat utama dan titik peta akan otomatis terisi saat Anda melanjutkan pesanan ke halaman checkout.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                        <div>
+                            <label for="acc-province" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Provinsi
+                            </label>
+                            <select
+                                id="acc-province"
+                                x-model="form.province"
+                                @change="onProvinceChange()"
+                                class="min-h-[48px] w-full cursor-pointer rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
+                            >
+                                <template x-for="prov in provinceList" :key="prov">
+                                    <option :value="prov" x-text="prov" :selected="form.province === prov"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="acc-city" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Kota / Kabupaten
+                            </label>
+                            <select
+                                id="acc-city"
+                                x-model="form.city"
+                                class="min-h-[48px] w-full cursor-pointer rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
+                            >
+                                <template x-for="city in availableCities" :key="city">
+                                    <option :value="city" x-text="city" :selected="form.city === city"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="acc-postal" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Kode Pos
+                            </label>
+                            <input
+                                id="acc-postal"
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="10"
+                                x-model="form.postal_code"
+                                placeholder="80222"
+                                class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                            >
+                        </div>
+                    </div>
+
+                    {{-- Alamat Lengkap + Tombol Peta & GPS --}}
+                    <div>
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <label for="acc-address" class="block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Alamat Lengkap Pengiriman
+                            </label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    @click="toggleMapPicker()"
+                                    class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#0B6E66]/50 bg-[#E6F5F3] px-3.5 py-1 text-xs font-bold text-[#0B5F58] transition-colors hover:bg-[#0B6E66] hover:text-white dark:border-[#2DD4BF]/40 dark:bg-[#0E2A28] dark:text-[#2DD4BF] dark:hover:bg-[#2DD4BF] dark:hover:text-[#0B1215]"
+                                >
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                        <circle cx="12" cy="10" r="3" />
+                                    </svg>
+                                    <span x-text="mapOpen ? 'Sembunyikan Peta' : 'Tandai di Maps'">Tandai di Maps</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="useCurrentLocation()"
+                                    :disabled="locatingMap"
+                                    class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-3.5 py-1 text-xs font-semibold text-[#09191F] transition-colors hover:border-[#09191F] disabled:opacity-50 dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
+                                >
+                                    <span x-text="locatingMap ? 'Mencari GPS...' : 'Lokasi Saya'">Lokasi Saya</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea
+                            id="acc-address"
+                            rows="2"
+                            x-model="form.address"
+                            placeholder="Nama jalan, nomor rumah, kelurahan, atau patokan lokasi"
+                            class="w-full resize-y rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-3 text-sm font-medium leading-relaxed text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                        ></textarea>
+
+                        {{-- Pinned Coordinates Bar --}}
+                        <div
+                            x-cloak
+                            x-show="form.lat && form.lng"
+                            class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#0B6E66]/35 bg-[#F2FAF8] px-3.5 py-2 text-xs dark:border-[#2DD4BF]/35 dark:bg-[#0E2A28]"
+                        >
+                            <span class="font-medium text-[#0B5F58] dark:text-[#2DD4BF]">
+                                Titik lokasi ditandai:
+                                <strong class="font-mono" x-text="`${Number(form.lat).toFixed(5)}, ${Number(form.lng).toFixed(5)}`"></strong>
+                            </span>
+                            <div class="flex items-center gap-3">
+                                <a
+                                    :href="`https://www.google.com/maps?q=${form.lat},${form.lng}`"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="font-bold text-[#0B6E66] hover:underline dark:text-[#2DD4BF]"
+                                >
+                                    Buka Google Maps
+                                </a>
+                                <button
+                                    type="button"
+                                    @click="clearMapPin()"
+                                    class="cursor-pointer font-bold text-[#B91C1C] hover:underline dark:text-rose-400"
+                                >
+                                    Hapus Pin
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Interactive Leaflet Map Container with Smooth Expand/Collapse Animation --}}
+                        <div
+                            class="grid transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                            :class="mapOpen ? 'mt-3 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none'"
+                            :aria-hidden="(!mapOpen).toString()"
+                        >
+                            <div class="overflow-hidden">
+                                <div
+                                    class="overflow-hidden rounded-2xl border-[1.5px] border-[#8FA3A0] bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-white/25 dark:bg-[#131E24]"
+                                    :class="mapOpen ? 'translate-y-0 scale-100' : '-translate-y-2 scale-[0.985]'"
+                                >
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4DFDD] bg-[#F7FAFA] px-4 py-2 text-xs font-medium text-[#475D61] dark:border-white/10 dark:bg-[#0F191E] dark:text-[#A7B8BC]">
+                                        <span>Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
+                                        <span x-show="geocodingMap" class="font-semibold text-[#0B6E66] dark:text-[#2DD4BF]">Mengambil nama alamat...</span>
+                                    </div>
+                                    <div
+                                        id="account-map-picker"
+                                        data-lenis-prevent
+                                        @wheel.stop
+                                        class="h-64 w-full"
+                                        style="z-index: 1;"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Bagian 3: Keamanan / Password --}}
+                <div class="space-y-5 border-t-[1.5px] border-[#C5D4D1] pt-8 dark:border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Keamanan</h2>
+                            <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                                Kosongkan bila tidak ingin mengganti password. Password saat ini diperlukan untuk verifikasi.
+                            </p>
+                        </div>
+                        <a
+                            :href="forgotPasswordUrl"
+                            class="text-xs font-bold text-[#0B6E66] underline decoration-[#0B6E66]/40 underline-offset-4 hover:text-[#09191F] dark:text-[#2DD4BF] dark:hover:text-white"
+                        >
+                            Lupa password saat ini?
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                        <div>
+                            <label for="acc-current-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Password Saat Ini
+                            </label>
+                            <div class="relative">
+                                <input
+                                    id="acc-current-password"
+                                    :type="showCurrentPassword ? 'text' : 'password'"
+                                    autocomplete="current-password"
+                                    x-model="form.current_password"
+                                    placeholder="Password sekarang"
+                                    class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                                >
+                                <button
+                                    type="button"
+                                    @click="showCurrentPassword = ! showCurrentPassword"
+                                    :aria-label="showCurrentPassword ? 'Sembunyikan password saat ini' : 'Lihat password saat ini'"
+                                    class="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#475D61] hover:text-[#09191F] dark:text-[#9CB0B5] dark:hover:text-white"
+                                >
+                                    <svg x-show="!showCurrentPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    <svg x-cloak x-show="showCurrentPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m2 2 20 20" />
+                                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                        <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3" />
+                                        <path d="M6.2 6.7A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.1-.8" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="acc-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Password Baru
+                            </label>
+                            <div class="relative">
+                                <input
+                                    id="acc-password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    autocomplete="new-password"
+                                    x-model="form.password"
+                                    placeholder="Minimal 6 karakter"
+                                    class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                                >
+                                <button
+                                    type="button"
+                                    @click="showPassword = ! showPassword"
+                                    :aria-label="showPassword ? 'Sembunyikan password baru' : 'Lihat password baru'"
+                                    class="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#475D61] hover:text-[#09191F] dark:text-[#9CB0B5] dark:hover:text-white"
+                                >
+                                    <svg x-show="!showPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    <svg x-cloak x-show="showPassword" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m2 2 20 20" />
+                                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                        <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3" />
+                                        <path d="M6.2 6.7A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.1-.8" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="acc-password-confirm" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                                Konfirmasi Password
+                            </label>
+                            <div class="relative">
+                                <input
+                                    id="acc-password-confirm"
+                                    :type="showPasswordConfirm ? 'text' : 'password'"
+                                    autocomplete="new-password"
+                                    x-model="form.password_confirmation"
+                                    placeholder="Ulangi password baru"
+                                    class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
+                                >
+                                <button
+                                    type="button"
+                                    @click="showPasswordConfirm = ! showPasswordConfirm"
+                                    :aria-label="showPasswordConfirm ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'"
+                                    class="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#475D61] hover:text-[#09191F] dark:text-[#9CB0B5] dark:hover:text-white"
+                                >
+                                    <svg x-show="!showPasswordConfirm" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    <svg x-cloak x-show="showPasswordConfirm" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m2 2 20 20" />
+                                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                        <path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.3" />
+                                        <path d="M6.2 6.7A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.1-.8" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Bottom Action Bar --}}
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#C5D4D1] pt-6 dark:border-white/15">
+                    <button
+                        type="button"
+                        @click="$refs.logoutForm.submit()"
+                        class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-[#B91C1C]/45 bg-white px-5 py-2.5 text-sm font-semibold text-[#B91C1C] transition-colors hover:border-[#B91C1C] hover:bg-[#B91C1C] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C] dark:border-rose-400/40 dark:bg-transparent dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        <span>Keluar dari Akun</span>
+                    </button>
+
+                    <div class="flex items-center gap-3">
+                        <a
+                            href="{{ route('home') }}"
+                            class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-5 py-2.5 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
+                        >
+                            Batal
+                        </a>
+
+                        <button
+                            type="submit"
+                            :disabled="saving"
+                            :aria-busy="saving ? 'true' : 'false'"
+                            class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#11181C] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6E66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] disabled:cursor-not-allowed disabled:opacity-55 dark:bg-white dark:text-[#0B1215] dark:hover:bg-[#2DD4BF]"
+                        >
+                            <span x-show="!saving">Simpan Perubahan</span>
+                            <span x-cloak x-show="saving">Menyimpan...</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {{-- Hidden Standalone Logout Form --}}
+            <form x-ref="logoutForm" method="POST" action="{{ route('customer.logout') }}" class="hidden">
+                @csrf
+                <input type="hidden" name="redirect" value="{{ route('home') }}">
+            </form>
+        </section>
     </div>
 @endsection
 
 @push('scripts')
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
 <script>
+    const ACCOUNT_REGIONS = {
+        'Bali': ['Kota Denpasar', 'Kabupaten Badung', 'Kabupaten Gianyar', 'Kabupaten Tabanan', 'Kabupaten Klungkung', 'Kabupaten Bangli', 'Kabupaten Karangasem', 'Kabupaten Buleleng', 'Kabupaten Jembrana'],
+        'DKI Jakarta': ['Jakarta Selatan', 'Jakarta Pusat', 'Jakarta Barat', 'Jakarta Timur', 'Jakarta Utara', 'Kepulauan Seribu'],
+        'Jawa Barat': ['Kota Bandung', 'Kabupaten Bandung', 'Kota Bekasi', 'Kabupaten Bekasi', 'Kota Bogor', 'Kabupaten Bogor', 'Kota Depok', 'Kota Cimahi', 'Kota Cirebon', 'Kota Tasikmalaya', 'Kabupaten Karawang'],
+        'Jawa Tengah': ['Kota Semarang', 'Kota Surakarta (Solo)', 'Kota Magelang', 'Kota Pekalongan', 'Kota Tegal', 'Kota Salatiga', 'Kabupaten Banyumas', 'Kabupaten Klaten'],
+        'DI Yogyakarta': ['Kota Yogyakarta', 'Kabupaten Sleman', 'Kabupaten Bantul', 'Kabupaten Kulon Progo', 'Kabupaten Gunungkidul'],
+        'Jawa Timur': ['Kota Surabaya', 'Kota Malang', 'Kabupaten Malang', 'Kabupaten Sidoarjo', 'Kabupaten Gresik', 'Kota Kediri', 'Kota Batu', 'Kabupaten Banyuwangi', 'Kabupaten Jember'],
+        'Banten': ['Kota Tangerang', 'Kota Tangerang Selatan', 'Kabupaten Tangerang', 'Kota Serang', 'Kota Cilegon'],
+        'Sumatera Utara': ['Kota Medan', 'Kota Binjai', 'Kabupaten Deli Serdang', 'Kota Pematangsiantar'],
+        'Sumatera Barat': ['Kota Padang', 'Kota Bukittinggi', 'Kota Payakumbuh'],
+        'Riau': ['Kota Pekanbaru', 'Kota Dumai'],
+        'Kepulauan Riau': ['Kota Batam', 'Kota Tanjungpinang'],
+        'Sumatera Selatan': ['Kota Palembang', 'Kota Lubuklinggau'],
+        'Lampung': ['Kota Bandar Lampung', 'Kota Metro'],
+        'Kalimantan Barat': ['Kota Pontianak', 'Kota Singkawang'],
+        'Kalimantan Selatan': ['Kota Banjarmasin', 'Kota Banjarbaru'],
+        'Kalimantan Timur': ['Kota Balikpapan', 'Kota Samarinda', 'Kota Bontang'],
+        'Sulawesi Selatan': ['Kota Makassar', 'Kabupaten Gowa', 'Kota Parepare'],
+        'Sulawesi Utara': ['Kota Manado', 'Kota Bitung'],
+        'Nusa Tenggara Barat': ['Kota Mataram', 'Kabupaten Lombok Barat', 'Kabupaten Lombok Tengah'],
+        'Nusa Tenggara Timur': ['Kota Kupang', 'Kabupaten Manggarai Barat'],
+        'Maluku': ['Kota Ambon'],
+        'Papua': ['Kota Jayapura'],
+    };
+
     const registerCustomerAccountPage = () => {
-        Alpine.data('customerAccountPage', ({ customer = {}, updateUrl = '' }) => ({
+        Alpine.data('customerAccountPage', ({ customer = {}, updateUrl = '', forgotPasswordBaseUrl = '/lupa-password' }) => ({
+            editingEmail: false,
+            avatarMenuOpen: false,
             updateUrl,
+            forgotPasswordBaseUrl,
+            provinceList: Object.keys(ACCOUNT_REGIONS),
             profile: {
                 name: customer?.name || 'Pelanggan',
                 email: customer?.email || '',
@@ -537,20 +713,52 @@
                 name: customer?.name || '',
                 email: customer?.email || '',
                 phone: customer?.phone || '',
+                province: customer?.shipping_address?.province && ACCOUNT_REGIONS[customer.shipping_address.province]
+                    ? customer.shipping_address.province
+                    : 'Bali',
+                city: customer?.shipping_address?.city || 'Kota Denpasar',
+                postal_code: customer?.shipping_address?.postal_code || '',
+                address: customer?.shipping_address?.address || '',
+                lat: customer?.shipping_address?.lat ?? null,
+                lng: customer?.shipping_address?.lng ?? null,
+                current_password: '',
                 password: '',
                 password_confirmation: '',
             },
+            mapOpen: true,
+            mapInstance: null,
+            mapMarker: null,
+            locatingMap: false,
+            geocodingMap: false,
+            showCurrentPassword: false,
             showPassword: false,
             showPasswordConfirm: false,
             avatarFile: null,
             avatarPreview: null,
             removeAvatar: false,
-            bannerFile: null,
-            bannerPreview: null,
-            removeBanner: false,
             saving: false,
             feedback: '',
             errorMsg: '',
+
+            init() {
+                try {
+                    const savedAddr = JSON.parse(window.localStorage.getItem('yudindo_saved_address') || 'null');
+                    if (savedAddr && typeof savedAddr === 'object') {
+                        if (! this.form.lat && savedAddr.lat) {
+                            this.form.lat = Number(savedAddr.lat);
+                        }
+                        if (! this.form.lng && savedAddr.lng) {
+                            this.form.lng = Number(savedAddr.lng);
+                        }
+                    }
+                } catch {
+                    // Ignore storage errors.
+                }
+
+                this.$nextTick(() => {
+                    this.initMap();
+                });
+            },
 
             get activeAvatar() {
                 if (this.avatarPreview) {
@@ -562,23 +770,171 @@
                 return this.profile.avatar || null;
             },
 
-            get activeBanner() {
-                if (this.bannerPreview) {
-                    return this.bannerPreview;
-                }
-                if (this.removeBanner) {
-                    return null;
-                }
-                return this.profile.banner || this.activeAvatar || null;
+            get activeBackdrop() {
+                return this.activeAvatar || this.profile.banner || null;
             },
 
-            get profileCompleteness() {
-                let score = 0;
-                if (String(this.form.name || '').trim() !== '') score += 25;
-                if (String(this.form.email || '').trim() !== '') score += 25;
-                if (String(this.form.phone || '').trim() !== '') score += 25;
-                if (this.activeAvatar) score += 25;
-                return score;
+            get availableCities() {
+                return ACCOUNT_REGIONS[this.form.province] || ['Kota Denpasar'];
+            },
+
+            get forgotPasswordUrl() {
+                const email = String(this.form.email || this.profile.email || '').trim();
+                return email !== ''
+                    ? `${this.forgotPasswordBaseUrl}?email=${encodeURIComponent(email)}`
+                    : this.forgotPasswordBaseUrl;
+            },
+
+            toggleEditEmail() {
+                this.editingEmail = ! this.editingEmail;
+                if (this.editingEmail) {
+                    this.$nextTick(() => {
+                        this.$refs.emailInput?.focus();
+                    });
+                }
+            },
+
+            onProvinceChange() {
+                const cities = this.availableCities;
+                if (! cities.includes(this.form.city)) {
+                    this.form.city = cities[0] || '';
+                }
+            },
+
+            toggleMapPicker() {
+                this.mapOpen = ! this.mapOpen;
+                if (this.mapOpen) {
+                    this.$nextTick(() => {
+                        this.initMap();
+                        window.setTimeout(() => {
+                            this.mapInstance?.invalidateSize();
+                        }, 340);
+                    });
+                }
+            },
+
+            initMap() {
+                if (typeof window.L === 'undefined') {
+                    return;
+                }
+                const container = document.getElementById('account-map-picker');
+                if (! container) {
+                    return;
+                }
+
+                const startLat = this.form.lat ? Number(this.form.lat) : -8.670458;
+                const startLng = this.form.lng ? Number(this.form.lng) : 115.212629;
+
+                if (! this.mapInstance) {
+                    this.mapInstance = window.L.map(container).setView([startLat, startLng], this.form.lat ? 16 : 12);
+                    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap',
+                    }).addTo(this.mapInstance);
+
+                    this.mapInstance.on('click', (e) => {
+                        this.setMapPin(e.latlng.lat, e.latlng.lng, true);
+                    });
+
+                    if (this.form.lat && this.form.lng) {
+                        this.setMapPin(startLat, startLng, false);
+                    }
+                } else {
+                    this.mapInstance.invalidateSize();
+                }
+
+                window.setTimeout(() => {
+                    this.mapInstance?.invalidateSize();
+                }, 220);
+            },
+
+            setMapPin(lat, lng, shouldReverseGeocode = true) {
+                this.form.lat = Number(lat);
+                this.form.lng = Number(lng);
+
+                if (this.mapInstance && typeof window.L !== 'undefined') {
+                    if (this.mapMarker) {
+                        this.mapMarker.setLatLng([this.form.lat, this.form.lng]);
+                    } else {
+                        this.mapMarker = window.L.marker([this.form.lat, this.form.lng], { draggable: true }).addTo(this.mapInstance);
+                        this.mapMarker.on('dragend', () => {
+                            const pos = this.mapMarker.getLatLng();
+                            this.setMapPin(pos.lat, pos.lng, true);
+                        });
+                    }
+                    this.mapInstance.panTo([this.form.lat, this.form.lng]);
+                }
+
+                if (shouldReverseGeocode) {
+                    this.reverseGeocode(this.form.lat, this.form.lng);
+                }
+            },
+
+            async reverseGeocode(lat, lng) {
+                this.geocodingMap = true;
+                try {
+                    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await response.json().catch(() => null);
+                    if (data && data.display_name) {
+                        const addr = data.address || {};
+                        const road = [addr.road, addr.house_number, addr.suburb || addr.village || addr.neighbourhood].filter(Boolean).join(', ');
+                        this.form.address = road || data.display_name.split(',').slice(0, 3).join(', ').trim();
+                        if (addr.postcode) {
+                            this.form.postal_code = String(addr.postcode);
+                        }
+                    }
+                } catch {
+                    // Keep coordinates even if reverse geocoding is offline.
+                } finally {
+                    this.geocodingMap = false;
+                }
+            },
+
+            useCurrentLocation() {
+                if (! navigator.geolocation) {
+                    this.errorMsg = 'Browser Anda tidak mendukung deteksi lokasi GPS.';
+                    return;
+                }
+
+                this.locatingMap = true;
+                this.errorMsg = '';
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        this.locatingMap = false;
+                        this.mapOpen = true;
+                        this.$nextTick(() => {
+                            this.initMap();
+                            this.setMapPin(position.coords.latitude, position.coords.longitude, true);
+                            this.mapInstance?.setView([position.coords.latitude, position.coords.longitude], 16);
+                        });
+                    },
+                    () => {
+                        this.locatingMap = false;
+                        this.errorMsg = 'Izin lokasi ditolak. Anda bisa menandai langsung di peta secara manual.';
+                        this.mapOpen = true;
+                        this.$nextTick(() => this.initMap());
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 },
+                );
+            },
+
+            clearMapPin() {
+                this.form.lat = null;
+                this.form.lng = null;
+                if (this.mapMarker && this.mapInstance) {
+                    this.mapInstance.removeLayer(this.mapMarker);
+                    this.mapMarker = null;
+                }
+            },
+
+            onCameraClick() {
+                if (this.activeAvatar) {
+                    this.avatarMenuOpen = ! this.avatarMenuOpen;
+                } else {
+                    this.$refs.avatarInput?.click();
+                }
             },
 
             onAvatarSelected(event) {
@@ -615,42 +971,13 @@
                 }
             },
 
-            onBannerSelected(event) {
-                const file = event?.target?.files?.[0];
-                if (! file) {
-                    return;
-                }
-
-                if (file.size > 4 * 1024 * 1024) {
-                    this.errorMsg = 'Ukuran banner maksimal 4 MB.';
-                    event.target.value = '';
-                    return;
-                }
-
-                this.errorMsg = '';
-                this.bannerFile = file;
-                this.removeBanner = false;
-
-                if (this.bannerPreview) {
-                    URL.revokeObjectURL(this.bannerPreview);
-                }
-                this.bannerPreview = URL.createObjectURL(file);
-            },
-
-            markRemoveBanner() {
-                this.bannerFile = null;
-                if (this.bannerPreview) {
-                    URL.revokeObjectURL(this.bannerPreview);
-                    this.bannerPreview = null;
-                }
-                this.removeBanner = true;
-                if (this.$refs.bannerInput) {
-                    this.$refs.bannerInput.value = '';
-                }
-            },
-
             async saveProfile() {
                 if (this.saving || ! this.updateUrl) {
+                    return;
+                }
+
+                if (this.form.password && ! this.form.current_password) {
+                    this.errorMsg = 'Masukkan password saat ini terlebih dahulu untuk mengubah password. Jika lupa, klik "Lupa password saat ini?".';
                     return;
                 }
 
@@ -665,8 +992,15 @@
                     formData.append('name', this.form.name);
                     formData.append('email', this.form.email);
                     formData.append('phone', this.form.phone || '');
+                    formData.append('province', this.form.province || '');
+                    formData.append('city', this.form.city || '');
+                    formData.append('postal_code', this.form.postal_code || '');
+                    formData.append('address', this.form.address || '');
+                    formData.append('lat', this.form.lat !== null && this.form.lat !== '' ? String(this.form.lat) : '');
+                    formData.append('lng', this.form.lng !== null && this.form.lng !== '' ? String(this.form.lng) : '');
 
                     if (this.form.password) {
+                        formData.append('current_password', this.form.current_password || '');
                         formData.append('password', this.form.password);
                         formData.append('password_confirmation', this.form.password_confirmation || '');
                     }
@@ -675,12 +1009,6 @@
                     }
                     if (this.removeAvatar) {
                         formData.append('remove_avatar', '1');
-                    }
-                    if (this.bannerFile) {
-                        formData.append('banner', this.bannerFile);
-                    }
-                    if (this.removeBanner) {
-                        formData.append('remove_banner', '1');
                     }
 
                     const response = await fetch(this.updateUrl, {
@@ -718,16 +1046,21 @@
                         this.$refs.avatarInput.value = '';
                     }
 
-                    this.bannerFile = null;
-                    if (this.bannerPreview) {
-                        URL.revokeObjectURL(this.bannerPreview);
-                        this.bannerPreview = null;
-                    }
-                    this.removeBanner = false;
-                    if (this.$refs.bannerInput) {
-                        this.$refs.bannerInput.value = '';
+                    try {
+                        window.localStorage.setItem('yudindo_saved_address', JSON.stringify({
+                            address: this.form.address.trim(),
+                            city: this.form.city.trim(),
+                            postal_code: this.form.postal_code.trim(),
+                            province: this.form.province.trim(),
+                            lat: this.form.lat,
+                            lng: this.form.lng,
+                        }));
+                    } catch {
+                        // Ignore storage errors.
                     }
 
+                    this.editingEmail = false;
+                    this.form.current_password = '';
                     this.form.password = '';
                     this.form.password_confirmation = '';
                     this.feedback = data.message || 'Profil akun berhasil diperbarui.';

@@ -86,7 +86,7 @@
         aria-label="Navigasi utama"
         class="pointer-events-auto relative flex transform-gpu items-center justify-between border transition-all duration-300 will-change-transform"
         :class="{{ request()->routeIs('customer.account.*')
-            ? "'mx-auto mt-0 w-full max-w-none rounded-none border-x-0 border-t-0 border-b-[1.5px] border-[#112428]/20 bg-white px-4 py-4 sm:px-6 lg:px-10 xl:px-14'"
+            ? "'mx-auto mt-0 w-full max-w-none rounded-none border-x-0 border-t-0 border-b border-[#E2E8E7] bg-white px-4 py-4 dark:border-white/15 dark:bg-[#0B1215] sm:px-6 lg:px-10 xl:px-14'"
             : "scrolled
                 ? 'mx-3 mt-3 max-w-6xl rounded-full border-white/60 bg-white/70 px-4 py-2.5 shadow-[0_12px_34px_rgba(17,36,40,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-[#0B1215]/75 dark:shadow-[0_12px_34px_rgba(0,0,0,0.45)] sm:mx-auto sm:px-6'
                 : '".(request()->routeIs('customer.orders.*') ? 'mx-auto mt-0 w-full max-w-[1680px] rounded-none border-x-0 border-t-0 border-b-[1.5px] border-[#112428]/20 bg-transparent px-4 py-4 sm:px-6 lg:px-8 xl:px-10' : 'mx-auto mt-0 w-full max-w-7xl rounded-none border-transparent bg-transparent px-4 py-4 sm:px-8')."'" }}"

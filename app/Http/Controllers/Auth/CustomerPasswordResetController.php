@@ -17,9 +17,11 @@ use Throwable;
 
 class CustomerPasswordResetController extends Controller
 {
-    public function showForgotForm(): View
+    public function showForgotForm(Request $request): View
     {
-        return view('auth.customer-forgot-password');
+        return view('auth.customer-forgot-password', [
+            'email' => (string) $request->query('email', ''),
+        ]);
     }
 
     public function sendResetLink(Request $request): RedirectResponse

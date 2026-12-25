@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class CustomerOrderController extends Controller
@@ -81,6 +82,13 @@ class CustomerOrderController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => $emailRules,
             'phone' => ['nullable', 'string', 'max:32'],
+            'address' => ['nullable', 'string', 'max:300'],
+            'province' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'postal_code' => ['nullable', 'string', 'max:16'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'current_password' => ['required_with:password', 'nullable', 'string', 'max:100'],
             'password' => ['nullable', 'string', 'min:6', 'max:100', 'confirmed'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_avatar' => ['nullable', 'boolean'],
@@ -91,6 +99,7 @@ class CustomerOrderController extends Controller
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Alamat email tersebut sudah digunakan akun lain.',
+            'current_password.required_with' => 'Masukkan kata sandi saat ini terlebih dahulu untuk mengubah kata sandi. Jika lupa, klik "Lupa password saat ini?".',
             'password.min' => 'Password baru minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'avatar.image' => 'File foto profil harus berupa gambar.',
@@ -104,6 +113,20 @@ class CustomerOrderController extends Controller
         $newName = trim((string) $validated['name']);
         $newEmail = strtolower(trim((string) $validated['email']));
         $newPhone = trim((string) ($validated['phone'] ?? ''));
+
+        $existingAddress = is_array($customer['shipping_address'] ?? null) ? $customer['shipping_address'] : [];
+        $shippingAddress = [
+            'address' => $request->has('address') ? trim((string) ($validated['address'] ?? '')) : (string) ($existingAddress['address'] ?? ''),
+            'province' => $request->has('province') ? trim((string) ($validated['province'] ?? '')) : (string) ($existingAddress['province'] ?? 'Bali'),
+            'city' => $request->has('city') ? trim((string) ($validated['city'] ?? '')) : (string) ($existingAddress['city'] ?? 'Kota Denpasar'),
+            'postal_code' => $request->has('postal_code') ? trim((string) ($validated['postal_code'] ?? '')) : (string) ($existingAddress['postal_code'] ?? ''),
+            'lat' => $request->has('lat')
+                ? ($validated['lat'] !== null && $validated['lat'] !== '' ? (float) $validated['lat'] : null)
+                : (isset($existingAddress['lat']) && is_numeric($existingAddress['lat']) ? (float) $existingAddress['lat'] : null),
+            'lng' => $request->has('lng')
+                ? ($validated['lng'] !== null && $validated['lng'] !== '' ? (float) $validated['lng'] : null)
+                : (isset($existingAddress['lng']) && is_numeric($existingAddress['lng']) ? (float) $existingAddress['lng'] : null),
+        ];
 
         $sessionCustomer = (array) $request->session()->get('yudindo.customer', []);
         $currentAvatarUrl = $customer['avatar'];
@@ -142,18 +165,37 @@ class CustomerOrderController extends Controller
         }
 
         if ($canUseUsersTable) {
+            $user = null;
+
             try {
                 $user = $userId !== null
                     ? User::query()->find($userId)
                     : ($customer['email'] !== '' ? User::query()->where('email', $customer['email'])->first() : null);
+            } catch (Throwable) {
+                $user = null;
+            }
 
-                if ($user !== null) {
+            if (! empty($validated['password'])) {
+                $currentPassword = (string) ($validated['current_password'] ?? '');
+
+                if ($user === null || ! Hash::check($currentPassword, (string) $user->password)) {
+                    throw ValidationException::withMessages([
+                        'current_password' => 'Kata sandi saat ini tidak sesuai. Jika lupa, klik "Lupa password saat ini?" untuk mengatur ulang.',
+                    ]);
+                }
+            }
+
+            if ($user !== null) {
+                try {
                     $oldAvatarPath = (string) ($user->avatar_path ?? '');
                     $oldBannerPath = (string) ($user->banner_path ?? '');
                     $user->name = $newName;
                     $user->email = $newEmail;
                     if (Schema::hasColumn('users', 'phone')) {
                         $user->phone = $newPhone !== '' ? $newPhone : null;
+                    }
+                    if (Schema::hasColumn('users', 'shipping_address')) {
+                        $user->shipping_address = $shippingAddress;
                     }
                     if ($avatarChanged && Schema::hasColumn('users', 'avatar_path')) {
                         if (str_starts_with($oldAvatarPath, 'storage/uploads/avatars/')) {
@@ -172,9 +214,9 @@ class CustomerOrderController extends Controller
                     }
                     $user->save();
                     $userId = $user->id;
+                } catch (Throwable) {
+                    // Keep session profile updated even if database is temporarily unavailable.
                 }
-            } catch (Throwable) {
-                // Keep session profile updated even if database is temporarily unavailable.
             }
         }
 
@@ -185,6 +227,7 @@ class CustomerOrderController extends Controller
             'phone' => $newPhone !== '' ? $newPhone : null,
             'avatar' => $currentAvatarUrl,
             'banner' => $currentBannerUrl,
+            'shipping_address' => $shippingAddress,
         ]);
 
         $request->session()->put('yudindo.customer', $updatedCustomer);
@@ -208,6 +251,7 @@ class CustomerOrderController extends Controller
                     'phone' => $newPhone !== '' ? $newPhone : null,
                     'avatar' => $currentAvatarUrl,
                     'banner' => $currentBannerUrl,
+                    'shipping_address' => $shippingAddress,
                 ],
             ]);
         }
@@ -293,6 +337,18 @@ class CustomerOrderController extends Controller
                 : asset(ltrim($trimmed, '/'));
         };
 
+        $rawAddress = $session['shipping_address'] ?? $user?->shipping_address ?? null;
+        if (! is_array($rawAddress) && is_numeric($rawId)) {
+            try {
+                if (Schema::hasTable('users') && Schema::hasColumn('users', 'shipping_address')) {
+                    $dbUser = User::query()->find((int) $rawId);
+                    $rawAddress = is_array($dbUser?->shipping_address) ? $dbUser->shipping_address : null;
+                }
+            } catch (Throwable) {
+                $rawAddress = null;
+            }
+        }
+
         return [
             'id' => is_numeric($rawId) ? (int) $rawId : null,
             'name' => (string) ($session['name'] ?? $user?->name ?? 'Pelanggan'),
@@ -300,6 +356,14 @@ class CustomerOrderController extends Controller
             'phone' => isset($session['phone']) ? (string) $session['phone'] : ($user?->phone ? (string) $user->phone : null),
             'avatar' => $resolveMedia($rawAvatar),
             'banner' => $resolveMedia($rawBanner),
+            'shipping_address' => [
+                'address' => (string) ($rawAddress['address'] ?? ''),
+                'province' => (string) ($rawAddress['province'] ?? 'Bali'),
+                'city' => (string) ($rawAddress['city'] ?? 'Kota Denpasar'),
+                'postal_code' => (string) ($rawAddress['postal_code'] ?? ''),
+                'lat' => isset($rawAddress['lat']) && is_numeric($rawAddress['lat']) ? (float) $rawAddress['lat'] : null,
+                'lng' => isset($rawAddress['lng']) && is_numeric($rawAddress['lng']) ? (float) $rawAddress['lng'] : null,
+            ],
         ];
     }
 
