@@ -18,73 +18,36 @@
         style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
     >
         <div class="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10">
-            {{-- Top Profile Header + Compact Stat Pills --}}
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div class="flex items-center gap-3.5">
-                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0B1E22] text-base font-extrabold uppercase text-white shadow-xs">
-                        @if (! empty($customer['avatar']))
-                            <img src="{{ $customer['avatar'] }}" alt="{{ $customer['name'] }}" class="h-full w-full rounded-2xl object-cover">
-                        @else
-                            <span x-text="(profile.name || 'P').trim().charAt(0).toUpperCase()">
-                                {{ strtoupper(substr((string) ($customer['name'] ?? 'P'), 0, 1)) }}
-                            </span>
-                        @endif
-                    </div>
-
-                    <div>
-                        <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] sm:text-[26px]">
-                            Pesanan <span class="font-serif italic font-normal text-[#0E8A80]">Saya</span>
-                        </h1>
-                        <p class="mt-0.5 text-xs text-[#64787B]">
-                            <span x-text="profile.name">{{ $customer['name'] }}</span>
-                            &bull;
-                            <span x-text="profile.email">{{ $customer['email'] }}</span>
-                            <template x-if="profile.phone">
-                                <span> &bull; <span x-text="profile.phone"></span></span>
-                            </template>
-                        </p>
-                    </div>
+            {{-- Top Page Header + Unified Filter Tabs --}}
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div>
+                    <h1 class="text-3xl font-black tracking-[-0.03em] text-[#09191F] sm:text-4xl">
+                        Pesanan <span class="font-serif italic font-bold text-[#0B746B]">Saya</span>
+                    </h1>
                 </div>
 
-                {{-- Right Summary Stat Pills + Keluar --}}
-                <div class="flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        @click="setTab('all')"
-                        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-[#0E1F22]"
-                    >
-                        <span>Total</span>
-                        <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="orders.length">0</strong>
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="setTab('unpaid')"
-                        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-amber-400"
-                    >
-                        <span>Menunggu</span>
-                        <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="countByTab('unpaid')">0</strong>
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="setTab('completed')"
-                        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-3.5 py-2 text-xs font-medium text-[#4D6367] shadow-2xs transition-colors hover:border-[#0E8A80]"
-                    >
-                        <span>Selesai</span>
-                        <strong class="font-extrabold tabular-nums text-[#0E1F22]" x-text="countByTab('completed') + countByTab('paid')">0</strong>
-                    </button>
-
-                    <form method="POST" action="{{ route('customer.logout') }}">
-                        @csrf
-                        <input type="hidden" name="redirect" value="{{ route('home') }}">
+                {{-- Unified Filter Pill Tabs (All Statuses in One Clean Row) --}}
+                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter status pesanan">
+                    <template x-for="tab in tabs" :key="tab.key">
                         <button
-                            type="submit"
-                            class="inline-flex cursor-pointer items-center rounded-full border border-[#E3ECEA] bg-white px-4 py-2 text-xs font-semibold text-[#4D6367] shadow-2xs transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                            type="button"
+                            role="tab"
+                            :aria-selected="(activeTab === tab.key).toString()"
+                            @click="setTab(tab.key)"
+                            :class="activeTab === tab.key
+                                ? 'bg-[#0B1E22] text-white border-[#0B1E22] shadow-xs'
+                                : 'bg-white text-[#4D6367] border-[#C5D4D1] hover:border-[#0E1F22] hover:text-[#0E1F22]'"
+                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-4 py-2 text-xs font-bold transition-all"
                         >
-                            Keluar
+                            <span x-text="tab.label"></span>
+                            <span
+                                x-show="tab.key === 'all' || countByTab(tab.key) > 0"
+                                :class="activeTab === tab.key ? 'text-white/80' : 'text-[#0E1F22]'"
+                                class="font-mono text-[11px] font-extrabold tabular-nums"
+                                x-text="countByTab(tab.key)"
+                            ></span>
                         </button>
-                    </form>
+                    </template>
                 </div>
             </div>
 
@@ -114,9 +77,9 @@
             </div>
 
             {{-- 2-Column Split Master-Detail Layout (Cardless Clean Split) --}}
-            <div class="mt-8 grid gap-8 border-t border-[#ECEAE6] pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+            <div class="mt-8 grid gap-8 border-t-[1.5px] border-[#C5D4D1] pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
                 {{-- LEFT PANEL: Search + Filter Tabs + Wheel-Scrollable Order List --}}
-                <aside class="flex flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r lg:border-[#ECEAE6] lg:pr-8 xl:col-span-4">
+                <aside class="flex flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 xl:col-span-4">
                     {{-- Search Bar --}}
                     <div class="relative shrink-0">
                         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -127,31 +90,8 @@
                             type="search"
                             x-model="searchQuery"
                             placeholder="Cari Order ID atau nama produk..."
-                            class="w-full rounded-xl border border-[#E3ECEA] bg-[#F5F8F7] py-2.5 pl-10 pr-4 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-2.5 pl-10 pr-4 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none"
                         >
-                    </div>
-
-                    {{-- Filter Pill Tabs --}}
-                    <div class="mt-3.5 flex shrink-0 flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter status pesanan">
-                        <template x-for="tab in tabs" :key="tab.key">
-                            <button
-                                type="button"
-                                role="tab"
-                                :aria-selected="(activeTab === tab.key).toString()"
-                                @click="setTab(tab.key)"
-                                :class="activeTab === tab.key
-                                    ? 'bg-[#0B1E22] text-white border-[#0B1E22]'
-                                    : 'bg-[#F5F8F7] text-[#4D6367] border-transparent hover:border-[#DCE6E4] hover:text-[#0E1F22]'"
-                                class="inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-all"
-                            >
-                                <span x-text="tab.label"></span>
-                                <span
-                                    x-show="tab.key === 'all' || countByTab(tab.key) > 0"
-                                    class="font-mono text-[10px] opacity-80"
-                                    x-text="'(' + countByTab(tab.key) + ')'"
-                                ></span>
-                            </button>
-                        </template>
                     </div>
 
                     {{-- Wheel-Scrollable Order Cards (Lenis-prevented so cursor wheel scrolls smoothly) --}}
@@ -166,12 +106,12 @@
                                 type="button"
                                 @click="selectOrder(order)"
                                 :class="selectedKey === orderKey(order)
-                                    ? 'border-[#0E8A80] bg-[#F2FAF8]/75 ring-1 ring-[#0E8A80]/25'
-                                    : 'border-[#EAF0EF] bg-white hover:border-[#CFE0DD] hover:bg-[#FAFDFC]'"
+                                    ? 'border-[1.5px] border-[#0E8A80] bg-[#F2FAF8]/80 ring-1 ring-[#0E8A80]/25'
+                                    : 'border-[1.5px] border-[#CFDCD9] bg-white hover:border-[#0E8A80]/60 hover:bg-[#FAFDFC]'"
                                 class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all"
                             >
                                 {{-- Product Thumbnail --}}
-                                <div class="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E3ECEA] bg-[#F5F8F7]">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-[#F5F8F7]">
                                     <template x-if="primaryImage(order)">
                                         <img
                                             :src="primaryImage(order)"
@@ -214,7 +154,7 @@
                         <div
                             x-cloak
                             x-show="filteredOrders.length === 0"
-                            class="rounded-2xl border border-dashed border-[#DCE6E4] bg-[#F9FBFB] px-4 py-12 text-center"
+                            class="rounded-2xl border-[1.5px] border-dashed border-[#B8CAC7] bg-[#F9FBFB] px-4 py-12 text-center"
                         >
                             <p class="text-xs font-bold text-[#0E1F22]">Belum ada pesanan ditemukan</p>
                             <p class="mt-1 text-[11px] text-[#64787B]">Coba ubah filter status atau kata kunci pencarian.</p>
@@ -234,7 +174,7 @@
                     <template x-if="selectedOrder">
                         <div>
                             {{-- Detail Header --}}
-                            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDF2F1] pb-5">
+                            <div class="flex flex-wrap items-start justify-between gap-4 border-b-[1.5px] border-[#C5D4D1] pb-5">
                                 <div>
                                     <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Detail Pesanan</p>
                                     <h2 class="mt-1 font-mono text-lg font-extrabold tracking-tight text-[#0E1F22] sm:text-xl" x-text="selectedOrder.midtrans_order_id || selectedOrder.id"></h2>
@@ -277,9 +217,9 @@
                             {{-- Product Item(s) Highlight Box --}}
                             <div class="mt-5 space-y-2.5">
                                 <template x-for="(item, iIdx) in (selectedOrder.items || [])" :key="'sel-item-' + iIdx">
-                                    <div class="flex items-center justify-between gap-4 rounded-2xl border border-[#EAF0EF] bg-[#F5F8F7] p-4">
+                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4">
                                         <div class="flex min-w-0 items-center gap-3.5">
-                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E3ECEA] bg-white shadow-2xs">
+                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white shadow-2xs">
                                                 <template x-if="item.image">
                                                     <img :src="item.image" :alt="item.name" class="h-full w-full object-cover" loading="lazy">
                                                 </template>
@@ -315,9 +255,9 @@
                                 </template>
 
                                 <template x-if="!selectedOrder.items || selectedOrder.items.length === 0">
-                                    <div class="flex items-center justify-between gap-4 rounded-2xl border border-[#EAF0EF] bg-[#F5F8F7] p-4">
+                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4">
                                         <div class="flex min-w-0 items-center gap-3.5">
-                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E3ECEA] bg-white">
+                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white">
                                                 <template x-if="selectedOrder.thumbnail">
                                                     <img :src="selectedOrder.thumbnail" :alt="selectedOrder.product" class="h-full w-full object-cover" loading="lazy">
                                                 </template>
@@ -341,7 +281,7 @@
 
                             {{-- 2-Column Info Grid: Alamat Pengiriman + Price Breakdown --}}
                             <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                                <div class="rounded-2xl border border-[#E3ECEA] bg-white p-4">
+                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4">
                                     <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#7B9094]">Alamat Pengiriman</p>
                                     <p class="mt-1.5 text-xs font-extrabold text-[#0E1F22]" x-text="selectedOrder.customer || profile.name"></p>
                                     <p class="mt-1 text-xs leading-relaxed text-[#64787B]" x-text="selectedOrder.shipping_address || 'Pengiriman Standar / Ambil di Gerai Pedungan, Denpasar Selatan'"></p>
@@ -350,7 +290,7 @@
                                     </template>
                                 </div>
 
-                                <div class="rounded-2xl border border-[#E3ECEA] bg-white p-4 text-xs">
+                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 text-xs">
                                     <div class="flex items-center justify-between text-[#64787B]">
                                         <span>Subtotal Produk</span>
                                         <span class="font-bold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>
@@ -359,7 +299,7 @@
                                         <span>Ongkos Kirim</span>
                                         <span class="font-bold text-[#0E8A80]">Gratis (Area Denpasar)</span>
                                     </div>
-                                    <div class="mt-3.5 flex items-center justify-between border-t border-[#EDF2F1] pt-3">
+                                    <div class="mt-3.5 flex items-center justify-between border-t-[1.5px] border-[#C5D4D1] pt-3">
                                         <span class="font-extrabold text-[#0E1F22]">Total</span>
                                         <span class="text-base font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>
                                     </div>
@@ -367,12 +307,12 @@
                             </div>
 
                             {{-- Bottom Action Bar --}}
-                            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF2F1] pt-5">
+                            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#C5D4D1] pt-5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <a
                                         x-show="selectedOrder.midtrans_order_id"
                                         :href="'/pembayaran/' + encodeURIComponent(selectedOrder.midtrans_order_id)"
-                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6E4] bg-[#F9FBFB] px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
+                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
                                     >
                                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
@@ -387,7 +327,7 @@
                                         :href="'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya butuh bantuan terkait pesanan ' + (selectedOrder.midtrans_order_id || selectedOrder.id))"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6E4] bg-[#F9FBFB] px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
+                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
                                     >
                                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />

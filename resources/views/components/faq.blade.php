@@ -72,7 +72,7 @@
 
     <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12 lg:gap-16">
         {{-- Kolom Kiri: Headline Tegas & Dual CTA. --}}
-        <div data-reveal class="lg:col-span-5">
+        <div data-reveal="slide-left" class="lg:col-span-5">
             <h2
                 id="faq-title"
                 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-4xl lg:text-[42px]"
@@ -121,7 +121,7 @@
         {{-- Kolom Kanan: Clean Hairline Accordion. --}}
         <div class="divide-y divide-[#112428]/10 border-b border-[#112428]/10 dark:border-white/10 lg:col-span-7">
             @foreach ($faqs as $index => $faq)
-                <div data-reveal class="py-5 first:pt-1">
+                <div data-reveal="slide-right" class="py-5 first:pt-1">
                     <button
                         type="button"
                         @click="activeFaq = activeFaq === {{ $index }} ? null : {{ $index }}"

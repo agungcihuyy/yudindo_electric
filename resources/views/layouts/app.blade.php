@@ -38,6 +38,134 @@
             })();
         </script>
 
+        @php
+            $accountCartState = \App\Http\Controllers\CustomerCartController::resolveAccountCart(request());
+            $accountCartConfig = [
+                'authenticated' => $accountCartState['authenticated'],
+                'accountKey' => $accountCartState['accountKey'],
+                'items' => $accountCartState['items'],
+                'syncUrl' => route('customer.cart.update'),
+            ];
+        @endphp
+
+        <script>
+            window.yudindoCart = (function (config) {
+                const accountKey = config.accountKey || 'guest';
+                const isAuthenticated = Boolean(config.authenticated);
+                const storageKey = `yudindo_cart:${accountKey}`;
+                const legacyKey = 'yudindo_cart';
+                const serverItems = Array.isArray(config.items) ? config.items : [];
+                let syncTimer = null;
+
+                const toSlug = (text) => String(text || '')
+                    .replace(/\s*\([^)]*\)\s*$/, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+
+                const detailUrlFor = (item) => {
+                    if (! item || typeof item !== 'object') {
+                        return '/belanja';
+                    }
+                    if (item.detail_url && String(item.detail_url).trim() !== '') {
+                        return String(item.detail_url).trim();
+                    }
+                    const slug = (item.slug && String(item.slug).trim()) || toSlug(item.name);
+                    return slug ? `/produk/${encodeURIComponent(slug)}` : '/belanja';
+                };
+
+                const readJson = (key) => {
+                    try {
+                        const raw = JSON.parse(window.localStorage.getItem(key) || 'null');
+                        return Array.isArray(raw) ? raw : null;
+                    } catch {
+                        return null;
+                    }
+                };
+
+                const writeLocal = (items) => {
+                    try {
+                        const payload = JSON.stringify(items);
+                        window.localStorage.setItem(storageKey, payload);
+                        window.localStorage.setItem(legacyKey, payload);
+                    } catch {
+                        // Ignore storage errors in restricted contexts.
+                    }
+                };
+
+                const pushToServer = (items, immediate = false) => {
+                    if (! isAuthenticated || ! config.syncUrl) {
+                        return;
+                    }
+                    const send = () => {
+                        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                        fetch(config.syncUrl, {
+                            method: 'PUT',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': csrf,
+                            },
+                            keepalive: true,
+                            body: JSON.stringify({ items }),
+                        }).catch(() => {});
+                    };
+                    if (syncTimer) {
+                        window.clearTimeout(syncTimer);
+                    }
+                    if (immediate) {
+                        send();
+                    } else {
+                        syncTimer = window.setTimeout(send, 180);
+                    }
+                };
+
+                const load = () => {
+                    if (isAuthenticated) {
+                        if (serverItems.length > 0) {
+                            writeLocal(serverItems);
+                            return serverItems.map((entry) => ({ ...entry }));
+                        }
+
+                        const guestItems = readJson('yudindo_cart:guest') || [];
+                        if (guestItems.length > 0) {
+                            writeLocal(guestItems);
+                            try {
+                                window.localStorage.removeItem('yudindo_cart:guest');
+                            } catch {}
+                            pushToServer(guestItems, true);
+                            return guestItems.map((entry) => ({ ...entry }));
+                        }
+
+                        const accountLocal = readJson(storageKey) || [];
+                        if (accountLocal.length > 0) {
+                            pushToServer(accountLocal, true);
+                            return accountLocal.map((entry) => ({ ...entry }));
+                        }
+
+                        writeLocal([]);
+                        return [];
+                    }
+
+                    const guestItems = readJson(storageKey);
+                    if (guestItems !== null) {
+                        writeLocal(guestItems);
+                        return guestItems.map((entry) => ({ ...entry }));
+                    }
+
+                    return [];
+                };
+
+                const save = (items, immediate = false) => {
+                    const clean = Array.isArray(items) ? items : [];
+                    writeLocal(clean);
+                    pushToServer(clean, immediate);
+                };
+
+                return { load, save, detailUrlFor, accountKey, isAuthenticated };
+            })(@js($accountCartConfig));
+        </script>
+
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif

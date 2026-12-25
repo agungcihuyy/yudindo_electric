@@ -866,16 +866,32 @@
 
                     <div class="space-y-3">
                         <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
-                            <div class="flex items-start justify-between gap-3 rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
-                                <div class="min-w-0 flex-1">
-                                    <p class="line-clamp-1 text-xs font-semibold text-[#141414]" x-text="item.name"></p>
-                                    <p class="mt-0.5 text-xs font-bold text-[#141414]" x-text="formatRupiah(item.price)"></p>
-                                    <template x-if="item.withInstallation">
-                                        <span class="mt-1 inline-block rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#71717A]">
-                                            + Jasa Instalasi Rapi
-                                        </span>
+                            <div class="flex items-start justify-between gap-3 rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-3.5 transition-colors hover:border-[#0E8A80]">
+                                <a
+                                    :href="window.yudindoCart ? window.yudindoCart.detailUrlFor(item) : '/belanja'"
+                                    class="group flex min-w-0 flex-1 items-start gap-3"
+                                    title="Lihat detail produk"
+                                >
+                                    <template x-if="item.image">
+                                        <img
+                                            :src="item.image"
+                                            :alt="item.name"
+                                            class="h-12 w-12 shrink-0 rounded-lg border border-[#E4E4E7] bg-white object-cover"
+                                        >
                                     </template>
-                                </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="line-clamp-1 text-xs font-semibold text-[#141414] transition-colors group-hover:text-[#0E8A80] group-hover:underline" x-text="item.name"></p>
+                                        <p class="mt-0.5 text-xs font-bold text-[#141414]" x-text="formatRupiah(item.price)"></p>
+                                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                            <template x-if="item.withInstallation">
+                                                <span class="inline-block rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#71717A]">
+                                                    + Jasa Instalasi Rapi
+                                                </span>
+                                            </template>
+                                            <span class="text-[10px] font-medium text-[#71717A] transition-colors group-hover:text-[#0E8A80]">Lihat detail &rarr;</span>
+                                        </div>
+                                    </div>
+                                </a>
 
                                 <div class="flex items-center gap-1.5">
                                     <button
@@ -955,13 +971,17 @@
             reviewError: '',
 
             init() {
-                try {
-                    const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
-                    if (Array.isArray(saved)) {
-                        this.cart = saved;
+                if (window.yudindoCart) {
+                    this.cart = window.yudindoCart.load();
+                } else {
+                    try {
+                        const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                        if (Array.isArray(saved)) {
+                            this.cart = saved;
+                        }
+                    } catch {
+                        this.cart = [];
                     }
-                } catch {
-                    this.cart = [];
                 }
 
                 try {
@@ -978,10 +998,14 @@
                 }));
 
                 this.$watch('cart', (value) => {
-                    try {
-                        window.localStorage.setItem('yudindo_cart', JSON.stringify(value));
-                    } catch {
-                        // Ignore storage errors.
+                    if (window.yudindoCart) {
+                        window.yudindoCart.save(value);
+                    } else {
+                        try {
+                            window.localStorage.setItem('yudindo_cart', JSON.stringify(value));
+                        } catch {
+                            // Ignore storage errors.
+                        }
                     }
 
                     window.dispatchEvent(new CustomEvent('shop:cart-updated', {
@@ -1145,6 +1169,8 @@
                 return {
                     id: this.product.id,
                     sku: this.product.sku,
+                    slug: this.product.slug || null,
+                    detail_url: this.product.detail_url || window.location.href,
                     name: itemName,
                     variant: variantLabel,
                     image: this.product.card_image || this.product.image || null,

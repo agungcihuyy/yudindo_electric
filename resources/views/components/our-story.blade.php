@@ -114,14 +114,14 @@
         data-reveal-group
         class="container-editorial relative z-10 flex flex-1 flex-col justify-center pb-16 sm:pb-20 lg:pb-24"
     >
-        <div data-reveal class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12" x-text="$store.prefs.t('story.eyebrow')">
+        <div data-reveal="clip-left" class="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-[#2DD4BF] sm:mb-12" x-text="$store.prefs.t('story.eyebrow')">
             OUR STORY — PERJALANAN YUDINDO ELEKTRIK
         </div>
 
         <div class="grid flex-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
             {{-- Active milestone detail --}}
             <div class="lg:col-span-5">
-                <div data-reveal class="relative min-h-[300px] sm:min-h-[330px] lg:min-h-[380px]">
+                <div data-reveal="slide-left" class="relative min-h-[300px] sm:min-h-[330px] lg:min-h-[380px]">
                     <template x-for="(item, index) in items" :key="item.id">
                         <div
                             data-timeline-detail
@@ -170,7 +170,7 @@
 
             {{-- Draggable timeline cards --}}
             <div class="flex flex-col justify-end lg:col-span-7">
-                <div data-reveal>
+                <div data-reveal="slide-right">
                     <div
                         x-ref="track"
                         @pointerdown="startDrag($event)"

@@ -328,7 +328,11 @@
                     return;
                 }
                 try {
-                    window.localStorage.setItem('yudindo_cart', '[]');
+                    if (window.yudindoCart) {
+                        window.yudindoCart.save([], true);
+                    } else {
+                        window.localStorage.setItem('yudindo_cart', '[]');
+                    }
                 } catch {
                     // Ignore storage restrictions.
                 }

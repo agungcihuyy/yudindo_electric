@@ -4,7 +4,7 @@
 @section('meta_description', 'Yudindo Elektrik menyediakan AC, Smart TV, perangkat audio, dan perangkat kerja dengan garansi resmi, instalasi rapi, serta konsultasi AI.')
 
 @section('content')
-    <div class="isolate">
+    <div class="isolate overflow-x-clip">
         <x-hero />
         <x-our-story />
         <x-catalog :products="$products" :reviews="$productReviews ?? []" />

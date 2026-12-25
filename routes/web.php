@@ -5,6 +5,7 @@ use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\CustomerCartController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -82,11 +83,16 @@ Route::post('/keluar', [CustomerAuthController::class, 'logout'])
     ->name('customer.logout');
 
 Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
-    ->whereIn('provider', ['google', 'github'])
+    ->whereIn('provider', ['google'])
     ->name('customer.social.redirect');
 Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
-    ->whereIn('provider', ['google', 'github'])
+    ->whereIn('provider', ['google'])
     ->name('customer.social.callback');
+
+Route::get('/api/cart', [CustomerCartController::class, 'show'])->name('customer.cart.show');
+Route::put('/api/cart', [CustomerCartController::class, 'update'])
+    ->middleware('throttle:60,1')
+    ->name('customer.cart.update');
 
 Route::get('/checkout', [MidtransPaymentController::class, 'checkout'])
     ->middleware('customer.auth')

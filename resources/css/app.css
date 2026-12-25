@@ -179,17 +179,58 @@ html.lenis {
 
 [data-reveal] {
     opacity: 0;
-    transform: translate3d(0, 2rem, 0) scale(0.98);
+    transform: translate3d(0, 2.25rem, 0) scale(0.98);
     transition:
         opacity 750ms cubic-bezier(0.16, 1, 0.3, 1),
-        transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+        transform 800ms cubic-bezier(0.16, 1, 0.3, 1),
+        clip-path 850ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 800ms cubic-bezier(0.16, 1, 0.3, 1);
     transition-delay: var(--reveal-delay, 0ms);
     will-change: transform, opacity;
 }
 
+[data-reveal="slide-left"] {
+    transform: translate3d(-3.25rem, 0, 0);
+}
+
+[data-reveal="slide-right"] {
+    transform: translate3d(3.25rem, 0, 0);
+}
+
+[data-reveal="clip-up"] {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 1.5rem, 0);
+}
+
+[data-reveal="clip-left"] {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-1rem, 0, 0);
+}
+
+[data-reveal="zoom-pop"] {
+    transform: translate3d(0, 1.5rem, 0) scale(0.88);
+    transition:
+        opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 780ms cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+
+[data-reveal="flip-up"] {
+    transform: perspective(1000px) rotateX(11deg) translate3d(0, 2.5rem, 0) scale(0.96);
+    transform-origin: center bottom;
+}
+
+[data-reveal="blur-scale"] {
+    filter: blur(8px);
+    transform: scale(1.045);
+}
+
 [data-reveal].is-revealed {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(-12% -12% -12% -12%);
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
 }
 
 [data-reveal-mask] {
@@ -249,6 +290,8 @@ html.lenis {
     [data-reveal],
     [data-reveal-mask] > * {
         opacity: 1 !important;
+        clip-path: none !important;
+        filter: none !important;
     }
 }
 
@@ -358,4 +401,70 @@ html.palette-warm .to-\[\#071216\] {
 
 html.palette-warm [data-hero-orb] {
     filter: hue-rotate(-135deg) saturate(1.25);
+}
+
+/* Global Crisp Borders & Dividers across every page (light & dark mode) */
+html:not(.dark) .border-\[\#112428\]\/8,
+html:not(.dark) .border-\[\#112428\]\/\[0\.08\],
+html:not(.dark) .border-\[\#112428\]\/10,
+html:not(.dark) .border-\[\#112428\]\/12,
+html:not(.dark) .border-\[\#112428\]\/15,
+html:not(.dark) .border-\[\#112428\]\/\[0\.15\],
+html:not(.dark) .border-black\/10 {
+    border-color: rgba(17, 36, 40, 0.24);
+}
+
+html:not(.dark) .border-\[\#112428\]\/20 {
+    border-color: rgba(17, 36, 40, 0.32);
+}
+
+html:not(.dark) .divide-\[\#112428\]\/10 > :not(:last-child) {
+    border-color: rgba(17, 36, 40, 0.24);
+}
+
+html:not(.dark) .border-\[\#ECEAE6\],
+html:not(.dark) .border-\[\#E7E5E0\],
+html:not(.dark) .border-\[\#E5E2DC\],
+html:not(.dark) .border-\[\#D6D3CD\],
+html:not(.dark) .border-\[\#C9C5BE\] {
+    border-color: #bab5ad;
+}
+
+html:not(.dark) .border-\[\#E4E4E7\],
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-zinc-200,
+html:not(.dark) .border-gray-200 {
+    border-color: #c2c6ce;
+}
+
+html:not(.dark) .divide-slate-200 > :not(:last-child),
+html:not(.dark) .divide-zinc-200 > :not(:last-child),
+html:not(.dark) .divide-gray-200 > :not(:last-child) {
+    border-color: #c2c6ce;
+}
+
+html:not(.dark) .border-\[\#EDF2F1\],
+html:not(.dark) .border-\[\#EAF0EF\],
+html:not(.dark) .border-\[\#E3ECEA\],
+html:not(.dark) .border-\[\#DCE6E4\],
+html:not(.dark) .border-\[\#CFDCD9\],
+html:not(.dark) .border-\[\#C5D4D1\],
+html:not(.dark) .border-\[\#B8CAC7\] {
+    border-color: #aec2be;
+}
+
+html:not(.dark) hr {
+    border-color: rgba(17, 36, 40, 0.24);
+}
+
+html.dark .border-white\/10,
+html.dark .dark\:border-white\/10,
+html.dark .divide-white\/10 > :not(:last-child),
+html.dark .dark\:divide-white\/10 > :not(:last-child) {
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+html.dark .border-white\/15,
+html.dark .dark\:border-white\/15 {
+    border-color: rgba(255, 255, 255, 0.28);
 }

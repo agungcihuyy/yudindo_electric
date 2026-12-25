@@ -807,13 +807,17 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     lastActiveElement: null,
 
     init() {
-        try {
-            const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
-            if (Array.isArray(saved)) {
-                this.cart = saved;
+        if (window.yudindoCart) {
+            this.cart = window.yudindoCart.load();
+        } else {
+            try {
+                const saved = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                if (Array.isArray(saved)) {
+                    this.cart = saved;
+                }
+            } catch {
+                this.cart = [];
             }
-        } catch {
-            this.cart = [];
         }
 
         try {
@@ -830,10 +834,14 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         }));
 
         this.$watch('cart', (value) => {
-            try {
-                window.localStorage.setItem('yudindo_cart', JSON.stringify(value));
-            } catch {
-                // Ignore storage errors in restricted contexts.
+            if (window.yudindoCart) {
+                window.yudindoCart.save(value);
+            } else {
+                try {
+                    window.localStorage.setItem('yudindo_cart', JSON.stringify(value));
+                } catch {
+                    // Ignore storage errors in restricted contexts.
+                }
             }
 
             window.dispatchEvent(new CustomEvent('shop:cart-updated', {
@@ -1030,6 +1038,8 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
             this.cart.push({
                 id: product.id,
                 sku: product.sku,
+                slug: product.slug || null,
+                detail_url: product.detail_url || null,
                 name: itemName,
                 variant: variantLabel,
                 image: product.card_image || product.image || null,
@@ -1494,8 +1504,8 @@ Alpine.data('scrollReveal', () => ({
                 this.observer.unobserve(entry.target);
             });
         }, {
-            threshold: 0.14,
-            rootMargin: '0px 0px -8% 0px',
+            threshold: 0.01,
+            rootMargin: '0px 0px -3% 0px',
         });
 
         this.observeTargets();
@@ -1503,28 +1513,30 @@ Alpine.data('scrollReveal', () => ({
         this.mutation = new MutationObserver(() => this.observeTargets());
         this.mutation.observe(this.$el, { childList: true, subtree: true });
 
-        // Elemen di dasar halaman tidak pernah masuk viewport penuh, jadi
-        // paksa reveal saat pengguna mencapai ujung dokumen.
-        this.handleScroll = () => this.revealRemainingAtPageEnd();
+        // Pastikan elemen yang sudah masuk viewport atau di dasar halaman
+        // selalu ter-reveal (tidak pernah terjebak tersembunyi).
+        this.handleScroll = () => this.revealVisibleOrPassed();
         window.addEventListener('scroll', this.handleScroll, { passive: true });
         window.lenis?.on?.('scroll', this.handleScroll);
-        this.handleScroll();
+        requestAnimationFrame(() => this.revealVisibleOrPassed());
     },
 
-    revealRemainingAtPageEnd() {
-        const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
-
-        if (! atPageEnd) {
-            return;
-        }
+    revealVisibleOrPassed() {
+        const viewportTrigger = window.innerHeight * 0.96;
+        const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16;
 
         this.$el.querySelectorAll('[data-reveal], [data-reveal-mask]').forEach((element) => {
             if (element.classList.contains('is-revealed')) {
                 return;
             }
 
-            element.classList.add('is-revealed');
-            this.observer?.unobserve(element);
+            const rect = element.getBoundingClientRect();
+            const isVisibleOrPassed = (rect.width > 0 || rect.height > 0) && rect.top <= viewportTrigger;
+
+            if (atPageEnd || isVisibleOrPassed) {
+                element.classList.add('is-revealed');
+                this.observer?.unobserve(element);
+            }
         });
     },
 
@@ -1536,7 +1548,7 @@ Alpine.data('scrollReveal', () => ({
         groups.forEach((group) => {
             group.querySelectorAll('[data-reveal]').forEach((element, index) => {
                 if (! element.style.getPropertyValue('--reveal-delay')) {
-                    element.style.setProperty('--reveal-delay', `${index * 90}ms`);
+                    element.style.setProperty('--reveal-delay', `${Math.min(index, 8) * 75}ms`);
                 }
             });
         });
@@ -1546,6 +1558,8 @@ Alpine.data('scrollReveal', () => ({
                 this.observer?.observe(element);
             }
         });
+
+        this.revealVisibleOrPassed();
     },
 
     destroy() {

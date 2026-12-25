@@ -146,11 +146,11 @@
             </h1>
         </div>
 
-        <p data-reveal class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F4F4F1]/70 sm:text-[15px]" x-text="$store.prefs.t('hero.subtitle')">
+        <p data-reveal="clip-up" class="mt-4 max-w-xl text-[14px] leading-6 text-[#0D262D] dark:text-[#F4F4F1]/70 sm:text-[15px]" x-text="$store.prefs.t('hero.subtitle')">
             Dari Kipas angin hingga perangkat kerja, kami bantu memilih yang tepat dengan garansi resmi, instalasi rapi, dan pendampingan setelah pembelian.
         </p>
 
-        <div data-reveal class="mt-7 w-full max-w-2xl">
+        <div data-reveal="zoom-pop" class="mt-7 w-full max-w-2xl">
             <form
                 @submit.prevent="submit('catalog')"
                 class="flex w-full items-center gap-2 rounded-full border border-[#E2F1EC] dark:border-white/15 bg-white/90 dark:bg-[#131E24]/95 p-2 shadow-[0_24px_60px_-32px_rgba(17,36,40,0.35)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur"

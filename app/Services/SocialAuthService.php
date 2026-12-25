@@ -8,7 +8,7 @@ use RuntimeException;
 
 class SocialAuthService
 {
-    public const SUPPORTED_PROVIDERS = ['google', 'github'];
+    public const SUPPORTED_PROVIDERS = ['google'];
 
     public function isSupported(string $provider): bool
     {
@@ -54,12 +54,6 @@ class SocialAuthService
                 'state' => $state,
                 'prompt' => 'select_account',
             ]),
-            'github' => 'https://github.com/login/oauth/authorize?'.http_build_query([
-                'client_id' => $clientId,
-                'redirect_uri' => $redirectUri,
-                'scope' => 'read:user user:email',
-                'state' => $state,
-            ]),
             default => throw new InvalidArgumentException("Provider {$provider} tidak didukung."),
         };
     }
@@ -77,7 +71,6 @@ class SocialAuthService
 
         return match ($provider) {
             'google' => $this->fetchGoogleUser($code),
-            'github' => $this->fetchGithubUser($code),
             default => throw new InvalidArgumentException("Provider {$provider} tidak didukung."),
         };
     }
@@ -126,74 +119,6 @@ class SocialAuthService
             'name' => trim((string) ($profile['name'] ?? explode('@', $email)[0])),
             'email' => $email,
             'avatar' => isset($profile['picture']) ? (string) $profile['picture'] : null,
-        ];
-    }
-
-    /**
-     * @return array{provider: string, provider_id: string, name: string, email: string, avatar: ?string}
-     */
-    private function fetchGithubUser(string $code): array
-    {
-        $tokenResponse = Http::connectTimeout(5)
-            ->timeout(10)
-            ->acceptJson()
-            ->post('https://github.com/login/oauth/access_token', [
-                'client_id' => trim((string) config('services.github.client_id')),
-                'client_secret' => trim((string) config('services.github.client_secret')),
-                'redirect_uri' => $this->redirectUri('github'),
-                'code' => $code,
-            ])
-            ->throw();
-
-        $accessToken = (string) $tokenResponse->json('access_token', '');
-        if ($accessToken === '') {
-            throw new RuntimeException('GitHub tidak mengembalikan access token.');
-        }
-
-        $profile = Http::connectTimeout(5)
-            ->timeout(10)
-            ->acceptJson()
-            ->withToken($accessToken)
-            ->withHeaders(['User-Agent' => 'Yudindo-Elektrik-App'])
-            ->get('https://api.github.com/user')
-            ->throw()
-            ->json();
-
-        $email = strtolower(trim((string) ($profile['email'] ?? '')));
-
-        if ($email === '') {
-            $emails = Http::connectTimeout(5)
-                ->timeout(10)
-                ->acceptJson()
-                ->withToken($accessToken)
-                ->withHeaders(['User-Agent' => 'Yudindo-Elektrik-App'])
-                ->get('https://api.github.com/user/emails')
-                ->throw()
-                ->json();
-
-            if (is_array($emails)) {
-                $primary = collect($emails)->first(
-                    fn ($entry): bool => is_array($entry) && ! empty($entry['primary']) && ! empty($entry['verified']) && ! empty($entry['email'])
-                ) ?? collect($emails)->first(
-                    fn ($entry): bool => is_array($entry) && ! empty($entry['email'])
-                );
-
-                $email = strtolower(trim((string) ($primary['email'] ?? '')));
-            }
-        }
-
-        $providerId = trim((string) ($profile['id'] ?? ''));
-
-        if ($email === '' || $providerId === '') {
-            throw new RuntimeException('Email akun GitHub tidak ditemukan. Pastikan email GitHub terverifikasi.');
-        }
-
-        return [
-            'provider' => 'github',
-            'provider_id' => $providerId,
-            'name' => trim((string) ($profile['name'] ?? ($profile['login'] ?? explode('@', $email)[0]))),
-            'email' => $email,
-            'avatar' => isset($profile['avatar_url']) ? (string) $profile['avatar_url'] : null,
         ];
     }
 }

@@ -54,7 +54,7 @@
             : 'relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10' }}"
     >
         {{-- Kolom Kiri: Judul Editorial, Countdown, Harga & CTA. --}}
-        <div data-reveal class="flex flex-col items-start text-left lg:col-span-5">
+        <div data-reveal="slide-left" class="flex flex-col items-start text-left lg:col-span-5">
             <h2
                 id="special-offers-title"
                 class="{{ $isShopCard
@@ -117,7 +117,7 @@
         </div>
 
         {{-- Kolom Kanan: Angle Switcher & Panggung 3D GLB Turntable. --}}
-        <div data-reveal class="flex flex-col items-center text-center lg:col-span-7">
+        <div data-reveal="slide-right" class="flex flex-col items-center text-center lg:col-span-7">
             {{-- Dark Capsule Angle Switcher. --}}
             <div
                 class="{{ $isShopCard ? 'mb-1.5 p-0.5' : 'mb-6 p-1.5' }} inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-white/[0.06] dark:bg-[#131E24]/[0.06] backdrop-blur-xs shadow-[0_8px_24px_rgba(0,0,0,0.28)]"

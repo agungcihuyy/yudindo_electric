@@ -63,7 +63,7 @@
 >
     {{-- Kolom Konten: Headline, Pencarian Arah & Kartu Info Gerai. --}}
     <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto w-full max-w-7xl px-6">
-        <div data-reveal class="max-w-xl">
+        <div data-reveal="slide-left" class="max-w-xl">
             <h2
                 id="locations-title"
                 class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[56px]"
@@ -208,7 +208,7 @@
         aria-hidden="true"
     >
         <svg
-            data-reveal
+            data-reveal="blur-scale"
             viewBox="0 0 900 660"
             preserveAspectRatio="xMidYMid slice"
             class="block h-full w-full"

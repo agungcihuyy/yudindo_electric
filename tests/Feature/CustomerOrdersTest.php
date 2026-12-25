@@ -187,7 +187,7 @@ class CustomerOrdersTest extends TestCase
         $this->get(route('customer.login', ['redirect' => $targetUrl]))
             ->assertOk()
             ->assertSee('Google')
-            ->assertSee('GitHub');
+            ->assertDontSee('GitHub');
 
         $this->post(route('customer.login.store'), [
             'email' => 'pelanggan@yudindo.id',
@@ -197,15 +197,13 @@ class CustomerOrdersTest extends TestCase
             ->assertSessionHas('yudindo.customer.email', 'pelanggan@yudindo.id');
     }
 
-    public function test_google_and_github_social_login_authenticate_and_return_to_last_page(): void
+    public function test_google_social_login_authenticates_and_returns_to_last_page(): void
     {
         Http::preventStrayRequests();
 
         config([
             'services.google.client_id' => 'google-client-id',
             'services.google.client_secret' => 'google-client-secret',
-            'services.github.client_id' => 'github-client-id',
-            'services.github.client_secret' => 'github-client-secret',
         ]);
 
         Http::fake([
@@ -217,19 +215,6 @@ class CustomerOrdersTest extends TestCase
                 'name' => 'Putu Google',
                 'email' => 'putu.google@example.com',
                 'picture' => 'https://example.com/avatar.png',
-            ], 200),
-            'https://github.com/login/oauth/access_token' => Http::response([
-                'access_token' => 'github-access-token',
-            ], 200),
-            'https://api.github.com/user' => Http::response([
-                'id' => 987654,
-                'login' => 'komangdev',
-                'name' => 'Komang GitHub',
-                'email' => null,
-                'avatar_url' => 'https://avatars.githubusercontent.com/u/987654',
-            ], 200),
-            'https://api.github.com/user/emails' => Http::response([
-                ['email' => 'komang.github@example.com', 'primary' => true, 'verified' => true],
             ], 200),
         ]);
 
@@ -257,30 +242,8 @@ class CustomerOrdersTest extends TestCase
             'role' => User::ROLE_CUSTOMER,
         ]);
 
-        // 2. Logout and test GitHub OAuth with private email lookup.
-        $this->post(route('customer.logout'));
-        $this->get(route('customer.login', ['redirect' => url('/produk/lampu-philips-led')]))->assertOk();
-
-        $githubRedirect = $this->get(route('customer.social.redirect', ['provider' => 'github']));
-        $githubRedirect->assertRedirect();
-        $this->assertStringContainsString('github.com/login/oauth/authorize', (string) $githubRedirect->headers->get('Location'));
-
-        $githubState = (string) session('yudindo.oauth_state');
-
-        $this->get(route('customer.social.callback', [
-            'provider' => 'github',
-            'state' => $githubState,
-            'code' => 'fake-github-code',
-        ]))
-            ->assertRedirect(url('/produk/lampu-philips-led'))
-            ->assertSessionHas('yudindo.customer.email', 'komang.github@example.com');
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'komang.github@example.com',
-            'oauth_provider' => 'github',
-            'oauth_provider_id' => '987654',
-            'role' => User::ROLE_CUSTOMER,
-        ]);
+        // 2. GitHub OAuth route is disabled (404).
+        $this->get('/auth/github/redirect')->assertNotFound();
     }
 
     public function test_logout_returns_to_last_public_page_and_falls_back_to_home_from_protected_pages(): void
@@ -451,5 +414,55 @@ class CustomerOrdersTest extends TestCase
         $this->assertNull($user->avatar_path);
         $this->assertNull($user->banner_path);
         Storage::disk('public')->assertMissing($relativePath);
+    }
+
+    public function test_cart_persists_per_account_in_database_and_includes_product_detail_url(): void
+    {
+        $userA = User::factory()->create([
+            'name' => 'Pelanggan A',
+            'email' => 'pelanggan.a@example.com',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $userB = User::factory()->create([
+            'name' => 'Pelanggan B',
+            'email' => 'pelanggan.b@example.com',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        // Account A saves a product to cart.
+        $saveResponse = $this->withSession($this->customerSession('pelanggan.a@example.com', 'Pelanggan A', $userA->id))
+            ->putJson(route('customer.cart.update'), [
+                'items' => [
+                    [
+                        'sku' => 'KPS-KRB-16',
+                        'name' => 'Kipas Angin Krisbow (16 Inch)',
+                        'price' => 450000,
+                        'qty' => 2,
+                        'withInstallation' => false,
+                    ],
+                ],
+            ]);
+
+        $saveResponse->assertOk()
+            ->assertJsonPath('authenticated', true)
+            ->assertJsonPath('items.0.slug', 'kipas-angin-krisbow')
+            ->assertJsonPath('items.0.qty', 2);
+
+        $this->assertStringContainsString('/produk/kipas-angin-krisbow', (string) $saveResponse->json('items.0.detail_url'));
+
+        // Account B has its own isolated empty cart.
+        $this->withSession($this->customerSession('pelanggan.b@example.com', 'Pelanggan B', $userB->id))
+            ->getJson(route('customer.cart.show'))
+            ->assertOk()
+            ->assertJsonCount(0, 'items');
+
+        // Account A logs back in (fresh session) and still gets its saved cart from DB.
+        $this->withSession($this->customerSession('pelanggan.a@example.com', 'Pelanggan A', $userA->id))
+            ->getJson(route('customer.cart.show'))
+            ->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.name', 'Kipas Angin Krisbow (16 Inch)')
+            ->assertJsonPath('items.0.qty', 2);
     }
 }

@@ -1251,7 +1251,9 @@
                 }
 
                 try {
-                    const cart = JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                    const cart = window.yudindoCart
+                        ? window.yudindoCart.load()
+                        : JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
                     if (Array.isArray(cart)) {
                         this.items = cart;
                     }
@@ -1313,6 +1315,8 @@
                 try {
                     if (this.isDirectCheckout) {
                         window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify(this.items));
+                    } else if (window.yudindoCart) {
+                        window.yudindoCart.save(this.items);
                     } else {
                         window.localStorage.setItem('yudindo_cart', JSON.stringify(this.items));
                     }
@@ -1390,6 +1394,8 @@
                 try {
                     if (this.isDirectCheckout) {
                         window.sessionStorage.removeItem('yudindo_checkout_items');
+                    } else if (window.yudindoCart) {
+                        window.yudindoCart.save([], true);
                     } else {
                         window.localStorage.setItem('yudindo_cart', '[]');
                     }

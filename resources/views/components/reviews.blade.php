@@ -131,14 +131,14 @@
 
         <h2
             id="reviews-title"
-            data-reveal
+            data-reveal="clip-up"
             class="mx-auto mt-5 max-w-2xl text-center text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[52px]"
         >
             <span class="block"><span x-text="$store.prefs.t('reviews.titlePart1')">Pengalaman</span> <span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart2')">Nyata dari</span></span>
             <span class="block"><span class="font-serif italic font-semibold" x-text="$store.prefs.t('reviews.titlePart3')">Pelanggan</span> <span x-text="$store.prefs.t('reviews.titlePart4')">Kami.</span></span>
         </h2>
 
-        <p data-reveal class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('reviews.subtitle')">
+        <p data-reveal="blur-scale" class="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('reviews.subtitle')">
             Cerita nyata dari pelanggan yang telah merasakan kualitas produk, pemasangan rapi, dan pendampingan tim Yudindo Elektrik di rumah maupun ruang kerja mereka.
         </p>
     </div>
@@ -146,7 +146,7 @@
     {{-- Panggung carousel edge-to-edge: 7 kartu bertumpuk (coverflow pyramid) yang menyentuh tepi kiri dan kanan section. --}}
     <div x-data="scrollReveal()" data-reveal-group class="relative mt-10 w-full sm:mt-14">
         <div
-            data-reveal
+            data-reveal="flip-up"
             class="relative mx-0 flex h-[440px] w-full max-w-none select-none items-center justify-center px-0 touch-pan-y sm:h-[clamp(490px,30.5vw,780px)] cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E8A80]/40"
             role="region"
             aria-roledescription="carousel"
@@ -218,7 +218,7 @@
         </div>
 
         {{-- Navigasi panah minimalis tepat di bawah kartu, di tengah deck. --}}
-        <div data-reveal class="mt-6 flex w-full items-center justify-center gap-4">
+        <div data-reveal="zoom-pop" class="mt-6 flex w-full items-center justify-center gap-4">
             <button
                 type="button"
                 class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"

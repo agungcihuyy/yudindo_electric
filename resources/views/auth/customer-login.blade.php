@@ -252,7 +252,7 @@
                             </button>
                         </form>
 
-                        {{-- Social Login (Google & GitHub) --}}
+                        {{-- Social Login (Google) --}}
                         <div class="mt-5">
                             <div class="relative flex items-center justify-center">
                                 <div class="h-px flex-1 bg-[#112428]/10 dark:bg-white/10"></div>
@@ -260,10 +260,10 @@
                                 <div class="h-px flex-1 bg-[#112428]/10 dark:bg-white/10"></div>
                             </div>
 
-                            <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+                            <div class="mt-3.5">
                                 <a
                                     href="{{ route('customer.social.redirect', ['provider' => 'google']) }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#112428]/[0.15] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#112428] dark:text-white dark:hover:border-[#0E8A80]"
+                                    class="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#112428]/[0.15] bg-white px-4 py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#112428] dark:text-white dark:hover:border-[#0E8A80]"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                         <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.85Z" />
@@ -271,24 +271,9 @@
                                         <path fill="#FBBC05" d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1Z" />
                                         <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.22 6.86 8.87 4.75 12 4.75Z" />
                                     </svg>
-                                    <span>Google</span>
-                                </a>
-
-                                <a
-                                    href="{{ route('customer.social.redirect', ['provider' => 'github']) }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#112428]/[0.15] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#F8F8F6] dark:border-white/15 dark:bg-[#112428] dark:text-white dark:hover:border-[#0E8A80]"
-                                >
-                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
-                                    </svg>
-                                    <span>GitHub</span>
+                                    <span>Lanjutkan dengan Google</span>
                                 </a>
                             </div>
-                        </div>
-
-                        <div class="mt-4 rounded-xl border border-dashed border-[#112428]/15 bg-[#F8F8F6] px-3.5 py-2.5 text-center text-[11px] text-[#5C6F73] dark:border-white/15 dark:bg-white/5 dark:text-slate-300">
-                            <span class="font-semibold text-[#112428] dark:text-white">Akun Demo:</span>
-                            <span class="ml-1 font-mono">pelanggan@yudindo.id / pelanggan2026</span>
                         </div>
 
                         <p class="mt-4 text-center text-[11px] text-[#5C6F73] dark:text-slate-400">
