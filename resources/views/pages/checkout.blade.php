@@ -144,6 +144,49 @@
                 @submit.prevent="placeOrder()"
                 class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
             >
+                {{-- MOBILE-ONLY TOP ITEMS SUMMARY (Items above Form, Payment below Form on < lg) --}}
+                <section class="border-b-[1.5px] border-[#C9C5BE] pb-7 lg:hidden">
+                    <div class="flex items-center justify-between gap-2 border-b-[1.5px] border-[#C9C5BE] pb-3">
+                        <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
+                        <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
+                            Ubah keranjang
+                        </a>
+                    </div>
+
+                    <div class="mt-3 divide-y divide-[#D6D3CD]">
+                        <template x-for="(item, idx) in items" :key="'co-mobile-item-' + idx">
+                            <div class="flex items-center gap-3.5 py-3.5 first:pt-1 last:pb-1">
+                                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
+                                    <img
+                                        :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
+                                        :alt="item.name"
+                                        class="h-full w-full object-cover"
+                                        x-on:error="$event.target.src = 'https://placehold.co/120x120/F5F5F5/141414?text=Yudindo'"
+                                    >
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
+                                    <p class="mt-0.5 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            @click="updateItemQty(idx, -1)"
+                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                        >&minus;</button>
+                                        <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
+                                        <button
+                                            type="button"
+                                            @click="updateItemQty(idx, 1)"
+                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                        >+</button>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
                 {{-- LEFT COLUMN: Shipping Information + Delivery Method + Payment Method (Inline) --}}
                 <div class="space-y-8 lg:col-span-7">
                     {{-- Shipping Information --}}
@@ -758,57 +801,61 @@
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: Minimalist Order Summary (Large Items + Easy Wheel Scroll) --}}
+                {{-- RIGHT COLUMN: Minimalist Order Summary (Desktop: Full Sticky; Mobile: Totals & Pay below Form) --}}
                 <aside class="space-y-6 lg:col-span-5 lg:border-l lg:border-[#ECEAE6] lg:pl-10 lg:sticky lg:top-8">
                     <div>
-                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#ECEAE6]">
-                            <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
-                            <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
-                                Ubah keranjang
-                            </a>
-                        </div>
+                        <div class="hidden lg:block">
+                            <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#ECEAE6]">
+                                <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
+                                <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
+                                    Ubah keranjang
+                                </a>
+                            </div>
 
-                        {{-- Itemized Products (Larger & Wheel-Scrollable) --}}
-                        <div
-                            data-lenis-prevent
-                            @wheel.stop
-                            @touchmove.stop
-                            class="mt-4 max-h-[360px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2"
-                        >
-                            <template x-for="(item, idx) in items" :key="'co-item-' + idx">
-                                <div class="flex items-center gap-4 py-4 first:pt-1 last:pb-1">
-                                    <div class="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
-                                        <img
-                                            :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
-                                            :alt="item.name"
-                                            class="h-full w-full object-cover"
-                                            x-on:error="$event.target.src = 'https://placehold.co/120x120/F5F5F5/141414?text=Yudindo'"
-                                        >
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
-                                        <p class="mt-1 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
-                                        <div class="mt-2.5 flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                @click="updateItemQty(idx, -1)"
-                                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
-                                            >&minus;</button>
-                                            <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
-                                            <button
-                                                type="button"
-                                                @click="updateItemQty(idx, 1)"
-                                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
-                                            >+</button>
+                            {{-- Itemized Products (Larger & Wheel-Scrollable on Desktop) --}}
+                            <div
+                                data-lenis-prevent
+                                @wheel.stop
+                                class="mt-4 max-h-[360px] divide-y divide-[#D6D3CD] overflow-y-auto overscroll-contain pr-2"
+                            >
+                                <template x-for="(item, idx) in items" :key="'co-item-' + idx">
+                                    <div class="flex items-center gap-4 py-4 first:pt-1 last:pb-1">
+                                        <div class="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
+                                            <img
+                                                :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
+                                                :alt="item.name"
+                                                class="h-full w-full object-cover"
+                                                x-on:error="$event.target.src = 'https://placehold.co/120x120/F5F5F5/141414?text=Yudindo'"
+                                            >
                                         </div>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
+                                            <p class="mt-1 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                            <div class="mt-2.5 flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    @click="updateItemQty(idx, -1)"
+                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                >&minus;</button>
+                                                <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
+                                                <button
+                                                    type="button"
+                                                    @click="updateItemQty(idx, 1)"
+                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                >+</button>
+                                            </div>
+                                        </div>
+                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
                                     </div>
-                                    <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
-                                </div>
-                            </template>
+                                </template>
+                            </div>
                         </div>
 
-                        {{-- Totals Breakdown --}}
-                        <div class="mt-5 space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs">
+                        <div class="border-t-[1.5px] border-[#C9C5BE] pt-6 lg:border-t-0 lg:pt-0">
+                            <h2 class="mb-3 text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] lg:hidden">Ringkasan Pembayaran</h2>
+
+                            {{-- Totals Breakdown --}}
+                            <div class="space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs lg:mt-5">
                             <div class="flex items-center justify-between text-[#6B6763]">
                                 <span>Subtotal</span>
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(subtotalAmount)"></span>
@@ -861,6 +908,7 @@
                             <a href="{{ route('home') }}#faq" class="underline underline-offset-2 hover:text-[#1D1B1A]">Syarat &amp; Ketentuan</a>
                             serta Garansi Resmi Yudindo Elektrik.
                         </p>
+                        </div>
                     </div>
 
                     {{-- Minimalist Need Help Strip — Gemini AI & WhatsApp Logos Only --}}

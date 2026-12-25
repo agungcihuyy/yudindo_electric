@@ -14,7 +14,7 @@
             clientKey: @js($midtransClientKey),
             whatsapp: @js($whatsapp),
         })"
-        class="min-h-screen pb-16 pt-32 text-[#0E1F22] sm:pt-36"
+        class="min-h-screen w-full max-w-full overflow-x-clip pb-16 pt-24 text-[#0E1F22] sm:pt-32 lg:pt-36"
         style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
     >
         <div class="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10">
@@ -26,8 +26,8 @@
                     </h1>
                 </div>
 
-                {{-- Unified Filter Pill Tabs (All Statuses in One Clean Row) --}}
-                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter status pesanan">
+                {{-- Unified Filter Pill Tabs (Wraps cleanly to fit viewport — no sideways sliding) --}}
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Filter status pesanan">
                     <template x-for="tab in tabs" :key="tab.key">
                         <button
                             type="button"
@@ -37,7 +37,7 @@
                             :class="activeTab === tab.key
                                 ? 'bg-[#0B1E22] text-white border-[#0B1E22] shadow-xs'
                                 : 'bg-white text-[#4D6367] border-[#C5D4D1] hover:border-[#0E1F22] hover:text-[#0E1F22]'"
-                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-4 py-2 text-xs font-bold transition-all"
+                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1.5 text-[11px] font-bold transition-all sm:px-4 sm:py-2 sm:text-xs"
                         >
                             <span x-text="tab.label"></span>
                             <span
@@ -76,10 +76,13 @@
                 <button type="button" @click="errorMsg = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Split Master-Detail Layout (Cardless Clean Split) --}}
-            <div class="mt-8 grid gap-8 border-t-[1.5px] border-[#C5D4D1] pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
-                {{-- LEFT PANEL: Search + Filter Tabs + Wheel-Scrollable Order List --}}
-                <aside class="flex flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 xl:col-span-4">
+            {{-- 2-Column Split Master-Detail Layout (Mobile: List first, Detail on tap; Desktop: Split) --}}
+            <div class="mt-6 grid gap-6 border-t-[1.5px] border-[#C5D4D1] pt-6 sm:mt-8 sm:pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+                {{-- LEFT PANEL: Search + Order List --}}
+                <aside
+                    :class="mobileDetailOpen ? 'hidden lg:flex' : 'flex'"
+                    class="min-w-0 max-w-full flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 xl:col-span-4"
+                >
                     {{-- Search Bar --}}
                     <div class="relative shrink-0">
                         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,12 +97,11 @@
                         >
                     </div>
 
-                    {{-- Wheel-Scrollable Order Cards (Lenis-prevented so cursor wheel scrolls smoothly) --}}
+                    {{-- Order Cards (Natural page scroll on mobile; independent wheel scroll on desktop) --}}
                     <div
                         data-lenis-prevent
-                        @wheel.stop
-                        @touchmove.stop
-                        class="mt-4 min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain pr-1.5"
+                        @wheel="if (window.innerWidth >= 1024) $event.stopPropagation()"
+                        class="mt-4 space-y-2.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5"
                     >
                         <template x-for="(order, idx) in filteredOrders" :key="orderKey(order) + '-' + idx">
                             <button
@@ -169,15 +171,27 @@
                     </div>
                 </aside>
 
-                {{-- RIGHT PANEL: Selected Order Detail (Allows Natural Page Scroll) --}}
-                <section class="flex flex-col lg:col-span-7 lg:pl-8 xl:col-span-8">
+                {{-- RIGHT PANEL: Selected Order Detail (Hidden on mobile until an order is tapped) --}}
+                <section
+                    :class="mobileDetailOpen ? 'flex' : 'hidden lg:flex'"
+                    class="min-w-0 max-w-full flex-col lg:col-span-7 lg:pl-8 xl:col-span-8"
+                >
+                    <button
+                        type="button"
+                        @click="closeMobileDetail()"
+                        class="mb-4 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-[#C5D4D1] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] shadow-2xs transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] lg:hidden"
+                    >
+                        <span aria-hidden="true">&larr;</span>
+                        <span>Kembali ke Daftar Pesanan</span>
+                    </button>
+
                     <template x-if="selectedOrder">
                         <div>
                             {{-- Detail Header --}}
                             <div class="flex flex-wrap items-start justify-between gap-4 border-b-[1.5px] border-[#C5D4D1] pb-5">
-                                <div>
+                                <div class="min-w-0 flex-1">
                                     <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Detail Pesanan</p>
-                                    <h2 class="mt-1 font-mono text-lg font-extrabold tracking-tight text-[#0E1F22] sm:text-xl" x-text="selectedOrder.midtrans_order_id || selectedOrder.id"></h2>
+                                    <h2 class="mt-1 break-all font-mono text-base font-extrabold tracking-tight text-[#0E1F22] sm:text-xl" x-text="selectedOrder.midtrans_order_id || selectedOrder.id"></h2>
                                     <p class="mt-1 text-xs text-[#64787B]">
                                         <span x-text="selectedOrder.date || '-'"></span>
                                         <template x-if="selectedOrder.time">
@@ -199,7 +213,7 @@
                             </div>
 
                             {{-- 4-Segment Progress Bar --}}
-                            <div class="mt-5 grid grid-cols-4 gap-2.5">
+                            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-2.5">
                                 <template x-for="(step, sIdx) in progressSteps(selectedOrder)" :key="'st-' + sIdx">
                                     <div>
                                         <div
@@ -438,6 +452,7 @@
             searchQuery: '',
             activeTab: 'all',
             selectedKey: null,
+            mobileDetailOpen: false,
             cancellingId: null,
             feedback: '',
             errorMsg: '',
@@ -461,6 +476,7 @@
 
             setTab(tabKey) {
                 this.activeTab = tabKey;
+                this.mobileDetailOpen = false;
                 const list = this.filteredOrders;
                 if (list.length > 0 && ! list.some((o) => this.orderKey(o) === this.selectedKey)) {
                     this.selectedKey = this.orderKey(list[0]);
@@ -471,6 +487,14 @@
 
             selectOrder(order) {
                 this.selectedKey = this.orderKey(order);
+                this.mobileDetailOpen = true;
+                if (window.innerWidth < 1024) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            },
+
+            closeMobileDetail() {
+                this.mobileDetailOpen = false;
             },
 
             get selectedOrder() {
