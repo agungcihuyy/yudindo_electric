@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -356,9 +357,9 @@ class CustomerOrdersTest extends TestCase
         $this->withSession($this->customerSession())
             ->get(route('customer.account.edit'))
             ->assertOk()
-            ->assertSee('Detail Profil Pelanggan')
+            ->assertSee('Kelengkapan Profil')
             ->assertSee('Foto Profil')
-            ->assertSee('Ubah Kata Sandi');
+            ->assertSee('Simpan Perubahan');
     }
 
     public function test_customer_can_upload_and_remove_profile_photo(): void
@@ -464,5 +465,55 @@ class CustomerOrdersTest extends TestCase
             ->assertJsonCount(1, 'items')
             ->assertJsonPath('items.0.name', 'Kipas Angin Krisbow (16 Inch)')
             ->assertJsonPath('items.0.qty', 2);
+    }
+
+    public function test_customer_can_request_and_complete_password_reset(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Made Reset',
+            'email' => 'made.reset@example.com',
+            'role' => User::ROLE_CUSTOMER,
+            'password' => Hash::make('password-lama'),
+            'is_active' => true,
+        ]);
+
+        // 1. Login page shows Lupa password? link and forgot password page loads.
+        $this->get(route('customer.login'))
+            ->assertOk()
+            ->assertSee('Lupa password?');
+
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Lupa Password');
+
+        // 2. Requesting reset link creates a token in password_reset_tokens.
+        $this->post(route('password.email'), [
+            'email' => 'made.reset@example.com',
+        ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'email' => 'made.reset@example.com',
+        ]);
+
+        // 3. Create a known token and complete password reset.
+        $token = Password::broker()->createToken($user);
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->assertOk()
+            ->assertSee('Reset Password');
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'password-baru-2026',
+            'password_confirmation' => 'password-baru-2026',
+        ])
+            ->assertRedirect(route('customer.login'))
+            ->assertSessionHas('status');
+
+        $user->refresh();
+        $this->assertTrue(Hash::check('password-baru-2026', $user->password));
     }
 }

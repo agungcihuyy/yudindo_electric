@@ -37,11 +37,11 @@
                 </ol>
             </nav>
 
-            {{-- 2. Main Product Hero (2-Column Desktop ~45% Gallery / ~55% Info) --}}
-            <section class="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
-                {{-- Left Column (~45%): Clean Main Studio Photo with Floating Share & Wishlist --}}
-                <div class="lg:col-span-5">
-                    <div class="relative aspect-[4/4.5] overflow-hidden rounded-2xl bg-[#F5F5F5] ring-1 ring-inset ring-black/[0.04]">
+            {{-- 2. Main Product Hero (2-Column Desktop ~45% Gallery / ~55% Info, Aligned Bottom) --}}
+            <section class="grid grid-cols-1 gap-8 pt-2 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+                {{-- Left Column (~45%): Clean Main Studio Photo Aligned with CTAs --}}
+                <div class="flex lg:col-span-5">
+                    <div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F5F5F5] ring-1 ring-inset ring-black/[0.04] lg:aspect-auto lg:h-full lg:min-h-[460px]">
                         <img
                             src="{{ $mainImage }}"
                             @if (! empty($product['card_srcset']))
@@ -62,7 +62,7 @@
                             class="absolute left-4 top-4 rounded-full bg-[#141414] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-xs"
                         ></span>
 
-                        {{-- Share & Wishlist Floating Buttons --}}
+                        {{-- Share Floating Button --}}
                         <div class="absolute right-4 top-4 flex flex-col gap-2">
                             <button
                                 type="button"
@@ -75,20 +75,6 @@
                                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                                     <polyline points="16 6 12 2 8 6" />
                                     <line x1="12" y1="2" x2="12" y2="15" />
-                                </svg>
-                            </button>
-
-                            <button
-                                type="button"
-                                @click="toggleWishlist()"
-                                :aria-pressed="wishlisted.toString()"
-                                title="Simpan ke Wishlist"
-                                aria-label="Simpan ke Wishlist"
-                                :class="wishlisted ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200' : 'bg-white/95 text-[#141414] hover:bg-[#141414] hover:text-white'"
-                                class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full shadow-sm backdrop-blur-xs transition-colors"
-                            >
-                                <svg viewBox="0 0 24 24" class="h-4 w-4" :fill="wishlisted ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                                 </svg>
                             </button>
                         </div>
@@ -105,7 +91,8 @@
                 </div>
 
                 {{-- Right Column (~55%): Brand, H1, Price & Sold/Rating, Inline Description, Variants, CTAs --}}
-                <div class="flex flex-col lg:col-span-7">
+                <div class="flex flex-col justify-between lg:col-span-7">
+                    <div>
                     <p class="text-xs font-medium text-[#71717A]">
                         {{ $product['brand'] }} <span class="mx-1.5 text-[#D4D4D8]">&bull;</span> <span class="font-mono text-[11px]">SKU: {{ $product['sku'] }}</span>
                     </p>
@@ -243,7 +230,10 @@
                             <span>+ Jasa instalasi rapi teknisi Yudindo</span>
                         </label>
                     </div>
+                    </div>
 
+                    {{-- Bottom-Aligned Primary CTAs & Secondary Links (Flush with Product Photo Bottom) --}}
+                    <div>
                     {{-- Side-by-Side Primary CTAs (Exact Figma Solid Black + White Outlined Pair) --}}
                     <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <button
@@ -291,6 +281,7 @@
                         >
                             Syarat Pengiriman &amp; Garansi
                         </button>
+                    </div>
                     </div>
 
                     {{-- Collapsible Delivery & Warranty Drawer Box --}}
@@ -353,7 +344,9 @@
 
                     <div
                         x-ref="relatedTrack"
-                        class="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 pt-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5"
+                        data-lenis-prevent
+                        @wheel="onRelatedWheel($event)"
+                        class="-mx-1 flex gap-4 overflow-x-auto px-1 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5"
                     >
                         @foreach ($relatedProducts as $rel)
                             <a
@@ -864,9 +857,32 @@
                         </p>
                     </template>
 
+                    <div x-show="cart.length > 0" class="mb-3 flex items-center justify-between border-b border-dashed border-[#E4E4E7] pb-2.5">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#141414]">
+                            <input
+                                type="checkbox"
+                                :checked="allCartSelected"
+                                @change="toggleAllCart($event.target.checked)"
+                                class="h-4 w-4 cursor-pointer rounded border-[#D4D4D8] accent-[#0E8A80]"
+                            >
+                            <span>Pilih Semua</span>
+                        </label>
+                        <span class="font-mono text-[11px] text-[#71717A]" x-text="`${selectedCartItems.length}/${cart.length} dipilih`"></span>
+                    </div>
+
                     <div class="space-y-3">
                         <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
-                            <div class="flex items-start justify-between gap-3 rounded-xl border border-dashed border-[#E4E4E7] bg-[#FAFAFA] p-3.5 transition-colors hover:border-[#0E8A80]">
+                            <div
+                                :class="item.selected !== false ? 'border-[#0E8A80] bg-[#FAFAFA]' : 'border-[#E4E4E7] bg-white opacity-75'"
+                                class="flex items-start justify-between gap-2.5 rounded-xl border border-dashed p-3.5 transition-colors"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :checked="item.selected !== false"
+                                    @change="item.selected = $event.target.checked"
+                                    aria-label="Pilih produk untuk checkout"
+                                    class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-[#D4D4D8] accent-[#0E8A80]"
+                                >
                                 <a
                                     :href="window.yudindoCart ? window.yudindoCart.detailUrlFor(item) : '/belanja'"
                                     class="group flex min-w-0 flex-1 items-start gap-3"
@@ -913,29 +929,25 @@
 
                 <div class="space-y-2.5 border-t border-dashed border-[#E4E4E7] bg-[#FAFAFA] px-6 py-5">
                     <div class="mb-2 flex items-center justify-between text-sm">
-                        <span class="font-medium text-[#71717A]">Estimasi Total</span>
-                        <span class="text-base font-bold tabular-nums text-[#141414]" x-text="formatRupiah(totalCartPrice)"></span>
+                        <span class="font-medium text-[#71717A]">
+                            Total Dipilih (<span x-text="selectedCartCount">0</span>)
+                        </span>
+                        <span class="text-base font-bold tabular-nums text-[#141414]" x-text="formatRupiah(selectedCartPrice)"></span>
                     </div>
 
                     <button
                         type="button"
                         @click="checkoutCartWithMidtrans()"
-                        :disabled="cart.length === 0"
-                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-40"
+                        :disabled="selectedCartItems.length === 0"
+                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-5 py-3.5 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        <span>Bayar Online via Midtrans</span>
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                            <path d="M3 6h18" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                        <span x-text="selectedCartCount > 0 ? `Checkout (${selectedCartCount})` : 'Checkout'">Checkout</span>
                     </button>
-
-                    <a
-                        :href="cart.length > 0 ? checkoutWhatsappUrl() : '#'"
-                        @click="recordCartWhatsappCheckout()"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="flex w-full items-center justify-center gap-2 rounded-lg border border-[#141414] bg-white px-5 py-3 text-xs font-semibold text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
-                        :class="cart.length === 0 ? 'pointer-events-none opacity-40' : ''"
-                    >
-                        <span>Checkout via WhatsApp Admin</span> <span aria-hidden="true">&#8599;</span>
-                    </a>
                 </div>
             </div>
         </div>
@@ -1014,13 +1026,64 @@
                 }, { deep: true });
             },
 
+            relatedTargetScroll: null,
+            relatedRafId: null,
+
             slideRelated(direction) {
                 const track = this.$refs.relatedTrack;
                 if (! track) {
                     return;
                 }
-                const step = Math.max(240, Math.round(track.clientWidth * 0.75));
+                if (this.relatedRafId) {
+                    window.cancelAnimationFrame(this.relatedRafId);
+                    this.relatedRafId = null;
+                    this.relatedTargetScroll = null;
+                }
+                const step = Math.max(260, Math.round(track.clientWidth * 0.72));
                 track.scrollBy({ left: direction * step, behavior: 'smooth' });
+            },
+
+            onRelatedWheel(event) {
+                const track = this.$refs.relatedTrack;
+                if (! track) {
+                    return;
+                }
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (maxScroll <= 1) {
+                    return;
+                }
+                const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+                const currentTarget = this.relatedTargetScroll ?? track.scrollLeft;
+                const atStart = currentTarget <= 1 && track.scrollLeft <= 1 && delta < 0;
+                const atEnd = currentTarget >= maxScroll - 1 && track.scrollLeft >= maxScroll - 1 && delta > 0;
+                if (atStart || atEnd) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+
+                const nextTarget = Math.max(0, Math.min(maxScroll, currentTarget + delta * 1.35));
+                this.relatedTargetScroll = nextTarget;
+
+                if (! this.relatedRafId) {
+                    const animate = () => {
+                        const t = this.$refs.relatedTrack;
+                        if (! t || this.relatedTargetScroll === null) {
+                            this.relatedRafId = null;
+                            return;
+                        }
+                        const diff = this.relatedTargetScroll - t.scrollLeft;
+                        if (Math.abs(diff) < 0.6) {
+                            t.scrollLeft = this.relatedTargetScroll;
+                            this.relatedTargetScroll = null;
+                            this.relatedRafId = null;
+                            return;
+                        }
+                        t.scrollLeft += diff * 0.16;
+                        this.relatedRafId = window.requestAnimationFrame(animate);
+                    };
+                    this.relatedRafId = window.requestAnimationFrame(animate);
+                }
             },
 
             toggleWishlist() {
@@ -1189,12 +1252,36 @@
                 window.location.href = '{{ route('checkout.index') }}';
             },
 
+            get selectedCartItems() {
+                return this.cart.filter((item) => item.selected !== false);
+            },
+
+            get selectedCartCount() {
+                return this.selectedCartItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            },
+
+            get selectedCartPrice() {
+                return this.selectedCartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            },
+
+            get allCartSelected() {
+                return this.cart.length > 0 && this.cart.every((item) => item.selected !== false);
+            },
+
+            toggleAllCart(checked) {
+                this.cart.forEach((item) => {
+                    item.selected = Boolean(checked);
+                });
+            },
+
             checkoutCartWithMidtrans() {
-                if (this.cart.length === 0) {
+                const selected = this.selectedCartItems;
+                if (selected.length === 0) {
                     return;
                 }
                 try {
-                    window.sessionStorage.removeItem('yudindo_checkout_items');
+                    window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify(selected));
+                    window.sessionStorage.setItem('yudindo_checkout_source', 'cart_selection');
                 } catch {
                     // Ignore storage restrictions.
                 }

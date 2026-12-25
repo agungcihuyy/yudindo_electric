@@ -32,10 +32,11 @@
             .login-float { animation: login-float 9s ease-in-out infinite; }
             .login-sheen { animation: login-sheen 3.4s ease-in-out 1s infinite; }
 
-            .login-backdrop-slant { clip-path: polygon(0 0, 100% 0, calc(100% - 140px) 100%, 0 100%); }
+            .login-backdrop-slant { clip-path: polygon(0 0, 100% 0, 100% 62%, 0 76%); }
             .login-panel-slant { clip-path: none; }
 
             @@media (min-width: 1024px) {
+                .login-backdrop-slant { clip-path: polygon(0 0, 100% 0, calc(100% - 140px) 100%, 0 100%); }
                 .login-panel-slant { clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); }
             }
 
@@ -68,8 +69,8 @@
     </head>
     <body class="min-h-screen bg-[#F4F4F1] font-sans text-[#112428] antialiased transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1]">
         <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F4F1] p-4 transition-colors duration-300 dark:bg-[#0B1215] sm:p-6 lg:p-10">
-            {{-- Full-bleed split backdrop --}}
-            <div class="login-backdrop-slant pointer-events-none absolute inset-y-0 left-0 hidden w-[80%] overflow-hidden bg-[#09191F] lg:block" aria-hidden="true">
+            {{-- Full-bleed split backdrop (Responsive + Desktop) --}}
+            <div class="login-backdrop-slant pointer-events-none absolute inset-0 w-full overflow-hidden bg-[#09191F] lg:inset-y-0 lg:right-auto lg:w-[80%]" aria-hidden="true">
                 <img
                     src="{{ asset('images/anjay/logain.png') }}"
                     alt=""
@@ -145,20 +146,19 @@
 
                 {{-- Right Customer Register Form Panel --}}
                 <section class="flex flex-col justify-between rounded-[24px] bg-white px-6 py-8 transition-colors duration-300 dark:bg-[#131E24] sm:px-12 sm:py-9">
-                    <div class="login-rise flex flex-wrap items-center justify-between gap-3" style="animation-delay: 160ms">
-                        <a href="{{ route('home') }}" class="text-base font-extrabold uppercase tracking-tight text-[#112428] dark:text-white sm:text-lg">YUDINDO</a>
-                        <div class="flex items-center gap-2.5">
-                            <div class="flex items-center gap-2.5 lg:hidden">
-                                <a href="{{ route('home') }}" class="text-xs font-medium text-[#5C6F73] transition-colors hover:text-[#112428] dark:text-slate-300 dark:hover:text-white">Beranda</a>
-                                <a
-                                    href="{{ route('shop.index') }}"
-                                    class="rounded-full border border-[#112428]/20 px-3 py-1 text-[11px] font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:bg-[#0E8A80] hover:text-white dark:border-white/20 dark:text-white dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
-                                >
-                                    Lihat Katalog
-                                </a>
-                            </div>
-                            <x-prefs-toggles on-light />
-                        </div>
+                    <div class="login-rise flex items-center justify-between gap-3" style="animation-delay: 160ms">
+                        <a href="{{ route('home') }}" class="group flex shrink-0 items-center" aria-label="Yudindo Elektrik — Beranda">
+                            <img
+                                src="{{ asset('images/yudindo-logo.png') }}"
+                                alt="Yudindo Elektrik"
+                                width="480"
+                                height="156"
+                                class="h-8 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5 dark:brightness-0 dark:invert sm:h-9"
+                                loading="eager"
+                                decoding="async"
+                            >
+                        </a>
+                        <x-prefs-toggles />
                     </div>
 
                     <div class="login-rise mx-auto my-auto w-full max-w-[350px] py-5" style="animation-delay: 220ms">

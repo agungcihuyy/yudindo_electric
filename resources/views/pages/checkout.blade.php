@@ -119,7 +119,7 @@
         </header>
 
         {{-- 2. Main 2-Column Checkout Body --}}
-        <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+        <div class="mx-auto max-w-6xl px-5 pb-28 pt-8 sm:px-8 sm:pt-10 lg:pb-10">
             {{-- Empty Cart State --}}
             <div
                 x-cloak
@@ -185,6 +185,35 @@
                             </div>
                         </template>
                     </div>
+
+                    {{-- Proteksi Pengiriman (5% dari Subtotal Produk) - Mobile --}}
+                    <label
+                        :class="shippingProtection
+                            ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20'
+                            : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60'"
+                        class="mt-4 flex cursor-pointer items-start justify-between gap-3 rounded-xl border-[1.5px] p-3.5 transition-all"
+                    >
+                        <div class="flex items-start gap-2.5">
+                            <input
+                                type="checkbox"
+                                x-model="shippingProtection"
+                                class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80]"
+                            >
+                            <div>
+                                <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A]">
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                                        <path d="m9 12 2 2 4-4" />
+                                    </svg>
+                                    <span>Proteksi Pengiriman (5%)</span>
+                                </p>
+                                <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763]">
+                                    Lindungi barang dari kerusakan atau kehilangan selama pengiriman.
+                                </p>
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(protectionFee)"></span>
+                    </label>
                 </section>
 
                 {{-- LEFT COLUMN: Shipping Information + Delivery Method + Payment Method (Inline) --}}
@@ -849,6 +878,35 @@
                                     </div>
                                 </template>
                             </div>
+
+                            {{-- Proteksi Pengiriman (5% dari Subtotal Produk) - Desktop --}}
+                            <label
+                                :class="shippingProtection
+                                    ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20'
+                                    : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60'"
+                                class="mt-4 flex cursor-pointer items-start justify-between gap-3 rounded-xl border-[1.5px] p-3.5 transition-all"
+                            >
+                                <div class="flex items-start gap-2.5">
+                                    <input
+                                        type="checkbox"
+                                        x-model="shippingProtection"
+                                        class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80]"
+                                    >
+                                    <div>
+                                        <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A]">
+                                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                                                <path d="m9 12 2 2 4-4" />
+                                            </svg>
+                                            <span>Proteksi Pengiriman (5%)</span>
+                                        </p>
+                                        <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763]">
+                                            Lindungi barang dari kerusakan atau kehilangan selama pengiriman.
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(protectionFee)"></span>
+                            </label>
                         </div>
 
                         <div class="border-t-[1.5px] border-[#C9C5BE] pt-6 lg:border-t-0 lg:pt-0">
@@ -864,6 +922,10 @@
                                 <span>Pengiriman</span>
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="shippingCost > 0 ? formatRupiah(shippingCost) : 'GRATIS'"></span>
                             </div>
+                            <div x-cloak x-show="shippingProtection && protectionCost > 0" class="flex items-center justify-between text-[#6B6763]">
+                                <span>Proteksi Pengiriman (5%)</span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(protectionCost)"></span>
+                            </div>
                             <div class="flex items-center justify-between text-[#6B6763]">
                                 <span>Biaya Layanan / PPN</span>
                                 <span class="font-semibold text-[#0E8A80]">Termasuk</span>
@@ -875,14 +937,14 @@
                             <span class="text-xl font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></span>
                         </div>
 
-                        {{-- Primary Place Order Button --}}
+                        {{-- Primary Place Order Button (Desktop inline; Mobile uses sticky bottom bar) --}}
                         <button
                             type="submit"
                             :disabled="submitting || items.length === 0"
                             :class="paymentGroup === 'whatsapp'
                                 ? 'bg-[#16A34A] hover:bg-[#15803D]'
                                 : 'bg-[#221F1D] hover:bg-[#0E8A80]'"
-                            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                            class="mt-5 hidden w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
                         >
                             <svg x-show="!submitting && paymentGroup !== 'whatsapp'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -952,6 +1014,46 @@
                         </div>
                     </div>
                 </aside>
+
+                {{-- MOBILE STICKY BOTTOM PAYMENT BAR (Follows scroll on responsive < lg) --}}
+                <div class="fixed inset-x-0 bottom-0 z-50 border-t-[1.5px] border-[#C9C5BE] bg-white/95 px-4 py-3 shadow-[0_-12px_32px_-12px_rgba(17,36,40,0.2)] backdrop-blur-md lg:hidden">
+                    <div class="mx-auto flex max-w-2xl items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B6763]">
+                                <span>Total Bayar</span>
+                                <span x-cloak x-show="shippingProtection" class="rounded bg-[#E3F5F2] px-1.5 py-0.5 text-[9px] font-bold text-[#0E8A80]">+Proteksi</span>
+                            </p>
+                            <p class="truncate text-lg font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></p>
+                        </div>
+
+                        <button
+                            type="submit"
+                            :disabled="submitting || items.length === 0"
+                            :class="paymentGroup === 'whatsapp'
+                                ? 'bg-[#16A34A] hover:bg-[#15803D]'
+                                : 'bg-[#221F1D] hover:bg-[#0E8A80]'"
+                            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-xs font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:text-sm"
+                        >
+                            <svg x-show="!submitting && paymentGroup !== 'whatsapp'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                                <path d="M3 6h18" />
+                                <path d="M16 10a4 4 0 0 1-8 0" />
+                            </svg>
+                            <svg x-cloak x-show="!submitting && paymentGroup === 'whatsapp'" viewBox="0 0 32 32" class="h-4 w-4 fill-current" aria-hidden="true">
+                                <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
+                            </svg>
+                            <span
+                                x-show="!submitting"
+                                x-text="paymentGroup === 'whatsapp' ? 'Pesan WhatsApp' : 'Bayar Sekarang'"
+                            >Bayar Sekarang</span>
+                            <span
+                                x-cloak
+                                x-show="submitting"
+                                x-text="paymentGroup === 'whatsapp' ? 'Membuka WA...' : 'Memproses...'"
+                            >Memproses...</span>
+                        </button>
+                    </div>
+                </div>
             </form>
         </div>
     </div>
@@ -1053,6 +1155,7 @@
             saveAddress: true,
             submitting: false,
             errorMessage: '',
+            shippingProtection: false,
             card: {
                 number: '',
                 exp_month: '',
@@ -1339,8 +1442,16 @@
                 return this.deliveryMethod === 'express' ? 50000 : 0;
             },
 
+            get protectionFee() {
+                return Math.round(this.subtotalAmount * 0.05);
+            },
+
+            get protectionCost() {
+                return this.shippingProtection ? this.protectionFee : 0;
+            },
+
             get grandTotal() {
-                return this.subtotalAmount + this.shippingCost;
+                return this.subtotalAmount + this.shippingCost + this.protectionCost;
             },
 
             formatRupiah(value) {
@@ -1440,8 +1551,30 @@
 
             clearAfterPayment() {
                 try {
+                    const source = window.sessionStorage.getItem('yudindo_checkout_source');
+                    if (this.isDirectCheckout && source === 'cart_selection') {
+                        const existingCart = window.yudindoCart
+                            ? window.yudindoCart.load()
+                            : JSON.parse(window.localStorage.getItem('yudindo_cart') || '[]');
+                        const purchasedKeys = new Set(
+                            this.items.map((item) => `${item.sku || ''}::${item.variant || ''}::${Boolean(item.withInstallation)}::${item.name || ''}`)
+                        );
+                        const remaining = Array.isArray(existingCart)
+                            ? existingCart.filter((item) => ! purchasedKeys.has(`${item.sku || ''}::${item.variant || ''}::${Boolean(item.withInstallation)}::${item.name || ''}`))
+                            : [];
+                        window.sessionStorage.removeItem('yudindo_checkout_items');
+                        window.sessionStorage.removeItem('yudindo_checkout_source');
+                        if (window.yudindoCart) {
+                            window.yudindoCart.save(remaining, true);
+                        } else {
+                            window.localStorage.setItem('yudindo_cart', JSON.stringify(remaining));
+                        }
+                        return;
+                    }
+
                     if (this.isDirectCheckout) {
                         window.sessionStorage.removeItem('yudindo_checkout_items');
+                        window.sessionStorage.removeItem('yudindo_checkout_source');
                     } else if (window.yudindoCart) {
                         window.yudindoCart.save([], true);
                     } else {
@@ -1497,6 +1630,16 @@
                         qty: Math.max(1, Math.round(Number(item.qty) || 1)),
                         withInstallation: Boolean(item.withInstallation || this.deliveryMethod === 'express'),
                     }));
+
+                    if (this.shippingProtection && this.protectionCost > 0) {
+                        normalizedItems.push({
+                            name: 'Proteksi Pengiriman (5%)',
+                            sku: 'PROT-SHIP-5',
+                            price: Math.max(1, Math.round(this.protectionCost)),
+                            qty: 1,
+                            withInstallation: false,
+                        });
+                    }
 
                     if (this.paymentGroup === 'whatsapp') {
                         const waResponse = await fetch(this.config.whatsappCheckoutUrl, {

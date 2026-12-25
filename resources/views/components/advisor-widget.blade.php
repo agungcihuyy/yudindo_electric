@@ -10,7 +10,7 @@
     @advisor:open.window="open = true"
     @open-advisor.window="open = true"
     @keydown.escape.window="if (open) open = false"
-    class="fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6"
+    class="fixed right-5 z-[60] sm:right-6 {{ request()->routeIs('checkout.index') ? 'bottom-24 lg:bottom-6' : 'bottom-5 sm:bottom-6' }}"
 >
     {{-- Chat Panel --}}
     <div

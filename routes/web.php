@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Auth\CustomerPasswordResetController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\CustomerCartController;
@@ -81,6 +82,17 @@ Route::post('/daftar', [CustomerAuthController::class, 'register'])
     ->name('customer.register.store');
 Route::post('/keluar', [CustomerAuthController::class, 'logout'])
     ->name('customer.logout');
+
+Route::get('/lupa-password', [CustomerPasswordResetController::class, 'showForgotForm'])
+    ->name('password.request');
+Route::post('/lupa-password', [CustomerPasswordResetController::class, 'sendResetLink'])
+    ->middleware('throttle:5,1')
+    ->name('password.email');
+Route::get('/reset-password/{token}', [CustomerPasswordResetController::class, 'showResetForm'])
+    ->name('password.reset');
+Route::post('/reset-password', [CustomerPasswordResetController::class, 'resetPassword'])
+    ->middleware('throttle:5,1')
+    ->name('password.update');
 
 Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
     ->whereIn('provider', ['google'])

@@ -858,6 +858,28 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         return this.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     },
 
+    get selectedCartItems() {
+        return this.cart.filter((item) => item.selected !== false);
+    },
+
+    get selectedCartCount() {
+        return this.selectedCartItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    },
+
+    get selectedCartPrice() {
+        return this.selectedCartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+    },
+
+    get allCartSelected() {
+        return this.cart.length > 0 && this.cart.every((item) => item.selected !== false);
+    },
+
+    toggleAllCart(checked) {
+        this.cart.forEach((item) => {
+            item.selected = Boolean(checked);
+        });
+    },
+
     get categories() {
         const categories = new Map();
 
@@ -1163,12 +1185,14 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     },
 
     checkoutMidtrans() {
-        if (this.cart.length === 0) {
+        const selected = this.selectedCartItems;
+        if (selected.length === 0) {
             return;
         }
 
         try {
-            window.sessionStorage.removeItem('yudindo_checkout_items');
+            window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify(selected));
+            window.sessionStorage.setItem('yudindo_checkout_source', 'cart_selection');
         } catch {
             // Ignore storage restrictions.
         }

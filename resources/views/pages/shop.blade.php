@@ -1060,9 +1060,32 @@
                         </p>
                     </template>
 
+                    <div x-show="cart.length > 0" class="mb-3 flex items-center justify-between border-b border-[#112428]/10 pb-2.5">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#112428] dark:text-[#F4F4F1]">
+                            <input
+                                type="checkbox"
+                                :checked="allCartSelected"
+                                @change="toggleAllCart($event.target.checked)"
+                                class="h-4 w-4 cursor-pointer rounded border-[#112428]/25 accent-[#0E8A80]"
+                            >
+                            <span>Pilih Semua</span>
+                        </label>
+                        <span class="font-mono text-[11px] text-[#5C6F73]" x-text="`${selectedCartItems.length}/${cart.length} dipilih`"></span>
+                    </div>
+
                     <div class="space-y-4">
                         <template x-for="(item, index) in cart" :key="item.sku + '-' + index">
-                            <div class="flex items-start justify-between gap-3 rounded-2xl border border-[#112428]/8 bg-[#F8F8F6] dark:bg-[#0B1215] p-3.5 transition-colors hover:border-[#0E8A80]/40">
+                            <div
+                                :class="item.selected !== false ? 'border-[#0E8A80]/40 bg-[#F8F8F6] dark:bg-[#0B1215]' : 'border-[#112428]/10 bg-white/70 opacity-75 dark:bg-[#0B1215]/50'"
+                                class="flex items-start justify-between gap-2.5 rounded-2xl border p-3.5 transition-colors"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :checked="item.selected !== false"
+                                    @change="item.selected = $event.target.checked"
+                                    aria-label="Pilih produk untuk checkout"
+                                    class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-[#112428]/25 accent-[#0E8A80]"
+                                >
                                 <a
                                     :href="window.yudindoCart ? window.yudindoCart.detailUrlFor(item) : '/belanja'"
                                     class="group flex min-w-0 flex-1 items-start gap-3"
@@ -1113,33 +1136,25 @@
 
                 <div class="space-y-2.5 border-t border-[#112428]/10 dark:border-white/10 bg-[#F8F8F6] dark:bg-[#0B1215] px-6 py-5">
                     <div class="mb-2 flex items-center justify-between text-sm">
-                        <span class="font-medium text-[#5C6F73] dark:text-slate-400">Estimasi Total</span>
-                        <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="formatRupiah(totalPrice)"></span>
+                        <span class="font-medium text-[#5C6F73] dark:text-slate-400">
+                            Total Dipilih (<span x-text="selectedCartCount">0</span>)
+                        </span>
+                        <span class="text-base font-bold tabular-nums tracking-[-0.02em] text-[#112428] dark:text-[#F4F4F1]" x-text="formatRupiah(selectedCartPrice)"></span>
                     </div>
 
                     <button
                         type="button"
                         @click="checkoutMidtrans()"
-                        :disabled="cart.length === 0"
-                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-40"
+                        :disabled="selectedCartItems.length === 0"
+                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-5 py-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#112428] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="5" width="20" height="14" rx="2" />
-                            <line x1="2" y1="10" x2="22" y2="10" />
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                            <path d="M3 6h18" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                        <span>Bayar Online via Midtrans</span>
+                        <span x-text="selectedCartCount > 0 ? `Checkout (${selectedCartCount})` : 'Checkout'">Checkout</span>
                     </button>
-
-                    <a
-                        :href="cart.length > 0 ? checkoutWhatsappUrl() : '#'"
-                        @click="recordWhatsappCheckout()"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="flex w-full items-center justify-center gap-2 rounded-full bg-[#112428] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
-                        :class="cart.length === 0 ? 'pointer-events-none opacity-40' : ''"
-                    >
-                        Checkout via WhatsApp Admin <span aria-hidden="true">&#8599;</span>
-                    </a>
                 </div>
             </div>
         </div>
@@ -2246,13 +2261,37 @@
                 this.showCartToast('Keranjang belanja dikosongkan');
             },
 
+            get selectedCartItems() {
+                return this.cart.filter((item) => item.selected !== false);
+            },
+
+            get selectedCartCount() {
+                return this.selectedCartItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            },
+
+            get selectedCartPrice() {
+                return this.selectedCartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            },
+
+            get allCartSelected() {
+                return this.cart.length > 0 && this.cart.every((item) => item.selected !== false);
+            },
+
+            toggleAllCart(checked) {
+                this.cart.forEach((item) => {
+                    item.selected = Boolean(checked);
+                });
+            },
+
             checkoutMidtrans() {
-                if (this.cart.length === 0) {
+                const selected = this.selectedCartItems;
+                if (selected.length === 0) {
                     return;
                 }
 
                 try {
-                    window.sessionStorage.removeItem('yudindo_checkout_items');
+                    window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify(selected));
+                    window.sessionStorage.setItem('yudindo_checkout_source', 'cart_selection');
                 } catch {
                     // Ignore storage restrictions.
                 }
