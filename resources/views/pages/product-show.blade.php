@@ -351,64 +351,77 @@
                         @foreach ($relatedProducts as $rel)
                             <a
                                 href="{{ $rel['detail_url'] }}"
-                                class="group flex w-[210px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[#E4E4E7] bg-white p-2.5 shadow-[0_4px_16px_-6px_rgba(17,36,40,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_18px_36px_-14px_rgba(17,36,40,0.16)] sm:w-[238px] sm:p-3"
+                                class="group flex w-[225px] shrink-0 flex-col rounded-[26px] border-[1.5px] border-[#112428]/14 bg-white p-1.5 shadow-[0_12px_30px_-12px_rgba(11,30,34,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_22px_42px_-14px_rgba(11,30,34,0.22)] dark:border-white/15 dark:bg-[#131E24] sm:w-[252px]"
                             >
-                                <div>
-                                    <div class="relative aspect-square overflow-hidden rounded-xl bg-[#F4F5F6] ring-1 ring-inset ring-black/[0.04]">
-                                        <img
-                                            src="{{ $rel['card_image'] ?: $rel['image'] }}"
-                                            alt="{{ $rel['name'] }}"
-                                            loading="lazy"
-                                            decoding="async"
-                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        >
-                                        @if (! empty($rel['discount_label']))
-                                            <span class="absolute left-2.5 top-2.5 rounded-full bg-[#141414] px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-                                                {{ $rel['discount_label'] }}
-                                            </span>
-                                        @endif
-                                        @if (! empty($rel['service_badge']))
-                                            <span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#0E8A80] shadow-2xs">
-                                                <span>&#10003;</span>
-                                                <span>{{ $rel['service_badge'] }}</span>
-                                            </span>
-                                        @endif
+                                <div class="relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-[20px] bg-[#0B1E22]">
+                                    <img
+                                        src="{{ $rel['card_image'] ?: $rel['image'] }}"
+                                        alt="{{ $rel['name'] }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                    >
+
+                                    {{-- Progressive Glass Blur --}}
+                                    <div
+                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-xl"
+                                        style="-webkit-mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    {{-- Yudindo Deep Teal-Charcoal Scrim --}}
+                                    <div
+                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
+                                        style="background: linear-gradient(to top, rgba(9,25,31,0.95) 0%, rgba(11,36,40,0.82) 44%, rgba(14,54,58,0.3) 74%, rgba(14,54,58,0) 100%);"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    {{-- Top Rating Pill --}}
+                                    <div class="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-end gap-2">
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#09191F]/65 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                                            <svg class="h-3 w-3 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                            <span>{{ number_format((float) ($rel['rating'] ?? 5.0), 1) }}</span>
+                                        </span>
                                     </div>
 
-                                    <div class="px-0.5 pt-3">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="truncate font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">
-                                                {{ $rel['brand'] }}
-                                            </span>
-                                            <span class="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[#141414]">
-                                                <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                                                </svg>
-                                                <span>{{ number_format((float) ($rel['rating'] ?? 5.0), 1) }}</span>
-                                            </span>
+                                    {{-- Bottom Frosted Overlay --}}
+                                    <div class="relative z-10 p-3.5 sm:p-4">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="min-w-0 flex-1 truncate font-heading text-sm font-bold leading-snug text-white">
+                                                {{ $rel['name'] }}
+                                            </h3>
+                                            @if (! empty($rel['service_badge']))
+                                                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#0B6E66]">
+                                                    <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M20 6 9 17l-5-5" />
+                                                    </svg>
+                                                </span>
+                                            @endif
                                         </div>
 
-                                        <h3 class="mt-1.5 line-clamp-2 min-h-[2.4rem] text-[13px] font-bold leading-snug text-[#141414] transition-colors group-hover:text-[#0E8A80]">
-                                            {{ $rel['name'] }}
-                                        </h3>
-                                    </div>
-                                </div>
-
-                                <div class="mt-3 flex items-end justify-between gap-2 border-t border-dashed border-[#E4E4E7] px-0.5 pt-2.5">
-                                    <div class="min-w-0">
-                                        @if (! empty($rel['original_price']) && (int) $rel['original_price'] > (int) ($rel['price'] ?? 0))
-                                            <p class="truncate text-[10px] text-[#A1A1AA] line-through tabular-nums">
-                                                Rp {{ number_format((int) $rel['original_price'], 0, ',', '.') }}
-                                            </p>
-                                        @endif
-                                        <p class="truncate text-sm font-extrabold tabular-nums text-[#141414]">
-                                            Rp {{ number_format((int) ($rel['price'] ?? 0), 0, ',', '.') }}
+                                        <p class="mt-0.5 line-clamp-1 text-[11px] text-white/75">
+                                            {{ $rel['brand'] ?? 'Yudindo Elektrik' }}
                                         </p>
+
+                                        <div class="mt-3 flex items-end justify-between gap-2">
+                                            <div class="min-w-0">
+                                                @if (! empty($rel['original_price']) && (int) $rel['original_price'] > (int) ($rel['price'] ?? 0))
+                                                    <p class="truncate text-[10px] text-white/60 line-through tabular-nums">
+                                                        Rp {{ number_format((int) $rel['original_price'], 0, ',', '.') }}
+                                                    </p>
+                                                @endif
+                                                <p class="truncate text-sm font-extrabold tabular-nums text-white">
+                                                    Rp {{ number_format((int) ($rel['price'] ?? 0), 0, ',', '.') }}
+                                                </p>
+                                            </div>
+                                            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#09191F] shadow-sm transition-colors group-hover:bg-[#0E8A80] group-hover:text-white">
+                                                <span>Lihat</span>
+                                                <span aria-hidden="true">+</span>
+                                            </span>
+                                        </div>
                                     </div>
-                                    <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[10.5px] font-bold text-[#141414] transition-colors group-hover:bg-[#141414] group-hover:text-white">
-                                        <span>Detail</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                    </span>
                                 </div>
                             </a>
                         @endforeach
@@ -709,68 +722,81 @@
                         </a>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
                         @foreach ($popularProducts as $pop)
                             <a
                                 href="{{ $pop['detail_url'] }}"
-                                class="group flex flex-col justify-between rounded-2xl border border-[#E4E4E7] bg-white p-2.5 shadow-[0_4px_16px_-6px_rgba(17,36,40,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_18px_36px_-14px_rgba(17,36,40,0.16)] sm:p-3"
+                                class="group flex flex-col rounded-[24px] border-[1.5px] border-[#112428]/14 bg-white p-1.5 shadow-[0_12px_30px_-12px_rgba(11,30,34,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_22px_42px_-14px_rgba(11,30,34,0.22)] dark:border-white/15 dark:bg-[#131E24] sm:rounded-[28px]"
                             >
-                                <div>
-                                    <div class="relative aspect-square overflow-hidden rounded-xl bg-[#F4F5F6] ring-1 ring-inset ring-black/[0.04]">
-                                        <img
-                                            src="{{ $pop['card_image'] ?: $pop['image'] }}"
-                                            alt="{{ $pop['name'] }}"
-                                            loading="lazy"
-                                            decoding="async"
-                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        >
-                                        @if (! empty($pop['discount_label']))
-                                            <span class="absolute left-2.5 top-2.5 rounded-full bg-[#141414] px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-                                                {{ $pop['discount_label'] }}
-                                            </span>
-                                        @endif
-                                        @if (! empty($pop['service_badge']))
-                                            <span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#0E8A80] shadow-2xs">
-                                                <span>&#10003;</span>
-                                                <span>{{ $pop['service_badge'] }}</span>
-                                            </span>
-                                        @endif
+                                <div class="relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-[19px] bg-[#0B1E22] sm:rounded-[22px]">
+                                    <img
+                                        src="{{ $pop['card_image'] ?: $pop['image'] }}"
+                                        alt="{{ $pop['name'] }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                    >
+
+                                    {{-- Progressive Glass Blur --}}
+                                    <div
+                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-xl"
+                                        style="-webkit-mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    {{-- Yudindo Deep Teal-Charcoal Scrim --}}
+                                    <div
+                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
+                                        style="background: linear-gradient(to top, rgba(9,25,31,0.95) 0%, rgba(11,36,40,0.82) 44%, rgba(14,54,58,0.3) 74%, rgba(14,54,58,0) 100%);"
+                                        aria-hidden="true"
+                                    ></div>
+
+                                    {{-- Top Rating Pill --}}
+                                    <div class="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-end sm:inset-x-3 sm:top-3">
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#09191F]/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                                            <svg class="h-3 w-3 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                            </svg>
+                                            <span>{{ number_format((float) ($pop['rating'] ?? 5.0), 1) }}</span>
+                                        </span>
                                     </div>
 
-                                    <div class="px-0.5 pt-3">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="truncate font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E8A80]">
-                                                {{ $pop['brand'] }}
-                                            </span>
-                                            <span class="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[#141414]">
-                                                <svg class="h-3.5 w-3.5 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                                                </svg>
-                                                <span>{{ number_format((float) ($pop['rating'] ?? 5.0), 1) }}</span>
-                                            </span>
+                                    {{-- Bottom Frosted Overlay --}}
+                                    <div class="relative z-10 p-2.5 sm:p-3.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="min-w-0 flex-1 truncate font-heading text-[12.5px] font-bold leading-snug text-white sm:text-sm">
+                                                {{ $pop['name'] }}
+                                            </h3>
+                                            @if (! empty($pop['service_badge']))
+                                                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#0B6E66]">
+                                                    <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M20 6 9 17l-5-5" />
+                                                    </svg>
+                                                </span>
+                                            @endif
                                         </div>
 
-                                        <h3 class="mt-1.5 line-clamp-2 min-h-[2.4rem] text-[13px] font-bold leading-snug text-[#141414] transition-colors group-hover:text-[#0E8A80]">
-                                            {{ $pop['name'] }}
-                                        </h3>
-                                    </div>
-                                </div>
-
-                                <div class="mt-3 flex items-end justify-between gap-2 border-t border-dashed border-[#E4E4E7] px-0.5 pt-2.5">
-                                    <div class="min-w-0">
-                                        @if (! empty($pop['original_price']) && (int) $pop['original_price'] > (int) ($pop['price'] ?? 0))
-                                            <p class="truncate text-[10px] text-[#A1A1AA] line-through tabular-nums">
-                                                Rp {{ number_format((int) $pop['original_price'], 0, ',', '.') }}
-                                            </p>
-                                        @endif
-                                        <p class="truncate text-sm font-extrabold tabular-nums text-[#141414]">
-                                            Rp {{ number_format((int) ($pop['price'] ?? 0), 0, ',', '.') }}
+                                        <p class="mt-0.5 line-clamp-1 text-[10.5px] text-white/75 sm:text-[11px]">
+                                            {{ $pop['brand'] ?? 'Yudindo Elektrik' }}
                                         </p>
+
+                                        <div class="mt-2.5 flex items-end justify-between gap-2 sm:mt-3">
+                                            <div class="min-w-0 flex-1">
+                                                @if (! empty($pop['original_price']) && (int) $pop['original_price'] > (int) ($pop['price'] ?? 0))
+                                                    <p class="whitespace-nowrap text-[9.5px] text-white/65 line-through tabular-nums sm:text-[10px]">
+                                                        Rp {{ number_format((int) $pop['original_price'], 0, ',', '.') }}
+                                                    </p>
+                                                @endif
+                                                <p class="whitespace-nowrap text-[12.5px] font-extrabold leading-tight tabular-nums text-white sm:text-sm">
+                                                    Rp {{ number_format((int) ($pop['price'] ?? 0), 0, ',', '.') }}
+                                                </p>
+                                            </div>
+                                            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-0.5 rounded-full bg-white text-[11px] font-bold text-[#09191F] shadow-sm transition-colors group-hover:bg-[#0E8A80] group-hover:text-white sm:h-auto sm:w-auto sm:px-3 sm:py-1">
+                                                <span class="hidden sm:inline">Lihat</span>
+                                                <span aria-hidden="true">+</span>
+                                            </span>
+                                        </div>
                                     </div>
-                                    <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[10.5px] font-bold text-[#141414] transition-colors group-hover:bg-[#141414] group-hover:text-white">
-                                        <span>Detail</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                    </span>
                                 </div>
                             </a>
                         @endforeach

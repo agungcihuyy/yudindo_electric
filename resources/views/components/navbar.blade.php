@@ -439,10 +439,40 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
         aria-label="Navigasi seluler"
-        class="pointer-events-auto mx-3 mt-2 max-w-6xl rounded-3xl border border-[#112428]/10 bg-[#F8F8F6]/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#112428]/95 sm:mx-auto lg:hidden"
+        class="pointer-events-auto mx-3 mt-2 max-w-6xl overflow-hidden rounded-[26px] border-[1.5px] border-[#112428]/14 bg-white/95 p-4 shadow-[0_24px_56px_-16px_rgba(11,30,34,0.28)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#0D1A20]/96 dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.65)] sm:mx-auto sm:p-5 lg:hidden"
     >
+        {{-- Top Quick Preferences Row: Language + Icon-Only Lightbulb Theme Toggle --}}
+        <div class="flex items-center justify-between gap-3 border-b border-[#112428]/10 pb-3.5 dark:border-white/10">
+            <div class="flex items-center gap-2">
+                <x-prefs-toggles :show-theme="! $isPublicStorefront" class="sm:hidden" />
+                <span class="hidden text-xs font-semibold tracking-tight text-[#475D61] dark:text-slate-300 sm:inline">Menu Navigasi</span>
+            </div>
+
+            @if ($isHome)
+                <button
+                    type="button"
+                    data-navbar-palette-toggle
+                    @click="$store.prefs.togglePalette($event)"
+                    :aria-pressed="$store.prefs.isWarm.toString()"
+                    :aria-label="$store.prefs.isWarm ? 'Kembali ke tema default' : 'Ubah warna tema hangat'"
+                    :title="$store.prefs.isWarm ? 'Tema: Warm Amber' : 'Ubah Warna Tema'"
+                    :class="$store.prefs.isWarm
+                        ? 'border-amber-400/70 bg-amber-50 text-amber-600 shadow-[0_0_16px_-4px_rgba(245,158,11,0.5)] dark:border-amber-400/50 dark:bg-amber-500/20 dark:text-amber-300'
+                        : 'border-[#112428]/15 bg-[#F4F7F6] text-[#112428] hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:bg-white/8 dark:text-white'"
+                    class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 md:hidden"
+                >
+                    <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18h6" />
+                        <path d="M10 22h4" />
+                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+                    </svg>
+                </button>
+            @endif
+        </div>
+
+        {{-- Navigation Links Grid --}}
         @if (count($links) > 0)
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="mt-3.5 grid grid-cols-2 gap-2">
                 @foreach ($links as $link)
                     <a
                         href="{{ $link['href'] }}"
@@ -452,69 +482,85 @@
                             @click="mobileOpen = false"
                         @endif
                         :aria-current="active === '{{ $link['id'] }}' ? 'location' : 'false'"
-                        class="rounded-xl px-3.5 py-2.5 text-xs font-medium transition-colors"
+                        class="flex min-h-[44px] items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs font-semibold transition-all"
                         :class="active === '{{ $link['id'] }}'
-                            ? 'bg-white font-semibold text-[#112428] shadow-2xs dark:bg-[#0E8A80] dark:text-white'
-                            : 'text-[#112428]/80 hover:bg-white/70 hover:text-[#112428] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'"
-                        x-text="$store.prefs.t('{{ $link['key'] }}')"
-                    >{{ $link['label'] }}</a>
+                            ? 'border-[#112428] bg-[#112428] text-white shadow-xs dark:border-[#0E8A80] dark:bg-[#0E8A80] dark:text-white'
+                            : 'border-[#112428]/10 bg-[#F7FAF9] text-[#112428] hover:border-[#0E8A80]/40 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10'"
+                    >
+                        <span x-text="$store.prefs.t('{{ $link['key'] }}')">{{ $link['label'] }}</span>
+                        <span
+                            aria-hidden="true"
+                            class="text-[11px] opacity-45"
+                            :class="active === '{{ $link['id'] }}' ? 'opacity-80' : ''"
+                        >&rsaquo;</span>
+                    </a>
                 @endforeach
             </div>
         @endif
 
-        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#112428]/10 bg-white/60 px-4 py-3 dark:border-white/10 dark:bg-white/5">
-            <p class="text-[11px] leading-snug text-[#5C6F73] dark:text-slate-400">
-                <span class="font-semibold text-[#112428] dark:text-white">Pedungan, Denpasar Selatan</span>
-                <span aria-hidden="true"> &bull; </span>
-                <span x-text="$store.prefs.t('ui.openHoursShort')">Buka 16.00&ndash;23.00 WITA</span>
-            </p>
-            <span class="h-2 w-2 shrink-0 rounded-full bg-[#0E8A80]" aria-hidden="true"></span>
+        {{-- Store Location & Hours Card --}}
+        <div class="mt-3.5 flex items-center gap-3 rounded-2xl border border-[#112428]/10 bg-[#F7FAF9] px-3.5 py-3 dark:border-white/10 dark:bg-white/5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0E8A80]/12 text-[#0B6E66] dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                </svg>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-xs font-bold text-[#112428] dark:text-white">Pedungan, Denpasar Selatan</p>
+                <p class="mt-0.5 truncate text-[11px] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('ui.openHoursShort')">Buka 16.00&ndash;23.00 WITA</p>
+            </div>
         </div>
 
-        <div class="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-between">
-            <x-prefs-toggles :show-theme="! $isPublicStorefront" class="justify-center sm:hidden" />
-
-            @if ($isHome)
-                <button
-                    type="button"
-                    data-navbar-palette-toggle
-                    @click="$store.prefs.togglePalette($event)"
-                    :aria-pressed="$store.prefs.isWarm.toString()"
-                    :class="$store.prefs.isWarm
-                        ? 'border-amber-400/60 bg-amber-50 text-amber-700 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
-                        : 'border-[#112428]/15 bg-white text-[#112428] hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:bg-white/5 dark:text-white'"
-                    class="inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 md:hidden"
-                >
-                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 18h6" />
-                        <path d="M10 22h4" />
-                        <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
-                    </svg>
-                    <span
-                        x-text="$store.prefs.isWarm
-                            ? $store.prefs.pick('Warna Tema: Warm Amber', 'Theme: Warm Amber')
-                            : $store.prefs.pick('Ubah Warna Tema', 'Switch Theme Color')"
-                    >Ubah Warna Tema</span>
-                </button>
-            @endif
-        </div>
-
+        {{-- Account Shortcuts (When Logged In) --}}
         @if ($loggedCustomerName)
-            <div class="mt-3 flex flex-col gap-2">
+            <div class="mt-3.5 space-y-2 border-t border-[#112428]/10 pt-3.5 dark:border-white/10">
+                <div class="flex items-center justify-between gap-2 rounded-2xl border border-[#112428]/10 bg-[#F7FAF9] px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                        @if ($loggedCustomerAvatar)
+                            <img
+                                src="{{ $loggedCustomerAvatar }}"
+                                alt="{{ $loggedCustomerName }}"
+                                referrerpolicy="no-referrer"
+                                class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-[#112428]/15"
+                            >
+                        @else
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#112428] text-xs font-bold text-white dark:bg-[#0E8A80]">
+                                {{ strtoupper(substr((string) $loggedCustomerName, 0, 1)) }}
+                            </span>
+                        @endif
+                        <div class="min-w-0">
+                            <p class="truncate text-xs font-bold text-[#112428] dark:text-white">{{ $loggedCustomerName }}</p>
+                            @if ($loggedCustomerEmail)
+                                <p class="truncate text-[10.5px] text-[#5C6F73] dark:text-slate-400">{{ $loggedCustomerEmail }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    <a
+                        href="{{ route('customer.account.edit') }}"
+                        @click="mobileOpen = false"
+                        class="shrink-0 rounded-full border border-[#112428]/15 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:bg-white/10 dark:text-white"
+                    >
+                        Akun
+                    </a>
+                </div>
+
                 @if ($canAccessAdminDashboard)
                     <a
                         href="{{ route('admin.dashboard') }}"
                         @click="mobileOpen = false"
-                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#112428] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+                        class="flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#112428] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
                     >
                         <span x-text="$store.prefs.t('nav.dashboard')">Dashboard</span>
                     </a>
                 @endif
+
                 <div class="grid grid-cols-2 gap-2">
                     <a
                         href="{{ route('customer.orders.index') }}"
                         @click="mobileOpen = false"
-                        class="flex items-center justify-center gap-1.5 rounded-full border border-[#0E8A80]/30 bg-[#E6F4F2] py-2.5 text-xs font-semibold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white"
+                        class="flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#0E8A80]/35 bg-[#E6F4F2] py-2 text-xs font-semibold text-[#0B6E66] transition-colors hover:bg-[#0E8A80] hover:text-white dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/15 dark:text-[#2DD4BF]"
                     >
                         <span>Pesanan Saya</span>
                     </a>
@@ -523,7 +569,7 @@
                         <input type="hidden" name="redirect" value="{{ request()->fullUrl() }}">
                         <button
                             type="submit"
-                            class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                            class="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-400/30 dark:bg-rose-950/40 dark:text-rose-300"
                         >
                             <span>Keluar</span>
                         </button>
@@ -532,14 +578,16 @@
             </div>
         @endif
 
+        {{-- Primary WhatsApp CTA --}}
         <a
             href="{{ $whatsappUrl }}"
             target="_blank"
             rel="noopener noreferrer"
             @click="mobileOpen = false"
-            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E]"
+            class="mt-3.5 flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#112428] py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#0F766E]"
         >
-            <span x-text="$store.prefs.t('nav.contact')">Hubungi Kami</span> <span aria-hidden="true">&#8599;</span>
+            <span x-text="$store.prefs.t('nav.contact')">Hubungi Kami</span>
+            <span aria-hidden="true">&#8599;</span>
         </a>
     </nav>
 </header>
