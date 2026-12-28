@@ -124,11 +124,12 @@
             .dashboard-shell aside {
                 transition:
                     width 380ms cubic-bezier(0.22, 1, 0.36, 1),
-                    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 260ms ease,
                     background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
                     border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
                     box-shadow 340ms ease;
-                will-change: width, transform;
+                will-change: width, transform, opacity;
             }
 
             @@media (prefers-reduced-motion: reduce) {
@@ -215,18 +216,25 @@
             <div
                 x-cloak
                 x-show="mobileSidebarOpen"
-                x-transition.opacity
+                x-transition:enter="transition-opacity duration-300 ease-out"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition-opacity duration-200 ease-in"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
                 @click="mobileSidebarOpen = false"
-                class="fixed inset-0 z-40 bg-[#112428]/40 backdrop-blur-xs lg:hidden"
+                @wheel.prevent.stop
+                @touchmove.prevent.stop
+                class="fixed inset-0 z-40 bg-[#112428]/45 backdrop-blur-xs lg:hidden"
             ></div>
 
             {{-- Left Sidebar --}}
             <aside
                 :class="[
                     sidebarCollapsed ? 'lg:w-[84px]' : 'lg:w-[250px]',
-                    mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                    mobileSidebarOpen ? '!translate-x-0 !opacity-100 !pointer-events-auto' : ''
                 ]"
-                class="fixed inset-y-0 left-0 z-50 flex w-[250px] shrink-0 flex-col overflow-hidden border-r border-[#CBD5E1] bg-white shadow-[2px_0_14px_rgba(17,36,40,0.04)] lg:static"
+                class="pointer-events-none fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[268px] max-w-[85vw] -translate-x-full shrink-0 flex-col overflow-hidden border-r border-[#CBD5E1] bg-white opacity-0 shadow-2xl lg:pointer-events-auto lg:static lg:h-auto lg:max-w-none lg:translate-x-0 lg:opacity-100 lg:shadow-[2px_0_14px_rgba(17,36,40,0.04)]"
             >
                 {{-- Header Brand Sidebar --}}
                 <div
@@ -319,8 +327,12 @@
                     </div>
                 </div>
 
-                {{-- Navigation Groups --}}
-                <nav class="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-3">
+                {{-- Navigation Groups (Scrollable smoothly on mobile & desktop) --}}
+                <nav
+                    data-lenis-prevent
+                    @wheel.stop
+                    class="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-3 [-webkit-overflow-scrolling:touch]"
+                >
                     {{-- MAIN NAVIGATION --}}
                     <div>
                         <p x-show="!sidebarCollapsed" class="mb-2 px-2 text-[10px] font-semibold tracking-wider text-[#64748B] uppercase">
@@ -643,7 +655,7 @@
                 </nav>
 
                 {{-- Profile Card --}}
-                <div class="border-t border-[#E4E4E7] p-3">
+                <div class="shrink-0 border-t border-[#E4E4E7] p-3">
                     <div
                         :class="sidebarCollapsed ? 'justify-center p-1.5' : 'gap-2.5 p-2.5'"
                         class="flex items-center rounded-xl border border-[#E4E4E7] bg-white transition-colors"
@@ -669,13 +681,25 @@
                     <div class="flex min-w-0 flex-1 items-center gap-2">
                         <button
                             type="button"
-                            @click="mobileSidebarOpen = true"
-                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#112428] lg:hidden cursor-pointer"
+                            @click="mobileSidebarOpen = !mobileSidebarOpen"
+                            :aria-expanded="mobileSidebarOpen.toString()"
+                            class="group flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#112428] transition-all duration-200 hover:border-[#0E8A80]/50 hover:text-[#0E8A80] active:scale-90 lg:hidden cursor-pointer"
                             aria-label="Buka menu"
                         >
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
+                            <span class="relative flex h-3.5 w-4 flex-col items-center justify-between" aria-hidden="true">
+                                <span
+                                    :class="mobileSidebarOpen ? 'translate-y-[6px] rotate-45' : ''"
+                                    class="block h-[1.75px] w-4 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                ></span>
+                                <span
+                                    :class="mobileSidebarOpen ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'"
+                                    class="block h-[1.75px] w-4 origin-center rounded-full bg-current transition-all duration-200 ease-out"
+                                ></span>
+                                <span
+                                    :class="mobileSidebarOpen ? '-translate-y-[6px] -rotate-45' : ''"
+                                    class="block h-[1.75px] w-4 origin-center rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                ></span>
+                            </span>
                         </button>
 
                         <svg class="hidden h-4 w-4 shrink-0 text-[#64748B] sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -2742,6 +2766,25 @@
                                 this.hoveredChartDay = null;
                                 this.$nextTick(() => this.scrollChartToLatest());
                             });
+                            this.$watch('mobileSidebarOpen', (open) => {
+                                if (open && window.innerWidth < 1024) {
+                                    if (this.sidebarCollapsed) {
+                                        this.sidebarCollapsed = false;
+                                    }
+                                    document.documentElement.classList.add('overflow-hidden');
+                                    document.body.classList.add('overflow-hidden');
+                                    window.lenis?.stop();
+                                } else {
+                                    document.documentElement.classList.remove('overflow-hidden');
+                                    document.body.classList.remove('overflow-hidden');
+                                    window.lenis?.start();
+                                }
+                            });
+                            window.addEventListener('resize', () => {
+                                if (window.innerWidth >= 1024 && this.mobileSidebarOpen) {
+                                    this.mobileSidebarOpen = false;
+                                }
+                            }, { passive: true });
                             this.$nextTick(() => this.scrollChartToLatest());
                         },
 
@@ -2842,6 +2885,10 @@
                         },
 
                         handleGlobalKeydown(event) {
+                            if (event.key === 'Escape' && this.mobileSidebarOpen) {
+                                this.mobileSidebarOpen = false;
+                                return;
+                            }
                             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
                                 event.preventDefault();
                                 this.sidebarCollapsed = false;
