@@ -1,7 +1,14 @@
 import Alpine from 'alpinejs';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import './stackingScroll';
+import './specialOffersGsap';
+
+gsap.registerPlugin(ScrollTrigger);
+window.gsap = gsap;
+window.ScrollTrigger = ScrollTrigger;
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -616,12 +623,11 @@ if (!prefersReducedMotion()) {
         smoothWheel: true,
     });
 
-    const raf = (time) => {
-        lenis?.raf(time);
-        window.requestAnimationFrame(raf);
-    };
-
-    window.requestAnimationFrame(raf);
+    // Run Lenis and GSAP ScrollTrigger inside the exact same RAF tick (zero sticky/pin desync jitter)
+    gsap.ticker.add((time) => {
+        lenis?.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
 }
 
 window.lenis = lenis;
@@ -719,6 +725,7 @@ window.addEventListener('resize', updateScrollProgress);
 updateScrollProgress();
 
 lenis?.on('scroll', updateScrollProgress);
+lenis?.on('scroll', () => ScrollTrigger.update());
 
 const parallaxItems = new Set();
 let parallaxFrame = 0;
