@@ -131,8 +131,8 @@ class HomePageTest extends TestCase
         $response->assertSee('Klaim via WhatsApp');
         $response->assertSee('Tanya Gemini AI ♡');
         $response->assertSee('Ulasan Pelanggan (124)');
-        $response->assertSee('from-[#F4F9F8] via-[#E9F3F1] to-[#F6FAF9]', false);
-        $response->assertSee('dark:from-[#0C181C] dark:via-[#09191F] dark:to-[#071216]', false);
+        $response->assertSee('bg-[#F8F8F6] text-[#112428]', false);
+        $response->assertSee('dark:bg-[#0B1215] dark:text-[#F5F5F7]', false);
         $response->assertSee('Sains di balik');
         $response->assertSee('YUDINDO25');
     }

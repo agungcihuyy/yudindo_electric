@@ -97,7 +97,10 @@
         </section>
 
         {{-- 2. Overlapping Main Catalog Container --}}
-        <section class="relative z-20 -mt-10 w-full sm:-mt-14">
+        <section
+            :class="mobileFilterOpen ? 'z-[9990]' : 'z-20'"
+            class="relative -mt-10 w-full sm:-mt-14"
+        >
             <div class="relative w-full overflow-hidden rounded-t-[24px] bg-white pb-16 pt-7 shadow-[0_-12px_40px_rgba(17,36,40,0.08)] dark:bg-[#0B1215] sm:rounded-t-[32px] sm:pb-20 sm:pt-9">
                 {{-- Background katalog: pencahayaan ambient radial + wireframe ribbon & geometris 3D SVG --}}
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none [contain:strict]">
@@ -299,28 +302,33 @@
                     {{-- Backdrop Drawer Filter Mobile (< lg) --}}
                     <div
                         x-show="mobileFilterOpen"
-                        x-transition.opacity
+                        x-transition:enter="transition-opacity duration-300 ease-out"
+                        x-transition:enter-start="opacity-0"
+                        x-transition:enter-end="opacity-100"
+                        x-transition:leave="transition-opacity duration-200 ease-in"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
                         @click="mobileFilterOpen = false"
-                        class="fixed inset-0 z-40 bg-[#112428]/45 backdrop-blur-xs lg:hidden"
+                        @wheel.prevent.stop
+                        @touchmove.prevent.stop
+                        class="fixed inset-0 z-[9992] bg-[#112428]/50 backdrop-blur-xs lg:hidden"
                         x-cloak
                     ></div>
 
-                    {{-- Kolom Kiri — Sidebar Kategori & Filter Minimalis --}}
+                    {{-- Kolom Kiri — Sidebar Kategori & Filter Minimalis (Animasi Slide + Scroll Lancar di Mobile) --}}
                     <aside
-                        :class="mobileFilterOpen
-                            ? 'fixed inset-y-0 left-0 z-50 w-[300px] max-w-[86vw] overflow-y-auto bg-white dark:bg-[#131E24] p-5 shadow-2xl lg:static lg:z-auto lg:w-[235px] lg:max-w-none lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none'
-                            : 'hidden lg:block lg:w-[235px]'"
-                        class="w-full lg:w-[235px] shrink-0 space-y-5"
+                        :class="mobileFilterOpen ? '!translate-x-0 !opacity-100 !pointer-events-auto' : ''"
+                        class="pointer-events-none fixed inset-y-0 left-0 z-[9995] flex h-[100dvh] w-[310px] max-w-[86vw] -translate-x-full shrink-0 flex-col bg-white opacity-0 shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#131E24] lg:pointer-events-auto lg:static lg:z-auto lg:h-auto lg:w-[235px] lg:max-w-none lg:translate-x-0 lg:bg-transparent lg:opacity-100 lg:shadow-none lg:transition-none"
                         aria-label="Filter katalog produk"
                     >
-                        {{-- Header Filter Panel (Mobile close) --}}
-                        <div class="flex items-center justify-between border-b border-[#112428]/10 pb-3 dark:border-white/10 lg:hidden">
+                        {{-- Header Filter Panel (Mobile close — Tetap di Atas Saat Scroll) --}}
+                        <div class="flex shrink-0 items-center justify-between border-b border-[#112428]/10 px-5 py-4 dark:border-white/10 lg:hidden">
                             <span class="text-sm font-bold text-[#112428] dark:text-[#F4F4F1]">Filter Produk</span>
                             <button
                                 type="button"
                                 @click="mobileFilterOpen = false"
                                 aria-label="Tutup panel filter"
-                                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#112428]/18 text-[#112428] dark:border-white/15 dark:text-slate-300"
+                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#112428]/18 text-[#112428] transition-colors hover:bg-[#112428] hover:text-white dark:border-white/15 dark:text-slate-300"
                             >
                                 <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18" />
@@ -328,6 +336,13 @@
                                 </svg>
                             </button>
                         </div>
+
+                        {{-- Area Filter yang Bisa Di-scroll Penuh di Mobile & Statis di Desktop --}}
+                        <div
+                            data-lenis-prevent
+                            @wheel.stop
+                            class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 [-webkit-overflow-scrolling:touch] lg:overflow-visible lg:p-0"
+                        >
 
                         <div>
                             <div class="mb-3 flex items-center justify-between">
@@ -617,6 +632,18 @@
                         >
                             Reset Semua Filter
                         </button>
+                        </div>
+
+                        {{-- Footer Aksi Mobile Drawer --}}
+                        <div class="shrink-0 border-t border-[#112428]/10 bg-white/95 px-5 py-3.5 dark:border-white/10 dark:bg-[#131E24]/95 lg:hidden">
+                            <button
+                                type="button"
+                                @click="mobileFilterOpen = false"
+                                class="w-full cursor-pointer rounded-full bg-[#0E8A80] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#112428]"
+                            >
+                                <span x-text="'Lihat ' + filteredProducts.length + ' Produk'">Lihat Produk</span>
+                            </button>
+                        </div>
                     </aside>
 
                     {{-- Kolom Kanan — Grid Produk 3 Kolom & Pagination --}}
@@ -846,24 +873,22 @@
                         </div>
 
                         <div data-reveal style="--reveal-delay: 110ms" class="relative">
-                            <div class="overflow-hidden py-4 -my-4 -mx-3 [contain:layout_paint]">
-                                <div
-                                    class="flex transform-gpu transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden]"
-                                    :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
-                                >
-                                    <template x-for="(pageProducts, pageIndex) in recommendationPages" :key="'rec-page-' + pageIndex">
-                                        <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 px-3 [contain:layout_style]">
-                                            <template x-for="product in pageProducts" :key="'rec-' + product.id">
-                                                <x-product-card
-                                                    :soft-shadow="true"
-                                                    :compact="true"
-                                                    imageSrc="product.card_image || product.image"
-                                                    imageSrcset="product.card_srcset"
-                                                />
-                                            </template>
-                                        </div>
-                                    </template>
-                                </div>
+                            <div
+                                x-ref="recTrack"
+                                data-lenis-prevent
+                                @wheel="onRecommendationsWheel($event)"
+                                class="-mx-1 flex gap-4 overflow-x-auto px-1 py-4 -my-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
+                            >
+                                <template x-for="product in visibleRecommendations" :key="'rec-' + product.id">
+                                    <div class="w-[calc((100%-1rem)/2)] shrink-0 sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)]">
+                                        <x-product-card
+                                            :soft-shadow="true"
+                                            :compact="true"
+                                            imageSrc="product.card_image || product.image"
+                                            imageSrcset="product.card_srcset"
+                                        />
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -1620,6 +1645,8 @@
             wishlistIds: [],
             recPage: 0,
             recPerPage: 4,
+            recTargetScroll: null,
+            recRafId: null,
             offerContact: '',
             offerSubscribed: true,
             offerModalOpen: false,
@@ -1688,8 +1715,25 @@
                     if (resizeTimer) {
                         window.clearTimeout(resizeTimer);
                     }
-                    resizeTimer = window.setTimeout(() => this.updateRecPerPage(), 120);
+                    resizeTimer = window.setTimeout(() => {
+                        this.updateRecPerPage();
+                        if (window.innerWidth >= 1024 && this.mobileFilterOpen) {
+                            this.mobileFilterOpen = false;
+                        }
+                    }, 120);
                 }, { passive: true });
+
+                this.$watch('mobileFilterOpen', (open) => {
+                    if (open && window.innerWidth < 1024) {
+                        document.documentElement.classList.add('overflow-hidden');
+                        document.body.classList.add('overflow-hidden');
+                        window.lenis?.stop();
+                    } else if (! this.selectedProduct && ! this.offerModalOpen && ! this.drawerOpen) {
+                        document.documentElement.classList.remove('overflow-hidden');
+                        document.body.classList.remove('overflow-hidden');
+                        window.lenis?.start();
+                    }
+                });
 
                 this.$watch('cart', (value) => {
                     if (window.yudindoCart) {
@@ -1971,11 +2015,84 @@
             },
 
             scrollRecommendations(direction) {
-                const total = this.recTotalPages;
-                if (total <= 1) {
+                const track = this.$refs.recTrack;
+                if (! track) {
                     return;
                 }
-                this.recPage = (this.recPage + direction + total) % total;
+
+                if (this.recRafId) {
+                    window.cancelAnimationFrame(this.recRafId);
+                    this.recRafId = null;
+                }
+                this.recTargetScroll = null;
+
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                if (maxScroll <= 1) {
+                    return;
+                }
+
+                const step = Math.max(260, Math.round(track.clientWidth * 0.78));
+                if (direction > 0 && track.scrollLeft >= maxScroll - 8) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                    return;
+                }
+                if (direction < 0 && track.scrollLeft <= 8) {
+                    track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+                    return;
+                }
+
+                track.scrollBy({ left: direction * step, behavior: 'smooth' });
+            },
+
+            onRecommendationsWheel(event) {
+                const track = this.$refs.recTrack;
+                if (! track) {
+                    return;
+                }
+
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (maxScroll <= 1) {
+                    return;
+                }
+
+                const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+                const currentTarget = this.recTargetScroll ?? track.scrollLeft;
+                const atStart = currentTarget <= 1 && track.scrollLeft <= 1 && delta < 0;
+                const atEnd = currentTarget >= maxScroll - 1 && track.scrollLeft >= maxScroll - 1 && delta > 0;
+
+                if (atStart || atEnd) {
+                    this.recTargetScroll = null;
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const nextTarget = Math.max(0, Math.min(maxScroll, currentTarget + delta * 1.35));
+                this.recTargetScroll = nextTarget;
+
+                if (! this.recRafId) {
+                    const animate = () => {
+                        const t = this.$refs.recTrack;
+                        if (! t || this.recTargetScroll === null) {
+                            this.recRafId = null;
+                            return;
+                        }
+
+                        const diff = this.recTargetScroll - t.scrollLeft;
+                        if (Math.abs(diff) < 0.6) {
+                            t.scrollLeft = this.recTargetScroll;
+                            this.recTargetScroll = null;
+                            this.recRafId = null;
+                            return;
+                        }
+
+                        t.scrollLeft += diff * 0.16;
+                        this.recRafId = window.requestAnimationFrame(animate);
+                    };
+
+                    this.recRafId = window.requestAnimationFrame(animate);
+                }
             },
 
             get selectedOfferSize() {

@@ -160,6 +160,12 @@
         box-shadow: 0 0 0 5px rgba(14, 138, 128, 0.22), 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
+    .dark model-viewer .fan-callout-dot {
+        border-color: #0B1215;
+        background: #2DD4BF;
+        box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.22), 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
     model-viewer .fan-callout-stem {
         width: 16px;
         height: 1.5px;
@@ -189,10 +195,10 @@
     }
 
     .dark model-viewer .fan-callout-label {
-        border-color: rgba(45, 212, 191, 0.32);
+        border-color: rgba(45, 212, 191, 0.30);
         background: rgba(11, 24, 29, 0.90);
         color: #F5F5F7;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
     /* Hide <model-viewer> default top loading hairline so entering the section stays completely clean */
@@ -200,38 +206,6 @@
         display: none !important;
         opacity: 0 !important;
         height: 0 !important;
-    }
-
-    /* Seamless atmospheric background dissolves between #reviews, #penawaran, and #faq */
-    #penawaran {
-        --offers-edge-bg: #F8F8F6;
-    }
-
-    html.dark #penawaran {
-        --offers-edge-bg: #0B1215;
-    }
-
-    html.palette-warm:not(.dark) #penawaran {
-        --offers-edge-bg: #fbf7f0;
-    }
-
-    .offers-top-blend {
-        background: linear-gradient(
-            to bottom,
-            var(--offers-edge-bg) 0%,
-            color-mix(in srgb, var(--offers-edge-bg) 52%, transparent) 46%,
-            transparent 100%
-        );
-    }
-
-    .offers-bottom-blend {
-        background: linear-gradient(
-            to bottom,
-            transparent 0%,
-            color-mix(in srgb, var(--offers-edge-bg) 38%, transparent) 34%,
-            color-mix(in srgb, var(--offers-edge-bg) 82%, transparent) 70%,
-            var(--offers-edge-bg) 100%
-        );
     }
 </style>
 @endPushOnce
@@ -242,14 +216,10 @@
     @offers:gsap-update="handleGsapUpdate($event.detail)"
     @keydown.escape.window="closeModal()"
     aria-labelledby="special-offers-title"
-    class="relative z-50 isolate overflow-x-clip bg-gradient-to-b from-[#F4F9F8] via-[#E9F3F1] to-[#F6FAF9] text-[#112428] dark:from-[#0C181C] dark:via-[#09191F] dark:to-[#071216] dark:text-[#F5F5F7]"
+    class="relative z-50 isolate overflow-x-clip bg-[#F8F8F6] text-[#112428] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F5F5F7]"
 >
-    {{-- Seamless Top & Bottom Background Dissolve Into Neighboring Sections (#reviews & #faq) --}}
-    <div aria-hidden="true" class="offers-top-blend pointer-events-none absolute inset-x-0 top-0 z-0 h-28 sm:h-36"></div>
-    <div aria-hidden="true" class="offers-bottom-blend pointer-events-none absolute inset-x-0 bottom-0 z-0 h-80 sm:h-[26rem]"></div>
-
     {{-- ======================================================================= --}}
-    {{-- 1. CLEAN EDITORIAL HEADER (YUDINDO TYPOGRAPHY: JAKARTA + INSTRUMENT)    --}}
+    {{-- 1. CLEAN EDITORIAL HEADER (YUDINDO TYPOGRAPHY & CANVAS PARITY)          --}}
     {{-- ======================================================================= --}}
     <div class="relative z-10 mx-auto max-w-4xl px-6 pt-20 pb-8 text-center sm:pt-28 sm:pb-12">
         <p
@@ -303,15 +273,15 @@
                 class="pointer-events-none absolute left-1/2 top-1/2 flex h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 items-center justify-center will-change-transform sm:h-[740px] sm:w-[740px]"
                 :style="desktopStageTransform"
             >
-                <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(14,138,128,0.11)_44%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.16)_0%,rgba(14,138,128,0.08)_42%,transparent_72%)]"></div>
+                <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.92)_0%,rgba(14,138,128,0.10)_44%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.18)_0%,rgba(14,138,128,0.08)_42%,transparent_72%)]"></div>
                 <svg
                     data-offers-orbit-rings
                     viewBox="0 0 600 600"
                     fill="none"
-                    class="h-full w-full opacity-60 will-change-transform dark:opacity-35"
+                    class="h-full w-full opacity-60 will-change-transform dark:opacity-45"
                 >
-                    <circle cx="300" cy="300" r="180" stroke="#0E8A80" stroke-opacity="0.25" stroke-width="1.1" />
-                    <circle cx="300" cy="300" r="236" stroke="#0E8A80" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 8" />
+                    <circle cx="300" cy="300" r="180" stroke="#0E8A80" stroke-opacity="0.25" stroke-width="1.1" class="dark:stroke-[#2DD4BF]" />
+                    <circle cx="300" cy="300" r="236" stroke="#0E8A80" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 8" class="dark:stroke-[#2DD4BF]" />
                     <circle cx="300" cy="300" r="288" stroke="#112428" stroke-opacity="0.10" stroke-width="1" class="dark:stroke-white/15" />
                 </svg>
             </div>
@@ -334,9 +304,9 @@
                     interpolation-decay="65"
                     environment-image="neutral"
                     render-scale="1"
-                    shadow-intensity="0.88"
+                    shadow-intensity="0.82"
                     shadow-softness="1"
-                    exposure="1.08"
+                    exposure="1.12"
                     bounds="tight"
                     min-camera-orbit="auto auto 1.8m"
                     max-camera-orbit="auto auto 10m"
@@ -510,13 +480,13 @@
                             </p>
 
                             @if ($stage['showMotorCard'])
-                                <div class="mt-4 flex items-center gap-3 rounded-2xl border border-[#112428]/10 bg-white/80 p-2.5 shadow-[0_8px_24px_rgba(17,36,40,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-white/[0.06]">
+                                <div class="mt-4 flex items-center gap-3 rounded-2xl border border-[#112428]/10 bg-white/85 p-2.5 shadow-[0_8px_24px_rgba(17,36,40,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-white/[0.06] dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
                                     <img
                                         src="{{ $motorXrayPreview }}"
                                         alt="Ilustrasi X-ray kumparan motor tembaga 90W"
                                         loading="lazy"
                                         decoding="async"
-                                        class="h-14 w-14 shrink-0 rounded-xl bg-[#F5F5F7] object-cover"
+                                        class="h-14 w-14 shrink-0 rounded-xl bg-[#F5F5F7] object-cover dark:bg-[#0D1E24]"
                                     >
                                     <div class="min-w-0">
                                         <p class="font-sans text-[11.5px] font-bold text-[#112428] dark:text-white" x-text="$store.prefs.pick('Inti Kumparan Tembaga 90W', '90W Pure Copper Winding')">Inti Kumparan Tembaga 90W</p>
@@ -540,7 +510,7 @@
                     @foreach ($stages as $idx => $stage)
                         <div
                             data-offers-copy-mobile
-                            class="absolute inset-x-0 bottom-0 rounded-2xl border border-[#112428]/8 bg-white/85 px-4 py-3 text-left backdrop-blur-md dark:border-white/10 dark:bg-[#0D1A20]/85 will-change-transform"
+                            class="absolute inset-x-0 bottom-0 rounded-2xl border border-[#112428]/10 bg-white/88 px-4 py-3 text-left backdrop-blur-md dark:border-white/12 dark:bg-[#0D1A20]/88 will-change-transform"
                             style="{{ $idx === 0 ? 'opacity: 1;' : 'opacity: 0; visibility: hidden;' }}"
                         >
                             <p
@@ -574,9 +544,9 @@
     </div>
 
     {{-- ======================================================================= --}}
-    {{-- 3. CLEAN CLOSING OFFER BAND (MINIMALIST TIMER, SEAMLESS FADE & CTA)     --}}
+    {{-- 3. CLEAN CLOSING OFFER BAND (MATCHING WEBSITE CANVAS, MINIMALIST TIMER) --}}
     {{-- ======================================================================= --}}
-    <div class="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-28 text-center sm:pt-16 sm:pb-36">
+    <div class="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-24 text-center sm:pt-16 sm:pb-28">
         {{-- Minimalist Unboxed Editorial Countdown --}}
         <div
             class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
@@ -614,7 +584,7 @@
 
         <div class="mt-6 flex items-baseline justify-center gap-3 tabular-nums">
             <span class="font-sans text-3xl font-bold tracking-[-0.03em] text-[#112428] dark:text-white sm:text-4xl">Rp 890.000</span>
-            <span class="font-mono text-xs font-medium text-[#52696D]/70 line-through sm:text-sm">Rp 1.250.000</span>
+            <span class="font-mono text-xs font-medium text-[#52696D]/70 line-through dark:text-slate-400/70 sm:text-sm">Rp 1.250.000</span>
         </div>
 
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
