@@ -73,9 +73,9 @@ class WhatsappOrderStore
                 $payload,
                 $items
             ): WhatsappOrder {
-                $order = WhatsappOrder::query()->create([
+                $attributes = [
                     'order_code' => $orderCode,
-                    'user_id' => Auth::id(),
+                    'user_id' => $payload['user_id'] ?? Auth::id(),
                     'customer_name' => $customerName,
                     'product_summary' => $productSummary,
                     'total_qty' => $totalQty,
@@ -86,7 +86,31 @@ class WhatsappOrderStore
                     'source' => $payload['source'] ?? 'whatsapp_checkout',
                     'with_installation' => $hasInstallation,
                     'deadline_label' => 'Hari Ini',
-                ]);
+                ];
+
+                if (! empty($payload['customer_phone'])) {
+                    $attributes['customer_phone'] = trim((string) $payload['customer_phone']);
+                }
+                if ($this->hasMidtransColumns()) {
+                    if (! empty($payload['customer_email'])) {
+                        $attributes['customer_email'] = trim((string) $payload['customer_email']);
+                    }
+                    if (! empty($payload['shipping_address'])) {
+                        $attributes['shipping_address'] = trim((string) $payload['shipping_address']);
+                    }
+                }
+                if ($this->hasEcommerceColumns()) {
+                    $attributes['voucher_code'] = isset($payload['voucher_code']) && trim((string) $payload['voucher_code']) !== ''
+                        ? strtoupper(trim((string) $payload['voucher_code']))
+                        : null;
+                    $attributes['discount_amount'] = max(0, (int) ($payload['discount_amount'] ?? 0));
+                    $attributes['shipping_cost'] = max(0, (int) ($payload['shipping_cost'] ?? 0));
+                    $attributes['shipping_courier'] = $payload['shipping_courier'] ?? null;
+                    $attributes['shipping_service'] = $payload['shipping_service'] ?? null;
+                    $attributes['tracking_number'] = $payload['tracking_number'] ?? null;
+                }
+
+                $order = WhatsappOrder::query()->create($attributes);
 
                 $skus = array_values(array_filter(array_map(
                     fn (array $item): ?string => isset($item['sku']) && $item['sku'] !== '' ? (string) $item['sku'] : null,
@@ -162,11 +186,16 @@ class WhatsappOrderStore
     {
         $items = array_values($payload['items']);
         $totalQty = array_reduce($items, fn (int $carry, array $item): int => $carry + max(1, (int) ($item['qty'] ?? 1)), 0);
-        $total = array_reduce(
+        $discountAmount = max(0, (int) ($payload['discount_amount'] ?? 0));
+        $shippingCost = max(0, (int) ($payload['shipping_cost'] ?? 0));
+        $itemsSubtotal = array_reduce(
             $items,
             fn (int $carry, array $item): int => $carry + (max(1, (int) ($item['price'] ?? 0)) * max(1, (int) ($item['qty'] ?? 1))),
             0,
         );
+        $total = isset($payload['total'])
+            ? max(1, (int) $payload['total'])
+            : max(1, $itemsSubtotal - $discountAmount);
 
         $firstItem = $items[0]['name'] ?? 'Pesanan Elektronik';
         $productSummary = count($items) > 1
@@ -220,6 +249,16 @@ class WhatsappOrderStore
                     $attributes['payment_method'] = 'midtrans';
                     $attributes['payment_status'] = 'pending';
                     $attributes['midtrans_order_id'] = $midtransOrderId;
+                }
+
+                if ($this->hasEcommerceColumns()) {
+                    $attributes['voucher_code'] = isset($payload['voucher_code']) && trim((string) $payload['voucher_code']) !== ''
+                        ? strtoupper(trim((string) $payload['voucher_code']))
+                        : null;
+                    $attributes['discount_amount'] = max(0, (int) ($payload['discount_amount'] ?? 0));
+                    $attributes['shipping_cost'] = max(0, (int) ($payload['shipping_cost'] ?? 0));
+                    $attributes['shipping_courier'] = $payload['shipping_courier'] ?? null;
+                    $attributes['shipping_service'] = $payload['shipping_service'] ?? null;
                 }
 
                 $order = WhatsappOrder::query()->create($attributes);
@@ -468,6 +507,10 @@ class WhatsappOrderStore
                 $order->forceFill($updates)->save();
             }
 
+            if (($updates['payment_status'] ?? null) === 'paid') {
+                $this->deductStockForOrderModel($order);
+            }
+
             return $order->fresh(['items'])->toDashboardArray();
         }
 
@@ -545,31 +588,51 @@ class WhatsappOrderStore
     }
 
     /**
-     * Update the ACC / delivery status of a recorded WhatsApp order.
+     * Update the ACC / delivery status and optional courier/tracking number of an order.
      *
      * @return array<string, mixed>|null
      */
-    public function updateStatus(string $orderId, string $status): ?array
-    {
+    public function updateStatus(
+        string $orderId,
+        string $status,
+        ?string $shippingCourier = null,
+        ?string $trackingNumber = null,
+    ): ?array {
         $normalizedId = str_starts_with($orderId, '#') ? $orderId : '#'.$orderId;
 
         if ($this->useDatabase()) {
             $order = WhatsappOrder::query()
                 ->with('items')
                 ->where('order_code', $normalizedId)
+                ->when($this->hasMidtransColumns(), fn ($query) => $query->orWhere('midtrans_order_id', $orderId))
                 ->first();
 
             if ($order === null) {
                 return null;
             }
 
-            $order->forceFill([
+            $updates = [
                 'status' => $status,
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now('Asia/Makassar'),
-            ])->save();
+            ];
 
-            return $order->toDashboardArray();
+            if ($this->hasEcommerceColumns()) {
+                if ($shippingCourier !== null) {
+                    $updates['shipping_courier'] = trim($shippingCourier) !== '' ? trim($shippingCourier) : null;
+                }
+                if ($trackingNumber !== null) {
+                    $updates['tracking_number'] = trim($trackingNumber) !== '' ? trim($trackingNumber) : null;
+                }
+            }
+
+            $order->forceFill($updates)->save();
+
+            if (in_array($status, ['Diterima', 'Lunas (Midtrans)', 'Proses Instalasi', 'Terkirim'], true)) {
+                $this->deductStockForOrderModel($order);
+            }
+
+            return $order->fresh(['items'])->toDashboardArray();
         }
 
         $orders = $this->allFromFile();
@@ -579,6 +642,12 @@ class WhatsappOrderStore
             if (($order['id'] ?? null) === $normalizedId) {
                 $orders[$index]['status'] = $status;
                 $orders[$index]['reviewed_at'] = now('Asia/Makassar')->toIso8601String();
+                if ($shippingCourier !== null) {
+                    $orders[$index]['shipping_courier'] = trim($shippingCourier) !== '' ? trim($shippingCourier) : null;
+                }
+                if ($trackingNumber !== null) {
+                    $orders[$index]['tracking_number'] = trim($trackingNumber) !== '' ? trim($trackingNumber) : null;
+                }
                 $updated = $orders[$index];
                 break;
             }
@@ -591,6 +660,53 @@ class WhatsappOrderStore
         $this->saveToFile($orders);
 
         return $updated;
+    }
+
+    /**
+     * Atomically decrement product stock once for a paid or approved order.
+     */
+    private function deductStockForOrderModel(WhatsappOrder $order): void
+    {
+        if (! $this->hasEcommerceColumns() || ! Schema::hasTable('products')) {
+            return;
+        }
+
+        DB::transaction(function () use ($order): void {
+            /** @var WhatsappOrder|null $lockedOrder */
+            $lockedOrder = WhatsappOrder::query()
+                ->with('items')
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedOrder === null || $lockedOrder->stock_deducted) {
+                return;
+            }
+
+            foreach ($lockedOrder->items as $item) {
+                $qty = max(1, (int) $item->qty);
+                $product = null;
+
+                if ($item->product_id !== null) {
+                    $product = Product::query()->whereKey($item->product_id)->lockForUpdate()->first();
+                } elseif (! empty($item->sku)) {
+                    $product = Product::query()->where('sku', $item->sku)->lockForUpdate()->first();
+                }
+
+                if ($product === null) {
+                    continue;
+                }
+
+                $newStock = max(0, (int) $product->stock - $qty);
+                $product->forceFill([
+                    'stock' => $newStock,
+                    'stock_status' => $newStock <= 0 ? 'out_of_stock' : ($newStock <= 5 ? 'low_stock' : 'in_stock'),
+                    'ready_pedungan' => $newStock > 0,
+                ])->save();
+            }
+
+            $lockedOrder->forceFill(['stock_deducted' => true])->save();
+        });
     }
 
     /**
@@ -627,6 +743,11 @@ class WhatsappOrderStore
     private function hasMidtransColumns(): bool
     {
         return Schema::hasTable('whatsapp_orders') && Schema::hasColumn('whatsapp_orders', 'midtrans_order_id');
+    }
+
+    private function hasEcommerceColumns(): bool
+    {
+        return Schema::hasTable('whatsapp_orders') && Schema::hasColumn('whatsapp_orders', 'stock_deducted');
     }
 
     /**

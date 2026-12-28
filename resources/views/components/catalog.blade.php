@@ -221,7 +221,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-6 lg:gap-7">
+        <div class="grid grid-cols-2 gap-4 sm:gap-7 md:grid-cols-3 lg:gap-8">
             <template x-for="(product, index) in filteredProducts" :key="`${activeCategory}-${product.sku}`">
                 <div
                     data-reveal

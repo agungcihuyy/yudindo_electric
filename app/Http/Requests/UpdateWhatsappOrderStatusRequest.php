@@ -34,6 +34,8 @@ class UpdateWhatsappOrderStatusRequest extends FormRequest
                     'Dibatalkan',
                 ]),
             ],
+            'shipping_courier' => ['nullable', 'string', 'max:80'],
+            'tracking_number' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

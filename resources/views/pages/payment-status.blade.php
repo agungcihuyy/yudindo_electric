@@ -229,6 +229,23 @@
                                 <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Nomor Referensi</p>
                                 <p class="mt-1 truncate font-mono text-xs font-semibold text-[#4D6367]">{{ $order['midtrans_transaction_id'] ?? '-' }}</p>
                             </div>
+                            @if (! empty($order['shipping_courier']) || ! empty($order['tracking_number']))
+                                <div class="rounded-2xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-4 py-3.5 sm:col-span-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0B5F58]">Kurir &amp; Nomor Resi</p>
+                                    <p class="mt-1 text-xs font-extrabold text-[#0E1F22]">
+                                        {{ $order['shipping_courier'] ?: 'Kurir Pengiriman' }}
+                                        @if (! empty($order['tracking_number']))
+                                            &bull; <span class="font-mono text-[#0B5F58]">{{ $order['tracking_number'] }}</span>
+                                        @endif
+                                    </p>
+                                </div>
+                            @endif
+                            @if (! empty($order['voucher_code']) && (int) ($order['discount_amount'] ?? 0) > 0)
+                                <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 sm:col-span-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Diskon Voucher ({{ $order['voucher_code'] }})</p>
+                                    <p class="mt-1 text-xs font-extrabold text-[#0B5F58]">-Rp {{ number_format((int) $order['discount_amount'], 0, ',', '.') }}</p>
+                                </div>
+                            @endif
                         </div>
                         </div>
 

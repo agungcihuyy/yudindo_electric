@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateMidtransCheckoutRequest;
+use App\Mail\OrderConfirmationMail;
+use App\Mail\OrderStatusUpdatedMail;
+use App\Models\Voucher;
 use App\Services\MidtransService;
+use App\Services\ShippingCalculator;
 use App\Services\WhatsappOrderStore;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class MidtransPaymentController extends Controller
@@ -18,7 +24,19 @@ class MidtransPaymentController extends Controller
     public function __construct(
         public MidtransService $midtrans,
         public WhatsappOrderStore $orderStore,
+        public ShippingCalculator $shippingCalculator,
     ) {}
+
+    /**
+     * Return real-time regional shipping quotes based on province and city.
+     */
+    public function shippingEstimate(Request $request): JsonResponse
+    {
+        $province = (string) $request->query('province', 'Bali');
+        $city = (string) $request->query('city', 'Kota Denpasar');
+
+        return response()->json($this->shippingCalculator->quote($province, $city));
+    }
 
     /**
      * Display the dedicated AERA-style secure checkout page (requires customer login).
@@ -73,32 +91,92 @@ class MidtransPaymentController extends Controller
 
         $validated = $request->validated();
         $items = array_values($validated['items']);
-        $shippingCost = ($validated['delivery_method'] ?? 'standard') === 'express'
-            ? max(0, (int) ($validated['shipping_cost'] ?? 50000))
-            : 0;
+        $deliveryMethod = (string) ($validated['delivery_method'] ?? 'standard');
+        $shippingOption = $this->shippingCalculator->resolveOption(
+            $validated['province'] ?? null,
+            $validated['city'] ?? null,
+            $deliveryMethod,
+        );
+
+        $shippingCost = isset($validated['province']) && trim((string) $validated['province']) !== ''
+            ? $shippingOption['cost']
+            : ($deliveryMethod === 'express' ? max(0, (int) ($validated['shipping_cost'] ?? 50000)) : 0);
+
+        $itemsSubtotal = array_reduce(
+            $items,
+            fn (int $carry, array $item): int => $carry + (max(1, (int) ($item['price'] ?? 0)) * max(1, (int) ($item['qty'] ?? 1))),
+            0,
+        );
+
+        $voucherCode = isset($validated['voucher_code']) && trim((string) $validated['voucher_code']) !== ''
+            ? strtoupper(trim((string) $validated['voucher_code']))
+            : null;
+        $discountAmount = 0;
+        $appliedVoucher = null;
+
+        if ($voucherCode !== null && Schema::hasTable('vouchers')) {
+            $appliedVoucher = Voucher::query()->where('code', $voucherCode)->first();
+            if ($appliedVoucher === null) {
+                return response()->json([
+                    'message' => 'Kode voucher "'.$voucherCode.'" tidak ditemukan.',
+                ], 422);
+            }
+
+            $evaluation = $appliedVoucher->evaluateForSubtotal($itemsSubtotal);
+            if (! $evaluation['valid']) {
+                return response()->json([
+                    'message' => $evaluation['message'],
+                ], 422);
+            }
+
+            $discountAmount = $evaluation['discount'];
+        }
 
         if ($shippingCost > 0) {
             $items[] = [
-                'name' => 'Pengiriman Express & Instalasi',
-                'sku' => 'SHIP-EXPRESS',
+                'name' => $shippingOption['service'],
+                'sku' => $deliveryMethod === 'express' ? 'SHIP-EXPRESS' : 'SHIP-STD',
                 'price' => $shippingCost,
                 'qty' => 1,
-                'withInstallation' => true,
+                'withInstallation' => $deliveryMethod === 'express',
             ];
         }
 
+        $grossTotal = max(1, $itemsSubtotal + $shippingCost - $discountAmount);
+
         $validated['items'] = $items;
+        $validated['total'] = $grossTotal;
+        $validated['voucher_code'] = $appliedVoucher?->code;
+        $validated['discount_amount'] = $discountAmount;
+        $validated['shipping_cost'] = $shippingCost;
+        $validated['shipping_courier'] = $shippingOption['courier'];
+        $validated['shipping_service'] = $shippingOption['service'];
+
         $sessionCustomerId = $request->session()->get('yudindo.customer.id');
         if (is_numeric($sessionCustomerId)) {
             $validated['user_id'] = (int) $sessionCustomerId;
         }
 
         $order = $this->orderStore->createMidtransOrder($validated);
+        if ($appliedVoucher !== null && $discountAmount > 0) {
+            $appliedVoucher->increment('used_count');
+        }
+
         $midtransOrderId = (string) ($order['midtrans_order_id'] ?? $order['id']);
         $statusUrl = route('payment.show', ['orderId' => $midtransOrderId]);
         $qrisPageUrl = route('payment.qris', ['orderId' => $midtransOrderId]);
         $payPageUrl = route('payment.pay', ['orderId' => $midtransOrderId]);
         $paymentChannel = (string) ($validated['payment_channel'] ?? 'qris');
+
+        $midtransItems = $items;
+        if ($discountAmount > 0) {
+            $midtransItems[] = [
+                'name' => 'Diskon Voucher '.($appliedVoucher?->code ?? 'PROMO'),
+                'sku' => 'VOUCHER-DISC',
+                'price' => -$discountAmount,
+                'qty' => 1,
+            ];
+        }
 
         $orderPayload = [
             'midtrans_order_id' => $midtransOrderId,
@@ -109,7 +187,7 @@ class MidtransPaymentController extends Controller
             'shipping_address' => $validated['shipping_address'] ?? null,
             'payment_channel' => $paymentChannel,
             'card_token_id' => $validated['card_token_id'] ?? null,
-            'items' => $items,
+            'items' => $midtransItems,
         ];
 
         try {
@@ -157,6 +235,14 @@ class MidtransPaymentController extends Controller
         }
 
         $updatedOrder = $this->orderStore->updateMidtransPayment($midtransOrderId, $updates) ?? $order;
+
+        if (! empty($validated['customer_email'])) {
+            try {
+                Mail::to((string) $validated['customer_email'])->send(new OrderConfirmationMail($updatedOrder));
+            } catch (Throwable $mailException) {
+                report($mailException);
+            }
+        }
 
         if ($mapped['is_paid']) {
             $paymentMode = 'paid';
@@ -232,6 +318,14 @@ class MidtransPaymentController extends Controller
         }
 
         $updatedOrder = $this->orderStore->updateMidtransPayment($orderId, $updates);
+
+        if ($updatedOrder !== null && ! empty($updatedOrder['customer_email']) && $mapped['is_paid']) {
+            try {
+                Mail::to((string) $updatedOrder['customer_email'])->send(new OrderStatusUpdatedMail($updatedOrder));
+            } catch (Throwable $mailException) {
+                report($mailException);
+            }
+        }
 
         return response()->json([
             'message' => 'Notifikasi Midtrans berhasil diproses.',

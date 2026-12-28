@@ -372,7 +372,8 @@ class MidtransService
         $grossAmount = 0;
 
         foreach (array_values($orderData['items']) as $index => $item) {
-            $price = max(1, (int) $item['price']);
+            $rawPrice = (int) $item['price'];
+            $price = $rawPrice < 0 ? $rawPrice : max(1, $rawPrice);
             $quantity = max(1, (int) $item['qty']);
             $grossAmount += $price * $quantity;
 

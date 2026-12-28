@@ -25,6 +25,13 @@ class StoreWhatsappOrderRequest extends FormRequest
             'items.*.withInstallation' => ['nullable', 'boolean'],
             'total' => ['required', 'integer', 'min:0'],
             'customer' => ['nullable', 'string', 'max:120'],
+            'customer_email' => ['nullable', 'email', 'max:150'],
+            'customer_phone' => ['nullable', 'string', 'max:32'],
+            'shipping_address' => ['nullable', 'string', 'max:500'],
+            'province' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'delivery_method' => ['nullable', 'string', 'in:standard,express'],
+            'voucher_code' => ['nullable', 'string', 'max:40'],
             'source' => ['nullable', 'string', 'max:40'],
         ];
     }

@@ -745,7 +745,7 @@
                         {{-- Grid Kartu Produk --}}
                         <div
                             x-show="filteredProducts.length > 0"
-                            class="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-5 transition-opacity duration-200"
+                            class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-7 transition-opacity duration-200"
                             :class="isFiltering ? 'opacity-65' : 'opacity-100'"
                         >
                             <template x-for="(product, idx) in paginatedProducts" :key="`${filterTick}-${product.id}`">
@@ -852,7 +852,7 @@
                                     :style="`transform: translate3d(-${recPage * 100}%, 0, 0)`"
                                 >
                                     <template x-for="(pageProducts, pageIndex) in recommendationPages" :key="'rec-page-' + pageIndex">
-                                        <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5 px-3 [contain:layout_style]">
+                                        <div class="w-full shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 px-3 [contain:layout_style]">
                                             <template x-for="product in pageProducts" :key="'rec-' + product.id">
                                                 <x-product-card
                                                     :soft-shadow="true"

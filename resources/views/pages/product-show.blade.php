@@ -346,80 +346,108 @@
                         x-ref="relatedTrack"
                         data-lenis-prevent
                         @wheel="onRelatedWheel($event)"
-                        class="-mx-1 flex gap-4 overflow-x-auto px-1 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5"
+                        class="-mx-1 flex gap-5 overflow-x-auto px-1 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
                     >
                         @foreach ($relatedProducts as $rel)
                             <a
                                 href="{{ $rel['detail_url'] }}"
-                                class="group flex w-[225px] shrink-0 flex-col rounded-[26px] border-[1.5px] border-[#112428]/14 bg-white p-1.5 shadow-[0_12px_30px_-12px_rgba(11,30,34,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_22px_42px_-14px_rgba(11,30,34,0.22)] dark:border-white/15 dark:bg-[#131E24] sm:w-[252px]"
+                                class="group flex w-[235px] shrink-0 flex-col rounded-[24px] border-[1.5px] border-[#C9DFDC] bg-[#F1F7F6] p-[3.5px] shadow-[0_12px_30px_-12px_rgba(14,138,128,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/65 hover:bg-[#E2F3F0] hover:shadow-[0_20px_40px_-12px_rgba(14,138,128,0.22)] dark:border-[#2DD4BF]/20 dark:bg-[#18262E] dark:hover:border-[#2DD4BF]/55 dark:hover:bg-[#1D313B] sm:w-[272px] sm:rounded-[28px] sm:p-[4.5px]"
                             >
-                                <div class="relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-[20px] bg-[#0B1E22]">
-                                    <img
-                                        src="{{ $rel['card_image'] ?: $rel['image'] }}"
-                                        alt="{{ $rel['name'] }}"
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                                    >
+                                <div class="relative flex w-full flex-1 flex-col overflow-hidden rounded-[20.5px] bg-white dark:bg-[#131E24] sm:rounded-[23.5px]">
+                                    <div class="pointer-events-none relative aspect-square w-full shrink-0 overflow-hidden bg-[#EAF3F1] dark:bg-[#0F1B20]">
+                                        <img
+                                            src="{{ $rel['card_image'] ?: $rel['image'] }}"
+                                            alt="{{ $rel['name'] }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                                        >
+                                        <div
+                                            class="absolute inset-0"
+                                            style="background: linear-gradient(212deg, rgba(14,84,80,0.62) 0%, rgba(14,84,80,0.20) 38%, rgba(14,84,80,0) 66%);"
+                                            aria-hidden="true"
+                                        ></div>
+                                        <div
+                                            class="absolute inset-x-0 bottom-0 h-8"
+                                            style="background: linear-gradient(to top, rgba(14,138,128,0.12) 0%, rgba(14,138,128,0) 100%);"
+                                            aria-hidden="true"
+                                        ></div>
 
-                                    {{-- Progressive Glass Blur --}}
-                                    <div
-                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-xl"
-                                        style="-webkit-mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    {{-- Yudindo Deep Teal-Charcoal Scrim --}}
-                                    <div
-                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
-                                        style="background: linear-gradient(to top, rgba(9,25,31,0.95) 0%, rgba(11,36,40,0.82) 44%, rgba(14,54,58,0.3) 74%, rgba(14,54,58,0) 100%);"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    {{-- Top Rating Pill --}}
-                                    <div class="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-end gap-2">
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#09191F]/65 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
-                                            <svg class="h-3 w-3 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                                            </svg>
-                                            <span>{{ number_format((float) ($rel['rating'] ?? 5.0), 1) }}</span>
-                                        </span>
+                                        {{-- Top-Right Exposed Meta Label --}}
+                                        <div class="absolute right-2.5 top-2 z-20 max-w-[58%] text-right">
+                                            <p class="truncate text-[10px] font-semibold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)] sm:text-[11px]">
+                                                {{ $rel['brand'] ?? 'Yudindo' }}
+                                            </p>
+                                            <p class="mt-0.5 inline-flex items-center justify-end gap-0.5 text-[9.5px] font-medium leading-tight text-white/95 drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)]">
+                                                <svg class="h-2.5 w-2.5 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                                </svg>
+                                                <span class="tabular-nums">{{ number_format((float) ($rel['rating'] ?? 5.0), 1) }}</span>
+                                            </p>
+                                        </div>
                                     </div>
 
-                                    {{-- Bottom Frosted Overlay --}}
-                                    <div class="relative z-10 p-3.5 sm:p-4">
-                                        <div class="flex items-center gap-1.5">
-                                            <h3 class="min-w-0 flex-1 truncate font-heading text-sm font-bold leading-snug text-white">
-                                                {{ $rel['name'] }}
-                                            </h3>
-                                            @if (! empty($rel['service_badge']))
-                                                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#0B6E66]">
-                                                    <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M20 6 9 17l-5-5" />
-                                                    </svg>
+                                    {{-- Low-Profile Sculpted Folder-Tab Sheet --}}
+                                    <div class="relative z-20 -mt-[18px] flex flex-1 flex-col sm:-mt-[21px]">
+                                        <svg
+                                            viewBox="0 0 320 34"
+                                            preserveAspectRatio="none"
+                                            class="-mb-px block h-[18px] w-full shrink-0 [filter:drop-shadow(0_-4px_8px_rgba(17,36,40,0.12))] dark:[filter:drop-shadow(0_-4px_10px_rgba(0,0,0,0.45))] sm:h-[22px]"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34 L320,34 L0,34 Z"
+                                                class="fill-white dark:fill-[#131E24]"
+                                            />
+                                            <path
+                                                d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34"
+                                                fill="none"
+                                                class="stroke-[#112428]/14 dark:stroke-[#2DD4BF]/25"
+                                                stroke-width="1.2"
+                                                vector-effect="non-scaling-stroke"
+                                            />
+                                        </svg>
+
+                                        <div class="flex flex-1 flex-col bg-white px-3.5 pb-3.5 pt-0.5 dark:bg-[#131E24] sm:px-4 sm:pb-4">
+                                            <div class="-mt-[14px] mb-1.5 max-w-[44%] sm:-mt-[17px]">
+                                                <span class="block truncate text-[10px] font-bold tracking-tight text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[10.5px]">
+                                                    {{ $rel['category_label'] ?? ($rel['brand'] ?? 'Yudindo') }}
                                                 </span>
-                                            @endif
-                                        </div>
-
-                                        <p class="mt-0.5 line-clamp-1 text-[11px] text-white/75">
-                                            {{ $rel['brand'] ?? 'Yudindo Elektrik' }}
-                                        </p>
-
-                                        <div class="mt-3 flex items-end justify-between gap-2">
-                                            <div class="min-w-0">
-                                                @if (! empty($rel['original_price']) && (int) $rel['original_price'] > (int) ($rel['price'] ?? 0))
-                                                    <p class="truncate text-[10px] text-white/60 line-through tabular-nums">
-                                                        Rp {{ number_format((int) $rel['original_price'], 0, ',', '.') }}
-                                                    </p>
-                                                @endif
-                                                <p class="truncate text-sm font-extrabold tabular-nums text-white">
-                                                    Rp {{ number_format((int) ($rel['price'] ?? 0), 0, ',', '.') }}
-                                                </p>
                                             </div>
-                                            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#09191F] shadow-sm transition-colors group-hover:bg-[#0E8A80] group-hover:text-white">
-                                                <span>Lihat</span>
-                                                <span aria-hidden="true">+</span>
-                                            </span>
+
+                                            <div class="flex items-center gap-1.5">
+                                                <h3 class="min-w-0 flex-1 truncate font-heading text-sm font-bold leading-snug text-[#112428] dark:text-[#F4F4F1] sm:text-[15px]">
+                                                    {{ $rel['name'] }}
+                                                </h3>
+                                                @if (! empty($rel['service_badge']))
+                                                    <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-white">
+                                                        <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M20 6 9 17l-5-5" />
+                                                        </svg>
+                                                    </span>
+                                                @endif
+                                            </div>
+
+                                            <p class="mt-1 line-clamp-1 text-[11px] text-[#5C6F73] dark:text-slate-400 sm:text-xs">
+                                                {{ $rel['highlight'] ?? ($rel['brand'] ?? 'Yudindo Elektrik') }}
+                                            </p>
+
+                                            <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+                                                <div class="min-w-0 flex-1">
+                                                    @if (! empty($rel['original_price']) && (int) $rel['original_price'] > (int) ($rel['price'] ?? 0))
+                                                        <p class="whitespace-nowrap text-[10px] text-[#5C6F73]/75 line-through tabular-nums dark:text-slate-400/75">
+                                                            Rp {{ number_format((int) $rel['original_price'], 0, ',', '.') }}
+                                                        </p>
+                                                    @endif
+                                                    <p class="whitespace-nowrap text-sm font-extrabold leading-tight tabular-nums text-[#112428] dark:text-[#F4F4F1] sm:text-base">
+                                                        Rp {{ number_format((int) ($rel['price'] ?? 0), 0, ',', '.') }}
+                                                    </p>
+                                                </div>
+                                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#112428] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors group-hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:group-hover:bg-[#14B8A6]">
+                                                    <span>Lihat</span>
+                                                    <span aria-hidden="true">+</span>
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -722,79 +750,107 @@
                         </a>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                         @foreach ($popularProducts as $pop)
                             <a
                                 href="{{ $pop['detail_url'] }}"
-                                class="group flex flex-col rounded-[24px] border-[1.5px] border-[#112428]/14 bg-white p-1.5 shadow-[0_12px_30px_-12px_rgba(11,30,34,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_22px_42px_-14px_rgba(11,30,34,0.22)] dark:border-white/15 dark:bg-[#131E24] sm:rounded-[28px]"
+                                class="group flex flex-col rounded-[24px] border-[1.5px] border-[#C9DFDC] bg-[#F1F7F6] p-[3.5px] shadow-[0_12px_30px_-12px_rgba(14,138,128,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0E8A80]/65 hover:bg-[#E2F3F0] hover:shadow-[0_20px_40px_-12px_rgba(14,138,128,0.22)] dark:border-[#2DD4BF]/20 dark:bg-[#18262E] dark:hover:border-[#2DD4BF]/55 dark:hover:bg-[#1D313B] sm:rounded-[26px] sm:p-[4px]"
                             >
-                                <div class="relative flex aspect-[3/4] w-full flex-col justify-end overflow-hidden rounded-[19px] bg-[#0B1E22] sm:rounded-[22px]">
-                                    <img
-                                        src="{{ $pop['card_image'] ?: $pop['image'] }}"
-                                        alt="{{ $pop['name'] }}"
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                                    >
+                                <div class="relative flex w-full flex-1 flex-col overflow-hidden rounded-[20.5px] bg-white dark:bg-[#131E24] sm:rounded-[22px]">
+                                    <div class="pointer-events-none relative aspect-[10/9] w-full shrink-0 overflow-hidden bg-[#EAF3F1] dark:bg-[#0F1B20] sm:aspect-square">
+                                        <img
+                                            src="{{ $pop['card_image'] ?: $pop['image'] }}"
+                                            alt="{{ $pop['name'] }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                                        >
+                                        <div
+                                            class="absolute inset-0"
+                                            style="background: linear-gradient(212deg, rgba(14,84,80,0.62) 0%, rgba(14,84,80,0.20) 38%, rgba(14,84,80,0) 66%);"
+                                            aria-hidden="true"
+                                        ></div>
+                                        <div
+                                            class="absolute inset-x-0 bottom-0 h-8"
+                                            style="background: linear-gradient(to top, rgba(14,138,128,0.12) 0%, rgba(14,138,128,0) 100%);"
+                                            aria-hidden="true"
+                                        ></div>
 
-                                    {{-- Progressive Glass Blur --}}
-                                    <div
-                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-xl"
-                                        style="-webkit-mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    {{-- Yudindo Deep Teal-Charcoal Scrim --}}
-                                    <div
-                                        class="pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
-                                        style="background: linear-gradient(to top, rgba(9,25,31,0.95) 0%, rgba(11,36,40,0.82) 44%, rgba(14,54,58,0.3) 74%, rgba(14,54,58,0) 100%);"
-                                        aria-hidden="true"
-                                    ></div>
-
-                                    {{-- Top Rating Pill --}}
-                                    <div class="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-end sm:inset-x-3 sm:top-3">
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-[#09191F]/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                                            <svg class="h-3 w-3 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                                            </svg>
-                                            <span>{{ number_format((float) ($pop['rating'] ?? 5.0), 1) }}</span>
-                                        </span>
+                                        {{-- Top-Right Exposed Meta Label --}}
+                                        <div class="absolute right-2 top-2 z-20 max-w-[58%] text-right sm:right-2.5 sm:top-2.5">
+                                            <p class="truncate text-[9.5px] font-semibold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)] sm:text-[10.5px]">
+                                                {{ $pop['brand'] ?? 'Yudindo' }}
+                                            </p>
+                                            <p class="mt-0.5 inline-flex items-center justify-end gap-0.5 text-[9px] font-medium leading-tight text-white/95 drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)] sm:text-[9.5px]">
+                                                <svg class="h-2.5 w-2.5 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                                </svg>
+                                                <span class="tabular-nums">{{ number_format((float) ($pop['rating'] ?? 5.0), 1) }}</span>
+                                            </p>
+                                        </div>
                                     </div>
 
-                                    {{-- Bottom Frosted Overlay --}}
-                                    <div class="relative z-10 p-2.5 sm:p-3.5">
-                                        <div class="flex items-center gap-1.5">
-                                            <h3 class="min-w-0 flex-1 truncate font-heading text-[12.5px] font-bold leading-snug text-white sm:text-sm">
-                                                {{ $pop['name'] }}
-                                            </h3>
-                                            @if (! empty($pop['service_badge']))
-                                                <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#0B6E66]">
-                                                    <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M20 6 9 17l-5-5" />
-                                                    </svg>
+                                    {{-- Low-Profile Sculpted Folder-Tab Sheet --}}
+                                    <div class="relative z-20 -mt-[17px] flex flex-1 flex-col sm:-mt-[20px]">
+                                        <svg
+                                            viewBox="0 0 320 34"
+                                            preserveAspectRatio="none"
+                                            class="-mb-px block h-[17px] w-full shrink-0 [filter:drop-shadow(0_-4px_8px_rgba(17,36,40,0.12))] dark:[filter:drop-shadow(0_-4px_10px_rgba(0,0,0,0.45))] sm:h-[20px]"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34 L320,34 L0,34 Z"
+                                                class="fill-white dark:fill-[#131E24]"
+                                            />
+                                            <path
+                                                d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34"
+                                                fill="none"
+                                                class="stroke-[#112428]/14 dark:stroke-[#2DD4BF]/25"
+                                                stroke-width="1.2"
+                                                vector-effect="non-scaling-stroke"
+                                            />
+                                        </svg>
+
+                                        <div class="flex flex-1 flex-col bg-white px-3 pb-3 pt-0.5 dark:bg-[#131E24] sm:px-4 sm:pb-4">
+                                            <div class="-mt-[13px] mb-1.5 max-w-[44%] sm:-mt-[16px]">
+                                                <span class="block truncate text-[9px] font-bold tracking-tight text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[10.5px]">
+                                                    {{ $pop['category_label'] ?? ($pop['brand'] ?? 'Yudindo') }}
                                                 </span>
-                                            @endif
-                                        </div>
-
-                                        <p class="mt-0.5 line-clamp-1 text-[10.5px] text-white/75 sm:text-[11px]">
-                                            {{ $pop['brand'] ?? 'Yudindo Elektrik' }}
-                                        </p>
-
-                                        <div class="mt-2.5 flex items-end justify-between gap-2 sm:mt-3">
-                                            <div class="min-w-0 flex-1">
-                                                @if (! empty($pop['original_price']) && (int) $pop['original_price'] > (int) ($pop['price'] ?? 0))
-                                                    <p class="whitespace-nowrap text-[9.5px] text-white/65 line-through tabular-nums sm:text-[10px]">
-                                                        Rp {{ number_format((int) $pop['original_price'], 0, ',', '.') }}
-                                                    </p>
-                                                @endif
-                                                <p class="whitespace-nowrap text-[12.5px] font-extrabold leading-tight tabular-nums text-white sm:text-sm">
-                                                    Rp {{ number_format((int) ($pop['price'] ?? 0), 0, ',', '.') }}
-                                                </p>
                                             </div>
-                                            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-0.5 rounded-full bg-white text-[11px] font-bold text-[#09191F] shadow-sm transition-colors group-hover:bg-[#0E8A80] group-hover:text-white sm:h-auto sm:w-auto sm:px-3 sm:py-1">
-                                                <span class="hidden sm:inline">Lihat</span>
-                                                <span aria-hidden="true">+</span>
-                                            </span>
+
+                                            <div class="flex items-center gap-1.5">
+                                                <h3 class="min-w-0 flex-1 truncate font-heading text-[12.5px] font-bold leading-snug text-[#112428] dark:text-[#F4F4F1] sm:text-[15px]">
+                                                    {{ $pop['name'] }}
+                                                </h3>
+                                                @if (! empty($pop['service_badge']))
+                                                    <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-white">
+                                                        <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M20 6 9 17l-5-5" />
+                                                        </svg>
+                                                    </span>
+                                                @endif
+                                            </div>
+
+                                            <p class="mt-0.5 line-clamp-1 text-[10px] text-[#5C6F73] dark:text-slate-400 sm:text-xs">
+                                                {{ $pop['highlight'] ?? ($pop['brand'] ?? 'Yudindo Elektrik') }}
+                                            </p>
+
+                                            <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+                                                <div class="min-w-0 flex-1">
+                                                    @if (! empty($pop['original_price']) && (int) $pop['original_price'] > (int) ($pop['price'] ?? 0))
+                                                        <p class="whitespace-nowrap text-[9.5px] text-[#5C6F73]/75 line-through tabular-nums dark:text-slate-400/75 sm:text-[10.5px]">
+                                                            Rp {{ number_format((int) $pop['original_price'], 0, ',', '.') }}
+                                                        </p>
+                                                    @endif
+                                                    <p class="whitespace-nowrap text-[13px] font-extrabold leading-tight tabular-nums text-[#112428] dark:text-[#F4F4F1] sm:text-base">
+                                                        Rp {{ number_format((int) ($pop['price'] ?? 0), 0, ',', '.') }}
+                                                    </p>
+                                                </div>
+                                                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center gap-0.5 rounded-full bg-[#112428] text-[11px] font-bold text-white shadow-sm transition-colors group-hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:group-hover:bg-[#14B8A6] sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5">
+                                                    <span class="hidden sm:inline">Lihat</span>
+                                                    <span aria-hidden="true">+</span>
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

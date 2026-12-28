@@ -855,12 +855,12 @@
                                 </div>
 
                                 @if ($isAdmin)
-                                {{-- KPI 2: Pendapatan Minggu Ini --}}
+                                {{-- KPI 2: Pendapatan --}}
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#112428] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 120ms">
                                     <div>
                                         <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="revenueHeadingLabel()"></p>
                                         <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="currentPeriodMetrics().revenue"></p>
-                                        <p class="mt-1.5 text-[11px] font-semibold text-[#0E8A80]" x-text="currentPeriodMetrics().revenueDelta"></p>
+                                        <p class="mt-1.5 text-[11px] font-semibold" :class="deltaToneClass(currentPeriodMetrics().revenueDeltaTone)" x-text="currentPeriodMetrics().revenueDelta"></p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -869,8 +869,8 @@
                                                 <stop offset="100%" stop-color="#0E8A80" stop-opacity="0" />
                                             </linearGradient>
                                         </defs>
-                                        <path d="M2 40 C16 36, 22 30, 34 26 C46 22, 54 24, 66 14 C74 8, 80 10, 86 5 L86 46 L2 46 Z" fill="url(#sparkTeal2)" />
-                                        <path d="M2 40 C16 36, 22 30, 34 26 C46 22, 54 24, 66 14 C74 8, 80 10, 86 5" stroke="#0E8A80" stroke-width="2" stroke-linecap="round" />
+                                        <path :d="sparklineAreaPath(revenueSparklineValues())" fill="url(#sparkTeal2)" />
+                                        <path :d="sparklineLinePath(revenueSparklineValues())" stroke="#0E8A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                     </svg>
                                 </div>
                                 @endif
@@ -879,8 +879,8 @@
                                 <div class="dash-rise dash-card-hover flex items-center justify-between rounded-2xl border border-[#E4E4E7] border-t-[3px] border-t-[#0E8A80] bg-white p-5 shadow-[0_2px_10px_rgba(17,36,40,0.05)]" style="animation-delay: 180ms">
                                     <div>
                                         <p class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]" x-text="$store.prefs.pick('Total Pelanggan Bulanan', 'Monthly Customers')">Total Pelanggan Bulanan</p>
-                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="(124 + customers.length) + ($store.prefs.isEn ? ' Customers' : ' Pelanggan')"></p>
-                                        <p class="mt-1.5 text-[11px] font-bold text-[#0E8A80]" x-text="$store.prefs.pick('+16% vs bulan lalu', '+16% vs last month')">+16% vs bulan lalu</p>
+                                        <p class="mt-2 text-2xl font-extrabold tabular-nums text-[#112428]" x-text="customerKpiMetrics().monthlyCount + ($store.prefs.isEn ? ' Customers' : ' Pelanggan')"></p>
+                                        <p class="mt-1.5 text-[11px] font-bold" :class="deltaToneClass(customerKpiMetrics().deltaTone)" x-text="customerKpiMetrics().delta"></p>
                                     </div>
                                     <svg class="h-12 w-20 shrink-0" viewBox="0 0 88 48" fill="none">
                                         <defs>
@@ -889,8 +889,8 @@
                                                 <stop offset="100%" stop-color="#0E8A80" stop-opacity="0" />
                                             </linearGradient>
                                         </defs>
-                                        <path d="M2 34 C16 32, 24 26, 36 22 C48 18, 58 14, 70 11 C78 9, 82 7, 86 6 L86 46 L2 46 Z" fill="url(#sparkQuality)" />
-                                        <path d="M2 34 C16 32, 24 26, 36 22 C48 18, 58 14, 70 11 C78 9, 82 7, 86 6" stroke="#0E8A80" stroke-width="2" stroke-linecap="round" />
+                                        <path :d="sparklineAreaPath(customerSparklineValues())" fill="url(#sparkQuality)" />
+                                        <path :d="sparklineLinePath(customerSparklineValues())" stroke="#0E8A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                     </svg>
                                 </div>
                             </div>
@@ -900,9 +900,10 @@
                                 <div class="flex items-center justify-between gap-4">
                                     <div>
                                         <h2 class="text-sm font-semibold text-[#112428]" x-text="$store.prefs.pick('Tren Volume Penjualan', 'Sales Volume Trend')">Tren Volume Penjualan</h2>
-                                        <div class="mt-2 flex items-baseline gap-2.5">
+                                        <div class="mt-2 flex flex-wrap items-baseline gap-2.5">
                                             <span class="text-3xl font-extrabold tracking-tight tabular-nums text-[#112428]" x-text="currentPeriodMetrics().totalUnits + ($store.prefs.isEn ? ' Units' : ' Unit')"></span>
-                                            <span class="text-xs font-semibold text-[#0E8A80]" x-text="currentPeriodMetrics().unitsDelta"></span>
+                                            <span class="text-xs font-semibold" :class="deltaToneClass(currentPeriodMetrics().unitsDeltaTone)" x-text="currentPeriodMetrics().unitsDelta"></span>
+                                            <span class="text-[11px] font-medium text-[#64748B]" x-text="'• ' + currentPeriodMetrics().activeOrders + ($store.prefs.isEn ? ' orders' : ' pesanan')"></span>
                                         </div>
                                     </div>
 
@@ -916,7 +917,7 @@
                                     </select>
                                 </div>
 
-                                {{-- Scrollable / Draggable Date-Based Bar Chart (Ticket Volume Trend Style) --}}
+                                {{-- Scrollable / Draggable Date-Based Bar Chart (Real Database Data) --}}
                                 <div class="relative mt-6 flex items-stretch gap-3">
                                     {{-- Left/Main Scrollable Bar Area --}}
                                     <div class="relative min-w-0 flex-1 overflow-hidden">
@@ -945,28 +946,32 @@
                                             @wheel.prevent="wheelChart($event)"
                                             class="no-scrollbar relative z-20 flex h-56 select-none items-end gap-2.5 overflow-x-auto pb-1 pt-6 sm:gap-3 cursor-grab active:cursor-grabbing"
                                         >
-                                            <template x-for="bar in currentChartData()" :key="bar.date">
+                                            <template x-for="bar in currentChartData()" :key="dashboardPeriod + '-' + bar.date">
                                                 <div
                                                     @mouseenter="hoveredChartDay = bar.date"
                                                     @mouseleave="hoveredChartDay = null"
                                                     @click="if (!chartMoved) selectedChartDay = bar.date"
-                                                    class="group relative flex h-full w-[52px] shrink-0 flex-col items-center justify-end sm:w-[58px]"
+                                                    class="group relative flex h-full min-w-[52px] flex-1 shrink-0 flex-col items-center justify-end sm:min-w-[58px]"
                                                 >
                                                     {{-- Bar Track --}}
                                                     <div class="relative flex h-44 w-full items-end justify-center">
                                                         <div
                                                             :style="'height: ' + chartBarHeightPct(bar.units) + '%'"
                                                             :class="activeChartDate() === bar.date
-                                                                ? 'bg-gradient-to-b from-[#0D262D] via-[#112428] to-[#0B171B] shadow-[0_8px_20px_rgba(17,36,40,0.22)] dark:from-[#14B8A6] dark:via-[#0E8A80] dark:to-[#0F766E]'
-                                                                : 'bg-gradient-to-b from-[#E5E7EB]/90 to-[#F3F4F6]/65 group-hover:from-[#D1D5DB] group-hover:to-[#E5E7EB] dark:from-[#1E2F38] dark:to-[#131E24] dark:group-hover:from-[#29404C]'"
+                                                                ? (bar.units > 0
+                                                                    ? 'bg-gradient-to-b from-[#0D262D] via-[#112428] to-[#0B171B] shadow-[0_8px_20px_rgba(17,36,40,0.22)] dark:from-[#14B8A6] dark:via-[#0E8A80] dark:to-[#0F766E]'
+                                                                    : 'bg-[#112428]/55 dark:bg-[#14B8A6]/60')
+                                                                : (bar.units > 0
+                                                                    ? 'bg-gradient-to-b from-[#CBD5E1] to-[#E2E8F0]/80 group-hover:from-[#94A3B8] group-hover:to-[#CBD5E1] dark:from-[#1E2F38] dark:to-[#131E24] dark:group-hover:from-[#29404C]'
+                                                                    : 'bg-[#E5E7EB]/70 group-hover:bg-[#CBD5E1] dark:bg-[#1E2F38]/55')"
                                                             class="relative w-full rounded-xl transition-all duration-200"
                                                         >
-                                                            {{-- Speech-Bubble Tooltip Pill + Active Dot (Matches Reference) --}}
+                                                            {{-- Speech-Bubble Tooltip Pill + Active Dot --}}
                                                             <div
                                                                 x-show="activeChartDate() === bar.date"
                                                                 x-transition.opacity.duration.150ms
                                                                 class="pointer-events-none absolute -top-2.5 left-1/2 z-30 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[#112428] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white shadow-md dark:bg-[#0E8A80]"
-                                                                x-text="bar.date + ' : ' + bar.units"
+                                                                x-text="formatChartTooltip(bar)"
                                                             ></div>
                                                             <span
                                                                 x-show="activeChartDate() === bar.date"
@@ -1643,7 +1648,7 @@
                                                     >
                                                         Tolak
                                                     </button>
-                                                    <select
+                                                     <select
                                                         :value="order.status"
                                                         @change="updateOrderStatus(order.id, $event.target.value)"
                                                         class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
@@ -1659,6 +1664,12 @@
                                                         <option value="Terkirim">Terkirim</option>
                                                         <option value="Dibatalkan">Dibatalkan</option>
                                                     </select>
+                                                    <button
+                                                        type="button"
+                                                        @click="openTrackingModal(order)"
+                                                        class="rounded-lg border border-[#0E8A80]/35 bg-[#F2FAF8] px-2.5 py-1 text-[11px] font-semibold text-[#0B5F58] transition-colors hover:bg-[#0E8A80] hover:text-white cursor-pointer"
+                                                        x-text="order.tracking_number ? 'Resi ✓' : '+ Resi'"
+                                                    >+ Resi</button>
                                                     @if ($isAdmin)
                                                         <button type="button" @click="deleteOrder(order.id)" class="ml-1 text-[11px] font-semibold text-[#F43F5E] hover:underline cursor-pointer">Hapus</button>
                                                     @endif
@@ -1921,9 +1932,9 @@
                             <div class="flex items-center justify-between gap-2">
                                 <div>
                                     <h2 class="text-sm font-bold text-[#112428]" x-text="$store.prefs.pick('Ringkasan Pendapatan per Kategori', 'Revenue Summary by Category')">Ringkasan Pendapatan per Kategori</h2>
-                                    <p class="mt-0.5 text-[11px] text-[#64748B]">Kontribusi estimasi penjualan dari masing-masing kategori produk.</p>
+                                    <p class="mt-0.5 text-[11px] text-[#64748B]" x-text="$store.prefs.pick('Kontribusi pendapatan aktual dari transaksi tercatat per kategori (' + dashboardPeriod + ').', 'Actual revenue contribution from recorded orders per category.')">Kontribusi pendapatan aktual dari transaksi tercatat per kategori.</p>
                                 </div>
-                                <span class="rounded-full bg-[#0E8A80]/12 px-2.5 py-1 text-[10px] font-bold text-[#0E8A80]" x-text="categories.length + ' Kategori'"></span>
+                                <span class="rounded-full bg-[#0E8A80]/12 px-2.5 py-1 text-[10px] font-bold text-[#0E8A80]" x-text="categoryRevenueSummary().length + ' Kategori'"></span>
                             </div>
 
                             <div class="mt-4 space-y-3.5">
@@ -1933,6 +1944,7 @@
                                             <div class="flex items-center gap-2 min-w-0">
                                                 <span class="truncate font-semibold text-[#112428]" x-text="row.category"></span>
                                                 <span class="shrink-0 rounded-md bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#64748B]" x-text="row.share + '%'"></span>
+                                                <span x-show="row.units > 0" class="shrink-0 text-[10px] font-medium text-[#64748B]" x-text="row.units + ' unit'"></span>
                                             </div>
                                             <span class="shrink-0 font-bold tabular-nums text-[#112428]" x-text="formatRupiah(row.revenue)"></span>
                                         </div>
@@ -2161,14 +2173,31 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Stok Pedungan</label>
+                                <input x-model.number="productForm.stock" type="number" min="0" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Penempatan</label>
+                                <select x-model="productForm.placement" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                                    <option value="shop">Halaman Belanja</option>
+                                    <option value="home">Katalog Beranda</option>
+                                </select>
+                            </div>
+                        </div>
                         <div>
-                            <label class="block font-semibold text-[#112428]">Stok Pedungan</label>
-                            <input x-model.number="productForm.stock" type="number" min="0" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            <label class="block font-semibold text-[#112428]">Ringkasan / Highlight</label>
+                            <input x-model="productForm.highlight" type="text" placeholder="Keunggulan singkat produk..." class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-[#112428]">Foto Produk (Opsional)</label>
+                            <input x-ref="productImageInput" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-[11px] text-[#64748B] file:mr-2 file:rounded-lg file:border-0 file:bg-[#F2FAF8] file:px-3 file:py-1.5 file:font-semibold file:text-[#0B5F58]">
                         </div>
                     </div>
                     <div class="mt-5 flex justify-end gap-2">
                         <button type="button" @click="productModalOpen = false" class="rounded-xl border border-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#64748B] cursor-pointer">Batal</button>
-                        <button type="button" @click="saveProduct()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">Simpan Produk</button>
+                        <button type="button" :disabled="savingProduct" @click="saveProduct()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] disabled:opacity-50 cursor-pointer" x-text="savingProduct ? 'Menyimpan...' : 'Simpan Produk'">Simpan Produk</button>
                     </div>
                 </div>
             </div>
@@ -2319,27 +2348,83 @@
                 </div>
             </div>
 
-            {{-- Promo Modal --}}
+            {{-- Promo / Voucher Modal --}}
             <div x-cloak x-show="promoModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="promoModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+                <div @click.outside="promoModalOpen = false" class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
                     <h3 class="text-base font-bold text-[#112428]">Tambah Kode Voucher</h3>
                     <div class="mt-4 space-y-3 text-xs">
-                        <div>
-                            <label class="block font-semibold text-[#112428]">Kode Voucher</label>
-                            <input x-model="promoForm.code" type="text" placeholder="HEMATDENPASAR" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 uppercase focus:border-[#0E8A80] focus:outline-none">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Kode Voucher</label>
+                                <input x-model="promoForm.code" type="text" placeholder="YUDINDO15" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 font-mono uppercase focus:border-[#0E8A80] focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Nama Promo</label>
+                                <input x-model="promoForm.name" type="text" placeholder="Promo Akhir Bulan" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block font-semibold text-[#112428]">Potongan</label>
-                            <input x-model="promoForm.discount" type="text" placeholder="Diskon Rp 250.000" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Tipe Potongan</label>
+                                <select x-model="promoForm.type" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                                    <option value="fixed">Nominal Tetap (Rp)</option>
+                                    <option value="percent">Persentase (%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#112428]" x-text="promoForm.type === 'percent' ? 'Diskon (%)' : 'Nominal Diskon (Rp)'">Nominal Diskon (Rp)</label>
+                                <input x-model.number="promoForm.value" type="number" min="1" placeholder="50000" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Minimal Belanja (Rp)</label>
+                                <input x-model.number="promoForm.min_purchase" type="number" min="0" placeholder="200000" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#112428]">Kuota Pemakaian</label>
+                                <input x-model.number="promoForm.usage_limit" type="number" min="1" placeholder="100" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            </div>
                         </div>
                         <div>
                             <label class="block font-semibold text-[#112428]">Keterangan</label>
-                            <input x-model="promoForm.description" type="text" placeholder="Berlaku untuk pembelian AC & Kulkas" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                            <input x-model="promoForm.description" type="text" placeholder="Berlaku untuk pembelian perangkat elektronik" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
                         </div>
                     </div>
                     <div class="mt-5 flex justify-end gap-2">
                         <button type="button" @click="promoModalOpen = false" class="rounded-xl border border-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#64748B] cursor-pointer">Batal</button>
-                        <button type="button" @click="savePromo()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">Simpan</button>
+                        <button type="button" @click="savePromo()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">Simpan Voucher</button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Order Tracking / Resi Modal --}}
+            <div x-cloak x-show="trackingModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
+                <div @click.outside="trackingModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+                    <h3 class="text-base font-bold text-[#112428]">Input Kurir &amp; Nomor Resi</h3>
+                    <p class="mt-1 font-mono text-xs text-[#64748B]" x-text="trackingForm.orderId"></p>
+                    <div class="mt-4 space-y-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-[#112428]">Kurir Pengiriman</label>
+                            <input x-model="trackingForm.shipping_courier" type="text" placeholder="Contoh: JNE Reguler / Kurir Yudindo" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-[#112428]">Nomor Resi</label>
+                            <input x-model="trackingForm.tracking_number" type="text" placeholder="Contoh: JNE8829104421" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 font-mono uppercase focus:border-[#0E8A80] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-[#112428]">Status Pesanan</label>
+                            <select x-model="trackingForm.status" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                                <option value="Diterima">Diterima</option>
+                                <option value="Proses Instalasi">Proses Instalasi</option>
+                                <option value="Terkirim">Terkirim</option>
+                                <option value="Lunas (Midtrans)">Lunas (Midtrans)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-5 flex justify-end gap-2">
+                        <button type="button" @click="trackingModalOpen = false" class="rounded-xl border border-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#64748B] cursor-pointer">Batal</button>
+                        <button type="button" @click="saveOrderTracking()" class="rounded-xl bg-[#0E8A80] px-4 py-2 text-xs font-semibold text-white hover:bg-[#112428] cursor-pointer">Simpan Resi</button>
                     </div>
                 </div>
             </div>
@@ -2460,8 +2545,29 @@
                 const SERVER_CATALOG_PRODUCTS = @js($catalogProducts ?? []);
                 const SERVER_CATALOG_CATEGORIES = @js($catalogCategories ?? []);
                 const SERVER_CATALOG_BRANDS = @js($catalogBrands ?? []);
-                const SERVER_CATALOG_SIGNATURE = SERVER_CATALOG_PRODUCTS.map((p) => `${p.sku}:${p.price}`).join('|');
+                const SERVER_DB_VOUCHERS = @js($dbVouchers ?? []);
+                const SERVER_DASHBOARD_ANALYTICS = @js($dashboardAnalytics ?? null);
+                const SERVER_CATALOG_SIGNATURE = SERVER_CATALOG_PRODUCTS.map((p) => `${p.sku}:${p.price}:${p.stock}`).join('|');
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
+                function mapVoucherToPromoCard(v) {
+                    const discountLabel = v.type === 'percent'
+                        ? `Diskon ${v.value}%` + (v.max_discount ? ` (maks. Rp ${Number(v.max_discount).toLocaleString('id-ID')})` : '')
+                        : `Potongan Rp ${Number(v.value).toLocaleString('id-ID')}`;
+                    return {
+                        id: v.id,
+                        code: v.code,
+                        name: v.name || v.code,
+                        type: v.type || 'fixed',
+                        value: Number(v.value || 0),
+                        min_purchase: Number(v.min_purchase || 0),
+                        discount: discountLabel,
+                        description: v.description || `Min. belanja Rp ${Number(v.min_purchase || 0).toLocaleString('id-ID')}`,
+                        used: Number(v.used_count || 0),
+                        active: Boolean(v.is_active),
+                        is_server_voucher: true,
+                    };
+                }
 
                 function getDefaultState() {
                     return {
@@ -2495,11 +2601,11 @@
                             { id: 3, name: 'Putu Adi', area: 'Sanur, Denpasar Selatan', phone: '0857-9210-3341', ordersCount: 2, totalSpent: 540000, lastProduct: 'Miyako Magic Com Rice Cooker Batik 1.8L' },
                             { id: 4, name: 'Kadek Ayu', area: 'Renon, Denpasar Timur', phone: '0819-3301-7742', ordersCount: 2, totalSpent: 610000, lastProduct: 'JBL Speaker Bluetooth Portable' },
                         ],
-                        promos: [
-                            { id: 1, code: 'YUDINDO25', discount: 'Diskon hingga 25%', description: 'Promo spesial Kipas Angin Krisbow & peralatan rumah tangga.', used: 18, active: true },
-                            { id: 2, code: 'PEDUNGANFREE', discount: 'Gratis Ongkir Denpasar', description: 'Khusus area Denpasar Selatan radius 10 km dari gerai Pedungan.', used: 31, active: true },
-                            { id: 3, code: 'WEEKEND10', discount: 'Cashback 10%', description: 'Promo akhir pekan untuk lampu LED, audio & perkakas.', used: 7, active: false },
-                        ],
+                        promos: SERVER_DB_VOUCHERS.length > 0
+                            ? SERVER_DB_VOUCHERS.map(mapVoucherToPromoCard)
+                            : [
+                                { id: 1, code: 'YUDINDO10', discount: 'Diskon 10%', description: 'Potongan 10% hingga Rp 150.000.', used: 0, active: true },
+                            ],
                         reviews: [
                             { id: 1, customer: 'Made Wirawan', product: 'Philips Essential SmartBright Solar 200W (BRC010)', rating: 5, comment: 'Lampu solar terang banget, sensor geraknya responsif dan langsung nyala!', approved: true },
                             { id: 2, customer: 'Ni Luh Sari', product: 'Miyako Magic Com Rice Cooker Batik 1.8L', rating: 5, comment: 'Motif batiknya cantik, nasi pulen dan pengiriman cepat ke Sesetan.', approved: true },
@@ -2536,9 +2642,13 @@
                         sidebarCollapsed: false,
                         mobileSidebarOpen: false,
                         sidebarSearch: '',
+                        savingProduct: false,
+                        trackingModalOpen: false,
+                        trackingForm: { orderId: '', shipping_courier: '', tracking_number: '', status: 'Terkirim' },
                         notificationsOpen: false,
                         dashboardPeriod: 'Minggu ini',
-                        selectedChartDay: '05 Des',
+                        analytics: SERVER_DASHBOARD_ANALYTICS,
+                        selectedChartDay: SERVER_DASHBOARD_ANALYTICS?.periods?.['Minggu ini']?.defaultDate ?? '',
                         hoveredChartDay: null,
                         chartDragging: false,
                         chartMoved: false,
@@ -2627,6 +2737,12 @@
                             this.$watch('customers', () => this.persist(), { deep: true });
                             this.$watch('promos', () => this.persist(), { deep: true });
                             this.$watch('reviews', () => this.persist(), { deep: true });
+                            this.$watch('dashboardPeriod', () => {
+                                this.selectedChartDay = this.currentPeriodData()?.defaultDate ?? '';
+                                this.hoveredChartDay = null;
+                                this.$nextTick(() => this.scrollChartToLatest());
+                            });
+                            this.$nextTick(() => this.scrollChartToLatest());
                         },
 
                         persist() {
@@ -2777,100 +2893,169 @@
                             return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
                         },
 
-                        currentPeriodMetrics() {
-                            const map = {
-                                'Minggu ini': {
-                                    activeOrders: 24,
-                                    activeOrdersDelta: '+12% vs minggu lalu',
-                                    revenue: 'Rp 48,7 Jt',
-                                    revenueDelta: '+14% vs minggu lalu',
-                                    conversion: '92%',
-                                    conversionDelta: '-1,3% vs minggu lalu',
-                                    totalUnits: 142,
-                                    unitsDelta: '+8% vs minggu lalu',
-                                },
-                                'Bulan ini': {
-                                    activeOrders: 96,
-                                    activeOrdersDelta: '+18% vs bulan lalu',
-                                    revenue: 'Rp 194,2 Jt',
-                                    revenueDelta: '+21% vs bulan lalu',
-                                    conversion: '94%',
-                                    conversionDelta: '-0,6% vs bulan lalu',
-                                    totalUnits: 548,
-                                    unitsDelta: '+15% vs bulan lalu',
-                                },
-                                'Hari ini': {
-                                    activeOrders: 6,
-                                    activeOrdersDelta: '+9% vs kemarin',
-                                    revenue: 'Rp 12,4 Jt',
-                                    revenueDelta: '+11% vs kemarin',
-                                    conversion: '90%',
-                                    conversionDelta: '-1,8% vs kemarin',
-                                    totalUnits: 28,
-                                    unitsDelta: '+6% vs kemarin',
-                                },
+                        async refreshAnalytics() {
+                            try {
+                                const res = await fetch('/dashboard/analytics', {
+                                    headers: { 'Accept': 'application/json' },
+                                });
+                                if (res.ok) {
+                                    const fresh = await res.json();
+                                    if (fresh && fresh.periods) {
+                                        this.analytics = fresh;
+                                    }
+                                }
+                            } catch {
+                                // Keep existing analytics snapshot if offline.
+                            }
+                        },
+
+                        currentPeriodData() {
+                            const periods = this.analytics?.periods ?? {};
+                            return periods[this.dashboardPeriod] ?? periods['Minggu ini'] ?? {
+                                activeOrders: 0,
+                                revenueRaw: 0,
+                                revenue: 'Rp 0',
+                                revenueDeltaId: '0% vs minggu lalu',
+                                revenueDeltaEn: '0% vs last week',
+                                revenueDeltaTone: 'neutral',
+                                totalUnits: 0,
+                                unitsDeltaId: '0% vs minggu lalu',
+                                unitsDeltaEn: '0% vs last week',
+                                unitsDeltaTone: 'neutral',
+                                defaultDate: '',
+                                chart: [],
                             };
-                            return map[this.dashboardPeriod] ?? map['Minggu ini'];
+                        },
+
+                        currentPeriodMetrics() {
+                            const data = this.currentPeriodData();
+                            const isEn = Boolean(Alpine.store('prefs')?.isEn);
+
+                            return {
+                                activeOrders: Number(data.activeOrders ?? 0),
+                                activeOrdersDelta: isEn ? (data.activeOrdersDeltaEn ?? '0%') : (data.activeOrdersDeltaId ?? '0%'),
+                                revenueRaw: Number(data.revenueRaw ?? 0),
+                                revenue: data.revenue ?? 'Rp 0',
+                                revenueDelta: isEn ? (data.revenueDeltaEn ?? '0%') : (data.revenueDeltaId ?? '0%'),
+                                revenueDeltaTone: data.revenueDeltaTone ?? 'neutral',
+                                totalUnits: Number(data.totalUnits ?? 0),
+                                unitsDelta: isEn ? (data.unitsDeltaEn ?? '0%') : (data.unitsDeltaId ?? '0%'),
+                                unitsDeltaTone: data.unitsDeltaTone ?? 'neutral',
+                            };
+                        },
+
+                        customerKpiMetrics() {
+                            const c = this.analytics?.customers ?? {};
+                            const isEn = Boolean(Alpine.store('prefs')?.isEn);
+
+                            return {
+                                monthlyCount: Number(c.monthlyCount ?? 0),
+                                totalCount: Number(c.totalCount ?? 0),
+                                delta: isEn ? (c.deltaEn ?? '0% vs last month') : (c.deltaId ?? '0% vs bulan lalu'),
+                                deltaTone: c.deltaTone ?? 'neutral',
+                            };
+                        },
+
+                        deltaToneClass(tone) {
+                            if (tone === 'negative') {
+                                return 'text-rose-600 dark:text-rose-400';
+                            }
+                            if (tone === 'neutral') {
+                                return 'text-[#64748B] dark:text-slate-400';
+                            }
+
+                            return 'text-[#0E8A80] dark:text-[#2DD4BF]';
+                        },
+
+                        revenueSparklineValues() {
+                            const bars = this.currentChartData();
+                            if (! Array.isArray(bars) || bars.length === 0) {
+                                return [0, 0, 0, 0, 0, 0, 0];
+                            }
+                            const slice = bars.length > 10 ? bars.slice(-10) : bars;
+                            return slice.map((b) => Number(b.revenue || 0));
+                        },
+
+                        customerSparklineValues() {
+                            const vals = this.analytics?.customers?.sparkline;
+                            if (! Array.isArray(vals) || vals.length === 0) {
+                                return [0, 0, 0, 0, 0, 0, 0];
+                            }
+                            return vals.map((v) => Number(v || 0));
+                        },
+
+                        sparklineCoords(values) {
+                            const list = Array.isArray(values) && values.length > 0 ? values : [0, 0];
+                            const max = Math.max(...list, 0);
+                            const minX = 2;
+                            const maxX = 86;
+                            const topY = 8;
+                            const bottomY = 40;
+                            const stepX = list.length > 1 ? (maxX - minX) / (list.length - 1) : 0;
+
+                            return list.map((val, idx) => {
+                                const x = Number((minX + idx * stepX).toFixed(1));
+                                const y = max > 0
+                                    ? Number((bottomY - (Number(val) / max) * (bottomY - topY)).toFixed(1))
+                                    : bottomY;
+                                return { x, y };
+                            });
+                        },
+
+                        sparklineLinePath(values) {
+                            const pts = this.sparklineCoords(values);
+                            if (pts.length === 0) {
+                                return 'M2 40 L86 40';
+                            }
+                            return pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join(' ');
+                        },
+
+                        sparklineAreaPath(values) {
+                            const pts = this.sparklineCoords(values);
+                            if (pts.length === 0) {
+                                return 'M2 40 L86 40 L86 46 L2 46 Z';
+                            }
+                            const line = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join(' ');
+                            const first = pts[0];
+                            const last = pts[pts.length - 1];
+                            return `${line} L${last.x} 46 L${first.x} 46 Z`;
                         },
 
                         currentChartData() {
-                            const datasets = {
-                                'Minggu ini': [
-                                    { date: '28 Nov', units: 16 },
-                                    { date: '29 Nov', units: 22 },
-                                    { date: '30 Nov', units: 18 },
-                                    { date: '01 Des', units: 26 },
-                                    { date: '02 Des', units: 15 },
-                                    { date: '03 Des', units: 24 },
-                                    { date: '04 Des', units: 21 },
-                                    { date: '05 Des', units: 28 },
-                                    { date: '06 Des', units: 19 },
-                                    { date: '07 Des', units: 25 },
-                                    { date: '08 Des', units: 34 },
-                                    { date: '09 Des', units: 29 },
-                                    { date: '10 Des', units: 23 },
-                                    { date: '11 Des', units: 31 },
-                                ],
-                                'Bulan ini': [
-                                    { date: '28 Nov', units: 52 },
-                                    { date: '29 Nov', units: 68 },
-                                    { date: '30 Nov', units: 59 },
-                                    { date: '01 Des', units: 84 },
-                                    { date: '02 Des', units: 61 },
-                                    { date: '03 Des', units: 76 },
-                                    { date: '04 Des', units: 70 },
-                                    { date: '05 Des', units: 96 },
-                                    { date: '06 Des', units: 72 },
-                                    { date: '07 Des', units: 88 },
-                                    { date: '08 Des', units: 112 },
-                                    { date: '09 Des', units: 94 },
-                                    { date: '10 Des', units: 82 },
-                                    { date: '11 Des', units: 105 },
-                                ],
-                                'Hari ini': [
-                                    { date: '01 Des', units: 3 },
-                                    { date: '02 Des', units: 5 },
-                                    { date: '03 Des', units: 4 },
-                                    { date: '04 Des', units: 6 },
-                                    { date: '05 Des', units: 8 },
-                                    { date: '06 Des', units: 5 },
-                                    { date: '07 Des', units: 7 },
-                                    { date: '08 Des', units: 9 },
-                                    { date: '09 Des', units: 6 },
-                                    { date: '10 Des', units: 4 },
-                                    { date: '11 Des', units: 7 },
-                                ],
-                            };
-                            return datasets[this.dashboardPeriod] ?? datasets['Minggu ini'];
+                            const chart = this.currentPeriodData()?.chart;
+                            return Array.isArray(chart) ? chart : [];
+                        },
+
+                        formatChartTooltip(bar) {
+                            const unitSuffix = Alpine.store('prefs')?.isEn ? ' units' : ' unit';
+                            if (Number(bar.revenue || 0) > 0) {
+                                return `${bar.date} : ${bar.units}${unitSuffix} • ${this.formatRupiah(bar.revenue)}`;
+                            }
+                            return `${bar.date} : ${bar.units}${unitSuffix}`;
+                        },
+
+                        scrollChartToLatest() {
+                            const scroller = this.$refs.chartScroller;
+                            if (! scroller) {
+                                return;
+                            }
+                            scroller.scrollLeft = scroller.scrollWidth;
                         },
 
                         maxChartUnits() {
-                            return Math.max(...this.currentChartData().map((d) => d.units), 1);
+                            const data = this.currentChartData();
+                            if (data.length === 0) {
+                                return 0;
+                            }
+                            return Math.max(...data.map((d) => Number(d.units || 0)), 0);
                         },
 
                         chartAxisMax() {
                             const max = this.maxChartUnits();
-                            const step = max <= 12 ? 4 : (max <= 40 ? 10 : 30);
+                            if (max <= 4) {
+                                return 4;
+                            }
+                            const step = max <= 12 ? 4 : (max <= 40 ? 8 : (max <= 100 ? 20 : 40));
 
                             return Math.ceil(max / step) * step;
                         },
@@ -2882,18 +3067,27 @@
                         },
 
                         chartBarHeightPct(units) {
-                            return Math.max(12, Math.round((units / this.chartAxisMax()) * 100));
+                            const value = Number(units || 0);
+                            if (value <= 0) {
+                                return 4;
+                            }
+                            return Math.max(10, Math.round((value / this.chartAxisMax()) * 100));
                         },
 
                         activeChartDate() {
                             const data = this.currentChartData();
                             const target = this.hoveredChartDay ?? this.selectedChartDay;
 
-                            if (data.some((bar) => bar.date === target)) {
+                            if (target && data.some((bar) => bar.date === target)) {
                                 return target;
                             }
 
-                            return data[Math.min(4, data.length - 1)]?.date ?? '';
+                            const fallback = this.currentPeriodData()?.defaultDate;
+                            if (fallback && data.some((bar) => bar.date === fallback)) {
+                                return fallback;
+                            }
+
+                            return data[data.length - 1]?.date ?? '';
                         },
 
                         activeChartLineBottomPx() {
@@ -3209,13 +3403,36 @@
                             });
                         },
 
-                        updateOrderStatus(orderId, newStatus) {
+                        openTrackingModal(order) {
+                            this.trackingForm = {
+                                orderId: order.id,
+                                shipping_courier: order.shipping_courier || 'Kurir Yudindo',
+                                tracking_number: order.tracking_number || '',
+                                status: order.status === 'Menunggu ACC' ? 'Terkirim' : order.status,
+                            };
+                            this.trackingModalOpen = true;
+                        },
+
+                        async saveOrderTracking() {
+                            const { orderId, status, shipping_courier, tracking_number } = this.trackingForm;
+                            await this.updateOrderStatus(orderId, status, shipping_courier, tracking_number);
+                            this.trackingModalOpen = false;
+                        },
+
+                        async updateOrderStatus(orderId, newStatus, shippingCourier = null, trackingNumber = null) {
                             const order = this.orders.find((o) => o.id === orderId);
                             if (! order) {
                                 return;
                             }
 
                             order.status = newStatus;
+                            if (shippingCourier !== null) {
+                                order.shipping_courier = shippingCourier;
+                            }
+                            if (trackingNumber !== null) {
+                                order.tracking_number = trackingNumber;
+                            }
+
                             this.activities.unshift({
                                 id: Date.now(),
                                 period: 'Hari Ini',
@@ -3223,24 +3440,38 @@
                                 tone: newStatus === 'Diterima' ? 'teal' : (newStatus === 'Ditolak' ? 'rose' : 'dark'),
                                 title: `Pesanan ${orderId} ${newStatus}`,
                                 time: 'Baru saja',
-                                detail: `${order.product} (${order.customer}) diperbarui ke status ${newStatus}.`,
+                                detail: `${order.product} (${order.customer}) diperbarui ke status ${newStatus}${trackingNumber ? ` (Resi: ${trackingNumber})` : ''}.`,
                             });
 
-                            if (order.is_whatsapp_order || String(order.id).startsWith('#WA-')) {
-                                fetch(`/dashboard/orders/${encodeURIComponent(order.id)}/status`, {
-                                    method: 'PATCH',
-                                    headers: {
-                                        'Accept': 'application/json',
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
-                                    },
-                                    body: JSON.stringify({ status: newStatus }),
-                                }).catch(() => {
+                            if (order.is_whatsapp_order || String(order.id).startsWith('#WA-') || String(order.id).startsWith('#MT-')) {
+                                try {
+                                    const bodyPayload = { status: newStatus };
+                                    if (shippingCourier !== null) {
+                                        bodyPayload.shipping_courier = shippingCourier;
+                                    }
+                                    if (trackingNumber !== null) {
+                                        bodyPayload.tracking_number = trackingNumber;
+                                    }
+                                    const res = await fetch(`/dashboard/orders/${encodeURIComponent(order.id)}/status`, {
+                                        method: 'PATCH',
+                                        headers: {
+                                            'Accept': 'application/json',
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                        },
+                                        body: JSON.stringify(bodyPayload),
+                                    });
+                                    const data = await res.json().catch(() => ({}));
+                                    if (res.ok && data.order) {
+                                        Object.assign(order, data.order);
+                                    }
+                                    await this.refreshAnalytics();
+                                } catch {
                                     // Keep local UI update even if offline.
-                                });
+                                }
                             }
 
-                            this.showToast('Status ' + orderId + ' diubah ke ' + newStatus);
+                            this.showToast(trackingNumber ? `Resi ${orderId} disimpan (${trackingNumber})` : ('Status ' + orderId + ' diubah ke ' + newStatus));
                         },
 
                         lowStockCount() {
@@ -3266,65 +3497,163 @@
 
                         openProductModal(product = null) {
                             if (product) {
-                                this.productForm = { ...product };
+                                this.productForm = {
+                                    placement: 'shop',
+                                    highlight: '',
+                                    ...product,
+                                };
                             } else {
                                 this.productForm = {
                                     id: null,
-                                    sku: 'YD-EL-' + String(Math.floor(100 + Math.random() * 900)),
+                                    sku: 'YUD-' + String(Math.floor(1000 + Math.random() * 9000)),
                                     name: '',
-                                    category: this.categories[0]?.name ?? 'Pendingin Ruangan',
-                                    brand: this.brands[0]?.name ?? 'Daikin',
-                                    price: 2500000,
+                                    category: this.categories[0]?.name ?? 'Peralatan Dapur',
+                                    brand: this.brands[0]?.name ?? 'Miyako',
+                                    placement: 'shop',
+                                    price: 250000,
                                     stock: 10,
                                     negotiable: true,
+                                    highlight: '',
                                 };
+                            }
+                            if (this.$refs.productImageInput) {
+                                this.$refs.productImageInput.value = '';
                             }
                             this.productModalOpen = true;
                         },
 
-                        saveProduct() {
+                        async saveProduct() {
                             if (!this.productForm.name.trim()) {
                                 this.showToast('Nama produk wajib diisi');
                                 return;
                             }
-                            if (this.productForm.id) {
-                                const idx = this.products.findIndex((p) => p.id === this.productForm.id);
-                                if (idx !== -1) this.products[idx] = { ...this.productForm };
-                                this.showToast('Produk diperbarui');
-                            } else {
-                                this.products.unshift({ ...this.productForm, id: Date.now() });
-                                this.showToast('Produk baru ditambahkan');
+
+                            this.savingProduct = true;
+                            try {
+                                const isEditing = Boolean(this.productForm.id);
+                                const formData = new FormData();
+                                if (isEditing) {
+                                    formData.append('_method', 'PATCH');
+                                }
+                                formData.append('sku', String(this.productForm.sku || '').trim());
+                                formData.append('name', String(this.productForm.name || '').trim());
+                                formData.append('category', String(this.productForm.category || 'Produk'));
+                                formData.append('brand', String(this.productForm.brand || 'Generic'));
+                                formData.append('placement', String(this.productForm.placement || 'shop'));
+                                formData.append('price', String(Math.max(1000, Number(this.productForm.price) || 0)));
+                                formData.append('stock', String(Math.max(0, Number(this.productForm.stock) || 0)));
+                                formData.append('negotiable', this.productForm.negotiable ? '1' : '0');
+                                formData.append('highlight', String(this.productForm.highlight || ''));
+
+                                const imageFile = this.$refs.productImageInput?.files?.[0];
+                                if (imageFile) {
+                                    formData.append('image', imageFile);
+                                }
+
+                                const url = isEditing
+                                    ? `/dashboard/products/${encodeURIComponent(this.productForm.id)}`
+                                    : '/dashboard/products';
+
+                                const res = await fetch(url, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: formData,
+                                });
+
+                                const data = await res.json().catch(() => ({}));
+                                if (!res.ok) {
+                                    const firstErr = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+                                    this.showToast(firstErr || data.message || 'Gagal menyimpan produk');
+                                    return;
+                                }
+
+                                if (isEditing) {
+                                    const idx = this.products.findIndex((p) => Number(p.id) === Number(this.productForm.id));
+                                    if (idx !== -1) this.products[idx] = data.product;
+                                    this.showToast(data.message || 'Produk diperbarui');
+                                } else {
+                                    this.products.unshift(data.product);
+                                    this.showToast(data.message || 'Produk baru ditambahkan');
+                                }
+                                this.productModalOpen = false;
+                            } catch {
+                                this.showToast('Koneksi bermasalah saat menyimpan produk');
+                            } finally {
+                                this.savingProduct = false;
                             }
-                            this.productModalOpen = false;
                         },
 
                         deleteProduct(id) {
-                            const target = this.products.find((p) => p.id === id);
+                            const target = this.products.find((p) => Number(p.id) === Number(id));
                             this.openConfirmDialog({
                                 title: 'Hapus Produk?',
-                                message: `Produk "${target?.name ?? 'ini'}" akan dihapus dari daftar manajemen produk. Pastikan produk tidak sedang dipesan.`,
+                                message: `Produk "${target?.name ?? 'ini'}" akan dihapus permanen dari katalog database. Pastikan produk tidak sedang dipesan.`,
                                 confirmLabel: 'Hapus Produk',
-                                onConfirm: () => {
-                                    this.products = this.products.filter((p) => p.id !== id);
-                                    this.showToast('Produk dihapus');
+                                onConfirm: async () => {
+                                    try {
+                                        const res = await fetch(`/dashboard/products/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        });
+                                        if (!res.ok) {
+                                            const data = await res.json().catch(() => ({}));
+                                            this.showToast(data.message || 'Gagal menghapus produk');
+                                            return;
+                                        }
+                                        this.products = this.products.filter((p) => Number(p.id) !== Number(id));
+                                        this.showToast('Produk dihapus dari database');
+                                    } catch {
+                                        this.showToast('Gagal menghubungi server');
+                                    }
                                 },
                             });
                         },
 
-                        toggleProductNegotiable(id) {
-                            const p = this.products.find((item) => item.id === id);
-                            if (p) {
-                                p.negotiable = !p.negotiable;
-                                this.showToast('Opsi nego ' + p.name + ' diperbarui');
-                            }
+                        async toggleProductNegotiable(id) {
+                            const p = this.products.find((item) => Number(item.id) === Number(id));
+                            if (!p) return;
+                            const nextNegotiable = !p.negotiable;
+                            p.negotiable = nextNegotiable;
+                            try {
+                                await fetch(`/dashboard/products/${encodeURIComponent(id)}/stock`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({ negotiable: nextNegotiable }),
+                                });
+                            } catch {}
+                            this.showToast('Opsi nego ' + p.name + ' diperbarui');
                         },
 
-                        adjustStock(id, delta) {
-                            const p = this.products.find((item) => item.id === id);
-                            if (p) {
-                                p.stock = Math.max(0, Number(p.stock) + delta);
-                                this.showToast('Stok ' + p.name + ' menjadi ' + p.stock + ' unit');
-                            }
+                        async adjustStock(id, delta) {
+                            const p = this.products.find((item) => Number(item.id) === Number(id));
+                            if (!p) return;
+                            p.stock = Math.max(0, Number(p.stock) + delta);
+                            try {
+                                const res = await fetch(`/dashboard/products/${encodeURIComponent(id)}/stock`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({ delta }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (res.ok && data.product) {
+                                    p.stock = data.product.stock;
+                                }
+                            } catch {}
+                            this.showToast('Stok ' + p.name + ' menjadi ' + p.stock + ' unit');
                         },
 
                         countProductsByCategory(name) {
@@ -3437,14 +3766,14 @@
                                 onConfirm: () => {
                                     this.orders = this.orders.filter((o) => o.id !== id);
 
-                                    if (target && (target.is_whatsapp_order || String(id).startsWith('#WA-'))) {
+                                    if (target && (target.is_whatsapp_order || String(id).startsWith('#WA-') || String(id).startsWith('#MT-'))) {
                                         fetch(`/dashboard/orders/${encodeURIComponent(id)}`, {
                                             method: 'DELETE',
                                             headers: {
                                                 'Accept': 'application/json',
                                                 'X-CSRF-TOKEN': DASHBOARD_CSRF,
                                             },
-                                        }).catch(() => {
+                                        }).then(() => this.refreshAnalytics()).catch(() => {
                                             // Keep local deletion even if offline.
                                         });
                                     }
@@ -3475,40 +3804,88 @@
                         },
 
                         openPromoModal() {
-                            this.promoForm = { code: '', discount: '', description: '' };
+                            this.promoForm = { code: '', name: '', type: 'fixed', value: 50000, min_purchase: 200000, usage_limit: 100, description: '' };
                             this.promoModalOpen = true;
                         },
 
-                        savePromo() {
-                            if (!this.promoForm.code.trim()) return;
-                            this.promos.unshift({
-                                id: Date.now(),
-                                code: this.promoForm.code.toUpperCase(),
-                                discount: this.promoForm.discount || 'Diskon Khusus',
-                                description: this.promoForm.description || 'Promo resmi Yudindo Elektrik.',
-                                used: 0,
-                                active: true,
-                            });
-                            this.promoModalOpen = false;
-                            this.showToast('Voucher baru ditambahkan');
-                        },
-
-                        togglePromo(id) {
-                            const promo = this.promos.find((p) => p.id === id);
-                            if (promo) {
-                                promo.active = !promo.active;
-                                this.showToast('Status voucher ' + promo.code + ' diperbarui');
+                        async savePromo() {
+                            if (!this.promoForm.code.trim()) {
+                                this.showToast('Kode voucher wajib diisi');
+                                return;
+                            }
+                            try {
+                                const res = await fetch('/dashboard/vouchers', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({
+                                        code: this.promoForm.code.trim().toUpperCase(),
+                                        name: (this.promoForm.name || this.promoForm.code).trim(),
+                                        type: this.promoForm.type || 'fixed',
+                                        value: Number(this.promoForm.value || 10000),
+                                        min_purchase: Number(this.promoForm.min_purchase || 0),
+                                        usage_limit: this.promoForm.usage_limit ? Number(this.promoForm.usage_limit) : null,
+                                        description: this.promoForm.description || '',
+                                        is_active: true,
+                                    }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (!res.ok) {
+                                    const firstErr = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+                                    this.showToast(firstErr || data.message || 'Gagal membuat voucher');
+                                    return;
+                                }
+                                this.promos.unshift(mapVoucherToPromoCard(data.voucher));
+                                this.promoModalOpen = false;
+                                this.showToast(data.message || 'Voucher baru ditambahkan');
+                            } catch {
+                                this.showToast('Koneksi bermasalah saat membuat voucher');
                             }
                         },
 
+                        async togglePromo(id) {
+                            const promo = this.promos.find((p) => Number(p.id) === Number(id));
+                            if (!promo) return;
+                            const nextActive = !promo.active;
+                            promo.active = nextActive;
+                            if (promo.is_server_voucher) {
+                                try {
+                                    await fetch(`/dashboard/vouchers/${encodeURIComponent(id)}`, {
+                                        method: 'PATCH',
+                                        headers: {
+                                            'Accept': 'application/json',
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                        },
+                                        body: JSON.stringify({ is_active: nextActive }),
+                                    });
+                                } catch {}
+                            }
+                            this.showToast('Status voucher ' + promo.code + ' diperbarui');
+                        },
+
                         deletePromo(id) {
-                            const target = this.promos.find((p) => p.id === id);
+                            const target = this.promos.find((p) => Number(p.id) === Number(id));
                             this.openConfirmDialog({
                                 title: 'Hapus Kode Voucher?',
-                                message: `Voucher "${target?.code ?? 'ini'}" akan dihapus dan tidak dapat digunakan lagi.`,
+                                message: `Voucher "${target?.code ?? 'ini'}" akan dihapus permanen dan tidak dapat digunakan lagi.`,
                                 confirmLabel: 'Hapus Voucher',
-                                onConfirm: () => {
-                                    this.promos = this.promos.filter((p) => p.id !== id);
+                                onConfirm: async () => {
+                                    if (target?.is_server_voucher) {
+                                        try {
+                                            await fetch(`/dashboard/vouchers/${encodeURIComponent(id)}`, {
+                                                method: 'DELETE',
+                                                headers: {
+                                                    'Accept': 'application/json',
+                                                    'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                                },
+                                            });
+                                        } catch {}
+                                    }
+                                    this.promos = this.promos.filter((p) => Number(p.id) !== Number(id));
                                     this.showToast('Voucher dihapus');
                                 },
                             });
@@ -3572,8 +3949,8 @@
                             const validOrders = this.orders.filter((o) => o.status !== 'Ditolak' && o.status !== 'Dibatalkan');
                             const grossRevenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
                             const averageOrder = validOrders.length > 0 ? Math.round(grossRevenue / validOrders.length) : 0;
-                            const completedCount = this.orders.filter((o) => o.status === 'Terkirim' || o.status === 'Diterima').length;
-                            const pendingCount = this.orders.filter((o) => o.status === 'Menunggu ACC' || o.status === 'In Review' || o.status === 'Proses Instalasi').length;
+                            const completedCount = this.orders.filter((o) => ['Terkirim', 'Diterima', 'Lunas (Midtrans)'].includes(o.status)).length;
+                            const pendingCount = this.orders.filter((o) => ['Menunggu ACC', 'Menunggu Pembayaran', 'In Review', 'Proses Instalasi'].includes(o.status)).length;
                             const rejectedCount = this.orders.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan').length;
                             const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
@@ -3591,9 +3968,9 @@
                         reportStatusBreakdown() {
                             const groups = [
                                 {
-                                    label: 'Diterima & Terkirim',
+                                    label: 'Lunas, Diterima & Terkirim',
                                     dotClass: 'bg-emerald-500',
-                                    items: this.orders.filter((o) => o.status === 'Diterima' || o.status === 'Terkirim'),
+                                    items: this.orders.filter((o) => ['Diterima', 'Terkirim', 'Lunas (Midtrans)'].includes(o.status)),
                                 },
                                 {
                                     label: 'Proses Instalasi & Review',
@@ -3601,9 +3978,9 @@
                                     items: this.orders.filter((o) => o.status === 'Proses Instalasi' || o.status === 'In Review'),
                                 },
                                 {
-                                    label: 'Menunggu ACC WhatsApp',
+                                    label: 'Menunggu ACC / Pembayaran',
                                     dotClass: 'bg-amber-500',
-                                    items: this.orders.filter((o) => o.status === 'Menunggu ACC'),
+                                    items: this.orders.filter((o) => o.status === 'Menunggu ACC' || o.status === 'Menunggu Pembayaran'),
                                 },
                                 {
                                     label: 'Ditolak / Dibatalkan',
@@ -3623,10 +4000,10 @@
                         reportFilteredOrders() {
                             const q = this.reportSearch.trim().toLowerCase();
                             return this.orders.filter((order) => {
-                                if (this.reportStatusFilter === 'completed' && ! ['Diterima', 'Terkirim'].includes(order.status)) {
+                                if (this.reportStatusFilter === 'completed' && ! ['Diterima', 'Terkirim', 'Lunas (Midtrans)'].includes(order.status)) {
                                     return false;
                                 }
-                                if (this.reportStatusFilter === 'pending' && ! ['Menunggu ACC', 'In Review', 'Proses Instalasi'].includes(order.status)) {
+                                if (this.reportStatusFilter === 'pending' && ! ['Menunggu ACC', 'Menunggu Pembayaran', 'In Review', 'Proses Instalasi'].includes(order.status)) {
                                     return false;
                                 }
                                 if (this.reportStatusFilter === 'rejected' && ! ['Ditolak', 'Dibatalkan'].includes(order.status)) {
@@ -3641,18 +4018,19 @@
                         },
 
                         categoryRevenueSummary() {
-                            const totals = this.categories.map((cat) => {
-                                const revenue = this.products
-                                    .filter((p) => p.category === cat.name)
-                                    .reduce((sum, p) => sum + p.price * Math.max(1, Math.floor(p.stock / 2)), 0);
-                                return { category: cat.name, revenue };
-                            });
-                            const sumAll = Math.max(totals.reduce((s, t) => s + t.revenue, 0), 1);
-                            const max = Math.max(...totals.map((t) => t.revenue), 1);
-                            return totals.map((t) => ({
-                                ...t,
-                                share: Math.round((t.revenue / sumAll) * 100),
-                                percent: Math.max(10, Math.round((t.revenue / max) * 100)),
+                            const serverByPeriod = this.analytics?.categoryRevenue?.[this.dashboardPeriod]
+                                ?? this.analytics?.categoryRevenue?.all;
+
+                            if (Array.isArray(serverByPeriod) && serverByPeriod.length > 0) {
+                                return serverByPeriod;
+                            }
+
+                            return this.categories.map((cat) => ({
+                                category: cat.name,
+                                revenue: 0,
+                                units: 0,
+                                share: 0,
+                                percent: 0,
                             }));
                         },
 

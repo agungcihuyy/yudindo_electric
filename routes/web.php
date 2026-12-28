@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\CustomerPasswordResetController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\MidtransPaymentController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WhatsappOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +41,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('admin.auth')
     ->name('admin.dashboard');
+Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])
+    ->middleware('admin.auth')
+    ->name('admin.analytics');
+
 Route::patch('/dashboard/orders/{orderId}/status', [WhatsappOrderController::class, 'updateStatus'])
     ->middleware('admin.auth')
     ->name('admin.orders.status');
@@ -71,6 +77,29 @@ Route::post('/dashboard/accounts', [AccountController::class, 'store'])
 Route::delete('/dashboard/accounts/{user}', [AccountController::class, 'destroy'])
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.accounts.destroy');
+
+Route::post('/dashboard/products', [AdminProductController::class, 'store'])
+    ->middleware('admin.auth')
+    ->name('admin.products.store');
+Route::patch('/dashboard/products/{product}', [AdminProductController::class, 'update'])
+    ->middleware('admin.auth')
+    ->name('admin.products.update');
+Route::patch('/dashboard/products/{product}/stock', [AdminProductController::class, 'adjustStock'])
+    ->middleware('admin.auth')
+    ->name('admin.products.stock');
+Route::delete('/dashboard/products/{product}', [AdminProductController::class, 'destroy'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.products.destroy');
+
+Route::post('/dashboard/vouchers', [VoucherController::class, 'store'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.vouchers.store');
+Route::patch('/dashboard/vouchers/{voucher}', [VoucherController::class, 'update'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.vouchers.update');
+Route::delete('/dashboard/vouchers/{voucher}', [VoucherController::class, 'destroy'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.vouchers.destroy');
 
 Route::get('/masuk', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
 Route::post('/masuk', [CustomerAuthController::class, 'login'])
@@ -105,6 +134,12 @@ Route::get('/api/cart', [CustomerCartController::class, 'show'])->name('customer
 Route::put('/api/cart', [CustomerCartController::class, 'update'])
     ->middleware('throttle:60,1')
     ->name('customer.cart.update');
+Route::post('/api/vouchers/validate', [VoucherController::class, 'validateCode'])
+    ->middleware('throttle:30,1')
+    ->name('vouchers.validate');
+Route::get('/api/shipping/estimate', [MidtransPaymentController::class, 'shippingEstimate'])
+    ->middleware('throttle:60,1')
+    ->name('shipping.estimate');
 
 Route::get('/checkout', [MidtransPaymentController::class, 'checkout'])
     ->middleware('customer.auth')

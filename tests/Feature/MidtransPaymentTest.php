@@ -51,7 +51,7 @@ class MidtransPaymentTest extends TestCase
     {
         $this->get(route('customer.login'))
             ->assertOk()
-            ->assertSee('Masuk untuk Belanja');
+            ->assertSee('Masuk Pelanggan');
 
         $this->get(route('customer.register'))
             ->assertOk()

@@ -26,6 +26,8 @@
             'core3dsUrl' => $midtrans3dsUrl,
             'checkoutUrl' => route('checkout.midtrans.store'),
             'whatsappCheckoutUrl' => route('checkout.whatsapp.store'),
+            'voucherValidateUrl' => route('vouchers.validate'),
+            'shippingEstimateUrl' => route('shipping.estimate'),
             'shopUrl' => route('shop.index'),
             'whatsapp' => $whatsapp,
             'customer' => [
@@ -571,9 +573,15 @@
                         </div>
                     </section>
 
-                    {{-- Delivery Method (AERA 2-Card Radio Layout) --}}
+                    {{-- Delivery Method (Dynamic Regional Rates) --}}
                     <section>
-                        <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pengiriman</h2>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pengiriman</h2>
+                            <span
+                                class="rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0B5F58]"
+                                x-text="shippingQuote.zone_label"
+                            >Area Denpasar &amp; Badung</span>
+                        </div>
 
                         <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <button
@@ -592,11 +600,14 @@
                                         <span x-show="deliveryMethod === 'standard'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
                                     </span>
                                     <div>
-                                        <p class="text-xs font-bold text-[#1D1B1A]">Pengiriman Standar / Ambil Gerai</p>
-                                        <p class="mt-0.5 text-[11px] text-[#6B6763]">Estimasi 1–2 hari kerja</p>
+                                        <p class="text-xs font-bold text-[#1D1B1A]" x-text="shippingQuote.options.standard.service">Pengiriman Standar / Ambil Gerai</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="`${shippingQuote.options.standard.courier} • ${shippingQuote.options.standard.eta}`">Kurir Yudindo • 1-2 hari kerja</p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 text-xs font-bold text-[#1D1B1A]">GRATIS</span>
+                                <span
+                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]"
+                                    x-text="shippingQuote.options.standard.cost > 0 ? formatRupiah(shippingQuote.options.standard.cost) : 'GRATIS'"
+                                >GRATIS</span>
                             </button>
 
                             <button
@@ -615,11 +626,14 @@
                                         <span x-show="deliveryMethod === 'express'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
                                     </span>
                                     <div>
-                                        <p class="text-xs font-bold text-[#1D1B1A]">Express + Instalasi Teknisi</p>
-                                        <p class="mt-0.5 text-[11px] text-[#6B6763]">Same-day area Denpasar</p>
+                                        <p class="text-xs font-bold text-[#1D1B1A]" x-text="shippingQuote.options.express.service">Express + Instalasi Teknisi</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="`${shippingQuote.options.express.courier} • ${shippingQuote.options.express.eta}`">Kurir Yudindo Express • Same-day</p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]">Rp 50.000</span>
+                                <span
+                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]"
+                                    x-text="formatRupiah(shippingQuote.options.express.cost)"
+                                >Rp 50.000</span>
                             </button>
                         </div>
                     </section>
@@ -910,6 +924,39 @@
                             </label>
                         </div>
 
+                        {{-- Kode Voucher / Promo --}}
+                        <div class="mt-4">
+                            <label for="co-voucher" class="block text-[11px] font-bold uppercase tracking-[0.1em] text-[#5C5854]">Kode Voucher / Promo</label>
+                            <div class="mt-1.5 flex items-center gap-2">
+                                <input
+                                    id="co-voucher"
+                                    type="text"
+                                    x-model="voucherInput"
+                                    :disabled="Boolean(appliedVoucher)"
+                                    @keydown.enter.prevent="applyVoucher()"
+                                    placeholder="Contoh: YUDINDO10"
+                                    class="w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-3.5 py-2.5 font-mono text-xs font-semibold uppercase text-[#1D1B1A] placeholder:font-sans placeholder:normal-case placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none disabled:bg-[#F5F4F1]"
+                                >
+                                <button
+                                    type="button"
+                                    x-show="!appliedVoucher"
+                                    @click="applyVoucher()"
+                                    :disabled="voucherLoading || !voucherInput.trim()"
+                                    class="shrink-0 cursor-pointer rounded-xl bg-[#1D1B1A] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-45"
+                                    x-text="voucherLoading ? 'Cek...' : 'Pakai'"
+                                >Pakai</button>
+                                <button
+                                    type="button"
+                                    x-cloak
+                                    x-show="appliedVoucher"
+                                    @click="removeVoucher()"
+                                    class="shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                                >Hapus</button>
+                            </div>
+                            <p x-cloak x-show="voucherMessage" class="mt-1.5 text-[11px] font-semibold text-[#0B5F58]" x-text="voucherMessage"></p>
+                            <p x-cloak x-show="voucherError" class="mt-1.5 text-[11px] font-semibold text-rose-600" x-text="voucherError"></p>
+                        </div>
+
                         <div class="border-t-[1.5px] border-[#C9C5BE] pt-6 lg:border-t-0 lg:pt-0">
                             <h2 class="mb-3 text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] lg:hidden">Ringkasan Pembayaran</h2>
 
@@ -920,12 +967,16 @@
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(subtotalAmount)"></span>
                             </div>
                             <div class="flex items-center justify-between text-[#6B6763]">
-                                <span>Pengiriman</span>
+                                <span x-text="`Pengiriman (${activeShippingOption.courier})`">Pengiriman</span>
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="shippingCost > 0 ? formatRupiah(shippingCost) : 'GRATIS'"></span>
                             </div>
                             <div x-cloak x-show="shippingProtection && protectionCost > 0" class="flex items-center justify-between text-[#6B6763]">
                                 <span>Proteksi Pengiriman (5%)</span>
                                 <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(protectionCost)"></span>
+                            </div>
+                            <div x-cloak x-show="voucherDiscount > 0" class="flex items-center justify-between text-[#0B5F58]">
+                                <span class="font-semibold" x-text="`Diskon Voucher (${appliedVoucher?.code || ''})`">Diskon Voucher</span>
+                                <span class="font-bold tabular-nums" x-text="`- ${formatRupiah(voucherDiscount)}`"></span>
                             </div>
                             <div class="flex items-center justify-between text-[#6B6763]">
                                 <span>Biaya Layanan / PPN</span>
@@ -1157,6 +1208,20 @@
             submitting: false,
             errorMessage: '',
             shippingProtection: false,
+            voucherInput: '',
+            voucherLoading: false,
+            voucherMessage: '',
+            voucherError: '',
+            appliedVoucher: null,
+            voucherDiscount: 0,
+            shippingQuote: {
+                zone: 'bali_metro',
+                zone_label: 'Area Denpasar & Badung',
+                options: {
+                    standard: { method: 'standard', courier: 'Kurir Yudindo', service: 'Pengiriman Standar / Ambil Gerai', cost: 0, eta: '1-2 hari kerja' },
+                    express: { method: 'express', courier: 'Kurir Yudindo Express', service: 'Express + Instalasi Teknisi', cost: 50000, eta: 'Same-day area Denpasar & Badung' },
+                },
+            },
             card: {
                 number: '',
                 exp_month: '',
@@ -1226,6 +1291,7 @@
                 this.form.city = cityName;
                 this.cityOpen = false;
                 this.cityQuery = '';
+                this.refreshShippingQuote();
             },
 
             onProvinceChange() {
@@ -1238,6 +1304,83 @@
                     const [lat, lng] = PROVINCE_CENTERS[this.form.province];
                     this.mapInstance.setView([lat, lng], 11);
                 }
+
+                this.refreshShippingQuote();
+            },
+
+            async refreshShippingQuote() {
+                if (! this.config.shippingEstimateUrl) {
+                    return;
+                }
+                try {
+                    const params = new URLSearchParams({
+                        province: this.form.province || 'Bali',
+                        city: this.form.city || 'Kota Denpasar',
+                    });
+                    const response = await fetch(`${this.config.shippingEstimateUrl}?${params.toString()}`, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && data.options) {
+                            this.shippingQuote = data;
+                        }
+                    }
+                } catch {
+                    // Keep existing shipping quote if offline.
+                }
+            },
+
+            async applyVoucher() {
+                const code = this.voucherInput.trim().toUpperCase();
+                if (! code || this.voucherLoading) {
+                    return;
+                }
+
+                this.voucherLoading = true;
+                this.voucherError = '';
+                this.voucherMessage = '';
+
+                try {
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+                    const response = await fetch(this.config.voucherValidateUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                        },
+                        body: JSON.stringify({
+                            code,
+                            subtotal: Math.round(this.subtotalAmount + this.protectionCost),
+                        }),
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+                    if (! response.ok || ! data.valid) {
+                        this.appliedVoucher = null;
+                        this.voucherDiscount = 0;
+                        this.voucherError = data.message || 'Kode voucher tidak valid.';
+                        return;
+                    }
+
+                    this.appliedVoucher = data.voucher;
+                    this.voucherDiscount = Number(data.discount) || 0;
+                    this.voucherInput = data.voucher?.code || code;
+                    this.voucherMessage = data.message || 'Voucher berhasil diterapkan.';
+                } catch {
+                    this.voucherError = 'Gagal memeriksa kode voucher. Coba lagi.';
+                } finally {
+                    this.voucherLoading = false;
+                }
+            },
+
+            removeVoucher() {
+                this.appliedVoucher = null;
+                this.voucherDiscount = 0;
+                this.voucherInput = '';
+                this.voucherMessage = '';
+                this.voucherError = '';
             },
 
             toggleMapPicker() {
@@ -1390,6 +1533,9 @@
                     // Ignore storage restrictions.
                 }
 
+                // Load regional shipping quote immediately for saved/default province & city.
+                this.refreshShippingQuote();
+
                 // Prefer direct checkout items (from "Bayar Sekarang") if present, otherwise use cart.
                 try {
                     const direct = JSON.parse(window.sessionStorage.getItem('yudindo_checkout_items') || 'null');
@@ -1439,8 +1585,14 @@
                 return this.items.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
             },
 
+            get activeShippingOption() {
+                return this.deliveryMethod === 'express'
+                    ? this.shippingQuote.options.express
+                    : this.shippingQuote.options.standard;
+            },
+
             get shippingCost() {
-                return this.deliveryMethod === 'express' ? 50000 : 0;
+                return Number(this.activeShippingOption?.cost) || 0;
             },
 
             get protectionFee() {
@@ -1452,7 +1604,7 @@
             },
 
             get grandTotal() {
-                return this.subtotalAmount + this.shippingCost + this.protectionCost;
+                return Math.max(1, this.subtotalAmount + this.shippingCost + this.protectionCost - this.voucherDiscount);
             },
 
             formatRupiah(value) {
@@ -1654,6 +1806,13 @@
                                 items: normalizedItems,
                                 total: Math.max(0, Math.round(this.grandTotal)),
                                 customer: fullName || this.form.email.trim(),
+                                customer_email: this.form.email.trim(),
+                                customer_phone: this.form.phone.trim(),
+                                shipping_address: fullAddress,
+                                province: this.form.province,
+                                city: this.form.city,
+                                delivery_method: this.deliveryMethod,
+                                voucher_code: this.appliedVoucher?.code || null,
                                 source: 'checkout_whatsapp',
                             }),
                         });
@@ -1715,8 +1874,11 @@
                             customer_email: this.form.email.trim(),
                             customer_phone: this.form.phone.trim(),
                             shipping_address: fullAddress,
+                            province: this.form.province,
+                            city: this.form.city,
                             delivery_method: this.deliveryMethod,
                             shipping_cost: this.shippingCost,
+                            voucher_code: this.appliedVoucher?.code || null,
                             payment_channel: this.activePaymentChannel,
                             card_token_id: cardTokenId,
                             items: normalizedItems,

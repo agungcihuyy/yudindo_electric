@@ -302,17 +302,42 @@
                                     <template x-if="selectedOrder.customer_phone">
                                         <p class="mt-1 font-mono text-[11px] text-[#7B9094]" x-text="selectedOrder.customer_phone"></p>
                                     </template>
+                                    <template x-if="selectedOrder.shipping_courier || selectedOrder.tracking_number">
+                                        <div class="mt-2.5 rounded-xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-3 py-2 text-[11px]">
+                                            <p class="font-bold text-[#0B5F58]" x-text="selectedOrder.shipping_courier || 'Kurir Pengiriman'"></p>
+                                            <template x-if="selectedOrder.tracking_number">
+                                                <div class="mt-0.5 flex items-center justify-between gap-2">
+                                                    <span class="font-mono font-bold text-[#0E1F22]" x-text="'Resi: ' + selectedOrder.tracking_number"></span>
+                                                    <button
+                                                        type="button"
+                                                        @click="navigator.clipboard?.writeText(selectedOrder.tracking_number)"
+                                                        class="cursor-pointer font-bold text-[#0E8A80] hover:underline"
+                                                    >Salin</button>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
                                 </div>
 
                                 <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 text-xs">
                                     <div class="flex items-center justify-between text-[#64787B]">
                                         <span>Subtotal Produk</span>
-                                        <span class="font-bold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>
+                                        <span class="font-bold tabular-nums text-[#0E1F22]" x-text="formatRupiah((Number(selectedOrder.total) || 0) + (Number(selectedOrder.discount_amount) || 0) - (Number(selectedOrder.shipping_cost) || 0))"></span>
                                     </div>
                                     <div class="mt-2 flex items-center justify-between text-[#64787B]">
-                                        <span>Ongkos Kirim</span>
-                                        <span class="font-bold text-[#0E8A80]">Gratis (Area Denpasar)</span>
+                                        <span x-text="selectedOrder.shipping_courier ? `Ongkos Kirim (${selectedOrder.shipping_courier})` : 'Ongkos Kirim'">Ongkos Kirim</span>
+                                        <span
+                                            class="font-bold tabular-nums"
+                                            :class="(Number(selectedOrder.shipping_cost) || 0) > 0 ? 'text-[#0E1F22]' : 'text-[#0E8A80]'"
+                                            x-text="(Number(selectedOrder.shipping_cost) || 0) > 0 ? formatRupiah(selectedOrder.shipping_cost) : 'Gratis (Area Denpasar)'"
+                                        ></span>
                                     </div>
+                                    <template x-if="(Number(selectedOrder.discount_amount) || 0) > 0">
+                                        <div class="mt-2 flex items-center justify-between text-[#0B5F58]">
+                                            <span class="font-semibold" x-text="`Voucher (${selectedOrder.voucher_code || 'PROMO'})`"></span>
+                                            <span class="font-bold tabular-nums" x-text="'-' + formatRupiah(selectedOrder.discount_amount)"></span>
+                                        </div>
+                                    </template>
                                     <div class="mt-3.5 flex items-center justify-between border-t-[1.5px] border-[#C5D4D1] pt-3">
                                         <span class="font-extrabold text-[#0E1F22]">Total</span>
                                         <span class="text-base font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>

@@ -131,18 +131,11 @@
         get currentOriginalPrice() {
             return this.activeVariant?.original_price ?? product.original_price ?? null;
         },
-        get discountText() {
-            if (this.currentOriginalPrice && this.currentOriginalPrice > this.currentPrice) {
-                const pct = Math.round(((this.currentOriginalPrice - this.currentPrice) / this.currentOriginalPrice) * 100);
-                return `${$store.prefs.t('catalog.savePrefix')} ${pct}%`;
-            }
-            return product.discount_label || '';
-        },
     }"
-    class="group relative flex h-full flex-col rounded-[24px] border-[1.5px] border-[#112428]/14 bg-white p-1.5 shadow-[0_14px_34px_-12px_rgba(11,30,34,0.14)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/55 hover:shadow-[0_24px_48px_-14px_rgba(11,30,34,0.22)] dark:border-white/15 dark:bg-[#131E24] dark:shadow-[0_16px_38px_-12px_rgba(0,0,0,0.55)] dark:hover:border-[#2DD4BF]/50 sm:rounded-[30px] sm:p-2 [contain:layout_style]"
+    class="group relative mx-auto flex h-full w-full flex-col rounded-[24px] border-[1.5px] border-[#C9DFDC] bg-[#F1F7F6] p-[3.5px] shadow-[0_12px_30px_-12px_rgba(14,138,128,0.14)] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/65 hover:bg-[#E2F3F0] hover:shadow-[0_20px_40px_-12px_rgba(14,138,128,0.22)] dark:border-[#2DD4BF]/20 dark:bg-[#18262E] dark:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)] dark:hover:border-[#2DD4BF]/55 dark:hover:bg-[#1D313B] sm:rounded-[28px] sm:p-[4.5px] [contain:layout_style]"
 >
-    {{-- Full-Bleed Inner Glass-Fade Card Frame --}}
-    <div class="relative flex flex-1 flex-col justify-end overflow-hidden rounded-[19px] bg-[#0B1E22] {{ $compact ? 'aspect-[4/5] min-h-[270px] sm:min-h-[320px]' : 'aspect-[3/4] min-h-[300px] sm:min-h-[410px]' }} sm:rounded-[23px]">
+    {{-- Sculpted Folder-Tab Inner Canvas (Dedicated Photo Stage + Low-Profile Folder Sheet) --}}
+    <div class="relative flex flex-1 flex-col overflow-hidden rounded-[20.5px] bg-white dark:bg-[#131E24] sm:rounded-[23.5px]">
         {{-- Full-Card Clickable Link Backdrop --}}
         <a
             :href="{{ $detailUrl }}"
@@ -150,120 +143,162 @@
             class="absolute inset-0 z-10 cursor-pointer"
         ></a>
 
-        {{-- Full-Bleed Product Image --}}
-        <img
-            :src="{{ $imageSrc }}"
-            @if ($imageSrcset)
-                :srcset="{{ $imageSrcset }}"
-                sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
-            @endif
-            :alt="product.name"
-            loading="lazy"
-            decoding="async"
-            x-on:error="$event.target.src = 'https://placehold.co/480x640/112428/F4F4F1?text=Yudindo+Elektrik'"
-            class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        >
+        {{-- Top Exposed Product Photo Stage (Dedicated height — product stays fully visible) --}}
+        <div class="pointer-events-none relative w-full shrink-0 overflow-hidden bg-[#EAF3F1] dark:bg-[#0F1B20] {{ $compact ? 'aspect-[10/9] sm:aspect-[1/0.95]' : 'aspect-[1/0.96] sm:aspect-square' }}">
+            <img
+                :src="{{ $imageSrc }}"
+                @if ($imageSrcset)
+                    :srcset="{{ $imageSrcset }}"
+                    sizes="(min-width: 1024px) 26vw, (min-width: 768px) 34vw, 48vw"
+                @endif
+                :alt="product.name"
+                loading="lazy"
+                decoding="async"
+                x-on:error="$event.target.src = 'https://placehold.co/480x480/EAF3F1/112428?text=Yudindo+Elektrik'"
+                class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            >
 
-        {{-- Top Subtle Vignette for Top Badges --}}
-        <div
-            class="pointer-events-none absolute inset-x-0 top-0 h-20"
-            style="background: linear-gradient(180deg, rgba(11,30,34,0.36) 0%, rgba(11,30,34,0) 100%);"
-            aria-hidden="true"
-        ></div>
+            {{-- Soft Top-Right Yudindo Teal Scrim for Brand/Rating Contrast --}}
+            <div
+                class="absolute inset-0"
+                style="background: linear-gradient(212deg, rgba(14,84,80,0.62) 0%, rgba(14,84,80,0.20) 38%, rgba(14,84,80,0) 66%);"
+                aria-hidden="true"
+            ></div>
 
-        {{-- Progressive Glass Blur Layer (Matches Reference Right Card) --}}
-        <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-xl"
-            style="-webkit-mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 48%, transparent 100%);"
-            aria-hidden="true"
-        ></div>
+            {{-- Subtle Bottom Edge Wash Right Behind the Folder Tab Curve --}}
+            <div
+                class="absolute inset-x-0 bottom-0 h-8"
+                style="background: linear-gradient(to top, rgba(14,138,128,0.12) 0%, rgba(14,138,128,0) 100%);"
+                aria-hidden="true"
+            ></div>
 
-        {{-- Yudindo Deep Teal-Charcoal Gradient Scrim for Guaranteed Contrast --}}
-        <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
-            style="background: linear-gradient(to top, rgba(9,25,31,0.95) 0%, rgba(11,36,40,0.82) 44%, rgba(14,54,58,0.32) 74%, rgba(14,54,58,0) 100%);"
-            aria-hidden="true"
-        ></div>
-
-        {{-- Top Rating Pill (Right) --}}
-        <div class="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex items-center justify-end gap-2 sm:inset-x-3.5 sm:top-3.5">
-            <span class="inline-flex items-center gap-1 rounded-full bg-[#09191F]/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md sm:px-2.5 sm:py-1 sm:text-[11px]">
-                <svg class="h-3 w-3 shrink-0 fill-current text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
-                </svg>
-                <span x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
-                <span class="text-white/70" x-text="'(' + (product.reviews_count ?? 0) + ')'"></span>
-            </span>
+            {{-- Top-Right Exposed Meta Label --}}
+            <div class="absolute right-2.5 top-2.5 z-20 max-w-[58%] text-right sm:right-3.5 sm:top-3">
+                <p
+                    class="truncate text-[10.5px] font-semibold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)] sm:text-[12.5px]"
+                    x-text="product.brand || 'Yudindo'"
+                ></p>
+                <p class="mt-0.5 inline-flex items-center justify-end gap-0.5 text-[9.5px] font-medium leading-tight text-white/95 drop-shadow-[0_1px_4px_rgba(17,36,40,0.65)] sm:text-[11px]">
+                    <svg class="h-2.5 w-2.5 shrink-0 fill-current text-amber-400 sm:h-3 sm:w-3" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                    </svg>
+                    <span class="tabular-nums" x-text="Number(product.rating ?? 5.0).toFixed(1)"></span>
+                    <span class="hidden text-white/80 sm:inline" x-text="'(' + (product.reviews_count ?? 0) + ')'"></span>
+                </p>
+            </div>
         </div>
 
-        {{-- Bottom Frosted Content Overlay --}}
-        <div class="relative z-20 flex flex-col {{ $compact ? 'p-2.5 sm:p-3.5' : 'p-2.5 sm:p-4 lg:p-5' }}">
-            {{-- Product Title + Verified Official Warranty Seal --}}
-            <div class="flex items-center gap-1.5">
-                <h3 class="min-w-0 flex-1 truncate font-heading {{ $compact ? 'text-[12.5px] sm:text-[15px]' : 'text-[13px] sm:text-[17px]' }} font-bold leading-snug tracking-tight text-white">
-                    <a :href="{{ $detailUrl }}" class="block truncate transition-colors hover:text-[#5EEAD4]" x-text="product.name"></a>
-                </h3>
-                <span
-                    x-show="product.service_badge"
-                    :title="product.service_badge || 'Garansi Resmi'"
-                    class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#0B6E66] shadow-xs sm:h-[18px] sm:w-[18px]"
-                >
-                    <svg class="h-2.5 w-2.5 sm:h-3 sm:w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                </span>
-            </div>
-
-            {{-- Concise 1-2 Line Description / Highlight --}}
-            <p
-                class="mt-1 line-clamp-1 sm:line-clamp-2 {{ $compact ? 'text-[10px] sm:text-[11.5px]' : 'text-[10.5px] sm:text-[12.5px]' }} leading-relaxed text-white/80"
-                x-text="product.highlight || product.description || product.category_label"
-            ></p>
-
-            {{-- Interactive Variant Pills (Shown cleanly when product has variants) --}}
-            <div
-                x-show="(product.variants || []).length > 0"
-                class="mt-1.5 flex flex-nowrap items-center gap-1 overflow-x-auto sm:mt-2.5 sm:gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        {{-- Low-Profile Sculpted Folder-Tab Sheet (Only the slim 20-26px notch tucks into photo bottom) --}}
+        <div class="relative z-20 -mt-[20px] flex flex-1 flex-col sm:-mt-[25px]">
+            {{-- Slim SVG Folder-Tab Silhouette Cap --}}
+            <svg
+                viewBox="0 0 320 34"
+                preserveAspectRatio="none"
+                class="-mb-px block h-[20px] w-full shrink-0 [filter:drop-shadow(0_-4px_8px_rgba(17,36,40,0.12))] dark:[filter:drop-shadow(0_-4px_10px_rgba(0,0,0,0.45))] sm:h-[26px]"
+                aria-hidden="true"
             >
-                <template x-for="(variant, vIdx) in (product.variants || [])" :key="variant.label">
-                    <button
-                        type="button"
-                        @click.stop="selectedVariantIdx = vIdx"
-                        :class="selectedVariantIdx === vIdx
-                            ? 'bg-white text-[#09191F] font-bold border-white shadow-xs'
-                            : 'bg-white/14 text-white/90 border-white/20 hover:bg-white/25'"
-                        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[8.5px] backdrop-blur-md transition-colors sm:px-2.5 sm:py-0.5 sm:text-[10px]"
-                        x-text="variant.label"
-                    ></button>
-                </template>
-            </div>
+                <path
+                    d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34 L320,34 L0,34 Z"
+                    class="fill-white dark:fill-[#131E24]"
+                />
+                <path
+                    d="M0,12 C0,4 5,1 14,1 L120,1 C132,1 139,4 147,12 L155,20 C161,26 168,28 180,28 L306,28 C314,28 320,30 320,34"
+                    fill="none"
+                    class="stroke-[#112428]/14 dark:stroke-[#2DD4BF]/25"
+                    stroke-width="1.2"
+                    vector-effect="non-scaling-stroke"
+                />
+            </svg>
 
-            {{-- Bottom Price + White Pill CTA (Icon-Only Cart on Mobile, Full Pill on Desktop) --}}
-            <div class="mt-2.5 flex items-end justify-between gap-2 sm:mt-3.5">
-                <div class="min-w-0 flex-1">
+            {{-- Compact Folder Body Surface --}}
+            <div class="flex flex-1 flex-col bg-white dark:bg-[#131E24] {{ $compact ? 'px-3 pb-3 pt-0.5 sm:px-4 sm:pb-4' : 'px-3 pb-3 pt-0.5 sm:px-4.5 sm:pb-4.5' }}">
+                {{-- Raised Left Tab Label (Seated inside the slim left folder ear) --}}
+                <div class="-mt-[14px] mb-1.5 flex max-w-[44%] items-center gap-1 sm:-mt-[19px] sm:mb-2">
                     <span
-                        x-cloak
-                        x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
-                        class="block whitespace-nowrap text-[9.5px] text-white/65 line-through tabular-nums sm:text-[11px]"
-                        x-text="{{ $formatFn }}(currentOriginalPrice)"
-                    ></span>
-                    <span
-                        class="block whitespace-nowrap {{ $compact ? 'text-[12.5px] sm:text-[15px]' : 'text-[13px] sm:text-[17px]' }} font-extrabold leading-tight tabular-nums text-white"
-                        x-text="{{ $formatFn }}(currentPrice)"
+                        class="truncate text-[9.5px] font-bold tracking-tight text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[11px]"
+                        x-text="product.category_label || product.brand || 'Yudindo'"
                     ></span>
                 </div>
 
-                <button
-                    type="button"
-                    @click.stop="{{ $ctaAction }}"
-                    aria-label="Tambah ke keranjang"
-                    class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-white font-bold text-[#09191F] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] transition-all hover:bg-[#0E8A80] hover:text-white active:scale-[0.95] sm:h-auto sm:w-auto {{ $compact ? 'sm:px-3.5 sm:py-2 sm:text-[11.5px]' : 'sm:px-4 sm:py-2 sm:text-xs' }}"
-                    @if ($addedCheck)
-                        :class="{{ $addedCheck }} ? '!bg-[#0E8A80] !text-white' : ''"
-                    @endif
+                {{-- Product Title + Verified Warranty Seal --}}
+                <div class="flex items-center gap-1.5">
+                    <h3 class="min-w-0 flex-1 truncate font-heading {{ $compact ? 'text-[12.5px] sm:text-[14.5px]' : 'text-[13px] sm:text-[16px]' }} font-bold leading-snug tracking-tight text-[#112428] dark:text-[#F4F4F1]">
+                        <a :href="{{ $detailUrl }}" class="block truncate transition-colors hover:text-[#0E8A80] dark:hover:text-[#2DD4BF]" x-text="product.name"></a>
+                    </h3>
+                    <span
+                        x-show="product.service_badge"
+                        :title="product.service_badge || 'Garansi Resmi'"
+                        class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0E8A80] text-white"
+                    >
+                        <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                    </span>
+                </div>
+
+                {{-- Muted 1-Line Subtitle --}}
+                <p
+                    class="mt-1 line-clamp-1 {{ $compact ? 'text-[10px] sm:text-[11.5px]' : 'text-[10.5px] sm:text-[12.5px]' }} leading-snug text-[#5C6F73] dark:text-slate-400"
+                    x-text="product.highlight || product.description || product.category_label"
+                ></p>
+
+                {{-- Interactive Variant Pills (Only when product has variants) --}}
+                <div
+                    x-show="(product.variants || []).length > 0"
+                    class="mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5"
                 >
-                    @if ($addedCheck)
-                        <span x-show="!({{ $addedCheck }})" class="inline-flex items-center justify-center gap-1">
+                    <template x-for="(variant, vIdx) in (product.variants || [])" :key="variant.label">
+                        <button
+                            type="button"
+                            @click.stop="selectedVariantIdx = vIdx"
+                            :class="selectedVariantIdx === vIdx
+                                ? 'bg-[#0E8A80] text-white font-bold border-[#0E8A80]'
+                                : 'bg-[#F1F6F5] text-[#112428] border-[#112428]/14 hover:border-[#0E8A80]/50 dark:bg-white/6 dark:text-slate-300 dark:border-white/12 dark:hover:bg-white/14'"
+                            class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[8.5px] transition-colors sm:px-2.5 sm:text-[10px]"
+                            x-text="variant.label"
+                        ></button>
+                    </template>
+                </div>
+
+                {{-- Bottom Row (Price Left, Action Right) --}}
+                <div class="mt-auto flex items-end justify-between gap-2 pt-3 sm:pt-3.5">
+                    <div class="min-w-0 flex-1">
+                        <span
+                            x-cloak
+                            x-show="currentOriginalPrice && currentOriginalPrice > currentPrice"
+                            class="block whitespace-nowrap text-[9.5px] text-[#5C6F73]/75 line-through tabular-nums dark:text-slate-400/75 sm:text-[11px]"
+                            x-text="{{ $formatFn }}(currentOriginalPrice)"
+                        ></span>
+                        <span
+                            class="block whitespace-nowrap {{ $compact ? 'text-[13px] sm:text-[15.5px]' : 'text-[13.5px] sm:text-[17.5px]' }} font-extrabold leading-tight tracking-tight tabular-nums text-[#112428] dark:text-[#F4F4F1]"
+                            x-text="{{ $formatFn }}(currentPrice)"
+                        ></span>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click.stop="{{ $ctaAction }}"
+                        aria-label="Tambah ke keranjang"
+                        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#112428] font-bold text-white shadow-[0_6px_14px_-6px_rgba(17,36,40,0.45)] transition-all hover:bg-[#0E8A80] active:scale-[0.95] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:h-auto sm:w-auto {{ $compact ? 'sm:px-3.5 sm:py-1.5 sm:text-[11.5px]' : 'sm:px-4 sm:py-2 sm:text-xs' }}"
+                        @if ($addedCheck)
+                            :class="{{ $addedCheck }} ? '!bg-[#0E8A80] !text-white' : ''"
+                        @endif
+                    >
+                        @if ($addedCheck)
+                            <span x-show="!({{ $addedCheck }})" class="inline-flex items-center justify-center gap-1">
+                                <svg class="h-3.5 w-3.5 shrink-0 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="8" cy="21" r="1" />
+                                    <circle cx="19" cy="21" r="1" />
+                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                                </svg>
+                                <span class="hidden sm:inline" x-text="$store.prefs.t('catalog.addToCart')">{{ $ctaLabel }}</span>
+                                <span aria-hidden="true" class="hidden text-sm leading-none sm:inline">+</span>
+                            </span>
+                            <span x-cloak x-show="{{ $addedCheck }}" class="inline-flex items-center justify-center gap-1">
+                                <span class="hidden sm:inline" x-text="$store.prefs.t('catalog.added')">Ditambah</span>
+                                <span aria-hidden="true" class="text-xs font-bold leading-none sm:text-sm">&#10003;</span>
+                            </span>
+                        @else
                             <svg class="h-3.5 w-3.5 shrink-0 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="8" cy="21" r="1" />
                                 <circle cx="19" cy="21" r="1" />
@@ -271,21 +306,9 @@
                             </svg>
                             <span class="hidden sm:inline" x-text="$store.prefs.t('catalog.addToCart')">{{ $ctaLabel }}</span>
                             <span aria-hidden="true" class="hidden text-sm leading-none sm:inline">+</span>
-                        </span>
-                        <span x-cloak x-show="{{ $addedCheck }}" class="inline-flex items-center justify-center gap-1">
-                            <span class="hidden sm:inline" x-text="$store.prefs.t('catalog.added')">Ditambah</span>
-                            <span aria-hidden="true" class="text-xs font-bold leading-none sm:text-sm">&#10003;</span>
-                        </span>
-                    @else
-                        <svg class="h-3.5 w-3.5 shrink-0 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="8" cy="21" r="1" />
-                            <circle cx="19" cy="21" r="1" />
-                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                        </svg>
-                        <span class="hidden sm:inline" x-text="$store.prefs.t('catalog.addToCart')">{{ $ctaLabel }}</span>
-                        <span aria-hidden="true" class="hidden text-sm leading-none sm:inline">+</span>
-                    @endif
-                </button>
+                        @endif
+                    </button>
+                </div>
             </div>
         </div>
     </div>
