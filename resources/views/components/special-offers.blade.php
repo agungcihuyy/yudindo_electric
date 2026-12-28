@@ -6,7 +6,7 @@
 ])
 
 @php
-    $fanModel = asset('models/kipas-berdiri.glb');
+    $fanModel = asset('models/kipas-krisbow.glb');
     $fanPoster = asset('images/kipas-stand-3d.png');
     $motorXrayPreview = asset('images/offers/krisbow-motor-xray.jpg');
 
@@ -114,7 +114,7 @@
 
 @pushOnce('head')
 <style>
-    /* Clean 3D callout hotspots anchored cleanly beside each component so text never covers hardware */
+    /* Clean 3D callout hotspots: model-viewer already centers slots at (-50%, -50%), so offset by ±(50% - 5px) to anchor the dot center directly onto the 3D surface point */
     model-viewer .fan-callout {
         display: inline-flex;
         align-items: center;
@@ -126,23 +126,49 @@
         pointer-events: auto;
         opacity: 0;
         font-family: var(--font-sans);
-        transform: translate(-5px, -50%) scale(0.92);
+        transform-origin: 5px 50%;
+        transform: translate(calc(50% - 5px), 0) scale(0.92);
         transition: opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     model-viewer .fan-callout.is-visible[data-visible] {
         opacity: 1;
-        transform: translate(-5px, -50%) scale(1);
+        transform: translate(calc(50% - 5px), 0) scale(1);
     }
 
     model-viewer .fan-callout.fan-callout--left {
         flex-direction: row-reverse;
-        transform: translate(calc(-100% + 5px), -50%) scale(0.92);
+        transform-origin: calc(100% - 5px) 50%;
+        transform: translate(calc(-50% + 5px), 0) scale(0.92);
     }
 
     model-viewer .fan-callout.fan-callout--left.is-visible[data-visible] {
         opacity: 1;
-        transform: translate(calc(-100% + 5px), -50%) scale(1);
+        transform: translate(calc(-50% + 5px), 0) scale(1);
+    }
+
+    /* Elbow callout rising upward then flat horizontally so label sits cleanly above nearby parts */
+    model-viewer .fan-callout.fan-callout--up {
+        align-items: flex-start;
+        transform-origin: 5px calc(100% - 5px);
+        transform: translate(calc(50% - 5px), calc(-50% + 5px)) scale(0.92);
+    }
+
+    model-viewer .fan-callout.fan-callout--up.is-visible[data-visible] {
+        opacity: 1;
+        transform: translate(calc(50% - 5px), calc(-50% + 5px)) scale(1);
+    }
+
+    model-viewer .fan-callout.fan-callout--up .fan-callout-dot {
+        align-self: flex-end;
+    }
+
+    model-viewer .fan-callout-elbow {
+        width: 44px;
+        height: 58px;
+        margin-left: -4px;
+        flex-shrink: 0;
+        overflow: visible;
     }
 
     model-viewer .fan-callout:not([data-visible]) {
@@ -167,7 +193,7 @@
     }
 
     model-viewer .fan-callout-stem {
-        width: 16px;
+        width: 24px;
         height: 1.5px;
         flex-shrink: 0;
         background: rgba(14, 138, 128, 0.65);
@@ -313,7 +339,7 @@
                     min-field-of-view="24deg"
                     max-field-of-view="50deg"
                     camera-orbit="0deg 81deg 3.78m"
-                    camera-target="0m 0.99m 0m"
+                    camera-target="0m 0.98m -0.08m"
                     field-of-view="35deg"
                     @pointerdown="handleViewerPointerDown($event)"
                     @pointerup="handleViewerPointerUp($event)"
@@ -324,11 +350,11 @@
                     style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent; --progress-mask: transparent;"
                 >
                     <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
-                    {{-- 3D Callout 1: Bilah Aluminium (anchored at outer left rim, extends left so blades stay clear) --}}
+                    {{-- 3D Callout 1: Bilah Aluminium (dot touches upper-left blade surface, label extends cleanly left) --}}
                     <button
                         type="button"
                         slot="hotspot-blades"
-                        data-position="-0.28m 1.72m 0.09m"
+                        data-position="-0.20m 1.72m 0.06m"
                         data-normal="0m 0m 1m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(1)"
@@ -341,28 +367,36 @@
                         <span class="fan-callout-label" x-text="$store.prefs.pick('3 Bilah Aluminium 16&quot;', '3 Aluminum Blades 16&quot;')">3 Bilah Aluminium 16&quot;</span>
                     </button>
 
-                    {{-- 3D Callout 2: Mesin Motor 90W (extends right from top of motor housing) --}}
+                    {{-- 3D Callout 2: Mesin Motor 90W (dot touches top of exposed motor, elbow line rises upward then flat horizontally above rear housing) --}}
                     <button
                         type="button"
                         slot="hotspot-motor"
-                        data-position="0m 1.68m -0.08m"
+                        data-position="0m 1.66m -0.12m"
                         data-normal="1m 0m 0m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(2)"
                         :class="activeStageIndex === 2 ? 'is-visible' : ''"
-                        class="fan-callout"
+                        class="fan-callout fan-callout--up"
                         aria-label="Mesin Motor Tembaga 90W"
                     >
                         <span class="fan-callout-dot !bg-amber-500"></span>
-                        <span class="fan-callout-stem" aria-hidden="true"></span>
+                        <svg viewBox="0 0 44 58" fill="none" class="fan-callout-elbow" aria-hidden="true">
+                            <path
+                                d="M 1 53 L 22 12 L 44 12"
+                                stroke="rgba(245, 158, 11, 0.8)"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
                         <span class="fan-callout-label" x-text="$store.prefs.pick('Mesin Motor 90W', '90W Copper Motor')">Mesin Motor 90W</span>
                     </button>
 
-                    {{-- 3D Callout 3: Housing Belakang --}}
+                    {{-- 3D Callout 3: Housing Belakang (dot touches exploded rear vent housing, label extends right) --}}
                     <button
                         type="button"
                         slot="hotspot-cap"
-                        data-position="0m 1.54m -0.60m"
+                        data-position="0m 1.56m -0.41m"
                         data-normal="1m 0m 0m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(2)"
@@ -375,11 +409,11 @@
                         <span class="fan-callout-label" x-text="$store.prefs.pick('Housing Belakang', 'Rear Housing')">Housing Belakang</span>
                     </button>
 
-                    {{-- 3D Callout 4: Panel 3 Kecepatan — anchored cleanly to the LEFT edge of control_box so buttons stay 100% visible --}}
+                    {{-- 3D Callout 4: Panel 3 Kecepatan — dot touches left edge of kotak_kontrol, label extends left so tombol_1..3 stay 100% uncovered --}}
                     <button
                         type="button"
                         slot="hotspot-control"
-                        data-position="-0.068m 1.11m -0.015m"
+                        data-position="-0.052m 1.10m -0.115m"
                         data-normal="-0.3m 0m 1m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(3)"
@@ -392,11 +426,11 @@
                         <span class="fan-callout-label" x-text="$store.prefs.pick('Panel 3 Kecepatan', '3-Speed Panel')">Panel 3 Kecepatan</span>
                     </button>
 
-                    {{-- 3D Callout 5A: Tiang Baja & Chrome (Stage 5, extends cleanly to the right of the pole) --}}
+                    {{-- 3D Callout 5A: Tiang Baja & Chrome (dot touches right edge of tiang_bawah, label extends right) --}}
                     <button
                         type="button"
                         slot="hotspot-pole"
-                        data-position="0.045m 0.66m -0.05m"
+                        data-position="0.024m 0.62m -0.15m"
                         data-normal="0m 0m 1m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(4)"
@@ -409,11 +443,11 @@
                         <span class="fan-callout-label" x-text="$store.prefs.pick('Tiang Baja Chrome', 'Steel Chrome Pole')">Tiang Baja Chrome</span>
                     </button>
 
-                    {{-- 3D Callout 5B: Kaki Pemberat 5-Jari (Stage 5, anchored at outer rim of base_ring) --}}
+                    {{-- 3D Callout 5B: Kaki Pemberat 5-Jari (dot touches outer front-right rim of alas_cincin, label extends right) --}}
                     <button
                         type="button"
                         slot="hotspot-base"
-                        data-position="0.34m 0.08m 0.16m"
+                        data-position="0.34m 0.075m 0.01m"
                         data-normal="0m 0.5m 1m"
                         data-visibility-attribute="visible"
                         @click.stop="jumpToStage(4)"
@@ -805,6 +839,27 @@
         const specialOffersFanRigs = new WeakMap();
 
         const EXPLODE_Z_OFFSETS = {
+            // kipas-krisbow.glb (local Z offsets in meters inside kepala / bilah_putar)
+            logo_krisbow: 0.56,
+            lencana: 0.54,
+            pelindung_depan: 0.42,
+            bingkai_depan: 0.36,
+            sabuk_bingkai: 0.34,
+            klip0: 0.34,
+            klip1: 0.34,
+            klip2: 0.34,
+            klip3: 0.34,
+            mur_bilah: 0.07,
+            pelindung_belakang: 0.08,
+            bingkai_belakang: 0.08,
+            ventilasi0: -0.22,
+            ventilasi1: -0.22,
+            ventilasi2: -0.22,
+            ventilasi3: -0.22,
+            ventilasi4: -0.22,
+            ventilasi5: -0.22,
+            tombol_geleng: -0.20,
+            // Legacy fallback
             rim_front: 0.46,
             guard_wires: 0.30,
             hub_logo: 0.24,
@@ -830,9 +885,14 @@
             const { x: pivotX, y: pivotY } = rig.pivot;
             const exp = Math.max(0, Math.min(1, Number(explodeAmount) || 0));
 
+            if (rig.rotorGroup) {
+                rig.rotorGroup.obj.rotation.z = -theta;
+                rig.rotorGroup.obj.position.z = rig.rotorGroup.baseZ + (rig.rotorGroup.zOffset * exp);
+            }
+
             for (const entry of rig.parts) {
                 const { mesh, base, zOffset, isBlade } = entry;
-                if (isBlade) {
+                if (isBlade && ! rig.rotorGroup) {
                     mesh.rotation.z = theta;
                     mesh.position.x = base.x + (pivotX - (pivotX * cos - pivotY * sin));
                     mesh.position.y = base.y + (pivotY - (pivotX * sin + pivotY * cos));
@@ -885,7 +945,7 @@
                 ignoreManualUntil: 0,
                 stageOffsetX: 12,
                 isDesktopViewport: false,
-                lastPose: { theta: 0, phi: 81, radius: 3.78, tx: 0, ty: 0.99, tz: 0, fov: 35, explode: 0, offsetX: 12 },
+                lastPose: { theta: 0, phi: 81, radius: 3.78, tx: 0, ty: 0.98, tz: -0.08, fov: 35, explode: 0, offsetX: 12 },
                 typedTitle1: 'Special',
                 typedTitle2: 'Offers',
                 typedTitleSpace: true,
@@ -1227,13 +1287,29 @@
                         return;
                     }
 
-                    const bladeNames = ['blade0', 'blade1', 'blade2'];
+                    const bladeNames = ['blade0', 'blade1', 'blade2', 'bilah0', 'bilah1', 'bilah2'];
                     const parts = [];
+                    let rotorGroup = null;
 
                     for (const node of hierarchy) {
                         if (! node || ! node.mesh) {
                             continue;
                         }
+
+                        if (! rotorGroup && (node.name === 'bilah0' || node.name === 'tutup_bilah')) {
+                            let cursor = node.mesh.parent;
+                            while (cursor && cursor.name !== 'bilah_putar') {
+                                cursor = cursor.parent;
+                            }
+                            if (cursor && cursor.name === 'bilah_putar') {
+                                rotorGroup = {
+                                    obj: cursor,
+                                    baseZ: cursor.position.z,
+                                    zOffset: 0.22,
+                                };
+                            }
+                        }
+
                         const isBlade = bladeNames.includes(node.name);
                         const zOffset = EXPLODE_Z_OFFSETS[node.name] ?? 0;
 
@@ -1254,12 +1330,12 @@
                         });
                     }
 
-                    if (parts.length === 0) {
+                    if (parts.length === 0 && ! rotorGroup) {
                         return;
                     }
 
                     const pivot = { x: 0, y: 1.58 };
-                    const hub = hierarchy.find((node) => node && node.name === 'hub' && node.mesh?.geometry);
+                    const hub = hierarchy.find((node) => node && (node.name === 'hub' || node.name === 'tutup_bilah') && node.mesh?.geometry);
 
                     if (hub) {
                         const geometry = hub.mesh.geometry;
@@ -1279,6 +1355,7 @@
                     const rig = {
                         viewer,
                         parts,
+                        rotorGroup,
                         pivot,
                         scene: sceneSymbol ? viewer[sceneSymbol] : null,
                     };

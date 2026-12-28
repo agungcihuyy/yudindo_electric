@@ -19,18 +19,18 @@ const initSpecialOffersGsap = () => {
         return;
     }
 
-    // 5 Cinematic 3D Keyframes — full uncropped silhouette -> top blades -> exploded motor -> speed control -> sturdy body & weighted base
+    // 5 Cinematic 3D Keyframes tuned to kipas-krisbow.glb exact coordinates
     const keyframes = [
         // 0: Full Stand Fan — bold full-height framing with clean top & bottom margin (text on left)
-        { theta: 0, phi: 81, radius: 3.78, tx: 0, ty: 0.99, tz: 0, fov: 35, explode: 0, offsetX: 12 },
+        { theta: 0, phi: 81, radius: 3.78, tx: 0, ty: 0.98, tz: -0.08, fov: 35, explode: 0, offsetX: 12 },
         // 1: Top Section — smooth glide up to the 16" aluminum blades & circular head (text on right)
-        { theta: 24, phi: 76, radius: 2.72, tx: 0, ty: 1.46, tz: 0.04, fov: 34, explode: 0, offsetX: -12 },
+        { theta: 24, phi: 76, radius: 2.72, tx: 0, ty: 1.52, tz: 0.02, fov: 34, explode: 0, offsetX: -12 },
         // 2: Exploded Teardown — 3/4 engineering view exposing the 3D motor core cleanly (text on left)
-        { theta: 56, phi: 77, radius: 3.05, tx: 0, ty: 1.46, tz: -0.02, fov: 35, explode: 1, offsetX: 12 },
-        // 3: Speed Control Panel — smoothly reassembles & frames the 3-speed tactile panel on the left, copy on the right
-        { theta: -16, phi: 81, radius: 2.32, tx: 0, ty: 1.09, tz: -0.02, fov: 33, explode: 0, offsetX: -13 },
-        // 4: Sturdy Body & Weighted Base — elevated 3/4 view showcasing the steel/chrome column & 5-spoke weighted base (text on left)
-        { theta: 20, phi: 70, radius: 2.62, tx: 0, ty: 0.48, tz: 0, fov: 35, explode: 0, offsetX: 12 },
+        { theta: 56, phi: 77, radius: 3.12, tx: 0, ty: 1.52, tz: -0.02, fov: 35, explode: 1, offsetX: 12 },
+        // 3: Speed Control Panel — smoothly reassembles & frames kotak_kontrol & tombol_1..3 on the left, copy on the right
+        { theta: -16, phi: 81, radius: 2.32, tx: 0, ty: 1.10, tz: -0.12, fov: 33, explode: 0, offsetX: -13 },
+        // 4: Sturdy Body & Weighted Base — elevated 3/4 view showcasing tiang_bawah/tiang_krom & 5-spoke alas (text on left)
+        { theta: 20, phi: 70, radius: 2.62, tx: 0, ty: 0.48, tz: -0.15, fov: 35, explode: 0, offsetX: 12 },
     ];
 
     const totalStages = keyframes.length;

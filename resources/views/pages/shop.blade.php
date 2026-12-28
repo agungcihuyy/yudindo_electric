@@ -1469,7 +1469,7 @@
 
                             <model-viewer
                                 x-ref="shopOfferFanViewer"
-                                src="{{ asset('models/kipas-berdiri.glb') }}"
+                                src="{{ asset('models/kipas-krisbow.glb') }}"
                                 poster="{{ asset('images/kipas-stand-3d.png') }}"
                                 alt="Model 3D Kipas Angin Krisbow"
                                 camera-controls

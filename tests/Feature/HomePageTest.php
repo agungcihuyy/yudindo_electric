@@ -122,7 +122,7 @@ class HomePageTest extends TestCase
         $response->assertSee('Samping Kiri');
         $response->assertSee('toggleFan()', false);
         $response->assertSee('Hidupkan kipas 3D');
-        $response->assertSee('models/kipas-berdiri.glb', false);
+        $response->assertSee('models/kipas-krisbow.glb', false);
         $response->assertSee('<model-viewer', false);
         $response->assertSee('x-data="specialOffers(', false);
         $response->assertSee('Klaim Penawaran Ini');
