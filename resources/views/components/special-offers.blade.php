@@ -194,6 +194,45 @@
         color: #F5F5F7;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
+
+    /* Hide <model-viewer> default top loading hairline so entering the section stays completely clean */
+    model-viewer::part(default-progress-bar) {
+        display: none !important;
+        opacity: 0 !important;
+        height: 0 !important;
+    }
+
+    /* Seamless atmospheric background dissolves between #reviews, #penawaran, and #faq */
+    #penawaran {
+        --offers-edge-bg: #F8F8F6;
+    }
+
+    html.dark #penawaran {
+        --offers-edge-bg: #0B1215;
+    }
+
+    html.palette-warm:not(.dark) #penawaran {
+        --offers-edge-bg: #fbf7f0;
+    }
+
+    .offers-top-blend {
+        background: linear-gradient(
+            to bottom,
+            var(--offers-edge-bg) 0%,
+            color-mix(in srgb, var(--offers-edge-bg) 52%, transparent) 46%,
+            transparent 100%
+        );
+    }
+
+    .offers-bottom-blend {
+        background: linear-gradient(
+            to bottom,
+            transparent 0%,
+            color-mix(in srgb, var(--offers-edge-bg) 38%, transparent) 34%,
+            color-mix(in srgb, var(--offers-edge-bg) 82%, transparent) 70%,
+            var(--offers-edge-bg) 100%
+        );
+    }
 </style>
 @endPushOnce
 
@@ -205,10 +244,14 @@
     aria-labelledby="special-offers-title"
     class="relative z-50 isolate overflow-x-clip bg-gradient-to-b from-[#F4F9F8] via-[#E9F3F1] to-[#F6FAF9] text-[#112428] dark:from-[#0C181C] dark:via-[#09191F] dark:to-[#071216] dark:text-[#F5F5F7]"
 >
+    {{-- Seamless Top & Bottom Background Dissolve Into Neighboring Sections (#reviews & #faq) --}}
+    <div aria-hidden="true" class="offers-top-blend pointer-events-none absolute inset-x-0 top-0 z-0 h-28 sm:h-36"></div>
+    <div aria-hidden="true" class="offers-bottom-blend pointer-events-none absolute inset-x-0 bottom-0 z-0 h-80 sm:h-[26rem]"></div>
+
     {{-- ======================================================================= --}}
     {{-- 1. CLEAN EDITORIAL HEADER (YUDINDO TYPOGRAPHY: JAKARTA + INSTRUMENT)    --}}
     {{-- ======================================================================= --}}
-    <div class="mx-auto max-w-4xl px-6 pt-20 pb-8 text-center sm:pt-28 sm:pb-12">
+    <div class="relative z-10 mx-auto max-w-4xl px-6 pt-20 pb-8 text-center sm:pt-28 sm:pb-12">
         <p
             data-offers-header-item
             class="inline-flex items-center gap-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[11px]"
@@ -285,6 +328,7 @@
                     alt="Model 3D Kipas Angin Krisbow"
                     camera-controls
                     disable-zoom
+                    disable-pan
                     touch-action="pan-y"
                     interaction-prompt="none"
                     interpolation-decay="65"
@@ -301,11 +345,15 @@
                     camera-orbit="0deg 81deg 3.78m"
                     camera-target="0m 0.99m 0m"
                     field-of-view="35deg"
+                    @pointerdown="handleViewerPointerDown($event)"
+                    @pointerup="handleViewerPointerUp($event)"
+                    @pointercancel="viewerPointerDown = null"
                     @camera-change="syncCameraOrbit($event)"
                     @load="handleFanLoad()"
                     class="h-full w-full cursor-grab bg-transparent outline-none active:cursor-grabbing"
-                    style="--poster-color: transparent;"
+                    style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent; --progress-mask: transparent;"
                 >
+                    <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
                     {{-- 3D Callout 1: Bilah Aluminium (anchored at outer left rim, extends left so blades stay clear) --}}
                     <button
                         type="button"
@@ -526,68 +574,35 @@
     </div>
 
     {{-- ======================================================================= --}}
-    {{-- 3. CLEAN CLOSING OFFER BAND (REFINED BADGE, SEGMENTED TIMER & CTA)      --}}
+    {{-- 3. CLEAN CLOSING OFFER BAND (MINIMALIST TIMER, SEAMLESS FADE & CTA)     --}}
     {{-- ======================================================================= --}}
-    <div class="mx-auto max-w-4xl px-6 pt-12 pb-24 text-center sm:pt-16 sm:pb-28">
-        {{-- Elevated Paket Unggulan Pill + Live Segmented Countdown --}}
-        <div class="flex flex-col items-center gap-3.5">
-            <div class="inline-flex items-center gap-2.5 rounded-full border border-[#0E8A80]/25 bg-white/95 px-4 py-1.5 shadow-[0_6px_22px_rgba(14,138,128,0.08)] backdrop-blur-md dark:border-[#2DD4BF]/25 dark:bg-white/[0.06] dark:shadow-none">
-                <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0E8A80]/60 dark:bg-[#2DD4BF]/60"></span>
-                    <span class="relative inline-flex h-2 w-2 rounded-full bg-[#0E8A80] dark:bg-[#2DD4BF]"></span>
-                </span>
-                <span
-                    class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#112428] dark:text-white/95"
-                    x-text="$store.prefs.t('offers.bundleBadge')"
-                >
-                    PAKET UNGGULAN • HEMAT RP 360.000
-                </span>
-            </div>
+    <div class="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-28 text-center sm:pt-16 sm:pb-36">
+        {{-- Minimalist Unboxed Editorial Countdown --}}
+        <div
+            class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
+            role="timer"
+            aria-label="Sisa waktu penawaran spesial"
+        >
+            <span class="sr-only" x-text="countdownLabel"></span>
+            <span class="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#52696D] dark:text-slate-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0E8A80] dark:bg-[#2DD4BF]" aria-hidden="true"></span>
+                <span x-text="$store.prefs.pick('Berakhir dalam', 'Ends in')">Berakhir dalam</span>
+            </span>
 
-            <div
-                class="inline-flex flex-wrap items-center justify-center gap-3.5 rounded-2xl border border-[#112428]/10 bg-white/85 px-5 py-2.5 shadow-[0_10px_30px_rgba(17,36,40,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-white/[0.05] dark:shadow-none"
-                role="timer"
-                aria-label="Sisa waktu penawaran spesial"
-            >
-                <span class="sr-only" x-text="countdownLabel"></span>
-                <div class="flex items-center gap-2 text-[#52696D] dark:text-slate-400">
-                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 7v5l3 2" />
-                    </svg>
-                    <span
-                        class="font-sans text-[11.5px] font-medium tracking-[-0.01em]"
-                        x-text="$store.prefs.pick('Penawaran berakhir dalam', 'Offer ends in')"
-                    >Penawaran berakhir dalam</span>
-                </div>
+            <span class="hidden h-3 w-px bg-[#112428]/18 dark:bg-white/20 sm:inline-block" aria-hidden="true"></span>
 
-                <span class="hidden h-5 w-px bg-[#112428]/12 dark:bg-white/12 sm:block" aria-hidden="true"></span>
-
-                <div class="flex items-center gap-2 tabular-nums">
-                    <div class="flex min-w-[40px] flex-col items-center rounded-xl bg-[#F4F9F8] px-2 py-1 dark:bg-white/[0.06]">
-                        <span class="font-mono text-[14px] font-bold leading-none text-[#112428] dark:text-white sm:text-[15px]" x-text="pad(remaining.days)">02</span>
-                        <span class="mt-0.5 font-sans text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Hari', 'Day')">Hari</span>
-                    </div>
-                    <span class="font-mono text-xs font-bold text-[#112428]/35 dark:text-white/30" aria-hidden="true">:</span>
-                    <div class="flex min-w-[40px] flex-col items-center rounded-xl bg-[#F4F9F8] px-2 py-1 dark:bg-white/[0.06]">
-                        <span class="font-mono text-[14px] font-bold leading-none text-[#112428] dark:text-white sm:text-[15px]" x-text="pad(remaining.hours)">14</span>
-                        <span class="mt-0.5 font-sans text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Jam', 'Hrs')">Jam</span>
-                    </div>
-                    <span class="font-mono text-xs font-bold text-[#112428]/35 dark:text-white/30" aria-hidden="true">:</span>
-                    <div class="flex min-w-[40px] flex-col items-center rounded-xl bg-[#F4F9F8] px-2 py-1 dark:bg-white/[0.06]">
-                        <span class="font-mono text-[14px] font-bold leading-none text-[#112428] dark:text-white sm:text-[15px]" x-text="pad(remaining.minutes)">38</span>
-                        <span class="mt-0.5 font-sans text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Menit', 'Min')">Menit</span>
-                    </div>
-                    <span class="font-mono text-xs font-bold text-[#112428]/35 dark:text-white/30" aria-hidden="true">:</span>
-                    <div class="flex min-w-[40px] flex-col items-center rounded-xl bg-[#0E8A80]/10 px-2 py-1 dark:bg-[#2DD4BF]/15">
-                        <span class="font-mono text-[14px] font-bold leading-none text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[15px]" x-text="pad(remaining.seconds)">00</span>
-                        <span class="mt-0.5 font-sans text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Detik', 'Sec')">Detik</span>
-                    </div>
-                </div>
+            <div class="inline-flex items-baseline gap-2 font-mono text-[13px] font-semibold tracking-[0.04em] text-[#112428] tabular-nums dark:text-[#F5F5F7] sm:text-[14px]">
+                <span><span x-text="pad(remaining.days)">02</span><span class="ml-0.5 text-[10px] font-medium text-[#52696D] dark:text-slate-400" x-text="$store.prefs.pick('h', 'd')">h</span></span>
+                <span class="text-[#112428]/25 dark:text-white/25" aria-hidden="true">/</span>
+                <span><span x-text="pad(remaining.hours)">14</span><span class="ml-0.5 text-[10px] font-medium text-[#52696D] dark:text-slate-400" x-text="$store.prefs.pick('j', 'h')">j</span></span>
+                <span class="text-[#112428]/25 dark:text-white/25" aria-hidden="true">/</span>
+                <span><span x-text="pad(remaining.minutes)">38</span><span class="ml-0.5 text-[10px] font-medium text-[#52696D] dark:text-slate-400">m</span></span>
+                <span class="text-[#112428]/25 dark:text-white/25" aria-hidden="true">/</span>
+                <span class="text-[#0E8A80] dark:text-[#2DD4BF]"><span x-text="pad(remaining.seconds)">00</span><span class="ml-0.5 text-[10px] font-medium opacity-80" x-text="$store.prefs.pick('d', 's')">d</span></span>
             </div>
         </div>
 
-        <h3 class="mt-7 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
+        <h3 class="mt-5 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
             KIPAS ANGIN KRISBOW
         </h3>
         <p class="mt-1 font-serif text-[21px] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[26px]" x-text="$store.prefs.pick('Edisi Industrial 16 Inch · Motor Tembaga 90W', '16-Inch Industrial Edition · 90W Copper Motor')">
@@ -700,8 +715,10 @@
                                     camera-orbit="0deg 78deg auto"
                                     @load="handleModalFanLoad()"
                                     class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
-                                    style="--poster-color: transparent;"
-                                ></model-viewer>
+                                    style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
+                                >
+                                    <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
+                                </model-viewer>
                             </template>
                         </div>
 
@@ -894,6 +911,8 @@
                 fanLast: 0,
                 explodeFactor: 0,
                 manualOverride: false,
+                viewerPointerDown: null,
+                ignoreManualUntil: 0,
                 stageOffsetX: 12,
                 isDesktopViewport: false,
                 lastPose: { theta: 0, phi: 81, radius: 3.78, tx: 0, ty: 0.99, tz: 0, fov: 35, explode: 0, offsetX: 12 },
@@ -999,7 +1018,7 @@
                 },
 
                 get desktopStageTransform() {
-                    if (! this.isDesktopViewport || this.manualOverride) {
+                    if (! this.isDesktopViewport) {
                         return 'transform: translate3d(0, 0, 0);';
                     }
 
@@ -1114,8 +1133,73 @@
                     }
                 },
 
+                handleViewerPointerDown(event) {
+                    if (event.pointerType === 'mouse' && event.button !== 0) {
+                        return;
+                    }
+
+                    if (event.target?.closest?.('button')) {
+                        this.viewerPointerDown = null;
+
+                        return;
+                    }
+
+                    this.viewerPointerDown = {
+                        x: event.clientX,
+                        y: event.clientY,
+                        time: performance.now(),
+                    };
+                },
+
+                handleViewerPointerUp(event) {
+                    if (! this.viewerPointerDown) {
+                        return;
+                    }
+
+                    const down = this.viewerPointerDown;
+                    this.viewerPointerDown = null;
+
+                    if (event.target?.closest?.('button')) {
+                        return;
+                    }
+
+                    const distance = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+                    const elapsed = performance.now() - down.time;
+
+                    if (distance <= 8 && elapsed <= 400) {
+                        this.resetFanCamera();
+                    }
+                },
+
+                resetFanCamera() {
+                    this.manualOverride = false;
+                    this.ignoreManualUntil = performance.now() + 250;
+
+                    const viewer = this.resolveFanViewer('fanViewer');
+                    if (! viewer) {
+                        return;
+                    }
+
+                    if (typeof viewer.getCameraOrbit === 'function') {
+                        const current = viewer.getCameraOrbit();
+                        const curTheta = (current.theta * 180) / Math.PI;
+                        const curPhi = (current.phi * 180) / Math.PI;
+                        viewer.cameraOrbit = `${curTheta.toFixed(2)}deg ${curPhi.toFixed(2)}deg ${current.radius.toFixed(3)}m`;
+                    }
+
+                    if (typeof viewer.getCameraTarget === 'function') {
+                        const curTarget = viewer.getCameraTarget();
+                        viewer.cameraTarget = `${curTarget.x.toFixed(3)}m ${curTarget.y.toFixed(3)}m ${curTarget.z.toFixed(3)}m`;
+                    }
+
+                    window.requestAnimationFrame(() => {
+                        this.manualOverride = false;
+                        this.applyPoseToViewer(this.lastPose);
+                    });
+                },
+
                 syncCameraOrbit(event) {
-                    if (event.detail?.source !== 'user-interaction') {
+                    if (event.detail?.source !== 'user-interaction' || performance.now() < this.ignoreManualUntil) {
                         return;
                     }
 

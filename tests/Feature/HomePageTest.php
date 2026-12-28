@@ -114,7 +114,8 @@ class HomePageTest extends TestCase
         $response->assertSee('typedTitle1', false);
         $response->assertSee('typedTitle2', false);
         $response->assertSee('startTitleTyping()', false);
-        $response->assertSee('PAKET UNGGULAN • HEMAT RP 360.000');
+        $response->assertDontSee('PAKET UNGGULAN • HEMAT RP 360.000');
+        $response->assertSee('Berakhir dalam');
         $response->assertSee('Tampak Depan');
         $response->assertSee('Samping Kanan');
         $response->assertSee('Tampak Belakang');
