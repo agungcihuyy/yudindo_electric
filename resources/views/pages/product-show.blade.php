@@ -121,8 +121,18 @@
                             ></p>
                         </div>
 
-                        <div class="flex items-center gap-2 text-xs text-[#52525B]">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
                             <span class="font-medium">{{ $product['badge'] ?? 'Ready Stok' }}</span>
+                            <span aria-hidden="true" class="text-[#D4D4D8]">&bull;</span>
+                            @php
+                                $availableStock = max(0, (int) ($product['stock'] ?? 12));
+                            @endphp
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums {{ $availableStock === 0 ? 'bg-rose-50 text-rose-600' : ($availableStock <= 5 ? 'bg-amber-50 text-amber-700' : 'bg-[#E6F4F2] text-[#0E8A80]') }}"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full {{ $availableStock === 0 ? 'bg-rose-500' : ($availableStock <= 5 ? 'bg-amber-500' : 'bg-[#0E8A80]') }}" aria-hidden="true"></span>
+                                {{ $availableStock > 0 ? "Stok: {$availableStock} unit" : 'Stok Habis' }}
+                            </span>
                             <span aria-hidden="true" class="text-[#D4D4D8]">&bull;</span>
                             <span class="inline-flex items-center gap-1 font-bold text-[#141414]">
                                 <svg class="h-4 w-4 fill-current text-[#F59E0B]" viewBox="0 0 24 24" aria-hidden="true">
@@ -204,25 +214,30 @@
                         </div>
                     </div>
 
-                    {{-- Quantity + Installation Row --}}
+                    {{-- Quantity + Stock + Installation Row --}}
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             <span class="text-xs text-[#71717A]">Jumlah:</span>
                             <div class="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white">
                                 <button
                                     type="button"
                                     @click="qty = Math.max(1, qty - 1)"
+                                    :disabled="qty <= 1"
                                     aria-label="Kurangi jumlah"
-                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5]"
+                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-40"
                                 >&minus;</button>
                                 <span class="min-w-8 text-center text-xs font-bold tabular-nums text-[#141414]" x-text="qty"></span>
                                 <button
                                     type="button"
-                                    @click="qty = Math.min(99, qty + 1)"
+                                    @click="qty = Math.min(maxStockQty, qty + 1)"
+                                    :disabled="qty >= maxStockQty"
                                     aria-label="Tambah jumlah"
-                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5]"
+                                    class="flex h-8 w-8 cursor-pointer items-center justify-center text-sm font-semibold text-[#141414] hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-40"
                                 >+</button>
                             </div>
+                            <span class="text-xs font-medium tabular-nums {{ $availableStock === 0 ? 'text-rose-600' : ($availableStock <= 5 ? 'text-amber-600' : 'text-[#52525B]') }}">
+                                {{ $availableStock > 0 ? "Tersedia {$availableStock} unit" : 'Stok sementara habis' }}
+                            </span>
                         </div>
 
                         <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-[#52525B]">
@@ -344,7 +359,6 @@
 
                     <div
                         x-ref="relatedTrack"
-                        data-lenis-prevent
                         @wheel="onRelatedWheel($event)"
                         class="-mx-1 flex gap-5 overflow-x-auto px-1 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
                     >
@@ -1125,25 +1139,37 @@
                 track.scrollBy({ left: direction * step, behavior: 'smooth' });
             },
 
+            get maxStockQty() {
+                const stock = Number(this.product?.stock ?? 0);
+
+                return stock > 0 ? Math.min(99, stock) : 99;
+            },
+
             onRelatedWheel(event) {
                 const track = this.$refs.relatedTrack;
                 if (! track) {
                     return;
                 }
-                const maxScroll = track.scrollWidth - track.clientWidth;
-                if (maxScroll <= 1) {
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                if (maxScroll <= 3) {
                     return;
                 }
                 const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-                const currentTarget = this.relatedTargetScroll ?? track.scrollLeft;
-                const atStart = currentTarget <= 1 && track.scrollLeft <= 1 && delta < 0;
-                const atEnd = currentTarget >= maxScroll - 1 && track.scrollLeft >= maxScroll - 1 && delta > 0;
+                const atStart = track.scrollLeft <= 3 && delta < 0;
+                const atEnd = track.scrollLeft >= maxScroll - 3 && delta > 0;
                 if (atStart || atEnd) {
+                    if (this.relatedRafId) {
+                        window.cancelAnimationFrame(this.relatedRafId);
+                        this.relatedRafId = null;
+                    }
+                    this.relatedTargetScroll = null;
+
                     return;
                 }
                 event.preventDefault();
                 event.stopPropagation();
 
+                const currentTarget = this.relatedTargetScroll ?? track.scrollLeft;
                 const nextTarget = Math.max(0, Math.min(maxScroll, currentTarget + delta * 1.35));
                 this.relatedTargetScroll = nextTarget;
 
@@ -1155,7 +1181,7 @@
                             return;
                         }
                         const diff = this.relatedTargetScroll - t.scrollLeft;
-                        if (Math.abs(diff) < 0.6) {
+                        if (Math.abs(diff) < 0.8) {
                             t.scrollLeft = this.relatedTargetScroll;
                             this.relatedTargetScroll = null;
                             this.relatedRafId = null;

@@ -875,7 +875,6 @@
                         <div data-reveal style="--reveal-delay: 110ms" class="relative">
                             <div
                                 x-ref="recTrack"
-                                data-lenis-prevent
                                 @wheel="onRecommendationsWheel($event)"
                                 class="-mx-1 flex gap-4 overflow-x-auto px-1 py-4 -my-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
                             >
@@ -1470,17 +1469,20 @@
                             <model-viewer
                                 x-ref="shopOfferFanViewer"
                                 src="{{ asset('models/kipas-krisbow.glb') }}"
-                                poster="{{ asset('images/kipas-stand-3d.png') }}"
-                                alt="Model 3D Kipas Angin Krisbow"
+                                poster="{{ asset('images/belanja/krisbow-industrial-fan.jpg') }}"
+                                alt="Model 3D Krisbow Industrial Fan"
                                 camera-controls
                                 disable-zoom
                                 interaction-prompt="none"
                                 shadow-intensity="1"
-                                exposure="1.05"
+                                exposure="1.08"
                                 camera-orbit="0deg 78deg auto"
+                                camera-target="0m 0.98m -0.08m"
                                 class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
-                                style="--poster-color: transparent;"
-                            ></model-viewer>
+                                style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
+                            >
+                                <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
+                            </model-viewer>
                         </div>
 
                         <div class="mt-3.5 grid grid-cols-4 gap-2.5">
@@ -1490,17 +1492,29 @@
                                     @click="setOfferAngle(index, angle.deg)"
                                     :class="offerActiveAngle === index
                                         ? 'border-[#112428] bg-white shadow-xs'
-                                        : 'border-[#112428]/10 bg-white/60 opacity-75 hover:opacity-100'"
-                                    class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 transition-all"
+                                        : 'border-[#112428]/10 bg-white/60 opacity-85 hover:opacity-100'"
+                                    class="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all"
                                 >
-                                    <div class="flex h-10 w-full items-center justify-center" style="perspective: 400px;">
-                                        <img
-                                            src="{{ asset('images/kipas-stand-3d.png') }}"
-                                            :alt="angle.label"
-                                            class="h-10 w-full object-contain"
-                                            :style="`transform: rotateY(${angle.deg}deg)`"
-                                            draggable="false"
-                                        >
+                                    <div class="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F7F6]">
+                                        <template x-if="offerModalOpen">
+                                            <model-viewer
+                                                src="{{ asset('models/kipas-krisbow.glb') }}"
+                                                :alt="angle.label"
+                                                :camera-orbit="`${angle.deg}deg 78deg 4.15m`"
+                                                camera-target="0m 0.98m -0.08m"
+                                                field-of-view="34deg"
+                                                disable-zoom
+                                                disable-pan
+                                                interaction-prompt="none"
+                                                environment-image="neutral"
+                                                exposure="1.12"
+                                                shadow-intensity="0.4"
+                                                class="pointer-events-none h-14 w-full bg-transparent"
+                                                style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
+                                            >
+                                                <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
+                                            </model-viewer>
+                                        </template>
                                     </div>
                                     <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73]" x-text="angle.label"></span>
                                 </button>
@@ -1512,7 +1526,7 @@
                     <div class="lg:col-span-6">
                         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]">PAKET SIAP PAKAI • GARANSI RESMI</p>
                         <h3 id="shop-special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] sm:text-3xl">
-                            KIPAS ANGIN KRISBOW
+                            KRISBOW INDUSTRIAL FAN
                         </h3>
 
                         <p class="mt-3 text-sm leading-relaxed text-[#5C6F73]">
@@ -1546,24 +1560,23 @@
 
                         {{-- 2 Tombol Sejajar --}}
                         <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-                            <a
-                                :href="offerWhatsappUrl"
-                                @click="recordSpecialOfferWhatsapp()"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
-                            >
-                                <span>Klaim via WhatsApp</span>
-                                <span aria-hidden="true">↗</span>
-                            </a>
-
                             <button
                                 type="button"
-                                @click="askOfferGeminiAi()"
+                                @click="checkoutShopSpecialOffer()"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
+                            >
+                                <span>Bayar via Midtrans</span>
+                                <span aria-hidden="true">↗</span>
+                            </button>
+
+                            <a
+                                href="{{ route('products.show', ['slug' => 'krisbow-industrial-fan']) }}"
+                                @click="closeOfferModal()"
                                 class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white px-6 py-3.5 text-xs font-semibold text-[#112428] transition hover:border-[#0E8A80] hover:text-[#0E8A80]"
                             >
-                                <span>Tanya Gemini AI ♡</span>
-                            </button>
+                                <span>Lihat Detail Produk</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
                         </div>
 
                         {{-- Baris Info Jaminan & Ulasan --}}
@@ -2050,17 +2063,20 @@
                     return;
                 }
 
-                const maxScroll = track.scrollWidth - track.clientWidth;
-                if (maxScroll <= 1) {
+                const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                if (maxScroll <= 3) {
                     return;
                 }
 
                 const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-                const currentTarget = this.recTargetScroll ?? track.scrollLeft;
-                const atStart = currentTarget <= 1 && track.scrollLeft <= 1 && delta < 0;
-                const atEnd = currentTarget >= maxScroll - 1 && track.scrollLeft >= maxScroll - 1 && delta > 0;
+                const atStart = track.scrollLeft <= 3 && delta < 0;
+                const atEnd = track.scrollLeft >= maxScroll - 3 && delta > 0;
 
                 if (atStart || atEnd) {
+                    if (this.recRafId) {
+                        window.cancelAnimationFrame(this.recRafId);
+                        this.recRafId = null;
+                    }
                     this.recTargetScroll = null;
                     return;
                 }
@@ -2068,6 +2084,7 @@
                 event.preventDefault();
                 event.stopPropagation();
 
+                const currentTarget = this.recTargetScroll ?? track.scrollLeft;
                 const nextTarget = Math.max(0, Math.min(maxScroll, currentTarget + delta * 1.35));
                 this.recTargetScroll = nextTarget;
 
@@ -2101,7 +2118,7 @@
 
             get offerWhatsappUrl() {
                 const size = this.selectedOfferSize;
-                const message = `Halo Yudindo Elektrik, saya ingin klaim Special Offer Kipas Angin Krisbow (${size.label}) dengan harga promo ${this.formatRupiah(size.promoPrice)} menggunakan kode YUDINDO25.`;
+                const message = `Halo Yudindo Elektrik, saya ingin klaim Special Offer Krisbow Industrial Fan (${size.label}) dengan harga promo ${this.formatRupiah(size.promoPrice)} menggunakan kode YUDINDO25.`;
                 return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
             },
 
@@ -2144,10 +2161,35 @@
                 }
             },
 
+            checkoutShopSpecialOffer() {
+                const size = this.selectedOfferSize;
+                const item = {
+                    id: 19,
+                    sku: 'YUD-FAN-019',
+                    slug: 'krisbow-industrial-fan',
+                    name: `Krisbow Industrial Fan (${size.label})`,
+                    variant: size.label,
+                    price: Number(size.promoPrice) || 890000,
+                    qty: 1,
+                    image: @js(asset('images/belanja/krisbow-industrial-fan.jpg')),
+                    withInstallation: true,
+                    whatsappOnly: true,
+                };
+
+                try {
+                    window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify([item]));
+                } catch {
+                    // Ignore storage restrictions.
+                }
+
+                this.closeOfferModal();
+                window.location.href = @js(route('checkout.index'));
+            },
+
             recordSpecialOfferWhatsapp() {
                 const size = this.selectedOfferSize;
                 this.submitWhatsappOrder([{
-                    name: `Kipas Angin Krisbow ${size.label} (Promo YUDINDO25)`,
+                    name: `Krisbow Industrial Fan ${size.label} (Promo YUDINDO25)`,
                     sku: 'YD-OFFER-FAN',
                     price: size.promoPrice,
                     qty: 1,
@@ -2158,7 +2200,7 @@
 
             askOfferGeminiAi() {
                 const size = this.selectedOfferSize;
-                const message = `Halo Yudindo AI Advisor, saya tertarik dengan Special Offer Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode YUDINDO25. Bisa jelaskan spesifikasinya?`;
+                const message = `Halo Yudindo AI Advisor, saya tertarik dengan Special Offer Krisbow Industrial Fan (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode YUDINDO25. Bisa jelaskan spesifikasinya?`;
                 this.closeOfferModal();
                 window.dispatchEvent(new CustomEvent('advisor:ask', { detail: { message } }));
             },

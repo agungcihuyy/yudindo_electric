@@ -649,54 +649,98 @@
                             ></span>
                         </div>
 
+                        <div
+                            x-cloak
+                            x-show="isWhatsappOnlyCheckout"
+                            class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-3.5 py-2.5 text-xs text-[#166534]"
+                        >
+                            <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            <p class="leading-relaxed">
+                                Khusus pembelian promo <strong>Krisbow Industrial Fan</strong>, metode pembayaran Midtrans lainnya dikunci sementara — silakan selesaikan pemesanan melalui <strong>WhatsApp</strong>.
+                            </p>
+                        </div>
+
                         <div class="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                             {{-- Option 1: QRIS / GoPay --}}
                             <button
                                 type="button"
+                                :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('qris')"
-                                :class="paymentGroup === 'qris'
-                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                :class="isWhatsappOnlyCheckout
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    : (paymentGroup === 'qris'
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
-                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                                    <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
-                                </svg>
-                                <span>QRIS / GoPay</span>
+                                <span class="flex items-center gap-2">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                                        <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
+                                    </svg>
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                    <span>QRIS / GoPay</span>
+                                </span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
                             </button>
 
                             {{-- Option 2: Virtual Account --}}
                             <button
                                 type="button"
+                                :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('va')"
-                                :class="paymentGroup === 'va'
-                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                :class="isWhatsappOnlyCheckout
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    : (paymentGroup === 'va'
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
-                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
-                                </svg>
-                                <span>Virtual Account</span>
+                                <span class="flex items-center gap-2">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
+                                    </svg>
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                    <span>Virtual Account</span>
+                                </span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
                             </button>
 
                             {{-- Option 3: Credit / Debit Card --}}
                             <button
                                 type="button"
+                                :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('card')"
-                                :class="paymentGroup === 'card'
-                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                :class="isWhatsappOnlyCheckout
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    : (paymentGroup === 'card'
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
-                                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="2" y="5" width="20" height="14" rx="2" />
-                                    <line x1="2" y1="10" x2="22" y2="10" />
-                                </svg>
-                                <span>Kartu Kredit</span>
+                                <span class="flex items-center gap-2">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                                        <line x1="2" y1="10" x2="22" y2="10" />
+                                    </svg>
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                    <span>Kartu Kredit</span>
+                                </span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
                             </button>
 
                             {{-- Option 4: WhatsApp --}}
@@ -1542,6 +1586,9 @@
                     if (Array.isArray(direct) && direct.length > 0) {
                         this.items = direct;
                         this.isDirectCheckout = true;
+                        if (this.isWhatsappOnlyCheckout) {
+                            this.paymentGroup = 'whatsapp';
+                        }
                         return;
                     }
                 } catch {
@@ -1558,9 +1605,32 @@
                 } catch {
                     this.items = [];
                 }
+
+                if (this.isWhatsappOnlyCheckout) {
+                    this.paymentGroup = 'whatsapp';
+                }
+            },
+
+            get isWhatsappOnlyCheckout() {
+                return this.items.some((item) => {
+                    if (! item) {
+                        return false;
+                    }
+                    const sku = String(item.sku || '').toUpperCase();
+                    const name = String(item.name || '').toLowerCase();
+
+                    return Boolean(item.whatsappOnly)
+                        || sku === 'YUD-FAN-019'
+                        || sku === 'YD-OFFER-FAN'
+                        || name.includes('krisbow industrial fan');
+                });
             },
 
             selectPaymentGroup(group) {
+                if (this.isWhatsappOnlyCheckout && group !== 'whatsapp') {
+                    this.paymentGroup = 'whatsapp';
+                    return;
+                }
                 this.paymentGroup = group;
                 this.step = 3;
             },

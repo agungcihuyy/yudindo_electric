@@ -45,6 +45,34 @@ class ProductDetailPageTest extends TestCase
         $response->assertSee('Filter Ulasan');
         $response->assertSee('Daftar Ulasan');
         $response->assertSee('Populer Minggu Ini');
+        $response->assertSee('Stok:');
+        $response->assertSee('Tersedia');
+        $response->assertViewHas('popularProducts', fn (array $items): bool => count($items) === 4);
+    }
+
+    public function test_krisbow_industrial_fan_is_hidden_from_shop_but_stored_for_advisor_and_detail_page(): void
+    {
+        $this->seed(YudindoSeeder::class);
+
+        $this->assertDatabaseHas('products', [
+            'sku' => 'YUD-FAN-019',
+            'slug' => 'krisbow-industrial-fan',
+            'placement' => 'promo',
+            'is_active' => true,
+        ]);
+
+        $shopResponse = $this->get('/belanja');
+        $shopResponse->assertOk();
+        $shopResponse->assertViewHas('products', fn (array $items): bool => ! collect($items)->contains('sku', 'YUD-FAN-019'));
+        $shopResponse->assertViewHas('recommendations', fn (array $items): bool => ! collect($items)->contains('sku', 'YUD-FAN-019'));
+
+        $detailResponse = $this->get('/produk/krisbow-industrial-fan');
+        $detailResponse->assertOk();
+        $detailResponse->assertSee('Krisbow Industrial Fan');
+        $detailResponse->assertSee('YUD-FAN-019');
+        $detailResponse->assertSee('krisbow-industrial-fan.jpg', false);
+        $detailResponse->assertSee('Stok:');
+        $detailResponse->assertViewHas('popularProducts', fn (array $items): bool => count($items) === 4);
     }
 
     public function test_home_product_detail_page_renders_correctly(): void

@@ -127,9 +127,10 @@ class HomePageTest extends TestCase
         $response->assertSee('x-data="specialOffers(', false);
         $response->assertSee('Klaim Penawaran Ini');
         $response->assertSee('Denpasar &amp; Pengiriman Nasional', false);
-        $response->assertSee('KIPAS ANGIN KRISBOW');
-        $response->assertSee('Klaim via WhatsApp');
-        $response->assertSee('Tanya Gemini AI ♡');
+        $response->assertSee('KRISBOW INDUSTRIAL FAN');
+        $response->assertSee('Bayar via Midtrans');
+        $response->assertSee('Lihat Detail Produk');
+        $response->assertSee('/produk/krisbow-industrial-fan', false);
         $response->assertSee('Ulasan Pelanggan (124)');
         $response->assertSee('bg-[#F8F8F6] text-[#112428]', false);
         $response->assertSee('dark:bg-[#0B1215] dark:text-[#F5F5F7]', false);

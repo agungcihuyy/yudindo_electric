@@ -50,6 +50,18 @@ class ShopController extends Controller
         );
 
         if ($product === null) {
+            $promoProducts = array_map(
+                fn (array $item): array => $this->enrichProductForCard($item),
+                self::promoItems(),
+            );
+
+            $product = collect($promoProducts)->first(
+                fn (array $item): bool => (string) ($item['slug'] ?? '') === $slug
+                    || Str::lower((string) ($item['sku'] ?? '')) === Str::lower($slug)
+            );
+        }
+
+        if ($product === null) {
             abort(404);
         }
 
@@ -76,7 +88,7 @@ class ShopController extends Controller
         $popularProducts = collect($allProducts)
             ->filter(fn (array $item): bool => ($item['slug'] ?? '') !== ($product['slug'] ?? ''))
             ->sortByDesc('popularity')
-            ->take(5)
+            ->take(4)
             ->values()
             ->all();
 
@@ -195,6 +207,7 @@ class ShopController extends Controller
             'specs' => $specsMap,
             'warranty' => $product['warranty'] ?? 'Garansi Resmi Pabrikan & Layanan Yudindo Elektrik',
             'badge' => $product['tag'] ?? ($product['badge'] ?? 'READY STOK'),
+            'stock' => max(0, (int) ($product['stock'] ?? 12)),
             'stock_status' => $product['stock_status'] ?? 'in_stock',
             'stock_note' => $product['stock_note'] ?? 'Tersedia di gerai Pedungan, Denpasar Selatan.',
             'ready_pedungan' => true,
@@ -335,9 +348,12 @@ class ShopController extends Controller
             'tv-digital' => 'Siap Kirim',
             'home-audio' => 'Siap Kirim',
             'aksesoris-listrik' => 'Siap Kirim',
+            'pendingin' => 'Garansi Resmi',
         ];
         $product['service_badge'] = $product['service_badge']
             ?? ($serviceBadges[$product['category'] ?? ''] ?? 'Garansi Resmi');
+        $product['stock'] = max(0, (int) ($product['stock'] ?? 12));
+        $product['stock_status'] = $product['stock_status'] ?? ($product['stock'] > 0 ? 'in_stock' : 'out_of_stock');
 
         if (! empty($product['variants']) && is_array($product['variants'])) {
             $variants = array_map(function (array $variant) use ($discountPercent): array {
@@ -420,6 +436,73 @@ class ShopController extends Controller
     }
 
     /**
+     * Promo-only products stored in the database for AI Advisor and dedicated promo checkout/detail pages,
+     * excluded from the public /belanja shop catalog grid.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function promoItems(): array
+    {
+        if (Schema::hasTable('products')) {
+            $dbProducts = Product::query()
+                ->with(['category', 'brand', 'primaryImage', 'variants'])
+                ->where('placement', 'promo')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+
+            if ($dbProducts->isNotEmpty()) {
+                return $dbProducts->map(fn (Product $product): array => self::mapProductModelToArray($product))->all();
+            }
+        }
+
+        return self::staticPromoItems();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function staticPromoItems(): array
+    {
+        return [
+            [
+                'id' => 19,
+                'sku' => 'YUD-FAN-019',
+                'name' => 'Krisbow Industrial Fan',
+                'slug' => 'krisbow-industrial-fan',
+                'brand' => 'Krisbow',
+                'category' => 'pendingin',
+                'category_label' => 'KIPAS & PENDINGIN',
+                'wattage' => '90 WATT',
+                'price' => 890000,
+                'stock' => 15,
+                'highlight' => 'Kipas berdiri industrial 16 inci dengan 3 bilah aluminium, motor tembaga murni 90W, dan kaki pemberat 5-jari kokoh.',
+                'description' => 'Krisbow Industrial Fan 16 inch berbahan aluminium dengan daya 90 watt dan tegangan 220 volt. Dilengkapi 3 tingkat kecepatan presisi, osilasi merata, rangka jaring baja rapat, tiang chrome kokoh, serta kaki pemberat 5-jari anti-goyang.',
+                'specs' => [
+                    'Ukuran Baling-Baling' => '16 Inch (3 Bilah Aluminium)',
+                    'Konsumsi Daya' => '90 Watt / 220V (Motor Tembaga Murni)',
+                    'Kontrol Kecepatan' => '3 Tingkat Kecepatan + Osilasi 90°',
+                    'Rangka & Penahan' => 'Jaring Baja Matte-Black & Kaki Pemberat 5-Jari',
+                ],
+                'variants' => [
+                    ['label' => '16 Inch', 'price' => 890000],
+                    ['label' => '18 Inch', 'price' => 1090000],
+                    ['label' => '20 Inch', 'price' => 1290000],
+                ],
+                'default_variant_index' => 0,
+                'warranty' => 'Garansi Resmi Krisbow 1 Tahun',
+                'badge' => 'SPECIAL OFFER',
+                'ready_pedungan' => true,
+                'negotiable' => false,
+                'popularity' => 99,
+                'is_new' => true,
+                'image' => 'images/belanja/krisbow-industrial-fan.jpg',
+            ],
+        ];
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public static function homeProductsFromDatabase(): array
@@ -468,6 +551,7 @@ class ShopController extends Controller
                 'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
                 'description' => $product->description ?? '',
                 'specs' => is_array($product->specs) ? $product->specs : [],
+                'stock' => (int) $product->stock,
                 'stock_status' => $product->stock_status,
                 'stock_note' => $product->stock_note ?? 'Tersedia di gerai.',
                 'image' => $imagePath,
@@ -508,6 +592,8 @@ class ShopController extends Controller
             'default_variant_index' => is_int($defaultIndex) ? $defaultIndex : 0,
             'warranty' => $product->warranty ?? 'Garansi Toko Yudindo',
             'badge' => $product->badge ?? 'READY STOK',
+            'stock' => (int) $product->stock,
+            'stock_status' => $product->stock_status ?? ($product->stock > 0 ? 'in_stock' : 'out_of_stock'),
             'ready_pedungan' => $product->ready_pedungan,
             'negotiable' => $product->negotiable,
             'popularity' => $product->popularity,

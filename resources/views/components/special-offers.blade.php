@@ -7,7 +7,7 @@
 
 @php
     $fanModel = asset('models/kipas-krisbow.glb');
-    $fanPoster = asset('images/kipas-stand-3d.png');
+    $fanPoster = asset('images/belanja/krisbow-industrial-fan.jpg');
     $motorXrayPreview = asset('images/offers/krisbow-motor-xray.jpg');
 
     $angles = [
@@ -607,7 +607,7 @@
         </div>
 
         <h3 class="mt-5 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
-            KIPAS ANGIN KRISBOW
+            KRISBOW INDUSTRIAL FAN
         </h3>
         <p class="mt-1 font-serif text-[21px] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[26px]" x-text="$store.prefs.pick('Edisi Industrial 16 Inch · Motor Tembaga 90W', '16-Inch Industrial Edition · 90W Copper Motor')">
             Edisi Industrial 16 Inch · Motor Tembaga 90W
@@ -709,14 +709,15 @@
                                     id="special-offer-modal-fan-viewer"
                                     src="{{ $fanModel }}"
                                     poster="{{ $fanPoster }}"
-                                    alt="Model 3D Kipas Angin Krisbow"
+                                    alt="Model 3D Krisbow Industrial Fan"
                                     camera-controls
                                     disable-zoom
                                     interaction-prompt="none"
                                     environment-image="neutral"
                                     shadow-intensity="0.9"
-                                    exposure="1.05"
+                                    exposure="1.08"
                                     camera-orbit="0deg 78deg auto"
+                                    camera-target="0m 0.98m -0.08m"
                                     @load="handleModalFanLoad()"
                                     class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
                                     style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
@@ -732,18 +733,30 @@
                                     type="button"
                                     @click="setAngle(angle.deg)"
                                     :class="activeAngleIndex === index
-                                        ? 'border-[#112428] bg-white dark:bg-[#131E24] shadow-xs'
-                                        : 'border-[#112428]/10 dark:border-white/10 bg-white/60 dark:bg-[#131E24]/60 opacity-75 hover:opacity-100'"
-                                    class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-2 transition-all"
+                                        ? 'border-[#112428] bg-white dark:border-[#2DD4BF] dark:bg-[#131E24] shadow-xs'
+                                        : 'border-[#112428]/10 dark:border-white/10 bg-white/60 dark:bg-[#131E24]/60 opacity-85 hover:opacity-100'"
+                                    class="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all"
                                 >
-                                    <div class="flex h-10 w-full items-center justify-center" style="perspective: 400px;">
-                                        <img
-                                            src="{{ $fanPoster }}"
-                                            :alt="angle.label"
-                                            class="h-10 w-full object-contain"
-                                            :style="`transform: rotateY(${angle.deg}deg)`"
-                                            draggable="false"
-                                        >
+                                    <div class="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F7F6] dark:bg-[#0D1A20]">
+                                        <template x-if="modalOpen">
+                                            <model-viewer
+                                                src="{{ $fanModel }}"
+                                                :alt="angle.label"
+                                                :camera-orbit="`${angle.deg}deg 78deg 4.15m`"
+                                                camera-target="0m 0.98m -0.08m"
+                                                field-of-view="34deg"
+                                                disable-zoom
+                                                disable-pan
+                                                interaction-prompt="none"
+                                                environment-image="neutral"
+                                                exposure="1.12"
+                                                shadow-intensity="0.4"
+                                                class="pointer-events-none h-14 w-full bg-transparent"
+                                                style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
+                                            >
+                                                <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
+                                            </model-viewer>
+                                        </template>
                                     </div>
                                     <span class="line-clamp-1 font-mono text-[9px] uppercase tracking-wider text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.pick(angle.label, angle.label_en)"></span>
                                 </button>
@@ -755,7 +768,7 @@
                     <div class="lg:col-span-6">
                         <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0E8A80]" x-text="$store.prefs.t('offers.modalEyebrow')">PAKET SIAP PAKAI • GARANSI RESMI</p>
                         <h3 id="special-offer-modal-title" class="mt-2 text-2xl font-black uppercase tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-3xl" x-text="$store.prefs.t('offers.modalTitle')">
-                            KIPAS ANGIN KRISBOW
+                            KRISBOW INDUSTRIAL FAN
                         </h3>
 
                         <p class="mt-3 text-sm leading-relaxed text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('offers.modalDesc')">
@@ -787,23 +800,23 @@
                         </div>
 
                         <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-                            <a
-                                :href="whatsappUrl"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
-                            >
-                                <span x-text="$store.prefs.t('offers.claimWhatsapp')">Klaim via WhatsApp</span>
-                                <span aria-hidden="true">↗</span>
-                            </a>
-
                             <button
                                 type="button"
-                                @click="askGeminiAi()"
+                                @click="checkoutSpecialOffer()"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
+                            >
+                                <span x-text="$store.prefs.pick('Bayar via Midtrans', 'Pay via Midtrans')">Bayar via Midtrans</span>
+                                <span aria-hidden="true">↗</span>
+                            </button>
+
+                            <a
+                                href="{{ route('products.show', ['slug' => 'krisbow-industrial-fan']) }}"
+                                @click="closeModal()"
                                 class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#112428]/20 bg-white px-6 py-3.5 text-xs font-semibold text-[#112428] transition hover:border-[#0E8A80] hover:text-[#0E8A80] dark:bg-[#131E24] dark:text-[#F4F4F1]"
                             >
-                                <span x-text="$store.prefs.t('offers.askGemini')">Tanya Gemini AI ♡</span>
-                            </button>
+                                <span x-text="$store.prefs.pick('Lihat Detail Produk', 'View Product Details')">Lihat Detail Produk</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
                         </div>
 
                         <div class="mt-6 space-y-2 border-t border-[#112428]/10 pt-5 text-xs text-[#5C6F73] dark:border-white/10 dark:text-slate-400">
@@ -1073,7 +1086,7 @@
 
                 get whatsappUrl() {
                     const size = this.selectedSize;
-                    const message = `Halo Yudindo Elektrik, saya ingin klaim promo Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode ${this.voucher}.`;
+                    const message = `Halo Yudindo Elektrik, saya ingin klaim promo Krisbow Industrial Fan (${size.label}) seharga ${this.formatRupiah(size.promoPrice)} dengan kode ${this.voucher}.`;
 
                     return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(message)}`;
                 },
@@ -1485,9 +1498,34 @@
                     this.$nextTick(() => this.lastFocused?.focus?.({ preventScroll: true }));
                 },
 
+                checkoutSpecialOffer() {
+                    const size = this.selectedSize;
+                    const item = {
+                        id: 19,
+                        sku: 'YUD-FAN-019',
+                        slug: 'krisbow-industrial-fan',
+                        name: `Krisbow Industrial Fan (${size.label})`,
+                        variant: size.label,
+                        price: Number(size.promoPrice) || 890000,
+                        qty: 1,
+                        image: @js($fanPoster),
+                        withInstallation: true,
+                        whatsappOnly: true,
+                    };
+
+                    try {
+                        window.sessionStorage.setItem('yudindo_checkout_items', JSON.stringify([item]));
+                    } catch {
+                        // Ignore storage restrictions.
+                    }
+
+                    this.closeModal();
+                    window.location.href = @js(route('checkout.index'));
+                },
+
                 askGeminiAi() {
                     const size = this.selectedSize;
-                    const message = `Saya tertarik dengan promo Kipas Angin Krisbow (${size.label}) seharga ${this.formatRupiah(size.promoPrice)}. Apakah cocok untuk ruangan saya?`;
+                    const message = `Saya tertarik dengan promo Krisbow Industrial Fan (${size.label}) seharga ${this.formatRupiah(size.promoPrice)}. Apakah cocok untuk ruangan saya?`;
 
                     this.closeModal();
 

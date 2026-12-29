@@ -254,6 +254,10 @@ class YudindoSeeder extends Seeder
             $this->upsertProduct($item, 'home', $categories, $brands, $admin, $stockPattern[$index % count($stockPattern)], (int) ($item['sort_order'] ?? ($homeIndex + 1)));
             $index++;
         }
+
+        foreach (ShopController::staticPromoItems() as $promoIndex => $item) {
+            $this->upsertProduct($item, 'promo', $categories, $brands, $admin, (int) ($item['stock'] ?? 15), $promoIndex + 1);
+        }
     }
 
     /**
@@ -304,7 +308,7 @@ class YudindoSeeder extends Seeder
                 'description' => isset($item['description']) ? (string) $item['description'] : null,
                 'specs' => isset($item['specs']) && is_array($item['specs']) ? $item['specs'] : null,
                 'warranty' => isset($item['warranty']) ? (string) $item['warranty'] : null,
-                'stock' => $defaultStock,
+                'stock' => isset($item['stock']) ? (int) $item['stock'] : $defaultStock,
                 'stock_status' => (string) ($item['stock_status'] ?? 'in_stock'),
                 'stock_note' => isset($item['stock_note']) ? (string) $item['stock_note'] : 'Tersedia di gerai.',
                 'ready_pedungan' => (bool) ($item['ready_pedungan'] ?? true),
@@ -347,7 +351,7 @@ class YudindoSeeder extends Seeder
                     [
                         'price' => (int) ($variant['price'] ?? $product->price),
                         'original_price' => isset($variant['original_price']) ? (int) $variant['original_price'] : null,
-                        'stock' => $defaultStock,
+                        'stock' => isset($item['stock']) ? (int) $item['stock'] : $defaultStock,
                         'is_default' => $vIndex === $defaultVariantIndex,
                         'sort_order' => $vIndex + 1,
                     ],
