@@ -14,6 +14,10 @@ const initSpecialOffersGsap = () => {
     const mobileCopies = Array.from(section.querySelectorAll('[data-offers-copy-mobile]'));
     const progressBar = section.querySelector('[data-offers-progress-bar]');
     const orbitRings = section.querySelector('[data-offers-orbit-rings]');
+    const orbitOuter = section.querySelector('[data-offers-orbit-outer]');
+    const orbitDash = section.querySelector('[data-offers-orbit-dash]');
+    const stageHalo = section.querySelector('[data-offers-halo]');
+    const stageViewer = section.querySelector('[data-offers-stage-viewer]');
 
     if (! track || desktopCopies.length === 0) {
         return;
@@ -51,16 +55,28 @@ const initSpecialOffersGsap = () => {
         const pose = { ...keyframes[0], offsetX: isDesktop ? keyframes[0].offsetX : 0 };
 
         desktopCopies.forEach((el, idx) => {
+            const side = el.dataset.stageSide === 'right' ? 1 : -1;
+            const parts = el.querySelectorAll('[data-copy-part]');
+
             gsap.set(el, {
                 autoAlpha: idx === 0 ? 1 : 0,
-                y: idx === 0 ? 0 : 28,
+                x: idx === 0 ? 0 : side * 22,
+                y: idx === 0 ? 0 : 24,
             });
+
+            if (parts.length > 0) {
+                gsap.set(parts, {
+                    opacity: idx === 0 ? 1 : 0,
+                    y: idx === 0 ? 0 : 16,
+                });
+            }
         });
 
         mobileCopies.forEach((el, idx) => {
             gsap.set(el, {
                 autoAlpha: idx === 0 ? 1 : 0,
-                y: idx === 0 ? 0 : 16,
+                y: idx === 0 ? 0 : 18,
+                scale: idx === 0 ? 1 : 0.97,
             });
         });
 
@@ -81,8 +97,17 @@ const initSpecialOffersGsap = () => {
                         progressBar.style.transform = `scaleX(${Math.max(0.05, self.progress).toFixed(4)})`;
                     }
 
-                    if (orbitRings) {
-                        orbitRings.style.transform = `rotate(${(self.progress * 75).toFixed(2)}deg)`;
+                    if (orbitOuter) {
+                        orbitOuter.style.transform = `rotate(${(self.progress * 85).toFixed(2)}deg)`;
+                    }
+
+                    if (orbitDash) {
+                        orbitDash.style.transform = `rotate(${(-self.progress * 125).toFixed(2)}deg)`;
+                    }
+
+                    if (stageHalo) {
+                        const haloScale = 1 + (Math.max(0, Math.min(1, pose.explode || 0)) * 0.14);
+                        stageHalo.style.transform = `scale(${haloScale.toFixed(3)})`;
                     }
 
                     const activeIndex = Math.min(
@@ -104,10 +129,23 @@ const initSpecialOffersGsap = () => {
             tl.addLabel(label);
 
             if (desktopCopies[i]) {
-                tl.to(desktopCopies[i], { autoAlpha: 0, y: -24, duration: 0.45 }, label);
+                const outSide = desktopCopies[i].dataset.stageSide === 'right' ? 1 : -1;
+                tl.to(desktopCopies[i], {
+                    autoAlpha: 0,
+                    x: outSide * 12,
+                    y: -24,
+                    duration: 0.42,
+                    ease: 'power2.in',
+                }, label);
             }
             if (mobileCopies[i]) {
-                tl.to(mobileCopies[i], { autoAlpha: 0, y: -12, duration: 0.4 }, label);
+                tl.to(mobileCopies[i], {
+                    autoAlpha: 0,
+                    y: -14,
+                    scale: 0.98,
+                    duration: 0.38,
+                    ease: 'power2.in',
+                }, label);
             }
 
             tl.to(pose, {
@@ -124,10 +162,35 @@ const initSpecialOffersGsap = () => {
             }, label);
 
             if (desktopCopies[i + 1]) {
-                tl.to(desktopCopies[i + 1], { autoAlpha: 1, y: 0, duration: 0.55 }, `${label}+=0.35`);
+                const nextEl = desktopCopies[i + 1];
+                const nextParts = nextEl.querySelectorAll('[data-copy-part]');
+
+                tl.to(nextEl, {
+                    autoAlpha: 1,
+                    x: 0,
+                    y: 0,
+                    duration: 0.56,
+                    ease: 'power3.out',
+                }, `${label}+=0.32`);
+
+                if (nextParts.length > 0) {
+                    tl.to(nextParts, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.46,
+                        stagger: 0.055,
+                        ease: 'power3.out',
+                    }, `${label}+=0.35`);
+                }
             }
             if (mobileCopies[i + 1]) {
-                tl.to(mobileCopies[i + 1], { autoAlpha: 1, y: 0, duration: 0.5 }, `${label}+=0.32`);
+                tl.to(mobileCopies[i + 1], {
+                    autoAlpha: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: 'power3.out',
+                }, `${label}+=0.32`);
             }
 
             const holdDrift = i + 1 === 2 ? 10 : (i + 1 === 4 ? 8 : 6);
@@ -163,26 +226,146 @@ const initSpecialOffersGsap = () => {
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () => buildTimeline({ isDesktop: true }));
     mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1023px)', () => buildTimeline({ isDesktop: false }));
     mm.add('(prefers-reduced-motion: reduce)', () => {
-        desktopCopies.forEach((el, idx) => gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, y: 0 }));
-        mobileCopies.forEach((el, idx) => gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, y: 0 }));
+        desktopCopies.forEach((el, idx) => {
+            gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, x: 0, y: 0 });
+            gsap.set(el.querySelectorAll('[data-copy-part]'), { opacity: 1, y: 0 });
+        });
+        mobileCopies.forEach((el, idx) => gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, y: 0, scale: 1 }));
         emitPose(keyframes[0], 0, 0);
     });
 
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+        return;
+    }
+
+    // 1. Editorial Curtain Header Reveal
+    const headerRules = section.querySelectorAll('[data-offers-header-rule]');
     const headerItems = section.querySelectorAll('[data-offers-header-item]');
-    if (headerItems.length > 0 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.from(headerItems, {
-            y: 28,
-            opacity: 0,
-            duration: 0.85,
-            stagger: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
+    const titleLines = section.querySelectorAll('[data-offers-title-line]');
+    if (headerItems.length > 0 || titleLines.length > 0) {
+        const headerTl = gsap.timeline({
             scrollTrigger: {
                 trigger: section,
-                start: 'top 78%',
+                start: 'top 82%',
                 once: true,
             },
         });
+
+        if (headerRules.length > 0) {
+            headerTl.from(headerRules, {
+                scaleX: 0,
+                duration: 0.75,
+                ease: 'power3.out',
+                clearProps: 'transform',
+            }, 0);
+        }
+
+        if (headerItems[0]) {
+            headerTl.from(headerItems[0], {
+                y: 18,
+                opacity: 0,
+                duration: 0.7,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+            }, 0);
+        }
+
+        if (titleLines.length > 0) {
+            headerTl.from(titleLines, {
+                yPercent: 112,
+                opacity: 0,
+                duration: 0.92,
+                stagger: 0.13,
+                ease: 'power4.out',
+                clearProps: 'transform,opacity',
+            }, 0.08);
+        }
+
+        if (headerItems[1]) {
+            headerTl.from(headerItems[1], {
+                y: 26,
+                opacity: 0,
+                duration: 0.85,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+            }, 0.28);
+        }
+    }
+
+    // 2. Stage Entrance Choreography (Top Bar + Orbit Rings Bloom + 3D Stage Glide)
+    const stageIntro = section.querySelector('[data-offers-stage-intro]');
+    const stageEntranceTl = gsap.timeline({
+        scrollTrigger: {
+            trigger: track,
+            start: 'top 84%',
+            once: true,
+        },
+    });
+
+    if (stageIntro) {
+        stageEntranceTl.from(stageIntro, {
+            y: -18,
+            opacity: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+        }, 0);
+    }
+
+    if (orbitRings) {
+        stageEntranceTl.from(orbitRings, {
+            scale: 0.8,
+            opacity: 0,
+            duration: 1.15,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+        }, 0.05);
+    }
+
+    if (stageViewer) {
+        stageEntranceTl.from(stageViewer, {
+            y: 28,
+            scale: 0.94,
+            opacity: 0,
+            duration: 1.0,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+        }, 0.08);
+    }
+
+    // 3. Closing Offer Band Reveal
+    const closingWrap = section.querySelector('[data-offers-closing]');
+    const closingRule = section.querySelector('[data-offers-closing-rule]');
+    const closingItems = section.querySelectorAll('[data-offers-closing-item]');
+    if (closingWrap && closingItems.length > 0) {
+        const closingTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: closingWrap,
+                start: 'top 84%',
+                once: true,
+            },
+        });
+
+        if (closingRule) {
+            closingTl.from(closingRule, {
+                scaleX: 0,
+                opacity: 0,
+                duration: 0.85,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+            }, 0);
+        }
+
+        closingTl.from(closingItems, {
+            y: 30,
+            scale: 0.97,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.085,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+        }, 0.08);
     }
 };
 

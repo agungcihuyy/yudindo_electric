@@ -53,7 +53,7 @@
                 this.observer?.disconnect();
             }
         }"
-        class="brand-marquee-stage relative w-full overflow-hidden py-3 [contain:layout_paint]"
+        class="brand-marquee-stage relative w-full overflow-hidden -mt-5 -mb-9 pt-8 pb-12 [contain:layout_paint]"
     >
         {{-- Edge Fade Masks. --}}
         <div
@@ -72,7 +72,7 @@
             @foreach (range(1, 2) as $copy)
                 <div class="flex shrink-0 items-center gap-5 sm:gap-6" aria-hidden="{{ $copy === 2 ? 'true' : 'false' }}">
                     @foreach ($brands as $brand)
-                        <div class="group flex h-24 w-44 shrink-0 items-center justify-center rounded-[20px] border border-[#112428]/[0.05] dark:border-white/10 bg-white dark:bg-[#E8F0F2]/95 p-5 shadow-[0_4px_24px_rgba(17,36,40,0.02)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/25 hover:shadow-[0_10px_30px_rgba(17,36,40,0.045)] sm:h-28 sm:w-52 sm:p-6">
+                        <div class="group flex h-24 w-44 shrink-0 items-center justify-center rounded-[20px] border border-[#112428]/[0.05] dark:border-white/10 bg-white dark:bg-[#E8F0F2]/95 p-5 shadow-[0_4px_24px_rgba(17,36,40,0.02)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/25 hover:shadow-[0_10px_30px_rgba(17,36,40,0.06)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)] sm:h-28 sm:w-52 sm:p-6">
                             <img
                                 src="{{ asset('images/brand/' . $brand['file']) }}"
                                 alt="{{ $brand['name'] }}"

@@ -203,7 +203,7 @@
                                 <rect x="2" y="5" width="20" height="14" rx="2" />
                                 <line x1="2" y1="10" x2="22" y2="10" />
                             </svg>
-                            <span x-show="!submitting" x-text="$store.prefs.lang === 'en' ? 'Pay Now with Midtrans' : 'Lanjut Bayar via Midtrans'">Lanjut Bayar via Midtrans</span>
+                            <span x-show="!submitting">Checkout</span>
                             <span x-cloak x-show="submitting" x-text="$store.prefs.lang === 'en' ? 'Connecting to Midtrans...' : 'Menghubungkan ke Midtrans...'">Menghubungkan ke Midtrans...</span>
                         </button>
 

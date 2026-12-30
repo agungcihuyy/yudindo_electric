@@ -832,14 +832,14 @@
                 {{-- 4. Rekomendasi "Jelajahi rekomendasi kami" (Judul Kiri + Panah ← → Kanan Atas) --}}
                 <section
                     id="rekomendasi"
-                    class="shop-cv-auto relative z-10 w-full pb-12 pt-14 sm:pb-16 sm:pt-18"
+                    class="shop-cv-auto relative z-10 w-full pb-14 pt-14 sm:pb-18 sm:pt-18"
                 >
                     <div
                         x-data="scrollReveal"
                         data-reveal-group
                         class="mx-auto max-w-7xl px-5 sm:px-8"
                     >
-                        <div data-reveal class="mb-6 flex items-end justify-between gap-4">
+                        <div data-reveal class="relative z-10 mb-6 flex items-end justify-between gap-4">
                             <h2 class="text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-[#112428] dark:text-[#F4F4F1] sm:text-[28px] lg:text-[32px]">
                                 <span x-text="$store.prefs.lang === 'en' ? 'Explore our' : 'Jelajahi'">Jelajahi</span>
                                 <span class="font-serif font-normal italic text-[#0E8A80]" x-text="$store.prefs.lang === 'en' ? 'recommendations' : 'rekomendasi'">rekomendasi</span>
@@ -876,7 +876,7 @@
                             <div
                                 x-ref="recTrack"
                                 @wheel="onRecommendationsWheel($event)"
-                                class="-mx-1 flex gap-4 overflow-x-auto px-1 py-4 -my-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6"
+                                class="-mx-5 -mt-6 -mb-12 flex gap-4 overflow-x-auto px-5 pt-6 pb-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-8 sm:gap-6 sm:px-8"
                             >
                                 <template x-for="product in visibleRecommendations" :key="'rec-' + product.id">
                                     <div class="w-[calc((100%-1rem)/2)] shrink-0 sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)]">
@@ -1565,7 +1565,7 @@
                                 @click="checkoutShopSpecialOffer()"
                                 class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
                             >
-                                <span>Bayar via Midtrans</span>
+                                <span>Checkout</span>
                                 <span aria-hidden="true">↗</span>
                             </button>
 

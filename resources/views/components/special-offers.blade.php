@@ -113,6 +113,9 @@
 @endphp
 
 @pushOnce('head')
+<link rel="preconnect" href="https://ajax.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js" crossorigin>
+<link rel="preload" href="{{ $fanModel }}" as="fetch" crossorigin fetchpriority="low">
 <style>
     /* Clean 3D callout hotspots: model-viewer already centers slots at (-50%, -50%), so offset by ±(50% - 5px) to anchor the dot center directly onto the 3D surface point */
     model-viewer .fan-callout {
@@ -252,7 +255,7 @@
             data-offers-header-item
             class="inline-flex items-center gap-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[11px]"
         >
-            <span class="h-px w-6 bg-[#0E8A80]/45 dark:bg-[#2DD4BF]/45" aria-hidden="true"></span>
+            <span data-offers-header-rule class="h-px w-6 origin-right bg-[#0E8A80]/45 dark:bg-[#2DD4BF]/45" aria-hidden="true"></span>
             <span class="relative inline-grid">
                 <span class="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">
                     <span x-text="$store.prefs.t('offers.title1')">Special</span> <span x-text="$store.prefs.t('offers.title2')">Offers</span>
@@ -261,19 +264,23 @@
                     <span x-text="typedTitle1">Special</span><span x-show="typedTitleSpace" aria-hidden="true">&nbsp;</span><span x-text="typedTitle2">Offers</span>
                 </span>
             </span>
-            <span class="h-px w-6 bg-[#0E8A80]/45 dark:bg-[#2DD4BF]/45" aria-hidden="true"></span>
+            <span data-offers-header-rule class="h-px w-6 origin-left bg-[#0E8A80]/45 dark:bg-[#2DD4BF]/45" aria-hidden="true"></span>
         </p>
 
         <h2
             id="special-offers-title"
-            data-offers-header-item
             class="mt-3.5 font-sans text-[42px] font-bold leading-[1.03] tracking-[-0.045em] text-[#112428] dark:text-[#F5F5F7] sm:mt-4 sm:text-[64px] lg:text-[80px]"
         >
-            <span class="block" x-text="$store.prefs.pick('Sains di balik', 'The science of')">Sains di balik</span>
-            <span
-                class="block font-serif text-[1.06em] font-normal italic tracking-[-0.02em] text-[#0E8A80] dark:text-[#2DD4BF]"
-                x-text="$store.prefs.pick('hembusan sejuk.', 'pure airflow.')"
-            >hembusan sejuk.</span>
+            <span class="block overflow-hidden pb-1">
+                <span data-offers-title-line class="block will-change-transform" x-text="$store.prefs.pick('Sains di balik', 'The science of')">Sains di balik</span>
+            </span>
+            <span class="block overflow-hidden pb-1.5">
+                <span
+                    data-offers-title-line
+                    class="block font-serif text-[1.06em] font-normal italic tracking-[-0.02em] text-[#0E8A80] dark:text-[#2DD4BF] will-change-transform"
+                    x-text="$store.prefs.pick('hembusan sejuk.', 'pure airflow.')"
+                >hembusan sejuk.</span>
+            </span>
         </h2>
 
         <p
@@ -299,16 +306,20 @@
                 class="pointer-events-none absolute left-1/2 top-1/2 flex h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 items-center justify-center will-change-transform sm:h-[740px] sm:w-[740px]"
                 :style="desktopStageTransform"
             >
-                <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.92)_0%,rgba(14,138,128,0.10)_44%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.18)_0%,rgba(14,138,128,0.08)_42%,transparent_72%)]"></div>
+                <div data-offers-halo class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.92)_0%,rgba(14,138,128,0.10)_44%,transparent_72%)] will-change-transform dark:bg-[radial-gradient(circle,rgba(45,212,191,0.18)_0%,rgba(14,138,128,0.08)_42%,transparent_72%)]"></div>
                 <svg
                     data-offers-orbit-rings
                     viewBox="0 0 600 600"
                     fill="none"
                     class="h-full w-full opacity-60 will-change-transform dark:opacity-45"
                 >
-                    <circle cx="300" cy="300" r="180" stroke="#0E8A80" stroke-opacity="0.25" stroke-width="1.1" class="dark:stroke-[#2DD4BF]" />
-                    <circle cx="300" cy="300" r="236" stroke="#0E8A80" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 8" class="dark:stroke-[#2DD4BF]" />
-                    <circle cx="300" cy="300" r="288" stroke="#112428" stroke-opacity="0.10" stroke-width="1" class="dark:stroke-white/15" />
+                    <g data-offers-orbit-outer style="transform-origin: 300px 300px;">
+                        <circle cx="300" cy="300" r="180" stroke="#0E8A80" stroke-opacity="0.25" stroke-width="1.1" class="dark:stroke-[#2DD4BF]" />
+                        <circle cx="300" cy="300" r="288" stroke="#112428" stroke-opacity="0.10" stroke-width="1" class="dark:stroke-white/15" />
+                    </g>
+                    <g data-offers-orbit-dash style="transform-origin: 300px 300px;">
+                        <circle cx="300" cy="300" r="236" stroke="#0E8A80" stroke-opacity="0.20" stroke-width="1" stroke-dasharray="4 8" class="dark:stroke-[#2DD4BF]" />
+                    </g>
                 </svg>
             </div>
 
@@ -317,10 +328,20 @@
                 class="pointer-events-auto absolute inset-0 z-10 flex items-center justify-center pt-10 pb-26 will-change-transform sm:pt-12 sm:pb-30 lg:py-4"
                 :style="desktopStageTransform"
             >
+                <div data-offers-stage-viewer class="relative flex h-full w-full items-center justify-center will-change-transform">
+                    <div
+                        x-show="!fanLoaded"
+                        x-transition.opacity.duration.300ms
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 flex items-center justify-center"
+                    >
+                        <span class="h-10 w-10 animate-spin rounded-full border-2 border-[#0E8A80]/20 border-t-[#0E8A80] dark:border-[#2DD4BF]/20 dark:border-t-[#2DD4BF]"></span>
+                    </div>
                 <model-viewer
                     x-ref="fanViewer"
                     src="{{ $fanModel }}"
-                    poster="{{ $fanPoster }}"
+                    loading="eager"
+                    reveal="auto"
                     alt="Model 3D Kipas Angin Krisbow"
                     camera-controls
                     disable-zoom
@@ -329,11 +350,9 @@
                     interaction-prompt="none"
                     interpolation-decay="65"
                     environment-image="neutral"
-                    render-scale="1"
-                    shadow-intensity="0.82"
-                    shadow-softness="1"
+                    shadow-intensity="0.58"
+                    shadow-softness="0.72"
                     exposure="1.12"
-                    bounds="tight"
                     min-camera-orbit="auto auto 1.8m"
                     max-camera-orbit="auto auto 10m"
                     min-field-of-view="24deg"
@@ -346,7 +365,8 @@
                     @pointercancel="viewerPointerDown = null"
                     @camera-change="syncCameraOrbit($event)"
                     @load="handleFanLoad()"
-                    class="h-full w-full cursor-grab bg-transparent outline-none active:cursor-grabbing"
+                    :class="fanLoaded ? 'opacity-100' : 'opacity-0'"
+                    class="h-full w-full cursor-grab bg-transparent outline-none transition-opacity duration-500 ease-out active:cursor-grabbing"
                     style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent; --progress-mask: transparent;"
                 >
                     <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
@@ -460,10 +480,11 @@
                         <span class="fan-callout-label" x-text="$store.prefs.pick('Kaki Pemberat 5-Jari', 'Weighted 5-Spoke Base')">Kaki Pemberat 5-Jari</span>
                     </button>
                 </model-viewer>
+                </div>
             </div>
 
             {{-- Top Subtle Stage Header Bar --}}
-            <div class="pointer-events-none relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between text-[11px] font-medium text-[#52696D] dark:text-slate-400">
+            <div data-offers-stage-intro class="pointer-events-none relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between text-[11px] font-medium text-[#52696D] dark:text-slate-400">
                 <span class="font-sans font-semibold tracking-[-0.015em] text-[#112428] dark:text-white/90">
                     Krisbow Industrial Fan <span class="font-serif text-[13px] font-normal italic text-[#0E8A80] dark:text-[#2DD4BF]">16&quot;</span>
                 </span>
@@ -490,23 +511,25 @@
                     @foreach ($stages as $idx => $stage)
                         <div
                             data-offers-copy-desktop
+                            data-stage-side="{{ $stage['side'] }}"
                             class="absolute top-1/2 w-[315px] -translate-y-1/2 will-change-transform xl:w-[350px] {{ $stage['side'] === 'left' ? 'left-0 xl:left-2' : 'right-0 xl:right-2' }}"
                             style="{{ $idx === 0 ? 'opacity: 1;' : 'opacity: 0; visibility: hidden;' }}"
                         >
                             <p
+                                data-copy-part
                                 class="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0E8A80] dark:text-[#2DD4BF]"
                                 x-text="$store.prefs.pick(@js($stage['indexLabel']), @js($stage['indexLabel_en']))"
                             >
                                 {{ $stage['indexLabel'] }}
                             </p>
-                            <h3 class="mb-3 font-sans text-[26px] font-bold leading-[1.1] tracking-[-0.035em] text-[#112428] dark:text-[#F5F5F7] xl:text-[31px]">
+                            <h3 data-copy-part class="mb-3 font-sans text-[26px] font-bold leading-[1.1] tracking-[-0.035em] text-[#112428] dark:text-[#F5F5F7] xl:text-[31px]">
                                 <span class="block" x-text="$store.prefs.pick(@js($stage['titleMain']), @js($stage['titleMain_en']))">{{ $stage['titleMain'] }}</span>
                                 <span
                                     class="block font-serif text-[1.08em] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF]"
                                     x-text="$store.prefs.pick(@js($stage['titleAccent']), @js($stage['titleAccent_en']))"
                                 >{{ $stage['titleAccent'] }}</span>
                             </h3>
-                            <p class="font-sans text-[15px] font-normal leading-[1.6] tracking-[-0.01em] text-[#52696D] dark:text-slate-400 xl:text-[16px]">
+                            <p data-copy-part class="font-sans text-[15px] font-normal leading-[1.6] tracking-[-0.01em] text-[#52696D] dark:text-slate-400 xl:text-[16px]">
                                 <strong
                                     class="font-semibold text-[#112428] dark:text-[#F5F5F7]"
                                     x-text="$store.prefs.pick(@js($stage['lead']), @js($stage['lead_en']))"
@@ -514,7 +537,7 @@
                             </p>
 
                             @if ($stage['showMotorCard'])
-                                <div class="mt-4 flex items-center gap-3 rounded-2xl border border-[#112428]/10 bg-white/85 p-2.5 shadow-[0_8px_24px_rgba(17,36,40,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-white/[0.06] dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+                                <div data-copy-part class="mt-4 flex items-center gap-3 rounded-2xl border border-[#112428]/10 bg-white/85 p-2.5 shadow-[0_8px_24px_rgba(17,36,40,0.06)] backdrop-blur-md dark:border-white/12 dark:bg-white/[0.06] dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
                                     <img
                                         src="{{ $motorXrayPreview }}"
                                         alt="Ilustrasi X-ray kumparan motor tembaga 90W"
@@ -530,6 +553,7 @@
                             @endif
 
                             <p
+                                data-copy-part
                                 class="mt-4 border-t border-[#112428]/10 pt-3 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#112428]/70 dark:border-white/12 dark:text-white/65"
                                 x-text="$store.prefs.pick(@js($stage['stat']), @js($stage['stat_en']))"
                             >
@@ -580,9 +604,15 @@
     {{-- ======================================================================= --}}
     {{-- 3. CLEAN CLOSING OFFER BAND (MATCHING WEBSITE CANVAS, MINIMALIST TIMER) --}}
     {{-- ======================================================================= --}}
-    <div class="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-24 text-center sm:pt-16 sm:pb-28">
+    <div data-offers-closing class="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-24 text-center sm:pt-16 sm:pb-28">
+        <div
+            data-offers-closing-rule
+            aria-hidden="true"
+            class="mx-auto mb-10 h-px w-28 origin-center bg-gradient-to-r from-transparent via-[#0E8A80]/45 to-transparent dark:via-[#2DD4BF]/45"
+        ></div>
         {{-- Minimalist Unboxed Editorial Countdown --}}
         <div
+            data-offers-closing-item
             class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
             role="timer"
             aria-label="Sisa waktu penawaran spesial"
@@ -606,22 +636,22 @@
             </div>
         </div>
 
-        <h3 class="mt-5 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
+        <h3 data-offers-closing-item class="mt-5 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
             KRISBOW INDUSTRIAL FAN
         </h3>
-        <p class="mt-1 font-serif text-[21px] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[26px]" x-text="$store.prefs.pick('Edisi Industrial 16 Inch · Motor Tembaga 90W', '16-Inch Industrial Edition · 90W Copper Motor')">
+        <p data-offers-closing-item class="mt-1 font-serif text-[21px] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[26px]" x-text="$store.prefs.pick('Edisi Industrial 16 Inch · Motor Tembaga 90W', '16-Inch Industrial Edition · 90W Copper Motor')">
             Edisi Industrial 16 Inch · Motor Tembaga 90W
         </p>
-        <p class="mx-auto mt-2.5 max-w-xl font-sans text-sm font-normal leading-relaxed text-[#52696D] dark:text-slate-400 sm:text-[15.5px]" x-text="$store.prefs.t('offers.description')">
+        <p data-offers-closing-item class="mx-auto mt-2.5 max-w-xl font-sans text-sm font-normal leading-relaxed text-[#52696D] dark:text-slate-400 sm:text-[15.5px]" x-text="$store.prefs.t('offers.description')">
             Krisbow Industrial fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
         </p>
 
-        <div class="mt-6 flex items-baseline justify-center gap-3 tabular-nums">
+        <div data-offers-closing-item class="mt-6 flex items-baseline justify-center gap-3 tabular-nums">
             <span class="font-sans text-3xl font-bold tracking-[-0.03em] text-[#112428] dark:text-white sm:text-4xl">Rp 890.000</span>
             <span class="font-mono text-xs font-medium text-[#52696D]/70 line-through dark:text-slate-400/70 sm:text-sm">Rp 1.250.000</span>
         </div>
 
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div data-offers-closing-item class="mt-7 flex flex-wrap items-center justify-center gap-3">
             <button
                 type="button"
                 @click="openModal()"
@@ -640,7 +670,7 @@
             </button>
         </div>
 
-        <p class="mt-8 font-mono text-[11px] tracking-[0.04em] text-[#52696D] dark:text-white/60" x-text="$store.prefs.t('offers.shippingNote')">
+        <p data-offers-closing-item class="mt-8 font-mono text-[11px] tracking-[0.04em] text-[#52696D] dark:text-white/60" x-text="$store.prefs.t('offers.shippingNote')">
             📍 Denpasar &amp; Pengiriman Nasional
         </p>
     </div>
@@ -708,18 +738,21 @@
                                     x-ref="modalFanViewer"
                                     id="special-offer-modal-fan-viewer"
                                     src="{{ $fanModel }}"
-                                    poster="{{ $fanPoster }}"
+                                    loading="eager"
+                                    reveal="auto"
                                     alt="Model 3D Krisbow Industrial Fan"
                                     camera-controls
                                     disable-zoom
                                     interaction-prompt="none"
                                     environment-image="neutral"
-                                    shadow-intensity="0.9"
+                                    shadow-intensity="0.58"
+                                    shadow-softness="0.72"
                                     exposure="1.08"
                                     camera-orbit="0deg 78deg auto"
                                     camera-target="0m 0.98m -0.08m"
                                     @load="handleModalFanLoad()"
-                                    class="h-60 w-full cursor-grab bg-transparent outline-none active:cursor-grabbing sm:h-68"
+                                    :class="modalFanLoaded ? 'opacity-100' : 'opacity-0'"
+                                    class="h-60 w-full cursor-grab bg-transparent outline-none transition-opacity duration-300 active:cursor-grabbing sm:h-68"
                                     style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
                                 >
                                     <div slot="progress-bar" class="hidden" aria-hidden="true"></div>
@@ -738,9 +771,11 @@
                                     class="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all"
                                 >
                                     <div class="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F7F6] dark:bg-[#0D1A20]">
-                                        <template x-if="modalOpen">
+                                        <template x-if="modalOpen && modalThumbsReady">
                                             <model-viewer
                                                 src="{{ $fanModel }}"
+                                                loading="eager"
+                                                reveal="auto"
                                                 :alt="angle.label"
                                                 :camera-orbit="`${angle.deg}deg 78deg 4.15m`"
                                                 camera-target="0m 0.98m -0.08m"
@@ -750,7 +785,7 @@
                                                 interaction-prompt="none"
                                                 environment-image="neutral"
                                                 exposure="1.12"
-                                                shadow-intensity="0.4"
+                                                shadow-intensity="0"
                                                 class="pointer-events-none h-14 w-full bg-transparent"
                                                 style="--poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent;"
                                             >
@@ -805,7 +840,7 @@
                                 @click="checkoutSpecialOffer()"
                                 class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#0E8A80]"
                             >
-                                <span x-text="$store.prefs.pick('Bayar via Midtrans', 'Pay via Midtrans')">Bayar via Midtrans</span>
+                                <span x-text="$store.prefs.pick('Checkout', 'Checkout')">Checkout</span>
                                 <span aria-hidden="true">↗</span>
                             </button>
 
@@ -839,14 +874,30 @@
 @pushOnce('scripts')
     <script>
         const ensureSpecialOffersModelViewer = () => {
-            if (window.__yudindoModelViewerLoading || customElements.get('model-viewer')) {
+            if (customElements.get('model-viewer')) {
+                const mvCtor = customElements.get('model-viewer');
+                if (mvCtor && typeof mvCtor.minimumRenderScale === 'number') {
+                    mvCtor.minimumRenderScale = 0.75;
+                }
+
+                return;
+            }
+            if (window.__yudindoModelViewerLoading) {
                 return;
             }
             window.__yudindoModelViewerLoading = true;
             const script = document.createElement('script');
             script.type = 'module';
+            script.crossOrigin = 'anonymous';
             script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
             document.head.appendChild(script);
+
+            customElements.whenDefined('model-viewer').then(() => {
+                const mvCtor = customElements.get('model-viewer');
+                if (mvCtor && typeof mvCtor.minimumRenderScale === 'number') {
+                    mvCtor.minimumRenderScale = 0.75;
+                }
+            }).catch(() => {});
         };
 
         const specialOffersFanRigs = new WeakMap();
@@ -947,6 +998,15 @@
                 lastFocused: null,
                 remaining: { days: 2, hours: 14, minutes: 38, seconds: 0 },
                 fanOn: false,
+                fanLoaded: false,
+                modalFanLoaded: false,
+                modalThumbsReady: false,
+                modalThumbsTimer: null,
+                idlePreloadHandle: null,
+                lastOrbitStr: '',
+                lastTargetStr: '',
+                lastFovStr: '',
+                lastAppliedExplode: -1,
                 userToggledFan: false,
                 fanAngle: 0,
                 fanVelocity: 0,
@@ -989,6 +1049,23 @@
                     };
                     window.addEventListener('resize', this.resizeHandler, { passive: true });
 
+                    // Warm up <model-viewer> & GLB during browser idle time after initial Hero paint
+                    this.$nextTick(() => {
+                        if (this.$refs.fanViewer?.loaded) {
+                            this.handleFanLoad();
+                        }
+                    });
+
+                    if ('requestIdleCallback' in window) {
+                        this.idlePreloadHandle = window.requestIdleCallback(() => {
+                            ensureSpecialOffersModelViewer();
+                        }, { timeout: 1200 });
+                    } else {
+                        this.idlePreloadHandle = window.setTimeout(() => {
+                            ensureSpecialOffersModelViewer();
+                        }, 650);
+                    }
+
                     if ('IntersectionObserver' in window) {
                         this.sectionObserver = new IntersectionObserver((entries) => {
                             const visible = entries.some((entry) => entry.isIntersecting);
@@ -1013,7 +1090,7 @@
                                     this.fanRaf = null;
                                 }
                             }
-                        }, { rootMargin: '600px 0px' });
+                        }, { rootMargin: '1600px 0px' });
 
                         this.sectionObserver.observe(this.$el);
                     } else {
@@ -1026,6 +1103,20 @@
                 destroy() {
                     this.sectionObserver?.disconnect();
                     this.sectionObserver = null;
+
+                    if (this.idlePreloadHandle) {
+                        if ('cancelIdleCallback' in window) {
+                            window.cancelIdleCallback(this.idlePreloadHandle);
+                        } else {
+                            window.clearTimeout(this.idlePreloadHandle);
+                        }
+                        this.idlePreloadHandle = null;
+                    }
+
+                    if (this.modalThumbsTimer) {
+                        window.clearTimeout(this.modalThumbsTimer);
+                        this.modalThumbsTimer = null;
+                    }
 
                     if (this.resizeHandler) {
                         window.removeEventListener('resize', this.resizeHandler);
@@ -1123,15 +1214,19 @@
                     }
 
                     this.stageOffsetX = this.isDesktopViewport ? Number(pose.offsetX ?? 0) : 0;
-                    this.explodeFactor = Number(pose.explode ?? 0);
+                    const nextExplode = Number(pose.explode ?? 0);
+                    this.explodeFactor = nextExplode;
 
-                    const rigs = fanRigsFor(this);
-                    for (const rig of rigs) {
-                        if (rig.viewer?.id === 'special-offer-modal-fan-viewer') {
-                            continue;
+                    if (Math.abs(nextExplode - this.lastAppliedExplode) > 0.0004) {
+                        this.lastAppliedExplode = nextExplode;
+                        const rigs = fanRigsFor(this);
+                        for (const rig of rigs) {
+                            if (rig.viewer?.id === 'special-offer-modal-fan-viewer') {
+                                continue;
+                            }
+                            applyFanRigState(rig, this.fanAngle, this.explodeFactor);
+                            renderFanRig(rig);
                         }
-                        applyFanRigState(rig, this.fanAngle, this.explodeFactor);
-                        renderFanRig(rig);
                     }
 
                     if (this.manualOverride) {
@@ -1152,9 +1247,22 @@
 
                     const viewer = this.resolveFanViewer('fanViewer');
                     if (viewer) {
-                        viewer.cameraOrbit = `${theta.toFixed(2)}deg ${phi.toFixed(2)}deg ${radius.toFixed(3)}m`;
-                        viewer.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
-                        viewer.fieldOfView = `${fov.toFixed(2)}deg`;
+                        const orbitStr = `${theta.toFixed(2)}deg ${phi.toFixed(2)}deg ${radius.toFixed(3)}m`;
+                        const targetStr = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${tz.toFixed(3)}m`;
+                        const fovStr = `${fov.toFixed(2)}deg`;
+
+                        if (orbitStr !== this.lastOrbitStr) {
+                            this.lastOrbitStr = orbitStr;
+                            viewer.cameraOrbit = orbitStr;
+                        }
+                        if (targetStr !== this.lastTargetStr) {
+                            this.lastTargetStr = targetStr;
+                            viewer.cameraTarget = targetStr;
+                        }
+                        if (fovStr !== this.lastFovStr) {
+                            this.lastFovStr = fovStr;
+                            viewer.fieldOfView = fovStr;
+                        }
                     }
                 },
 
@@ -1217,6 +1325,9 @@
                 resetFanCamera() {
                     this.manualOverride = false;
                     this.ignoreManualUntil = performance.now() + 250;
+                    this.lastOrbitStr = '';
+                    this.lastTargetStr = '';
+                    this.lastFovStr = '';
 
                     const viewer = this.resolveFanViewer('fanViewer');
                     if (! viewer) {
@@ -1267,11 +1378,17 @@
                 },
 
                 handleFanLoad() {
+                    this.fanLoaded = true;
+                    this.lastOrbitStr = '';
+                    this.lastTargetStr = '';
+                    this.lastFovStr = '';
+                    this.lastAppliedExplode = -1;
                     this.attachFanRig('fanViewer');
                     this.applyPoseToViewer(this.lastPose);
                 },
 
                 handleModalFanLoad() {
+                    this.modalFanLoaded = true;
                     this.attachFanRig('modalFanViewer');
                 },
 
@@ -1470,16 +1587,31 @@
                 openModal() {
                     ensureSpecialOffersModelViewer();
                     this.lastFocused = document.activeElement;
+                    this.modalFanLoaded = false;
+                    this.modalThumbsReady = false;
                     this.modalOpen = true;
                     document.documentElement.classList.add('overflow-hidden');
                     window.lenis?.stop();
+
+                    if (this.modalThumbsTimer) {
+                        window.clearTimeout(this.modalThumbsTimer);
+                    }
+                    this.modalThumbsTimer = window.setTimeout(() => {
+                        if (this.modalOpen) {
+                            this.modalThumbsReady = true;
+                        }
+                    }, 120);
 
                     this.$nextTick(() => {
                         const modalViewer = this.resolveFanViewer('modalFanViewer');
 
                         if (modalViewer) {
                             modalViewer.cameraOrbit = `${this.rotationDeg}deg 78deg auto`;
-                            this.attachFanRig('modalFanViewer');
+                            if (modalViewer.loaded) {
+                                this.handleModalFanLoad();
+                            } else {
+                                this.attachFanRig('modalFanViewer');
+                            }
                         }
 
                         this.$refs.modalClose?.focus();
@@ -1491,6 +1623,11 @@
                         return;
                     }
 
+                    if (this.modalThumbsTimer) {
+                        window.clearTimeout(this.modalThumbsTimer);
+                        this.modalThumbsTimer = null;
+                    }
+                    this.modalThumbsReady = false;
                     this.modalOpen = false;
                     document.documentElement.classList.remove('overflow-hidden');
                     window.lenis?.start();

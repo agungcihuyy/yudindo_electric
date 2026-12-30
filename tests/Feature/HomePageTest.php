@@ -128,7 +128,7 @@ class HomePageTest extends TestCase
         $response->assertSee('Klaim Penawaran Ini');
         $response->assertSee('Denpasar &amp; Pengiriman Nasional', false);
         $response->assertSee('KRISBOW INDUSTRIAL FAN');
-        $response->assertSee('Bayar via Midtrans');
+        $response->assertSee('Checkout');
         $response->assertSee('Lihat Detail Produk');
         $response->assertSee('/produk/krisbow-industrial-fan', false);
         $response->assertSee('Ulasan Pelanggan (124)');

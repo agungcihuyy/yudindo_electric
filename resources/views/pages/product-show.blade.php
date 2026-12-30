@@ -127,10 +127,7 @@
                             @php
                                 $availableStock = max(0, (int) ($product['stock'] ?? 12));
                             @endphp
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums {{ $availableStock === 0 ? 'bg-rose-50 text-rose-600' : ($availableStock <= 5 ? 'bg-amber-50 text-amber-700' : 'bg-[#E6F4F2] text-[#0E8A80]') }}"
-                            >
-                                <span class="h-1.5 w-1.5 rounded-full {{ $availableStock === 0 ? 'bg-rose-500' : ($availableStock <= 5 ? 'bg-amber-500' : 'bg-[#0E8A80]') }}" aria-hidden="true"></span>
+                            <span class="font-medium tabular-nums {{ $availableStock === 0 ? 'text-rose-600' : ($availableStock <= 5 ? 'text-amber-600' : 'text-[#52525B]') }}">
                                 {{ $availableStock > 0 ? "Stok: {$availableStock} unit" : 'Stok Habis' }}
                             </span>
                             <span aria-hidden="true" class="text-[#D4D4D8]">&bull;</span>
@@ -146,23 +143,15 @@
                     {{-- Dashed Divider --}}
                     <hr class="my-5 border-t border-dashed border-[#E4E4E7]">
 
-                    {{-- Inline Description Block (with See More... toggle, matching Figma) --}}
+                    {{-- Inline Description Block --}}
                     <div>
                         <h2 class="text-sm font-bold text-[#141414]">Deskripsi:</h2>
-                        <p class="mt-2 text-sm leading-relaxed text-[#52525B]" :class="descriptionExpanded ? '' : 'line-clamp-3'">
+                        <p class="mt-2 text-sm leading-relaxed text-[#52525B]">
                             {{ $product['description'] ?: $product['highlight'] }}
                             @if (! empty($product['warranty']))
                                 — {{ $product['warranty'] }}. {{ $product['stock_note'] ?? 'Tersedia di gerai Pedungan, Denpasar Selatan.' }}
                             @endif
                         </p>
-                        <button
-                            type="button"
-                            @click="descriptionExpanded = ! descriptionExpanded"
-                            class="mt-1.5 cursor-pointer text-xs font-bold text-[#141414] underline underline-offset-4 hover:text-[#0E8A80]"
-                            x-text="descriptionExpanded ? 'Tutup Deskripsi' : 'Lihat Selengkapnya...'"
-                        >
-                            Lihat Selengkapnya...
-                        </button>
                     </div>
 
                     {{-- Expandable Technical Specs Summary --}}
@@ -265,7 +254,7 @@
                             @click="buyNowWithMidtrans()"
                             class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#141414] bg-white px-6 text-sm font-semibold text-[#141414] transition-colors hover:bg-[#141414] hover:text-white"
                         >
-                            <span>Bayar Sekarang via Midtrans</span>
+                            <span>Checkout</span>
                         </button>
                     </div>
 
@@ -1062,7 +1051,6 @@
             selectedVariantIndex: product.default_variant_index ?? 0,
             qty: 1,
             withInstallation: false,
-            descriptionExpanded: false,
             specsModalOpen: false,
             wishlisted: false,
             cart: [],

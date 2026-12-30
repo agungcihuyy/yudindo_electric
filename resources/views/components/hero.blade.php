@@ -13,8 +13,8 @@
         'class' => 'relative isolate overflow-hidden bg-[#F8F8F6] pt-[72px] text-[#0D262D] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1] transition-colors duration-300 dark:bg-[#0B1215] dark:text-[#F4F4F1]',
     ]) }}
 >
-    {{-- Interactive architectural grid: canvas hover trail + ambient blue spotlight. --}}
-    <div x-data="gridCanvas()" class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+    {{-- Interactive architectural grid: canvas hover trail + ambient blue spotlight (with scroll parallax depth). --}}
+    <div x-data="gridCanvas()" data-hero-scroll-bg class="pointer-events-none absolute inset-0 z-0 will-change-transform" aria-hidden="true">
         <canvas
             x-ref="canvas"
             class="absolute inset-0 z-0 h-full w-full pointer-events-none"
@@ -136,7 +136,8 @@
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center sm:px-10 lg:px-16"
+        data-hero-scroll-content
+        class="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1280px] flex-col items-center justify-center px-6 pb-32 pt-16 text-center will-change-transform sm:px-10 lg:px-16"
     >
         <div data-reveal-mask class="w-full pb-1">
             <h1 class="mx-auto max-w-4xl text-[clamp(40px,6.2vw,84px)] font-semibold leading-[1.02] tracking-[-0.055em] text-[#0D262D] dark:text-[#F4F4F1]">
@@ -249,6 +250,7 @@
             Alpine.data('yudindoHero', (prompts = []) => ({
                 prompts,
                 depths: [0.9, 0.7, 0.8, 0.6],
+                scrollSpeeds: [-110, -70, -135, -90],
                 query: '',
                 placeholderIndex: 0,
                 placeholderTimer: 0,
@@ -300,6 +302,10 @@
                 pointerDirty: false,
                 orbElements: [],
                 objectElements: [],
+                scrollBgEl: null,
+                scrollContentEl: null,
+                scrollProgress: 0,
+                scrollRaf: 0,
                 cachedRect: null,
                 isVisible: true,
                 visibilityObserver: null,
@@ -343,8 +349,11 @@
 
                     this.onScrollRectSync = () => {
                         this.cachedRect = null;
+                        this.queueScrollParallax();
                     };
                     window.addEventListener('scroll', this.onScrollRectSync, { passive: true });
+
+                    this.$nextTick(() => this.applyScrollParallax());
 
                     if (! this.reduceMotion && this.prompts.length > 1) {
                         this.placeholderTimer = window.setInterval(() => {
@@ -364,11 +373,17 @@
                 cacheElements() {
                     this.orbElements = Array.from(this.$el.querySelectorAll('[data-hero-orb]'));
                     this.objectElements = Array.from(this.$el.querySelectorAll('[data-hero-parallax]'));
+                    this.scrollBgEl = this.$el.querySelector('[data-hero-scroll-bg]');
+                    this.scrollContentEl = this.$el.querySelector('[data-hero-scroll-content]');
                 },
 
                 destroy() {
                     if (this.frame) {
                         window.cancelAnimationFrame(this.frame);
+                    }
+
+                    if (this.scrollRaf) {
+                        window.cancelAnimationFrame(this.scrollRaf);
                     }
 
                     if (this.placeholderTimer) {
@@ -380,6 +395,46 @@
                     if (this.onScrollRectSync) {
                         window.removeEventListener('scroll', this.onScrollRectSync);
                     }
+                },
+
+                queueScrollParallax() {
+                    if (this.reduceMotion || this.scrollRaf) {
+                        return;
+                    }
+
+                    this.scrollRaf = window.requestAnimationFrame(() => {
+                        this.scrollRaf = 0;
+                        this.applyScrollParallax();
+                    });
+                },
+
+                applyScrollParallax() {
+                    if (this.reduceMotion || ! this.$refs.root) {
+                        return;
+                    }
+
+                    const rect = this.$refs.root.getBoundingClientRect();
+                    const height = Math.max(1, rect.height);
+                    const progress = this.clamp(-rect.top / height, 0, 1.15);
+                    this.scrollProgress = progress;
+
+                    if (! this.scrollBgEl || ! this.scrollContentEl) {
+                        this.cacheElements();
+                    }
+
+                    if (this.scrollBgEl) {
+                        this.scrollBgEl.style.transform = `translate3d(0, ${(progress * 72).toFixed(2)}px, 0)`;
+                    }
+
+                    if (this.scrollContentEl) {
+                        const contentY = progress * 64;
+                        const contentScale = 1 - Math.min(0.045, progress * 0.045);
+                        const contentOpacity = Math.max(0.18, 1 - progress * 0.85);
+                        this.scrollContentEl.style.transform = `translate3d(0, ${contentY.toFixed(2)}px, 0) scale(${contentScale.toFixed(4)})`;
+                        this.scrollContentEl.style.opacity = contentOpacity.toFixed(3);
+                    }
+
+                    this.paint(rect);
                 },
 
                 clamp(value, min, max) {
@@ -524,8 +579,11 @@
 
                     this.objectElements.forEach((element, index) => {
                         const depth = this.depths[index] ?? 0.7;
+                        const scrollSpeed = this.scrollSpeeds[index] ?? -85;
+                        const px = this.staticAura ? 0 : offsetX * depth * -0.035;
+                        const py = (this.staticAura ? 0 : offsetY * depth * -0.035) + (this.reduceMotion ? 0 : this.scrollProgress * scrollSpeed);
 
-                        element.style.transform = `translate3d(${(offsetX * depth * -0.035).toFixed(2)}px, ${(offsetY * depth * -0.035).toFixed(2)}px, 0)`;
+                        element.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
                     });
                 },
 

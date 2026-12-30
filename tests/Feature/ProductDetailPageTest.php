@@ -36,7 +36,7 @@ class ProductDetailPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('Miyako Magic Com Rice Cooker Batik 1.8L');
         $response->assertSee('YUD-DPR-001');
-        $response->assertSee('Bayar Sekarang via Midtrans');
+        $response->assertSee('Checkout');
         $response->assertSee('+ Keranjang');
         $response->assertSee('Pesan WhatsApp');
         $response->assertSee('Detail &amp; Kelengkapan Unit', false);
@@ -84,7 +84,7 @@ class ProductDetailPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('Kipas Angin Krisbow');
         $response->assertSee('FAN-KRB-001');
-        $response->assertSee('Bayar Sekarang via Midtrans');
+        $response->assertSee('Checkout');
         $response->assertSee('16 Inch');
         $response->assertSee('18 Inch');
     }

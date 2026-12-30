@@ -13,7 +13,7 @@
             'quote_en' => 'The fan is remarkably quiet and cools the whole room evenly. Cabling was super neat with nothing cluttering the wall.',
             'full' => 'Saya pasang Kipas Angin Krisbow di studio kerja yang menghadap barat. Tim Yudindo datang tepat waktu, mengukur ulang titik pemasangan, lalu merapikan seluruh jalur pipa dan kabel di balik plafon. Unit Kipas Angin Krisbow ini benar-benar senyap, dan suhu ruangan stabil tanpa tagihan listrik yang melonjak. Setelah dua minggu, teknisi masih mengecek lewat WhatsApp—pelayanan purna jualnya serius.',
             'full_en' => 'I installed the Krisbow Fan in my west-facing work studio. The Yudindo team arrived on time, measured the mounting spots, and hid all cables cleanly behind the ceiling. The unit runs whisper-quiet and keeps the room cool without spiking our electricity bill. Two weeks later, the technician still checked in via WhatsApp—genuinely reliable after-sales care.',
-            'image' => '/images/reviewer/carmen.jpeg',
+            'image' => '/images/reviewer/Carmen.jpeg',
             'alt' => 'Studio kerja minimalis dengan Kipas Angin Krisbow dan perangkat elektronik tertata rapi',
         ],
         [
@@ -143,10 +143,10 @@
         </p>
     </div>
 
-    {{-- Panggung carousel edge-to-edge: 7 kartu bertumpuk (coverflow pyramid) yang menyentuh tepi kiri dan kanan section. --}}
-    <div x-data="scrollReveal()" data-reveal-group class="relative mt-10 w-full sm:mt-14">
+    {{-- Panggung carousel edge-to-edge: 7 kartu bertumpuk (coverflow pyramid) yang muncul satu per satu dari kiri ke kanan saat di-scroll. --}}
+    <div class="relative mt-10 w-full sm:mt-14">
         <div
-            data-reveal="flip-up"
+            x-ref="deckStage"
             class="relative mx-0 flex h-[440px] w-full max-w-none select-none items-center justify-center px-0 touch-pan-y sm:h-[clamp(490px,30.5vw,780px)] cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0E8A80]/40"
             role="region"
             aria-roledescription="carousel"
@@ -161,7 +161,11 @@
             @keydown.arrow-right.prevent="next()"
         >
             <template x-for="(review, index) in reviews" :key="review.name">
-                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div
+                    class="pointer-events-none absolute inset-0 flex items-center justify-center"
+                    :class="cardLayerClass(index)"
+                    :style="cardEntranceStyle(index)"
+                >
                     <article
                         class="relative h-[400px] w-[265px] transform-gpu overflow-hidden rounded-[26px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[clamp(445px,27.27vw,718px)] sm:w-[clamp(310px,19vw,500px)]"
                         :class="cardState(index)"
@@ -172,7 +176,6 @@
                             :src="review.image"
                             :alt="review.alt"
                             class="pointer-events-none absolute inset-0 h-full w-full object-cover"
-                            loading="lazy"
                             decoding="async"
                             draggable="false"
                         >
@@ -218,28 +221,30 @@
         </div>
 
         {{-- Navigasi panah minimalis tepat di bawah kartu, di tengah deck. --}}
-        <div data-reveal="zoom-pop" class="mt-6 flex w-full items-center justify-center gap-4">
-            <button
-                type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
-                aria-label="Ulasan sebelumnya"
-                @click="prev()"
-            >
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m14.5 5.5-6.5 6.5 6.5 6.5"></path>
-                </svg>
-            </button>
+        <div x-data="scrollReveal()" data-reveal-group class="mt-6 flex w-full items-center justify-center">
+            <div data-reveal="zoom-pop" class="flex items-center justify-center gap-4">
+                <button
+                    type="button"
+                    class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
+                    aria-label="Ulasan sebelumnya"
+                    @click="prev()"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m14.5 5.5-6.5 6.5 6.5 6.5"></path>
+                    </svg>
+                </button>
 
-            <button
-                type="button"
-                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
-                aria-label="Ulasan berikutnya"
-                @click="next()"
-            >
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9.5 5.5 6.5 6.5-6.5 6.5"></path>
-                </svg>
-            </button>
+                <button
+                    type="button"
+                    class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#112428]/20 bg-white text-[#112428] shadow-2xs transition-all hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
+                    aria-label="Ulasan berikutnya"
+                    @click="next()"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9.5 5.5 6.5 6.5-6.5 6.5"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -361,6 +366,140 @@
                 dragDeltaY: 0,
                 dragCaptured: false,
                 suppressClick: false,
+                deckVisible: false,
+                deckRevealed: false,
+                deckObserver: null,
+                deckScrollHandler: null,
+                deckRevealTimer: null,
+
+                init() {
+                    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+                        this.deckVisible = true;
+                        this.deckRevealed = true;
+
+                        return;
+                    }
+
+                    this.$nextTick(() => {
+                        const stage = this.$refs.deckStage;
+                        if (! stage) {
+                            this.deckVisible = true;
+                            this.deckRevealed = true;
+
+                            return;
+                        }
+
+                        if ('IntersectionObserver' in window) {
+                            this.deckObserver = new IntersectionObserver((entries) => {
+                                if (entries.some((entry) => entry.isIntersecting)) {
+                                    this.triggerDeckReveal();
+                                }
+                            }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+
+                            this.deckObserver.observe(stage);
+                        }
+
+                        this.deckScrollHandler = () => this.checkDeckInView();
+                        window.addEventListener('scroll', this.deckScrollHandler, { passive: true });
+                        window.lenis?.on?.('scroll', this.deckScrollHandler);
+
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => this.checkDeckInView());
+                        });
+                    });
+                },
+
+                checkDeckInView() {
+                    if (this.deckVisible) {
+                        return;
+                    }
+
+                    const stage = this.$refs.deckStage;
+                    if (! stage) {
+                        return;
+                    }
+
+                    const rect = stage.getBoundingClientRect();
+                    if (rect.height > 0 && rect.top <= window.innerHeight * 0.86 && rect.bottom >= 0) {
+                        this.triggerDeckReveal();
+                    }
+                },
+
+                triggerDeckReveal() {
+                    if (this.deckVisible) {
+                        return;
+                    }
+
+                    this.deckVisible = true;
+                    this.cleanupDeckListeners();
+                    this.deckRevealTimer = window.setTimeout(() => {
+                        this.deckRevealed = true;
+                    }, 1500);
+                },
+
+                finishDeckReveal() {
+                    this.cleanupDeckListeners();
+                    if (this.deckRevealTimer) {
+                        window.clearTimeout(this.deckRevealTimer);
+                        this.deckRevealTimer = null;
+                    }
+                    this.deckVisible = true;
+                    this.deckRevealed = true;
+                },
+
+                cleanupDeckListeners() {
+                    this.deckObserver?.disconnect();
+                    this.deckObserver = null;
+
+                    if (this.deckScrollHandler) {
+                        window.removeEventListener('scroll', this.deckScrollHandler);
+                        window.lenis?.off?.('scroll', this.deckScrollHandler);
+                        this.deckScrollHandler = null;
+                    }
+                },
+
+                destroy() {
+                    this.cleanupDeckListeners();
+                    if (this.deckRevealTimer) {
+                        window.clearTimeout(this.deckRevealTimer);
+                        this.deckRevealTimer = null;
+                    }
+                },
+
+                cardLayerClass(index) {
+                    const distance = Math.abs(this.getOffset(index));
+                    const zClass = distance === 0
+                        ? 'z-30'
+                        : distance === 1
+                            ? 'z-20'
+                            : distance === 2
+                                ? 'z-10'
+                                : distance === 3
+                                    ? 'z-[9]'
+                                    : 'z-0';
+
+                    if (this.deckRevealed) {
+                        return zClass;
+                    }
+
+                    return `${zClass} transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform`;
+                },
+
+                cardEntranceStyle(index) {
+                    if (this.deckRevealed) {
+                        return '';
+                    }
+
+                    // Urutan kiri ke kanan (-3 .. +3) agar setiap gambar muncul satu per satu dari sisi kiri
+                    const order = Math.max(0, Math.min(6, this.getOffset(index) + 3));
+                    const delayMs = order * 120;
+
+                    if (! this.deckVisible) {
+                        return 'opacity: 0; transform: translate3d(-48px, 24px, 0) scale(0.93); transition-delay: 0ms;';
+                    }
+
+                    return `opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: ${delayMs}ms;`;
+                },
 
                 get activeReview() {
                     return this.reviews[this.activeIndex] ?? null;
@@ -383,33 +522,37 @@
                     const distance = Math.abs(offset);
 
                     if (distance === 0) {
-                        return 'pointer-events-auto z-30 translate-x-0 scale-100 opacity-100 shadow-[0_24px_50px_rgba(9,25,31,0.32)]';
+                        return 'pointer-events-auto translate-x-0 scale-100 opacity-100 shadow-[0_24px_50px_rgba(9,25,31,0.32)]';
                     }
 
                     if (distance === 1) {
                         return offset < 0
-                            ? 'pointer-events-auto z-20 scale-[0.88] opacity-100 -translate-x-[64%] xl:scale-[0.92] xl:-translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]'
-                            : 'pointer-events-auto z-20 scale-[0.88] opacity-100 translate-x-[64%] xl:scale-[0.92] xl:translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]';
+                            ? 'pointer-events-auto scale-[0.88] opacity-100 -translate-x-[64%] xl:scale-[0.92] xl:-translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]'
+                            : 'pointer-events-auto scale-[0.88] opacity-100 translate-x-[64%] xl:scale-[0.92] xl:translate-x-[80%] shadow-[0_16px_36px_rgba(9,25,31,0.24)]';
                     }
 
                     if (distance === 2) {
                         return offset < 0
-                            ? 'pointer-events-auto z-10 scale-[0.80] opacity-100 -translate-x-[128%] xl:scale-[0.88] xl:-translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]'
-                            : 'pointer-events-auto z-10 scale-[0.80] opacity-100 translate-x-[128%] xl:scale-[0.88] xl:translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]';
+                            ? 'pointer-events-auto scale-[0.80] opacity-100 -translate-x-[128%] xl:scale-[0.88] xl:-translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]'
+                            : 'pointer-events-auto scale-[0.80] opacity-100 translate-x-[128%] xl:scale-[0.88] xl:translate-x-[155%] shadow-[0_10px_24px_rgba(9,25,31,0.16)]';
                     }
 
                     if (distance === 3) {
                         return offset < 0
-                            ? 'pointer-events-auto z-[9] scale-[0.76] opacity-100 -translate-x-[205%] xl:scale-[0.85] xl:-translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]'
-                            : 'pointer-events-auto z-[9] scale-[0.76] opacity-100 translate-x-[205%] xl:scale-[0.85] xl:translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]';
+                            ? 'pointer-events-auto scale-[0.76] opacity-100 -translate-x-[205%] xl:scale-[0.85] xl:-translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]'
+                            : 'pointer-events-auto scale-[0.76] opacity-100 translate-x-[205%] xl:scale-[0.85] xl:translate-x-[230%] shadow-[0_8px_20px_rgba(9,25,31,0.14)]';
                     }
 
-                    return 'pointer-events-none z-0 scale-75 opacity-0';
+                    return 'pointer-events-none scale-75 opacity-0';
                 },
 
                 next() {
                     if (this.detailOpen || ! this.reviews.length) {
                         return;
+                    }
+
+                    if (! this.deckRevealed) {
+                        this.finishDeckReveal();
                     }
 
                     this.activeIndex = (this.activeIndex + 1) % this.reviews.length;
@@ -420,12 +563,20 @@
                         return;
                     }
 
+                    if (! this.deckRevealed) {
+                        this.finishDeckReveal();
+                    }
+
                     this.activeIndex = (this.activeIndex - 1 + this.reviews.length) % this.reviews.length;
                 },
 
                 activate(index) {
                     if (this.suppressClick) {
                         return;
+                    }
+
+                    if (! this.deckRevealed) {
+                        this.finishDeckReveal();
                     }
 
                     if (this.getOffset(index) !== 0) {
@@ -436,6 +587,10 @@
                 handleReviewButton(index) {
                     if (this.suppressClick) {
                         return;
+                    }
+
+                    if (! this.deckRevealed) {
+                        this.finishDeckReveal();
                     }
 
                     if (this.getOffset(index) === 0) {
