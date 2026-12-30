@@ -3,7 +3,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import './stackingScroll';
 import './specialOffersGsap';
 import { initCustomSelects } from './customSelect';
 
@@ -1344,6 +1343,26 @@ Alpine.data('advisorChat', (whatsapp = '6282115668611') => ({
         return Alpine.store('prefs')?.lang === 'en'
             ? 'Hello! Welcome to Yudindo Elektrik. I am Yudindo AI Advisor. Ask me about product recommendations, delivery times, official warranty, or our store location.'
             : 'Halo! Selamat datang di Yudindo Elektrik. Saya Yudindo AI Advisor. Tanyakan seputar rekomendasi barang elektronik, lama pemesanan, garansi resmi, atau lokasi toko kami.';
+    },
+
+    formatMessageHtml(rawText, role = 'assistant') {
+        const escaped = String(rawText ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const linkClass = role === 'user'
+            ? 'font-semibold underline underline-offset-2 text-white hover:opacity-85 break-all'
+            : 'font-semibold text-[#0E8A80] underline decoration-[#0E8A80]/40 underline-offset-2 transition-colors hover:text-[#112428] dark:text-[#2DD4BF] dark:hover:text-white break-all';
+
+        return escaped.replace(/(https?:\/\/[^\s<]+)/g, (match) => {
+            const cleaned = match.replace(/[.,);!?]+$/, '');
+            const trailing = match.slice(cleaned.length);
+
+            return `<a href="${cleaned}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${cleaned}</a>${trailing}`;
+        });
     },
 
     resetChat() {

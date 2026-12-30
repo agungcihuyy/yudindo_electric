@@ -101,11 +101,11 @@
 
                     <div :class="entry.role === 'user' ? 'max-w-[84%]' : 'min-w-0 max-w-[84%]'">
                         <div
-                            class="whitespace-pre-line text-xs leading-relaxed sm:text-[13px]"
+                            class="whitespace-pre-line break-words text-xs leading-relaxed sm:text-[13px]"
                             :class="entry.role === 'user'
                                 ? 'rounded-2xl rounded-br-md bg-[#112428] px-4 py-2.5 text-white shadow-xs dark:bg-[#0E8A80]'
                                 : 'rounded-2xl rounded-tl-md border border-[#112428]/[0.07] bg-white px-4 py-3 text-[#112428] shadow-[0_4px_14px_-6px_rgba(17,36,40,0.08)] dark:border-white/10 dark:bg-[#131E24] dark:text-[#F4F4F1]'"
-                            x-text="entry.isGreeting ? greetingText() : entry.text"
+                            x-html="formatMessageHtml(entry.isGreeting ? greetingText() : entry.text, entry.role)"
                         ></div>
 
                         {{-- Interactive Recommended Product Cards --}}

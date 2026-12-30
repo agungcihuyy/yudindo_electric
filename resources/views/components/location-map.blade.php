@@ -301,7 +301,7 @@
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="relative order-2 z-0 mt-8 block h-[430px] w-full pointer-events-none select-none sm:h-[480px] lg:absolute lg:inset-y-0 lg:left-[28%] lg:right-0 lg:order-none lg:mt-0 lg:h-full lg:w-auto"
+        class="relative order-2 z-0 mt-8 block h-[430px] w-full pointer-events-none select-none sm:h-[400px] lg:absolute lg:inset-y-0 lg:left-[28%] lg:right-0 lg:order-none lg:mt-0 lg:h-full lg:w-auto"
         aria-hidden="true"
     >
         <svg

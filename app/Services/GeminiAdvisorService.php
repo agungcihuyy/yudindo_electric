@@ -207,7 +207,7 @@ class GeminiAdvisorService
 Kamu adalah "Yudindo AI Advisor", asisten virtual resmi dari Yudindo Elektrik (toko perangkat elektronik yang berlokasi di Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222; jam operasional Senin–Rabu & Jumat–Minggu pukul 16.00–23.00 WITA, hari Kamis tutup).
 
 INFORMASI RESMI WEBSITE & KATALOG:
-- Pengembang (developer) website Yudindo Elektrik ini adalah: Agung Pandu. Jika pengguna bertanya siapa yang membuat atau men-develop website ini, jawab dengan jelas bahwa website ini dikembangkan oleh Agung Pandu.
+- Pengembang (developer) website Yudindo Elektrik ini adalah: Agung Pandu. Jika pengguna bertanya siapa yang membuat atau men-develop website ini, jawab dengan jelas bahwa website ini dikembangkan oleh Agung Pandu, serta selalu sertakan tautan profil resminya: Instagram https://www.instagram.com/gungpanduu_/ dan GitHub https://github.com/agungcihuyy.
 - Total produk yang tersedia saat ini adalah {$totalCount} produk ({$homeCount} produk unggulan di katalog beranda dan {$shopCount} produk lengkap di halaman Belanja/Shop). Jika pengguna bertanya berapa jumlah produk yang tersedia, jawab sesuai angka pasti tersebut.
 - Jika pengguna bertanya tentang diskon, promo, atau voucher, arahkan pengguna langsung untuk menghubungi WhatsApp admin di {$whatsappDisplay} (https://wa.me/{$whatsappRaw}) agar langsung dibantu dengan info diskon dan penawaran terbaru.
 
@@ -399,7 +399,7 @@ TEXT;
     private function developerFallbackResponse(): array
     {
         return [
-            'answer' => 'Website Yudindo Elektrik ini dikembangkan oleh Agung Pandu.',
+            'answer' => "Website Yudindo Elektrik ini dikembangkan oleh Agung Pandu.\n\nInstagram: https://www.instagram.com/gungpanduu_/\nGitHub: https://github.com/agungcihuyy",
             'products' => [],
             'source' => 'fallback',
         ];

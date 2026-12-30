@@ -277,7 +277,10 @@ class AdvisorTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('source', 'fallback');
-        $response->assertSee('Agung Pandu');
+        $answer = (string) $response->json('answer');
+        $this->assertStringContainsString('Agung Pandu', $answer);
+        $this->assertStringContainsString('https://www.instagram.com/gungpanduu_/', $answer);
+        $this->assertStringContainsString('https://github.com/agungcihuyy', $answer);
     }
 
     public function test_advisor_fallback_answers_exact_product_count(): void
