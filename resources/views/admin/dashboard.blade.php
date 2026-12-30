@@ -132,8 +132,107 @@
                 will-change: width, transform, opacity;
             }
 
+            /* Modal & add-action animations (explicitly higher specificity than .dashboard-shell .rounded-2xl / button) */
+            .dashboard-shell .dash-add-btn {
+                transition:
+                    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 220ms ease,
+                    box-shadow 220ms ease,
+                    color 200ms ease !important;
+            }
+            .dashboard-shell .dash-add-btn:hover {
+                transform: translate3d(0, -1.5px, 0);
+                box-shadow: 0 10px 22px -10px rgba(14, 138, 128, 0.5);
+            }
+            .dashboard-shell .dash-add-btn:active {
+                transform: scale(0.96);
+            }
+
+            .dashboard-shell .dash-modal-backdrop-enter {
+                transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            .dashboard-shell .dash-modal-backdrop-leave {
+                transition: opacity 160ms ease-in !important;
+            }
+            .dashboard-shell .dash-modal-panel-enter {
+                transition:
+                    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 300ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+                will-change: opacity, transform;
+            }
+            .dashboard-shell .dash-modal-panel-leave {
+                transition:
+                    opacity 160ms ease-in,
+                    transform 180ms cubic-bezier(0.4, 0, 1, 1) !important;
+                will-change: opacity, transform;
+            }
+            .dashboard-shell .dash-modal-panel-from {
+                opacity: 0;
+                transform: translate3d(0, 18px, 0) scale(0.94);
+            }
+            .dashboard-shell .dash-modal-panel-to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            .dashboard-shell .dash-toast-enter {
+                transition:
+                    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 280ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+                will-change: opacity, transform;
+            }
+            .dashboard-shell .dash-toast-leave {
+                transition:
+                    opacity 180ms ease-in,
+                    transform 200ms ease-in !important;
+                will-change: opacity, transform;
+            }
+            .dashboard-shell .dash-toast-from {
+                opacity: 0;
+                transform: translate3d(0, 14px, 0) scale(0.94);
+            }
+            .dashboard-shell .dash-toast-to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            /* Smooth staggered entrance animations when filtering tables, lists, and tabs */
+            @@keyframes dash-filter-enter {
+                from {
+                    opacity: 0;
+                    transform: translate3d(0, 8px, 0);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate3d(0, 0, 0);
+                }
+            }
+
+            .dash-filter-item {
+                animation: dash-filter-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+
+            .dashboard-shell .dash-tab-enter {
+                transition:
+                    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            .dashboard-shell .dash-tab-from {
+                opacity: 0;
+                transform: translate3d(0, 6px, 0);
+            }
+            .dashboard-shell .dash-tab-to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+
+            .dashboard-shell .dash-filter-pill:active {
+                transform: scale(0.96);
+            }
+
             @@media (prefers-reduced-motion: reduce) {
-                .dash-rise {
+                .dash-rise,
+                .dash-filter-item {
                     animation: none !important;
                 }
                 .dash-card-hover,
@@ -844,7 +943,7 @@
                                 <button
                                     type="button"
                                     @click="openProductModal()"
-                                    class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
+                                    class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
                                     x-text="$store.prefs.pick('+ Tambah Produk', '+ Add Product')"
                                 >
                                     + Tambah Produk
@@ -1076,7 +1175,13 @@
                                 </div>
 
                                 {{-- Tab 1: Persetujuan (ACC) Pesanan WhatsApp --}}
-                                <div x-show="panelTab === 'konfirmasi'" class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
+                                <div
+                                    x-show="panelTab === 'konfirmasi'"
+                                    x-transition:enter="dash-tab-enter"
+                                    x-transition:enter-start="dash-tab-from"
+                                    x-transition:enter-end="dash-tab-to"
+                                    class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden"
+                                >
                                     <div class="flex shrink-0 items-center justify-between gap-2">
                                         <h3 class="text-xs font-bold text-[#112428]" x-text="$store.prefs.pick('Persetujuan (ACC) Pesanan WhatsApp', 'WhatsApp Order Approvals')">Persetujuan (ACC) Pesanan WhatsApp</h3>
                                         <button
@@ -1147,15 +1252,22 @@
                                 </div>
 
                                 {{-- Tab 2: Update Terbaru Timeline --}}
-                                <div x-cloak x-show="panelTab === 'aktivitas'" class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
+                                <div
+                                    x-cloak
+                                    x-show="panelTab === 'aktivitas'"
+                                    x-transition:enter="dash-tab-enter"
+                                    x-transition:enter-start="dash-tab-from"
+                                    x-transition:enter-end="dash-tab-to"
+                                    class="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden"
+                                >
                                     {{-- 3 Time Filter Tabs --}}
                                     <div class="grid shrink-0 grid-cols-3 gap-1.5 rounded-xl bg-[#F4F4F5] p-1">
                                         <template x-for="tab in ['Hari Ini', 'Kemarin', 'Minggu Ini']" :key="tab">
                                             <button
                                                 type="button"
                                                 @click="activityTab = tab"
-                                                :class="activityTab === tab ? 'bg-[#112428] text-white font-semibold' : 'text-[#64748B] hover:text-[#112428]'"
-                                                class="rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
+                                                :class="activityTab === tab ? 'bg-[#112428] text-white font-semibold shadow-xs' : 'text-[#64748B] hover:text-[#112428]'"
+                                                class="dash-filter-pill rounded-lg py-1.5 text-xs transition-colors cursor-pointer"
                                                 x-text="translateActivityTab(tab)"
                                             ></button>
                                         </template>
@@ -1178,8 +1290,8 @@
 
                                     {{-- Vertical Timeline --}}
                                     <div class="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
-                                        <template x-for="item in filteredActivities()" :key="item.id">
-                                            <div class="flex items-start gap-3">
+                                        <template x-for="(item, idx) in filteredActivities()" :key="`${activityFilterTick}-${item.id}`">
+                                            <div class="dash-filter-item flex items-start gap-3" :style="`animation-delay: ${Math.min(idx, 10) * 32}ms`">
                                                 <span
                                                     :class="item.tone === 'teal'
                                                         ? 'bg-[#0E8A80]/10 text-[#0E8A80]'
@@ -1196,7 +1308,7 @@
                                                 </div>
                                             </div>
                                         </template>
-                                        <div x-show="filteredActivities().length === 0" class="py-8 text-center text-xs text-[#64748B]">
+                                        <div x-show="filteredActivities().length === 0" class="dash-filter-item py-8 text-center text-xs text-[#64748B]">
                                             Tidak ada aktivitas yang cocok.
                                         </div>
                                     </div>
@@ -1279,8 +1391,8 @@
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-[#E4E4E7]">
-                                            <template x-for="order in filteredOrders()" :key="order.id">
-                                                <tr class="transition-colors hover:bg-[#FAFAFA]">
+                                            <template x-for="(order, idx) in filteredOrders()" :key="`${orderFilterTick}-${order.id}`">
+                                                <tr class="dash-filter-item transition-colors hover:bg-[#FAFAFA]" :style="`animation-delay: ${Math.min(idx, 10) * 28}ms`">
                                                     <td class="px-3 py-3.5">
                                                         <input type="checkbox" x-model="selectedOrderIds" :value="order.id" class="rounded border-[#E4E4E7] accent-[#112428]">
                                                     </td>
@@ -1367,7 +1479,7 @@
                             <p class="mt-1 text-xs text-[#64748B]">Kelola katalog unit elektronik berkualitas Yudindo Elektrik dan ketersediaan stok gerai Pedungan.</p>
                         </div>
                         @if ($isAdmin)
-                            <button type="button" @click="openProductModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
+                            <button type="button" @click="openProductModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                                 + Tambah Produk
                             </button>
                         @endif
@@ -1471,8 +1583,8 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E4E4E7]">
-                                    <template x-for="product in filteredProducts()" :key="product.id">
-                                        <tr class="hover:bg-[#FAFAFA]">
+                                    <template x-for="(product, idx) in filteredProducts()" :key="`${productFilterTick}-${product.id}`">
+                                        <tr class="dash-filter-item hover:bg-[#FAFAFA]" :style="`animation-delay: ${Math.min(idx, 12) * 24}ms`">
                                             <td class="px-3 py-3 font-mono text-[11px] text-[#64748B]" x-text="product.sku"></td>
                                             <td class="px-3 py-3 font-semibold text-[#112428]" x-text="product.name"></td>
                                             <td class="px-3 py-3 text-[#64748B]" x-text="product.category"></td>
@@ -1491,7 +1603,7 @@
                                             </td>
                                         </tr>
                                     </template>
-                                    <tr x-show="filteredProducts().length === 0">
+                                    <tr x-show="filteredProducts().length === 0" class="dash-filter-item">
                                         <td colspan="7" class="px-3 py-8 text-center text-xs text-[#64748B]">
                                             Tidak ada produk yang sesuai dengan filter atau pencarian saat ini.
                                         </td>
@@ -1512,7 +1624,7 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Kategori Produk', 'Product Categories')">Kategori Produk</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Atur pengelompokan unit elektronik untuk etalase Yudindo Elektrik.</p>
                         </div>
-                        <button type="button" @click="openCategoryModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
+                        <button type="button" @click="openCategoryModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                             + Tambah Kategori
                         </button>
                     </div>
@@ -1545,7 +1657,7 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Brand / Merek', 'Brands')">Brand / Merek</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Daftar mitra merek elektronik resmi bergaransi di gerai Pedungan.</p>
                         </div>
-                        <button type="button" @click="openBrandModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
+                        <button type="button" @click="openBrandModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                             + Tambah Brand
                         </button>
                     </div>
@@ -1640,7 +1752,7 @@
                                 </svg>
                                 <span x-text="$store.prefs.pick('Export CSV', 'Export CSV')">Export CSV</span>
                             </a>
-                            <button type="button" @click="openOrderModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
+                            <button type="button" @click="openOrderModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                                 + Tambah Pesanan Manual
                             </button>
                         </div>
@@ -1782,7 +1894,7 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Manajemen Pegawai', 'Staff Management')">Manajemen Pegawai</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola data teknisi instalasi, admin operasional, dan staf gerai Yudindo Elektrik Pedungan.</p>
                         </div>
-                        <button type="button" @click="openEmployeeModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
+                        <button type="button" @click="openEmployeeModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                             + Tambah Pegawai
                         </button>
                     </div>
@@ -1850,7 +1962,7 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Promo & Diskon', 'Promos & Discounts')">Promo &amp; Diskon</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola kode voucher dan promo spesial untuk pelanggan Yudindo Elektrik.</p>
                         </div>
-                        <button type="button" @click="openPromoModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
+                        <button type="button" @click="openPromoModal()" class="dash-add-btn rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer">
                             + Tambah Voucher
                         </button>
                     </div>
@@ -2105,8 +2217,8 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E4E4E7]">
-                                    <template x-for="row in reportFilteredOrders()" :key="'rep-' + row.id">
-                                        <tr class="hover:bg-[#FAFAFA]">
+                                    <template x-for="(row, idx) in reportFilteredOrders()" :key="`${reportFilterTick}-${row.id}`">
+                                        <tr class="dash-filter-item hover:bg-[#FAFAFA]" :style="`animation-delay: ${Math.min(idx, 12) * 26}ms`">
                                             <td class="px-3 py-3 font-mono font-bold text-[#112428]">
                                                 <span x-text="row.id"></span>
                                                 <span
@@ -2126,7 +2238,7 @@
                                             <td class="px-3 py-3 text-right font-extrabold tabular-nums text-[#112428]" x-text="formatRupiah(row.total)"></td>
                                         </tr>
                                     </template>
-                                    <tr x-show="reportFilteredOrders().length === 0">
+                                    <tr x-show="reportFilteredOrders().length === 0" class="dash-filter-item">
                                         <td colspan="6" class="px-3 py-8 text-center text-xs text-[#64748B]">
                                             Tidak ada transaksi yang cocok dengan filter laporan saat ini.
                                         </td>
@@ -2209,8 +2321,29 @@
             {{-- MODALS (PRODUCT, CATEGORY, BRAND, ORDER, CUSTOMER, PROMO) --}}
             {{-- ====================================================== --}}
             {{-- Product Modal --}}
-            <div x-cloak x-show="productModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="productModalOpen = false" class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="productModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="productModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="productModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="productModalOpen = false"
+                    class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]" x-text="productForm.id ? 'Edit Produk' : 'Tambah Produk Baru'"></h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2275,8 +2408,29 @@
             </div>
 
             {{-- Category Modal --}}
-            <div x-cloak x-show="categoryModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="categoryModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="categoryModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="categoryModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="categoryModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="categoryModalOpen = false"
+                    class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]" x-text="categoryForm.id ? 'Edit Kategori' : 'Tambah Kategori'"></h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2296,8 +2450,29 @@
             </div>
 
             {{-- Brand Modal --}}
-            <div x-cloak x-show="brandModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="brandModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="brandModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="brandModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="brandModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="brandModalOpen = false"
+                    class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]" x-text="brandForm.id ? 'Edit Brand' : 'Tambah Brand'"></h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2317,8 +2492,29 @@
             </div>
 
             {{-- Order Modal --}}
-            <div x-cloak x-show="orderModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="orderModalOpen = false" class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="orderModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="orderModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="orderModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="orderModalOpen = false"
+                    class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]">Tambah Pesanan Manual</h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2358,8 +2554,29 @@
             </div>
 
             {{-- Customer Modal --}}
-            <div x-cloak x-show="customerModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="customerModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="customerModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="customerModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="customerModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="customerModalOpen = false"
+                    class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]">Tambah Pelanggan</h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2383,8 +2600,29 @@
             </div>
 
             {{-- Employee Modal (Synced to users table) --}}
-            <div x-cloak x-show="employeeModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="employeeModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="employeeModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="employeeModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="employeeModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="employeeModalOpen = false"
+                    class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]" x-text="employeeForm.id ? 'Edit Akun Pegawai' : 'Tambah Akun Pegawai'"></h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
@@ -2423,8 +2661,29 @@
             </div>
 
             {{-- Promo / Voucher Modal --}}
-            <div x-cloak x-show="promoModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="promoModalOpen = false" class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="promoModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="promoModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="promoModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="promoModalOpen = false"
+                    class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]">Tambah Kode Voucher</h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div class="grid grid-cols-2 gap-3">
@@ -2473,8 +2732,29 @@
             </div>
 
             {{-- Order Tracking / Resi Modal --}}
-            <div x-cloak x-show="trackingModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
-                <div @click.outside="trackingModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
+            <div
+                x-cloak
+                x-show="trackingModalOpen"
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @keydown.escape.window="trackingModalOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-[#09191F]/50 p-4 backdrop-blur-sm"
+            >
+                <div
+                    x-show="trackingModalOpen"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
+                    @click.outside="trackingModalOpen = false"
+                    class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl"
+                >
                     <h3 class="text-base font-bold text-[#112428]">Input Kurir &amp; Nomor Resi</h3>
                     <p class="mt-1 font-mono text-xs text-[#64748B]" x-text="trackingForm.orderId"></p>
                     <div class="mt-4 space-y-3 text-xs">
@@ -2507,18 +2787,27 @@
             <div
                 x-cloak
                 x-show="confirmDialog.open"
-                x-transition.opacity.duration.150ms
+                x-transition:enter="dash-modal-backdrop-enter"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="dash-modal-backdrop-leave"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
                 @keydown.escape.window="closeConfirmDialog()"
-                class="fixed inset-0 z-[70] flex items-center justify-center bg-[#09191F]/60 p-4 backdrop-blur-xs"
+                class="fixed inset-0 z-[70] flex items-center justify-center bg-[#09191F]/60 p-4 backdrop-blur-sm"
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="confirm-dialog-title"
             >
                 <div
+                    x-show="confirmDialog.open"
                     @click.outside="closeConfirmDialog()"
-                    x-transition:enter="transition duration-200 ease-out"
-                    x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-                    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                    x-transition:enter="dash-modal-panel-enter"
+                    x-transition:enter-start="dash-modal-panel-from"
+                    x-transition:enter-end="dash-modal-panel-to"
+                    x-transition:leave="dash-modal-panel-leave"
+                    x-transition:leave-start="dash-modal-panel-to"
+                    x-transition:leave-end="dash-modal-panel-from"
                     class="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0D262D]"
                 >
                     <div class="flex items-start gap-3.5">
@@ -2603,10 +2892,18 @@
             <div
                 x-cloak
                 x-show="toastMessage"
-                x-transition
-                class="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl bg-[#112428] px-4 py-2.5 text-xs font-semibold text-white shadow-lg"
+                x-transition:enter="dash-toast-enter"
+                x-transition:enter-start="dash-toast-from"
+                x-transition:enter-end="dash-toast-to"
+                x-transition:leave="dash-toast-leave"
+                x-transition:leave-start="dash-toast-to"
+                x-transition:leave-end="dash-toast-from"
+                class="fixed bottom-5 right-5 z-[80] flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#112428] px-4 py-2.5 text-xs font-semibold text-white shadow-xl"
             >
-                <span class="h-2 w-2 rounded-full bg-[#0E8A80]"></span>
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-65"></span>
+                    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#0E8A80]"></span>
+                </span>
                 <span x-text="toastMessage"></span>
             </div>
         </div>
@@ -2720,6 +3017,11 @@
                         productSearch: '',
                         reportStatusFilter: 'all',
                         reportSearch: '',
+                        orderFilterTick: 0,
+                        productFilterTick: 0,
+                        activityFilterTick: 0,
+                        reportFilterTick: 0,
+                        _filterTickTimers: {},
                         toastMessage: '',
                         toastTimer: null,
 
@@ -2779,8 +3081,19 @@
                             this.$watch('dashboardPeriod', () => {
                                 this.selectedChartDay = this.currentPeriodData()?.defaultDate ?? '';
                                 this.hoveredChartDay = null;
+                                this.bumpFilterTick('reportFilterTick');
                                 this.$nextTick(() => this.scrollChartToLatest());
                             });
+                            this.$watch('orderStatusFilter', () => this.bumpFilterTick('orderFilterTick'));
+                            this.$watch('orderSortKey', () => this.bumpFilterTick('orderFilterTick'));
+                            this.$watch('orderSortAsc', () => this.bumpFilterTick('orderFilterTick'));
+                            this.$watch('orderSearch', () => this.bumpFilterTick('orderFilterTick', 160));
+                            this.$watch('productFilterMode', () => this.bumpFilterTick('productFilterTick'));
+                            this.$watch('productSearch', () => this.bumpFilterTick('productFilterTick', 160));
+                            this.$watch('activityTab', () => this.bumpFilterTick('activityFilterTick'));
+                            this.$watch('activitySearch', () => this.bumpFilterTick('activityFilterTick', 160));
+                            this.$watch('reportStatusFilter', () => this.bumpFilterTick('reportFilterTick'));
+                            this.$watch('reportSearch', () => this.bumpFilterTick('reportFilterTick', 160));
                             this.$watch('mobileSidebarOpen', (open) => {
                                 if (open && window.innerWidth < 1024) {
                                     if (this.sidebarCollapsed) {
@@ -2811,6 +3124,20 @@
                             } catch (e) {
                                 // Ignore quota errors
                             }
+                        },
+
+                        bumpFilterTick(tickKey, debounceMs = 0) {
+                            if (this._filterTickTimers[tickKey]) {
+                                window.clearTimeout(this._filterTickTimers[tickKey]);
+                                delete this._filterTickTimers[tickKey];
+                            }
+                            if (debounceMs > 0) {
+                                this._filterTickTimers[tickKey] = window.setTimeout(() => {
+                                    this[tickKey] = (this[tickKey] || 0) + 1;
+                                }, debounceMs);
+                                return;
+                            }
+                            this[tickKey] = (this[tickKey] || 0) + 1;
                         },
 
                         openConfirmDialog({ title, message, confirmLabel = 'Ya, Hapus', tone = 'danger', requireText = '', onConfirm }) {
