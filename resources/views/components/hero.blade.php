@@ -6,7 +6,11 @@
     x-data="yudindoHero(@js($prompts))"
     x-ref="root"
     @mousemove="queuePointer($event)"
+    @pointermove="queuePointer($event)"
+    @touchstart.passive="queueTouch($event)"
+    @touchmove.passive="queueTouch($event)"
     @mouseleave="releasePointer()"
+    @touchend.passive="releasePointer()"
     @resize.window="placeIdle(true)"
     {{ $attributes->merge([
         'id' => 'tentang',
@@ -328,7 +332,7 @@
 
                 init() {
                     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    this.staticAura = this.reduceMotion || window.matchMedia('(pointer: coarse)').matches;
+                    this.staticAura = this.reduceMotion;
 
                     this.$nextTick(() => {
                         this.cacheElements();
@@ -481,7 +485,7 @@
                  * memicu reflow/reaktifitas Alpine di setiap event.
                  */
                 queuePointer(event) {
-                    if (this.staticAura || ! this.isVisible) {
+                    if (this.staticAura || ! this.isVisible || ! event || typeof event.clientX !== 'number') {
                         return;
                     }
 
@@ -489,6 +493,13 @@
                     this.pointerClientY = event.clientY;
                     this.pointerDirty = true;
                     this.ensureFrame();
+                },
+
+                queueTouch(event) {
+                    const touch = event?.touches?.[0];
+                    if (touch) {
+                        this.queuePointer(touch);
+                    }
                 },
 
                 releasePointer() {
@@ -645,8 +656,7 @@
                         return;
                     }
 
-                    this.staticGrid = window.matchMedia('(pointer: coarse)').matches
-                        || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    this.staticGrid = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                     this.resize();
 
@@ -671,7 +681,16 @@
 
                     if (! this.staticGrid) {
                         this.onMove = (event) => this.handleMove(event);
+                        this.onTouch = (event) => {
+                            const touch = event?.touches?.[0];
+                            if (touch) {
+                                this.handleMove(touch);
+                            }
+                        };
+                        window.addEventListener('pointermove', this.onMove, { passive: true });
                         window.addEventListener('mousemove', this.onMove, { passive: true });
+                        window.addEventListener('touchstart', this.onTouch, { passive: true });
+                        window.addEventListener('touchmove', this.onTouch, { passive: true });
                         this.ensureFrame();
                     }
                 },
@@ -682,7 +701,13 @@
                     }
 
                     if (this.onMove) {
+                        window.removeEventListener('pointermove', this.onMove);
                         window.removeEventListener('mousemove', this.onMove);
+                    }
+
+                    if (this.onTouch) {
+                        window.removeEventListener('touchstart', this.onTouch);
+                        window.removeEventListener('touchmove', this.onTouch);
                     }
 
                     if (this.onResize) {

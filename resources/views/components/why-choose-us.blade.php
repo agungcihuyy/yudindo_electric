@@ -163,8 +163,8 @@
                 :class="revealed ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
             >
                 <span class="block" x-text="$store.prefs.t('why.titleLine1')">Kenapa Harus Yudindo Elektrik?</span>
-                <span class="block" x-text="$store.prefs.t('why.titleLine2')">"Kami tidak pernah meragukan pelanggan</span>
-                <span class="block" x-text="$store.prefs.t('why.titleLine3')">Meskipun permintaannya aneh aneh".</span>
+                <span class="inline sm:block" x-text="$store.prefs.t('why.titleLine2')">"Kami tidak pernah meragukan pelanggan</span>
+                <span class="inline sm:block" x-text="$store.prefs.t('why.titleLine3')">Meskipun permintaannya aneh aneh".</span>
             </h2>
 
             <p

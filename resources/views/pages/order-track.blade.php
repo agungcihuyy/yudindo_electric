@@ -102,6 +102,19 @@
             {{-- Matched Order Result --}}
             @if (is_array($order))
                 <section class="mt-10 border-t border-[#112428]/12 pt-8 dark:border-white/12">
+                    {{-- Top Total Pembayaran Banner (Harga paling atas, lalu status & progres) --}}
+                    <div class="mb-6 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8DA6AA]" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
+                            <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $isCancelled ? 'border-rose-400/35 bg-rose-500/15 text-rose-200' : ($isPaid ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200' : 'border-amber-400/35 bg-amber-500/15 text-amber-200') }}">
+                                {{ $orderStatus }}
+                            </span>
+                        </div>
+                        <p class="mt-3 text-3xl font-extrabold tracking-tight tabular-nums text-white">
+                            Rp {{ number_format($totalAmount, 0, ',', '.') }}
+                        </p>
+                    </div>
+
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div>
                             <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Pesanan Ditemukan', 'Order Found')">Pesanan Ditemukan</p>
@@ -211,11 +224,11 @@
                     </div>
 
                     {{-- Action Buttons --}}
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                    <div class="mt-8 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                         @if ($isPaid && ! $isCancelled)
                             <a
                                 href="{{ route('orders.invoice', ['orderId' => $invoiceKey]) }}"
-                                class="inline-flex items-center gap-2 rounded-full bg-[#112428] px-6 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#112428] px-6 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:w-auto"
                             >
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <polyline points="6 9 6 2 18 2 18 9" />
@@ -229,7 +242,7 @@
                         @if ($paymentStatus === 'pending' && $midtransOrderId !== '')
                             <a
                                 href="{{ route('payment.show', ['orderId' => $midtransOrderId]) }}"
-                                class="inline-flex items-center gap-2 rounded-full border border-[#0E8A80] px-5 py-3 text-xs font-bold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#0E8A80] dark:hover:text-white"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0E8A80] px-5 py-3 text-xs font-bold text-[#0E8A80] transition-colors hover:bg-[#0E8A80] hover:text-white dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#0E8A80] dark:hover:text-white sm:w-auto"
                             >
                                 <span x-text="$store.prefs.pick('Status & Lanjut Bayar', 'Status & Resume Payment')">Status &amp; Lanjut Bayar</span>
                             </a>
@@ -239,7 +252,7 @@
                             href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Halo Yudindo Elektrik, saya ingin menanyakan progres pesanan '.($midtransOrderId !== '' ? $midtransOrderId : $orderCode).'.') }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center gap-1.5 rounded-full border border-[#112428]/18 px-5 py-3 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                            class="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#112428]/18 px-5 py-3 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] sm:w-auto"
                         >
                             <span x-text="$store.prefs.pick('Bantuan WhatsApp', 'WhatsApp Support')">Bantuan WhatsApp</span>
                             <span aria-hidden="true">&nearr;</span>

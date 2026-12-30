@@ -909,9 +909,8 @@
 
                             {{-- Itemized Products (Larger & Wheel-Scrollable on Desktop) --}}
                             <div
-                                data-lenis-prevent
-                                @wheel.stop
-                                class="mt-4 max-h-[360px] divide-y divide-[#D6D3CD] overflow-y-auto overscroll-contain pr-2 dark:divide-white/10"
+                                @wheel="const el = $el; const hasScroll = el.scrollHeight > el.clientHeight + 2; if (!hasScroll) return; const atTop = el.scrollTop <= 1 && $event.deltaY < 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && $event.deltaY > 0; if (!atTop && !atBottom) { $event.stopPropagation(); }"
+                                class="mt-4 max-h-[360px] divide-y divide-[#D6D3CD] overflow-y-auto pr-2 dark:divide-white/10"
                             >
                                 <template x-for="(item, idx) in items" :key="'co-item-' + idx">
                                     <div class="flex items-center gap-4 py-4 first:pt-1 last:pb-1">

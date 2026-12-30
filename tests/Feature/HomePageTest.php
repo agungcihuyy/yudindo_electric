@@ -127,7 +127,9 @@ class HomePageTest extends TestCase
         $response->assertSee('x-data="specialOffers(', false);
         $response->assertSee('Klaim Penawaran Ini');
         $response->assertSee('Denpasar &amp; Pengiriman Nasional', false);
-        $response->assertSee('KRISBOW INDUSTRIAL FAN');
+        $response->assertSee('Krisbow');
+        $response->assertSee('Industrial');
+        $response->assertSee('Fan');
         $response->assertSee('Checkout');
         $response->assertSee('Lihat Detail Produk');
         $response->assertSee('/produk/krisbow-industrial-fan', false);
@@ -163,7 +165,8 @@ class HomePageTest extends TestCase
         $response->assertOk();
         $response->assertSee('id="faq"', false);
         $response->assertSee('Pertanyaan yang');
-        $response->assertSee('sering diajukan');
+        $response->assertSee('sering');
+        $response->assertSee('diajukan');
         $response->assertSee('Hubungi Tim Kami');
         $response->assertSee('Konsultasi Advisor ›');
         $response->assertSee('Produk elektronik apa saja yang tersedia di Yudindo Elektrik?');

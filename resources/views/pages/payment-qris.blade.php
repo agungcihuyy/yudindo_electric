@@ -167,10 +167,41 @@
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Main Layout (Cardless Clean Editorial Split) --}}
-            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 dark:border-white/10 lg:grid-cols-12 lg:items-stretch lg:gap-0">
-                {{-- LEFT COLUMN: Large QRIS / VA Section (Cardless) --}}
-                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10 dark:lg:border-white/10">
+            {{-- 2-Column Main Layout (Mobile: Harga -> QRIS -> Detail Produk; Desktop: QRIS Left, Harga + Detail Produk Right) --}}
+            <div class="grid gap-7 border-t border-[#ECEAE6] pt-8 dark:border-white/10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-0">
+                {{-- 1 (Mobile) / Top-Right (Desktop): Dark Total Pembayaran Banner --}}
+                <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24] lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:ml-10">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
+                        <span
+                            class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold"
+                            :class="statusPillClass"
+                        >
+                            <span x-text="statusLabel">Menunggu Pembayaran</span>
+                        </span>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-3xl font-extrabold tracking-tight tabular-nums text-white">
+                            Rp {{ number_format($totalAmount, 0, ',', '.') }}
+                        </p>
+
+                        <button
+                            type="button"
+                            @click="copyText(@js((string) $totalAmount), $store.prefs.pick('Nominal pembayaran berhasil disalin.', 'Payment amount copied.'))"
+                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                        >
+                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            <span x-text="$store.prefs.pick('Salin Nominal', 'Copy Amount')">Salin Nominal</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- 2 (Mobile) / Full Left Column (Desktop): Large QRIS / VA Section (Cardless) --}}
+                <div class="flex flex-col lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-full lg:border-r lg:border-[#ECEAE6] lg:pr-10 dark:lg:border-white/10">
                     <section class="flex h-full flex-col justify-between">
                         <div>
                         {{-- Card Header: Merchant + Countdown Pill --}}
@@ -430,52 +461,19 @@
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: Total Pembayaran + Cardless Ringkasan & Bantuan --}}
-                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:pl-10">
-                    {{-- 1. Dark Total Pembayaran Banner --}}
-                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24]">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
-                            <span
-                                class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold"
-                                :class="statusPillClass"
-                            >
-                                <span x-text="statusLabel">Menunggu Pembayaran</span>
-                            </span>
-                        </div>
-
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                            <p class="text-3xl font-extrabold tracking-tight tabular-nums text-white">
-                                Rp {{ number_format($totalAmount, 0, ',', '.') }}
-                            </p>
-
-                            <button
-                                type="button"
-                                @click="copyText(@js((string) $totalAmount), $store.prefs.pick('Nominal pembayaran berhasil disalin.', 'Payment amount copied.'))"
-                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
-                            >
-                                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                </svg>
-                                <span x-text="$store.prefs.pick('Salin Nominal', 'Copy Amount')">Salin Nominal</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- 2. Ringkasan Pesanan Section (Minimalist Large Items + Easy Wheel Scroll) --}}
+                {{-- 3 (Mobile) / Bottom-Right (Desktop): Ringkasan Pesanan (Detail Produk) & Bantuan --}}
+                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:pl-10 lg:pt-6">
+                    {{-- 2. Ringkasan Pesanan Section (Smart Scroll Chaining — never traps page scroll) --}}
                     <div class="flex-1 border-t border-[#ECEAE6] pt-6 dark:border-white/10">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Ringkasan Pesanan', 'Order Summary')">Ringkasan Pesanan</h2>
                             <span class="font-mono text-xs font-semibold text-[#6B7E82] dark:text-slate-400">{{ $orderCode }}</span>
                         </div>
 
-                        {{-- Item List (Larger & Wheel-Scrollable) --}}
+                        {{-- Item List (Scrolls internally only when overflowing and not at bounds) --}}
                         <div
-                            data-lenis-prevent
-                            @wheel.stop
-                            @touchmove.stop
-                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2 dark:divide-white/10"
+                            @wheel="const el = $el; const hasScroll = el.scrollHeight > el.clientHeight + 2; if (!hasScroll) return; const atTop = el.scrollTop <= 1 && $event.deltaY < 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && $event.deltaY > 0; if (!atTop && !atBottom) { $event.stopPropagation(); }"
+                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto pr-2 dark:divide-white/10"
                         >
                             @forelse ($items as $item)
                                 <div class="flex items-center justify-between gap-4 py-4 first:pt-1 last:pb-1">

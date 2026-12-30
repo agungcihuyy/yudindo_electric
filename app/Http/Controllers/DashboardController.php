@@ -98,15 +98,22 @@ class DashboardController extends Controller
             : [];
 
         $whatsappOrders = $this->orderStore->all();
+        $serverReviews = $this->reviewStore->all();
         $dashboardAnalytics = $this->buildDashboardAnalytics($catalogData, $whatsappOrders);
+        $realCustomers = $this->buildRealCustomers($whatsappOrders);
+        $realEmployees = $this->buildRealEmployees($dbAccounts);
+        $realActivities = $this->buildRealActivities($whatsappOrders, $serverReviews, $catalogData['products'], $dbInquiries);
 
         return view('admin.dashboard', [
             'whatsappOrders' => $whatsappOrders,
-            'serverReviews' => $this->reviewStore->all(),
+            'serverReviews' => $serverReviews,
             'catalogProducts' => $catalogData['products'],
             'catalogCategories' => $catalogData['categories'],
             'catalogBrands' => $catalogData['brands'],
             'dbAccounts' => $dbAccounts,
+            'realCustomers' => $realCustomers,
+            'realEmployees' => $realEmployees,
+            'realActivities' => $realActivities,
             'dbImages' => $dbImages,
             'dbInquiries' => $dbInquiries,
             'dbVouchers' => $dbVouchers,
@@ -963,6 +970,207 @@ class DashboardController extends Controller
             'categories' => $categories,
             'brands' => $brands,
         ];
+    }
+
+    /**
+     * Aggregate real buyers strictly from recorded orders (no dummy customers).
+     *
+     * @param  list<array<string, mixed>>  $orders
+     * @return list<array<string, mixed>>
+     */
+    private function buildRealCustomers(array $orders): array
+    {
+        $grouped = [];
+
+        foreach ($orders as $order) {
+            $name = trim((string) ($order['customer'] ?? ''));
+            $email = strtolower(trim((string) ($order['customer_email'] ?? '')));
+            $phone = trim((string) ($order['customer_phone'] ?? ''));
+            $normalizedPhone = preg_replace('/\D+/', '', $phone) ?? '';
+
+            if ($name === '' && $email === '' && $normalizedPhone === '') {
+                continue;
+            }
+
+            $key = $email !== ''
+                ? 'email:'.$email
+                : ($normalizedPhone !== '' ? 'phone:'.$normalizedPhone : 'name:'.strtolower($name));
+
+            $status = (string) ($order['status'] ?? '');
+            $paymentStatus = strtolower((string) ($order['payment_status'] ?? ''));
+            $isRejected = in_array($status, ['Ditolak', 'Dibatalkan'], true)
+                || in_array($paymentStatus, ['cancelled', 'expired', 'failed', 'refunded'], true);
+
+            $address = trim((string) ($order['shipping_address'] ?? ''));
+            $area = $address !== '' ? $address : 'Gerai Pedungan, Denpasar Selatan';
+            $productSummary = trim((string) ($order['product'] ?? '-'));
+            $total = max(0, (int) ($order['total'] ?? 0));
+
+            if (! isset($grouped[$key])) {
+                $grouped[$key] = [
+                    'id' => count($grouped) + 1,
+                    'name' => $name !== '' ? $name : ($email !== '' ? $email : 'Pelanggan Yudindo'),
+                    'email' => $email,
+                    'phone' => $phone !== '' ? $phone : '-',
+                    'area' => $area,
+                    'ordersCount' => 0,
+                    'totalSpent' => 0,
+                    'lastProduct' => $productSummary !== '' ? $productSummary : '-',
+                    'lastOrderDate' => (string) ($order['date'] ?? '-'),
+                ];
+            }
+
+            $grouped[$key]['ordersCount'] += 1;
+            if (! $isRejected) {
+                $grouped[$key]['totalSpent'] += $total;
+            }
+            if ($grouped[$key]['phone'] === '-' && $phone !== '') {
+                $grouped[$key]['phone'] = $phone;
+            }
+            if ($grouped[$key]['email'] === '' && $email !== '') {
+                $grouped[$key]['email'] = $email;
+            }
+            if ($grouped[$key]['area'] === 'Gerai Pedungan, Denpasar Selatan' && $address !== '') {
+                $grouped[$key]['area'] = $address;
+            }
+        }
+
+        $customers = array_values($grouped);
+        usort($customers, static fn (array $a, array $b): int => $b['totalSpent'] <=> $a['totalSpent'] ?: $b['ordersCount'] <=> $a['ordersCount']);
+
+        return $customers;
+    }
+
+    /**
+     * Build real staff & admin roster strictly from database user accounts.
+     *
+     * @param  list<array<string, mixed>>  $dbAccounts
+     * @return list<array<string, mixed>>
+     */
+    private function buildRealEmployees(array $dbAccounts): array
+    {
+        $employees = [];
+
+        foreach ($dbAccounts as $account) {
+            $accountRole = (string) ($account['role'] ?? User::ROLE_CUSTOMER);
+            if (! in_array($accountRole, [User::ROLE_ADMIN, User::ROLE_STAFF], true)) {
+                continue;
+            }
+
+            $lastLogin = ! empty($account['last_login_at'])
+                ? Carbon::parse((string) $account['last_login_at'])->timezone('Asia/Makassar')->format('d M Y, H:i').' WITA'
+                : 'Belum pernah login';
+
+            $employees[] = [
+                'id' => (int) $account['id'],
+                'name' => (string) ($account['name'] ?? 'Pegawai Yudindo'),
+                'email' => (string) ($account['email'] ?? ''),
+                'account_role' => $accountRole,
+                'role' => $accountRole === User::ROLE_ADMIN ? 'Administrator' : 'Pegawai Operasional',
+                'phone' => trim((string) ($account['phone'] ?? '')) !== '' ? (string) $account['phone'] : '-',
+                'shift' => $lastLogin,
+                'active' => (bool) ($account['is_active'] ?? true),
+                'is_server_account' => true,
+            ];
+        }
+
+        return $employees;
+    }
+
+    /**
+     * Build live dashboard activities strictly from real orders, reviews, low-stock items, and inquiries.
+     *
+     * @param  list<array<string, mixed>>  $orders
+     * @param  list<array<string, mixed>>  $reviews
+     * @param  list<array<string, mixed>>  $products
+     * @param  list<array<string, mixed>>  $inquiries
+     * @return list<array<string, mixed>>
+     */
+    private function buildRealActivities(array $orders, array $reviews, array $products, array $inquiries): array
+    {
+        $tz = 'Asia/Makassar';
+        $today = now($tz)->startOfDay();
+        $yesterday = $today->copy()->subDay();
+        $activities = [];
+        $nextId = 1;
+
+        $resolvePeriod = static function (?string $iso) use ($tz, $today, $yesterday): string {
+            if (! is_string($iso) || trim($iso) === '') {
+                return 'Minggu Ini';
+            }
+            try {
+                $dt = Carbon::parse($iso)->timezone($tz);
+                if ($dt->greaterThanOrEqualTo($today)) {
+                    return 'Hari Ini';
+                }
+                if ($dt->greaterThanOrEqualTo($yesterday)) {
+                    return 'Kemarin';
+                }
+            } catch (\Throwable) {
+                return 'Minggu Ini';
+            }
+
+            return 'Minggu Ini';
+        };
+
+        foreach (array_slice($orders, 0, 12) as $order) {
+            $status = (string) ($order['status'] ?? 'Menunggu ACC');
+            $tone = in_array($status, ['Ditolak', 'Dibatalkan'], true)
+                ? 'rose'
+                : (in_array($status, ['Lunas (Midtrans)', 'Diterima', 'Terkirim'], true) ? 'teal' : 'dark');
+            $badge = ($order['payment_method'] ?? '') === 'midtrans' ? 'MT' : 'WA';
+
+            $activities[] = [
+                'id' => $nextId++,
+                'period' => $resolvePeriod($order['created_at'] ?? null),
+                'badge' => $badge,
+                'tone' => $tone,
+                'title' => sprintf('Pesanan %s (%s)', (string) ($order['id'] ?? ''), $status),
+                'time' => trim((string) (($order['time'] ?? '') !== '' ? $order['time'] : ($order['date'] ?? ''))),
+                'detail' => sprintf('%s oleh %s — Rp %s', (string) ($order['product'] ?? 'Produk'), (string) ($order['customer'] ?? 'Pelanggan'), number_format((int) ($order['total'] ?? 0), 0, ',', '.')),
+            ];
+        }
+
+        foreach (array_slice($reviews, 0, 6) as $review) {
+            $activities[] = [
+                'id' => $nextId++,
+                'period' => $resolvePeriod($review['created_at'] ?? null),
+                'badge' => 'UL',
+                'tone' => 'dark',
+                'title' => sprintf('Ulasan ★%d — %s', (int) ($review['rating'] ?? 5), (string) ($review['customer'] ?? 'Pelanggan')),
+                'time' => (string) ($review['date'] ?? 'Terbaru'),
+                'detail' => sprintf('%s: "%s"', (string) ($review['product'] ?? 'Produk'), (string) ($review['comment'] ?? '')),
+            ];
+        }
+
+        foreach ($products as $product) {
+            $stock = (int) ($product['stock'] ?? 0);
+            if ($stock <= 5) {
+                $activities[] = [
+                    'id' => $nextId++,
+                    'period' => 'Hari Ini',
+                    'badge' => 'ST',
+                    'tone' => 'rose',
+                    'title' => $stock === 0 ? 'Stok Habis' : 'Stok Menipis',
+                    'time' => 'Real-time',
+                    'detail' => sprintf('%s (%s) tersisa %d unit.', (string) ($product['name'] ?? 'Produk'), (string) ($product['sku'] ?? '-'), $stock),
+                ];
+            }
+        }
+
+        foreach (array_slice($inquiries, 0, 5) as $inquiry) {
+            $activities[] = [
+                'id' => $nextId++,
+                'period' => $resolvePeriod($inquiry['created_at'] ?? null),
+                'badge' => 'IN',
+                'tone' => 'teal',
+                'title' => 'Pesan / Inquiry Masuk',
+                'time' => ! empty($inquiry['created_at']) ? Carbon::parse((string) $inquiry['created_at'])->timezone($tz)->format('H:i').' WITA' : '-',
+                'detail' => sprintf('%s: %s', (string) ($inquiry['name'] ?? 'Tamu'), (string) ($inquiry['message'] ?? '')),
+            ];
+        }
+
+        return $activities;
     }
 
     /**

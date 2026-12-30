@@ -1739,28 +1739,33 @@
                 <main x-show="activeMenu === 'Pelanggan'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Data Pelanggan Denpasar', 'Denpasar Customers')">Data Pelanggan Denpasar</h1>
-                            <p class="mt-1 text-xs text-[#64748B]">Riwayat transaksi dan kontak pelanggan aktif Yudindo Elektrik.</p>
+                            <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Data Pelanggan Pembeli', 'Purchasing Customers')">Data Pelanggan Pembeli</h1>
+                            <p class="mt-1 text-xs text-[#64748B]">Daftar pelanggan yang tercatat otomatis dari transaksi pembelian di Yudindo Elektrik.</p>
                         </div>
-                        <button type="button" @click="openCustomerModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
-                            + Tambah Pelanggan
-                        </button>
+                        <span class="self-start rounded-xl border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-bold tabular-nums text-[#112428] sm:self-auto">
+                            Total Pembeli: <span class="text-[#0E8A80]" x-text="customers.length"></span>
+                        </span>
                     </div>
 
-                    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div x-show="customers.length === 0" class="mt-5 rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center text-xs text-[#64748B]">
+                        Belum ada pelanggan yang tercatat melakukan pembelian. Pelanggan akan muncul otomatis setelah transaksi pertama masuk.
+                    </div>
+
+                    <div x-show="customers.length > 0" class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         <template x-for="cust in customers" :key="cust.id">
                             <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
-                                <div class="flex items-start justify-between">
-                                    <div>
-                                        <h3 class="text-sm font-bold text-[#112428]" x-text="cust.name"></h3>
-                                        <p class="mt-0.5 text-[11px] text-[#64748B]" x-text="cust.area + ' • ' + cust.phone"></p>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <h3 class="truncate text-sm font-bold text-[#112428]" x-text="cust.name"></h3>
+                                        <p class="mt-0.5 truncate text-[11px] text-[#64748B]" x-text="(cust.email || cust.phone || '-') + (cust.email && cust.phone && cust.phone !== '-' ? ' • ' + cust.phone : '')"></p>
+                                        <p class="mt-0.5 line-clamp-1 text-[11px] text-[#64748B]" x-text="cust.area"></p>
                                     </div>
-                                    <span class="rounded-full bg-[#0E8A80]/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#0E8A80]" x-text="cust.ordersCount + ' order'"></span>
+                                    <span class="shrink-0 rounded-full bg-[#0E8A80]/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#0E8A80]" x-text="cust.ordersCount + ' order'"></span>
                                 </div>
                                 <div class="mt-4 border-t border-[#E4E4E7] pt-3">
-                                    <p class="text-[11px] text-[#64748B]">Total Belanja</p>
+                                    <p class="text-[11px] text-[#64748B]">Total Belanja (Valid)</p>
                                     <p class="text-sm font-bold tabular-nums text-[#112428]" x-text="formatRupiah(cust.totalSpent)"></p>
-                                    <p class="mt-1 text-[11px] text-[#64748B]">Terakhir: <span class="text-[#112428]" x-text="cust.lastProduct"></span></p>
+                                    <p class="mt-1 truncate text-[11px] text-[#64748B]">Terakhir: <span class="text-[#112428]" x-text="cust.lastProduct"></span></p>
                                 </div>
                             </div>
                         </template>
@@ -1787,10 +1792,10 @@
                             <table class="w-full min-w-[720px] text-left text-xs">
                                 <thead>
                                     <tr class="border-y border-[#E4E4E7] bg-[#FAFAFA] text-[11px] font-semibold text-[#64748B]">
-                                        <th class="px-3 py-3">Nama Pegawai</th>
-                                        <th class="px-3 py-3">Jabatan / Divisi</th>
+                                        <th class="px-3 py-3">Nama &amp; Email</th>
+                                        <th class="px-3 py-3">Peran Akun</th>
                                         <th class="px-3 py-3">No. HP / WhatsApp</th>
-                                        <th class="px-3 py-3">Shift / Area</th>
+                                        <th class="px-3 py-3">Aktivitas Login</th>
                                         <th class="px-3 py-3">Status</th>
                                         <th class="px-3 py-3 text-right">Aksi</th>
                                     </tr>
@@ -1800,8 +1805,11 @@
                                         <tr class="hover:bg-[#FAFAFA]">
                                             <td class="px-3 py-3.5">
                                                 <div class="flex items-center gap-2.5">
-                                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80]/15 text-[11px] font-bold text-[#0E8A80]" x-text="emp.name.slice(0, 2).toUpperCase()"></span>
-                                                    <span class="font-semibold text-[#112428]" x-text="emp.name"></span>
+                                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0E8A80]/15 text-[11px] font-bold text-[#0E8A80]" x-text="(emp.name || 'P').slice(0, 2).toUpperCase()"></span>
+                                                    <div>
+                                                        <p class="font-semibold text-[#112428]" x-text="emp.name"></p>
+                                                        <p class="font-mono text-[10.5px] text-[#64748B]" x-text="emp.email || '-'"></p>
+                                                    </div>
                                                 </div>
                                             </td>
                                             <td class="px-3 py-3.5 text-[#112428]" x-text="emp.role"></td>
@@ -1813,7 +1821,7 @@
                                                     @click="toggleEmployeeStatus(emp.id)"
                                                     :class="emp.active ? 'bg-[#0E8A80]/15 text-[#0E8A80] dark:text-[#2DD4BF]' : 'bg-[#F4F4F5] text-[#64748B]'"
                                                     class="rounded-full px-2.5 py-0.5 text-[11px] font-bold cursor-pointer"
-                                                    x-text="emp.active ? 'Aktif' : 'Cuti'"
+                                                    x-text="emp.active ? 'Aktif' : 'Nonaktif'"
                                                 ></button>
                                             </td>
                                             <td class="px-3 py-3.5 text-right space-x-1.5">
@@ -1822,6 +1830,11 @@
                                             </td>
                                         </tr>
                                     </template>
+                                    <tr x-show="employees.length === 0">
+                                        <td colspan="6" class="px-3 py-8 text-center text-xs text-[#64748B]">
+                                            Belum ada akun pegawai atau admin yang tersimpan di database.
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1842,7 +1855,11 @@
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div x-show="promos.length === 0" class="rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center text-xs text-[#64748B]">
+                        Belum ada voucher atau promo aktif di database. Klik <strong>+ Tambah Voucher</strong> untuk membuat promo baru.
+                    </div>
+
+                    <div x-show="promos.length > 0" class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <template x-for="promo in promos" :key="promo.id">
                             <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
                                 <div class="flex items-center justify-between">
@@ -1882,7 +1899,11 @@
                         </span>
                     </div>
 
-                    <div class="mt-5 space-y-3">
+                    <div x-show="reviews.length === 0" class="mt-5 rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center text-xs text-[#64748B]">
+                        Belum ada ulasan produk dari pelanggan. Ulasan yang dikirim dari halaman produk akan muncul otomatis di sini.
+                    </div>
+
+                    <div x-show="reviews.length > 0" class="mt-5 space-y-3">
                         <template x-for="review in reviews" :key="review.id">
                             <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)] sm:flex-row sm:items-center">
                                 <div class="min-w-0 flex-1">
@@ -1936,6 +1957,7 @@
                                 x-model="dashboardPeriod"
                                 class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
                             >
+                                <option value="Semua">Periode: Semua</option>
                                 <option value="Hari ini">Periode: Hari ini</option>
                                 <option value="Minggu ini">Periode: Minggu ini</option>
                                 <option value="Bulan ini">Periode: Bulan ini</option>
@@ -2360,35 +2382,37 @@
                 </div>
             </div>
 
-            {{-- Employee Modal --}}
+            {{-- Employee Modal (Synced to users table) --}}
             <div x-cloak x-show="employeeModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#112428]/40 p-4 backdrop-blur-xs">
                 <div @click.outside="employeeModalOpen = false" class="w-full max-w-sm rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-xl">
-                    <h3 class="text-base font-bold text-[#112428]" x-text="employeeForm.id ? 'Edit Pegawai' : 'Tambah Pegawai Baru'"></h3>
+                    <h3 class="text-base font-bold text-[#112428]" x-text="employeeForm.id ? 'Edit Akun Pegawai' : 'Tambah Akun Pegawai'"></h3>
                     <div class="mt-4 space-y-3 text-xs">
                         <div>
                             <label class="block font-semibold text-[#112428]">Nama Lengkap</label>
                             <input x-model="employeeForm.name" type="text" placeholder="Contoh: I Made Santika" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
                         </div>
+                        <div x-show="! employeeForm.id">
+                            <label class="block font-semibold text-[#112428]">Email Login</label>
+                            <input x-model="employeeForm.email" type="email" placeholder="pegawai@yudindo.id" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                        </div>
                         <div>
-                            <label class="block font-semibold text-[#112428]">Jabatan / Divisi</label>
-                            <select x-model="employeeForm.role" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
-                                <option value="Teknisi AC & Instalasi">Teknisi AC &amp; Instalasi</option>
-                                <option value="Sales Counter">Sales Counter</option>
-                                <option value="Admin Operasional">Admin Operasional</option>
-                                <option value="Kurir Pengiriman">Kurir Pengiriman</option>
+                            <label class="block font-semibold text-[#112428]">Peran Akun</label>
+                            <select x-model="employeeForm.account_role" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                                <option value="pegawai">Pegawai Operasional</option>
+                                <option value="admin">Administrator</option>
                             </select>
                         </div>
                         <div>
                             <label class="block font-semibold text-[#112428]">No. HP / WhatsApp</label>
                             <input x-model="employeeForm.phone" type="text" placeholder="082115668611" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
                         </div>
-                        <div>
-                            <label class="block font-semibold text-[#112428]">Shift / Area Kerja</label>
-                            <input x-model="employeeForm.shift" type="text" placeholder="Shift Sore • Pedungan" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
+                        <div x-show="! employeeForm.id">
+                            <label class="block font-semibold text-[#112428]">Kata Sandi Awal (min. 8 karakter)</label>
+                            <input x-model="employeeForm.password" type="password" placeholder="Minimal 8 karakter" class="mt-1 w-full rounded-xl border border-[#E4E4E7] px-3 py-2 focus:border-[#0E8A80] focus:outline-none">
                         </div>
                         <label class="flex items-center gap-2 pt-1 font-semibold text-[#112428] cursor-pointer">
                             <input type="checkbox" x-model="employeeForm.active" class="rounded accent-[#0E8A80]">
-                            <span>Status Aktif Bekerja</span>
+                            <span>Status Akun Aktif</span>
                         </label>
                     </div>
                     <div class="mt-5 flex justify-end gap-2">
@@ -2552,8 +2576,8 @@
             </div>
 
             <style>
-                #dashboard-root select,
-                main select {
+                #dashboard-root select:not([data-yudindo-select-enhanced]),
+                main select:not([data-yudindo-select-enhanced]) {
                     appearance: none;
                     -webkit-appearance: none;
                     padding-right: 2.1rem;
@@ -2563,12 +2587,12 @@
                     background-size: 0.95rem;
                     transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
                 }
-                #dashboard-root select:hover,
-                main select:hover {
+                #dashboard-root select:not([data-yudindo-select-enhanced]):hover,
+                main select:not([data-yudindo-select-enhanced]):hover {
                     border-color: rgba(14, 138, 128, 0.55);
                 }
-                #dashboard-root select:focus,
-                main select:focus {
+                #dashboard-root select:not([data-yudindo-select-enhanced]):focus,
+                main select:not([data-yudindo-select-enhanced]):focus {
                     border-color: #0E8A80;
                     box-shadow: 0 0 0 3px rgba(14, 138, 128, 0.14);
                     outline: none;
@@ -2589,15 +2613,17 @@
 
         <script>
             (function () {
-                const STORAGE_KEY = 'yudindo_admin_dashboard_v2';
+                const STORAGE_KEY = 'yudindo_admin_dashboard_v3';
                 const SERVER_WHATSAPP_ORDERS = @js($whatsappOrders ?? []);
                 const SERVER_PRODUCT_REVIEWS = @js($serverReviews ?? []);
                 const SERVER_CATALOG_PRODUCTS = @js($catalogProducts ?? []);
                 const SERVER_CATALOG_CATEGORIES = @js($catalogCategories ?? []);
                 const SERVER_CATALOG_BRANDS = @js($catalogBrands ?? []);
                 const SERVER_DB_VOUCHERS = @js($dbVouchers ?? []);
+                const SERVER_REAL_CUSTOMERS = @js($realCustomers ?? []);
+                const SERVER_REAL_EMPLOYEES = @js($realEmployees ?? []);
+                const SERVER_REAL_ACTIVITIES = @js($realActivities ?? []);
                 const SERVER_DASHBOARD_ANALYTICS = @js($dashboardAnalytics ?? null);
-                const SERVER_CATALOG_SIGNATURE = SERVER_CATALOG_PRODUCTS.map((p) => `${p.sku}:${p.price}:${p.stock}`).join('|');
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function mapVoucherToPromoCard(v) {
@@ -2619,6 +2645,21 @@
                     };
                 }
 
+                function mapAccountToEmployee(account) {
+                    const accountRole = account.role || 'pegawai';
+                    return {
+                        id: Number(account.id),
+                        name: account.name || 'Pegawai Yudindo',
+                        email: account.email || '',
+                        account_role: accountRole,
+                        role: accountRole === 'admin' ? 'Administrator' : 'Pegawai Operasional',
+                        phone: account.phone || '-',
+                        shift: 'Baru saja dibuat',
+                        active: Boolean(account.is_active ?? true),
+                        is_server_account: true,
+                    };
+                }
+
                 function getDefaultState() {
                     return {
                         settings: {
@@ -2632,48 +2673,12 @@
                         categories: SERVER_CATALOG_CATEGORIES,
                         brands: SERVER_CATALOG_BRANDS,
                         products: SERVER_CATALOG_PRODUCTS,
-                        orders: [
-                            { id: '#YD-2320', product: 'Philips Essential SmartBright Solar 200W (BRC010)', customer: 'Made Wirawan', total: 695000, priority: 'Tinggi', pic: 'Bli Komang', status: 'Diterima', date: '09 Des 2026', deadline: 'Hari Ini, 19:00' },
-                            { id: '#YD-2319', product: 'Blackfoot Bor Cordless 12V Lithium (2 Baterai)', customer: 'Ni Luh Sari', total: 485000, priority: 'Tinggi', pic: 'Gus De', status: 'Proses Instalasi', date: '09 Des 2026', deadline: 'Hari Ini, 20:30' },
-                            { id: '#YD-2318', product: 'Miyako Magic Com Rice Cooker Batik 1.8L', customer: 'Putu Adi', total: 295000, priority: 'Sedang', pic: 'Bli Komang', status: 'In Review', date: '09 Des 2026', deadline: 'Besok, 17:00' },
-                            { id: '#YD-2317', product: 'JBL Speaker Bluetooth Portable', customer: 'Kadek Ayu', total: 325000, priority: 'Normal', pic: 'Wayan Eka', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
-                            { id: '#YD-2316', product: 'Matrix Burger Set Top Box DVB-T2 Full HD', customer: 'Rama Pratama', total: 175000, priority: 'Sedang', pic: 'Gus De', status: 'Terkirim', date: '08 Des 2026', deadline: '08 Des 2026' },
-                        ],
-                        employees: [
-                            { id: 1, name: 'Bli Komang', role: 'Teknisi Listrik & Kelistrikan', phone: '0821-1566-8611', shift: 'Shift Sore • Pedungan', active: true },
-                            { id: 2, name: 'Gus De', role: 'Teknisi Audio & Antena TV', phone: '0813-3910-4421', shift: 'Shift Sore • Denpasar Selatan', active: true },
-                            { id: 3, name: 'Wayan Eka', role: 'Kurir Pengiriman', phone: '0857-3822-1190', shift: 'Full Day • Denpasar', active: true },
-                            { id: 4, name: 'Ni Putu Ayu', role: 'Sales Counter', phone: '0819-3602-8841', shift: 'Shift Sore • Gerai Pedungan', active: true },
-                        ],
-                        customers: [
-                            { id: 1, name: 'Made Wirawan', area: 'Pedungan, Denpasar Selatan', phone: '0812-3849-1102', ordersCount: 3, totalSpent: 1450000, lastProduct: 'Philips Essential SmartBright Solar 200W (BRC010)' },
-                            { id: 2, name: 'Ni Luh Sari', area: 'Sesetan, Denpasar Selatan', phone: '0813-5520-9081', ordersCount: 2, totalSpent: 780000, lastProduct: 'Blackfoot Bor Cordless 12V Lithium (2 Baterai)' },
-                            { id: 3, name: 'Putu Adi', area: 'Sanur, Denpasar Selatan', phone: '0857-9210-3341', ordersCount: 2, totalSpent: 540000, lastProduct: 'Miyako Magic Com Rice Cooker Batik 1.8L' },
-                            { id: 4, name: 'Kadek Ayu', area: 'Renon, Denpasar Timur', phone: '0819-3301-7742', ordersCount: 2, totalSpent: 610000, lastProduct: 'JBL Speaker Bluetooth Portable' },
-                        ],
-                        promos: SERVER_DB_VOUCHERS.length > 0
-                            ? SERVER_DB_VOUCHERS.map(mapVoucherToPromoCard)
-                            : [
-                                { id: 1, code: 'YUDINDO10', discount: 'Diskon 10%', description: 'Potongan 10% hingga Rp 150.000.', used: 0, active: true },
-                            ],
-                        reviews: [
-                            { id: 1, customer: 'Made Wirawan', product: 'Philips Essential SmartBright Solar 200W (BRC010)', rating: 5, comment: 'Lampu solar terang banget, sensor geraknya responsif dan langsung nyala!', approved: true },
-                            { id: 2, customer: 'Ni Luh Sari', product: 'Miyako Magic Com Rice Cooker Batik 1.8L', rating: 5, comment: 'Motif batiknya cantik, nasi pulen dan pengiriman cepat ke Sesetan.', approved: true },
-                            { id: 3, customer: 'Putu Adi', product: 'Matrix Burger Set Top Box DVB-T2 Full HD', rating: 5, comment: 'Siaran TV digital langsung jernih semua, dibantu cek langsung di toko.', approved: true },
-                        ],
-                        activities: [
-                            { id: 1, period: 'Hari Ini', badge: 'ACC', tone: 'teal', title: 'Pesanan WhatsApp Diterima', time: '16:20 WITA', detail: 'Philips SmartBright Solar 200W dikonfirmasi siap kirim hari ini.' },
-                            { id: 2, period: 'Hari Ini', badge: 'OR', tone: 'dark', title: 'Pesanan Baru Masuk', time: '16:45 WITA', detail: 'Blackfoot Bor Cordless 12V Lithium oleh Ni Luh Sari.' },
-                            { id: 3, period: 'Hari Ini', badge: 'TK', tone: 'teal', title: 'Pengiriman & Cek Unit', time: '17:10 WITA', detail: 'Pesanan #YD-2320 dijadwalkan sore ini bersama Bli Komang.' },
-                            { id: 4, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Stok Menipis', time: '17:35 WITA', detail: 'Finito Antena TV Digital F18C-2 tersisa 3 unit di gerai Pedungan.' },
-                            { id: 5, period: 'Hari Ini', badge: 'VC', tone: 'teal', title: 'Voucher Diklaim', time: '18:05 WITA', detail: 'Kode YUDINDO25 dipakai pelanggan area Sesetan.' },
-                            { id: 6, period: 'Hari Ini', badge: 'UL', tone: 'dark', title: 'Ulasan Baru', time: '18:30 WITA', detail: '"Lampu solar terang banget, sensor geraknya responsif!" — Made Wirawan.' },
-                            { id: 7, period: 'Hari Ini', badge: 'ST', tone: 'rose', title: 'Alert Stok STB & Audio', time: '19:00 WITA', detail: 'Matrix Burger DVB-T2 & Lumment Audio Cable tersisa 4 unit.' },
-                            { id: 8, period: 'Hari Ini', badge: 'AI', tone: 'teal', title: 'Konsultasi Produk AI', time: '19:15 WITA', detail: 'Pelanggan Sanur berkonsultasi daya MEGAMAN LED Bulb & Vextra 2500W.' },
-                            { id: 9, period: 'Kemarin', badge: 'TK', tone: 'teal', title: 'Pengiriman Selesai', time: '20:10 WITA', detail: 'JBL Speaker Bluetooth #YD-2317 diterima pelanggan di Renon.' },
-                            { id: 10, period: 'Kemarin', badge: 'OR', tone: 'dark', title: 'Pembayaran Lunas', time: '18:40 WITA', detail: 'Transfer BCA untuk pesanan #YD-2316 (Matrix DVB-T2) terverifikasi.' },
-                            { id: 11, period: 'Minggu Ini', badge: 'RP', tone: 'teal', title: 'Rekap Penjualan Mingguan', time: '07 Des', detail: 'Total 142 unit elektronik berkualitas terjual minggu ini.' },
-                        ],
+                        orders: SERVER_WHATSAPP_ORDERS.map((o) => ({ ...o })),
+                        employees: SERVER_REAL_EMPLOYEES.map((e) => ({ ...e })),
+                        customers: SERVER_REAL_CUSTOMERS.map((c) => ({ ...c })),
+                        promos: SERVER_DB_VOUCHERS.map(mapVoucherToPromoCard),
+                        reviews: SERVER_PRODUCT_REVIEWS.map((r) => ({ ...r })),
+                        activities: SERVER_REAL_ACTIVITIES.map((a) => ({ ...a })),
                     };
                 }
 
@@ -2738,11 +2743,11 @@
                         brandModalOpen: false,
                         brandForm: { id: null, name: '', warranty: '' },
                         orderModalOpen: false,
-                        orderForm: { product: '', customer: '', total: 0, pic: 'Bli Komang', priority: 'Sedang' },
+                        orderForm: { product: '', customer: '', total: 0, pic: 'Admin Yudindo', priority: 'Sedang' },
                         customerModalOpen: false,
                         customerForm: { name: '', area: '', phone: '' },
                         employeeModalOpen: false,
-                        employeeForm: { id: null, name: '', role: 'Teknisi AC & Instalasi', phone: '', shift: '', active: true },
+                        employeeForm: { id: null, name: '', email: '', account_role: 'pegawai', phone: '', password: '', active: true },
                         promoModalOpen: false,
                         promoForm: { code: '', discount: '', description: '' },
                         confirmDialog: {
@@ -2758,35 +2763,19 @@
 
                         init() {
                             try {
+                                localStorage.removeItem('yudindo_admin_dashboard_v2');
                                 const saved = localStorage.getItem(STORAGE_KEY);
                                 if (saved) {
                                     const parsed = JSON.parse(saved);
-                                    const catalogMatches = parsed.catalogSignature === SERVER_CATALOG_SIGNATURE;
-                                    const keysToRestore = catalogMatches
-                                        ? ['settings', 'categories', 'brands', 'products', 'orders', 'employees', 'customers', 'promos', 'reviews', 'activities']
-                                        : ['settings', 'orders', 'employees', 'customers', 'promos', 'reviews', 'activities'];
-                                    for (const key of keysToRestore) {
-                                        if (parsed[key] !== undefined) {
-                                            this[key] = parsed[key];
-                                        }
+                                    if (parsed && typeof parsed.settings === 'object') {
+                                        this.settings = { ...this.settings, ...parsed.settings };
                                     }
                                 }
                             } catch (e) {
-                                // Ignore corrupted localStorage and fall back to defaults
+                                // Ignore corrupted localStorage and use server defaults
                             }
 
-                            this.mergeServerWhatsappOrders();
-                            this.mergeServerProductReviews();
-
                             this.$watch('settings', () => this.persist(), { deep: true });
-                            this.$watch('categories', () => this.persist(), { deep: true });
-                            this.$watch('brands', () => this.persist(), { deep: true });
-                            this.$watch('products', () => this.persist(), { deep: true });
-                            this.$watch('orders', () => this.persist(), { deep: true });
-                            this.$watch('employees', () => this.persist(), { deep: true });
-                            this.$watch('customers', () => this.persist(), { deep: true });
-                            this.$watch('promos', () => this.persist(), { deep: true });
-                            this.$watch('reviews', () => this.persist(), { deep: true });
                             this.$watch('dashboardPeriod', () => {
                                 this.selectedChartDay = this.currentPeriodData()?.defaultDate ?? '';
                                 this.hoveredChartDay = null;
@@ -2817,17 +2806,7 @@
                         persist() {
                             try {
                                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                                    catalogSignature: SERVER_CATALOG_SIGNATURE,
                                     settings: this.settings,
-                                    categories: this.categories,
-                                    brands: this.brands,
-                                    products: this.products,
-                                    orders: this.orders,
-                                    employees: this.employees,
-                                    customers: this.customers,
-                                    promos: this.promos,
-                                    reviews: this.reviews,
-                                    activities: this.activities,
                                 }));
                             } catch (e) {
                                 // Ignore quota errors
@@ -3256,60 +3235,155 @@
 
                         openEmployeeModal(employee = null) {
                             if (employee) {
-                                this.employeeForm = { ...employee };
+                                this.employeeForm = {
+                                    id: employee.id,
+                                    name: employee.name || '',
+                                    email: employee.email || '',
+                                    account_role: employee.account_role || 'pegawai',
+                                    phone: employee.phone === '-' ? '' : (employee.phone || ''),
+                                    password: '',
+                                    active: Boolean(employee.active),
+                                };
                             } else {
                                 this.employeeForm = {
                                     id: null,
                                     name: '',
-                                    role: 'Teknisi AC & Instalasi',
+                                    email: '',
+                                    account_role: 'pegawai',
                                     phone: '',
-                                    shift: 'Shift Sore • Pedungan',
+                                    password: '',
                                     active: true,
                                 };
                             }
                             this.employeeModalOpen = true;
                         },
 
-                        saveEmployee() {
+                        async saveEmployee() {
                             if (! this.employeeForm.name.trim()) {
                                 this.showToast('Nama pegawai wajib diisi');
                                 return;
                             }
-                            if (this.employeeForm.id) {
-                                const idx = this.employees.findIndex((e) => e.id === this.employeeForm.id);
-                                if (idx !== -1) {
-                                    this.employees[idx] = { ...this.employeeForm };
+
+                            try {
+                                if (this.employeeForm.id) {
+                                    const res = await fetch(`/dashboard/accounts/${encodeURIComponent(this.employeeForm.id)}`, {
+                                        method: 'PATCH',
+                                        headers: {
+                                            'Accept': 'application/json',
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                        },
+                                        body: JSON.stringify({
+                                            name: this.employeeForm.name.trim(),
+                                            role: this.employeeForm.account_role || 'pegawai',
+                                            phone: this.employeeForm.phone.trim() || null,
+                                            is_active: Boolean(this.employeeForm.active),
+                                        }),
+                                    });
+                                    const data = await res.json().catch(() => ({}));
+                                    if (! res.ok) {
+                                        const firstErr = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+                                        this.showToast(firstErr || data.message || 'Gagal memperbarui akun pegawai');
+                                        return;
+                                    }
+                                    const idx = this.employees.findIndex((e) => Number(e.id) === Number(this.employeeForm.id));
+                                    if (idx !== -1 && data.account) {
+                                        this.employees[idx] = {
+                                            ...this.employees[idx],
+                                            ...mapAccountToEmployee(data.account),
+                                            shift: this.employees[idx].shift,
+                                        };
+                                    }
+                                    this.showToast(data.message || 'Data pegawai diperbarui');
+                                } else {
+                                    if (! this.employeeForm.email.trim() || (this.employeeForm.password || '').length < 8) {
+                                        this.showToast('Email dan kata sandi minimal 8 karakter wajib diisi');
+                                        return;
+                                    }
+                                    const res = await fetch('/dashboard/accounts', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Accept': 'application/json',
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                        },
+                                        body: JSON.stringify({
+                                            name: this.employeeForm.name.trim(),
+                                            email: this.employeeForm.email.trim().toLowerCase(),
+                                            role: this.employeeForm.account_role || 'pegawai',
+                                            phone: this.employeeForm.phone.trim() || null,
+                                            password: this.employeeForm.password,
+                                            is_active: Boolean(this.employeeForm.active),
+                                        }),
+                                    });
+                                    const data = await res.json().catch(() => ({}));
+                                    if (! res.ok) {
+                                        const firstErr = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+                                        this.showToast(firstErr || data.message || 'Gagal menambahkan akun pegawai');
+                                        return;
+                                    }
+                                    if (data.account) {
+                                        this.employees.unshift(mapAccountToEmployee(data.account));
+                                    }
+                                    this.showToast(data.message || 'Akun pegawai baru ditambahkan');
                                 }
-                                this.showToast('Data pegawai diperbarui');
-                            } else {
-                                this.employees.unshift({
-                                    ...this.employeeForm,
-                                    id: Date.now(),
-                                    phone: this.employeeForm.phone.trim() || '082115668611',
-                                    shift: this.employeeForm.shift.trim() || 'Shift Sore • Pedungan',
-                                });
-                                this.showToast('Pegawai baru ditambahkan');
+                                this.employeeModalOpen = false;
+                            } catch {
+                                this.showToast('Koneksi bermasalah saat menyimpan data pegawai');
                             }
-                            this.employeeModalOpen = false;
                         },
 
-                        toggleEmployeeStatus(id) {
-                            const emp = this.employees.find((e) => e.id === id);
-                            if (emp) {
-                                emp.active = ! emp.active;
-                                this.showToast(`Status ${emp.name} diubah ke ${emp.active ? 'Aktif' : 'Cuti'}`);
+                        async toggleEmployeeStatus(id) {
+                            const emp = this.employees.find((e) => Number(e.id) === Number(id));
+                            if (! emp) return;
+                            const nextActive = ! emp.active;
+                            try {
+                                const res = await fetch(`/dashboard/accounts/${encodeURIComponent(id)}`, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({ is_active: nextActive }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (! res.ok) {
+                                    this.showToast(data.message || 'Gagal mengubah status pegawai');
+                                    return;
+                                }
+                                emp.active = nextActive;
+                                this.showToast(`Status ${emp.name} diubah ke ${emp.active ? 'Aktif' : 'Nonaktif'}`);
+                            } catch {
+                                this.showToast('Koneksi bermasalah saat memperbarui status');
                             }
                         },
 
                         deleteEmployee(id) {
-                            const target = this.employees.find((e) => e.id === id);
+                            const target = this.employees.find((e) => Number(e.id) === Number(id));
                             this.openConfirmDialog({
-                                title: 'Hapus Data Pegawai?',
-                                message: `Pegawai "${target?.name ?? 'ini'}" akan dihapus dari daftar tim operasional. Tindakan ini tidak dapat dibatalkan.`,
+                                title: 'Hapus Akun Pegawai?',
+                                message: `Akun "${target?.name ?? 'ini'}" (${target?.email ?? '-'}) akan dihapus permanen dari database.`,
                                 confirmLabel: 'Hapus Pegawai',
-                                onConfirm: () => {
-                                    this.employees = this.employees.filter((e) => e.id !== id);
-                                    this.showToast('Data pegawai dihapus');
+                                onConfirm: async () => {
+                                    try {
+                                        const res = await fetch(`/dashboard/accounts/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        });
+                                        const data = await res.json().catch(() => ({}));
+                                        if (! res.ok) {
+                                            this.showToast(data.message || 'Tidak dapat menghapus akun ini');
+                                            return;
+                                        }
+                                        this.employees = this.employees.filter((e) => Number(e.id) !== Number(id));
+                                        this.showToast(data.message || 'Akun pegawai dihapus');
+                                    } catch {
+                                        this.showToast('Koneksi bermasalah saat menghapus akun');
+                                    }
                                 },
                             });
                         },
@@ -3806,7 +3880,7 @@
                         },
 
                         openOrderModal() {
-                            this.orderForm = { product: '', customer: '', total: 3500000, pic: 'Bli Komang', priority: 'Sedang' };
+                            this.orderForm = { product: '', customer: '', total: 0, pic: 'Admin Yudindo', priority: 'Sedang' };
                             this.orderModalOpen = true;
                         },
 
@@ -4017,14 +4091,37 @@
                             return this.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
                         },
 
+                        ordersInReportPeriod() {
+                            if (this.dashboardPeriod === 'Semua') {
+                                return this.orders;
+                            }
+                            const nowMs = Date.now();
+                            const dayMs = 86400000;
+                            const windowMs = this.dashboardPeriod === 'Hari ini'
+                                ? dayMs
+                                : (this.dashboardPeriod === 'Minggu ini' ? 7 * dayMs : 30 * dayMs);
+
+                            return this.orders.filter((order) => {
+                                if (! order.created_at) {
+                                    return true;
+                                }
+                                const ts = Date.parse(order.created_at);
+                                if (Number.isNaN(ts)) {
+                                    return true;
+                                }
+                                return (nowMs - ts) <= windowMs;
+                            });
+                        },
+
                         reportSummary() {
-                            const totalCount = this.orders.length;
-                            const validOrders = this.orders.filter((o) => o.status !== 'Ditolak' && o.status !== 'Dibatalkan');
+                            const scoped = this.ordersInReportPeriod();
+                            const totalCount = scoped.length;
+                            const validOrders = scoped.filter((o) => o.status !== 'Ditolak' && o.status !== 'Dibatalkan');
                             const grossRevenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
                             const averageOrder = validOrders.length > 0 ? Math.round(grossRevenue / validOrders.length) : 0;
-                            const completedCount = this.orders.filter((o) => ['Terkirim', 'Diterima', 'Lunas (Midtrans)'].includes(o.status)).length;
-                            const pendingCount = this.orders.filter((o) => ['Menunggu ACC', 'Menunggu Pembayaran', 'In Review', 'Proses Instalasi'].includes(o.status)).length;
-                            const rejectedCount = this.orders.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan').length;
+                            const completedCount = scoped.filter((o) => ['Terkirim', 'Diterima', 'Lunas (Midtrans)', 'Selesai', 'Diproses', 'Dikirim'].includes(o.status)).length;
+                            const pendingCount = scoped.filter((o) => ['Menunggu ACC', 'Menunggu Pembayaran', 'In Review', 'Proses Instalasi'].includes(o.status)).length;
+                            const rejectedCount = scoped.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan').length;
                             const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
                             return {
@@ -4039,26 +4136,27 @@
                         },
 
                         reportStatusBreakdown() {
+                            const scoped = this.ordersInReportPeriod();
                             const groups = [
                                 {
                                     label: 'Lunas, Diterima & Terkirim',
                                     dotClass: 'bg-emerald-500',
-                                    items: this.orders.filter((o) => ['Diterima', 'Terkirim', 'Lunas (Midtrans)'].includes(o.status)),
+                                    items: scoped.filter((o) => ['Diterima', 'Terkirim', 'Lunas (Midtrans)', 'Selesai', 'Diproses', 'Dikirim'].includes(o.status)),
                                 },
                                 {
                                     label: 'Proses Instalasi & Review',
                                     dotClass: 'bg-sky-500',
-                                    items: this.orders.filter((o) => o.status === 'Proses Instalasi' || o.status === 'In Review'),
+                                    items: scoped.filter((o) => o.status === 'Proses Instalasi' || o.status === 'In Review'),
                                 },
                                 {
                                     label: 'Menunggu ACC / Pembayaran',
                                     dotClass: 'bg-amber-500',
-                                    items: this.orders.filter((o) => o.status === 'Menunggu ACC' || o.status === 'Menunggu Pembayaran'),
+                                    items: scoped.filter((o) => o.status === 'Menunggu ACC' || o.status === 'Menunggu Pembayaran'),
                                 },
                                 {
                                     label: 'Ditolak / Dibatalkan',
                                     dotClass: 'bg-rose-500',
-                                    items: this.orders.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan'),
+                                    items: scoped.filter((o) => o.status === 'Ditolak' || o.status === 'Dibatalkan'),
                                 },
                             ];
 
@@ -4072,8 +4170,8 @@
 
                         reportFilteredOrders() {
                             const q = this.reportSearch.trim().toLowerCase();
-                            return this.orders.filter((order) => {
-                                if (this.reportStatusFilter === 'completed' && ! ['Diterima', 'Terkirim', 'Lunas (Midtrans)'].includes(order.status)) {
+                            return this.ordersInReportPeriod().filter((order) => {
+                                if (this.reportStatusFilter === 'completed' && ! ['Diterima', 'Terkirim', 'Lunas (Midtrans)', 'Selesai', 'Diproses', 'Dikirim'].includes(order.status)) {
                                     return false;
                                 }
                                 if (this.reportStatusFilter === 'pending' && ! ['Menunggu ACC', 'Menunggu Pembayaran', 'In Review', 'Proses Instalasi'].includes(order.status)) {
@@ -4091,7 +4189,8 @@
                         },
 
                         categoryRevenueSummary() {
-                            const serverByPeriod = this.analytics?.categoryRevenue?.[this.dashboardPeriod]
+                            const periodKey = this.dashboardPeriod === 'Semua' ? 'all' : this.dashboardPeriod;
+                            const serverByPeriod = this.analytics?.categoryRevenue?.[periodKey]
                                 ?? this.analytics?.categoryRevenue?.all;
 
                             if (Array.isArray(serverByPeriod) && serverByPeriod.length > 0) {
@@ -4108,19 +4207,8 @@
                         },
 
                         exportCsvReport() {
-                            const rows = [
-                                ['ID Pesanan', 'Produk', 'Pelanggan', 'Total', 'Status', 'PIC', 'Tanggal'],
-                                ...this.orders.map((o) => [o.id, o.product, o.customer, o.total, o.status, o.pic, o.date]),
-                            ];
-                            const csv = rows.map((r) => r.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\n');
-                            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                            const url = URL.createObjectURL(blob);
-                            const link = document.createElement('a');
-                            link.href = url;
-                            link.download = 'laporan-yudindo-elektrik.csv';
-                            link.click();
-                            URL.revokeObjectURL(url);
-                            this.showToast('Laporan CSV berhasil diunduh');
+                            window.location.href = '{{ route('admin.orders.export') }}';
+                            this.showToast('Mengunduh laporan CSV dari database...');
                         },
 
                         saveSettings(message) {

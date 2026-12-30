@@ -637,7 +637,7 @@
         </div>
 
         <h3 data-offers-closing-item class="mt-5 font-sans text-[32px] font-bold leading-[1.06] tracking-[-0.04em] text-[#112428] dark:text-[#F5F5F7] sm:text-[48px]">
-            KRISBOW INDUSTRIAL FAN
+            Krisbow <span class="font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-[#0E8A80] dark:text-[#2DD4BF]">Industrial</span> Fan
         </h3>
         <p data-offers-closing-item class="mt-1 font-serif text-[21px] font-normal italic tracking-[-0.015em] text-[#0E8A80] dark:text-[#2DD4BF] sm:text-[26px]" x-text="$store.prefs.pick('Edisi Industrial 16 Inch · Motor Tembaga 90W', '16-Inch Industrial Edition · 90W Copper Motor')">
             Edisi Industrial 16 Inch · Motor Tembaga 90W

@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
 {
@@ -64,6 +65,48 @@ class AccountController extends Controller
             ],
             'message' => 'Akun berhasil dibuat dan disimpan ke database.',
         ], 201);
+    }
+
+    /**
+     * Update an existing staff/admin account's profile or active status.
+     */
+    public function update(Request $request, User $user): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'role' => ['sometimes', 'required', 'string', Rule::in([User::ROLE_ADMIN, User::ROLE_STAFF, User::ROLE_CUSTOMER])],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        if (isset($validated['is_active']) && ! $validated['is_active'] && $user->role === User::ROLE_ADMIN) {
+            $remainingAdmins = User::query()
+                ->where('role', User::ROLE_ADMIN)
+                ->where('is_active', true)
+                ->whereKeyNot($user->id)
+                ->count();
+
+            if ($remainingAdmins === 0) {
+                return response()->json([
+                    'message' => 'Tidak dapat menonaktifkan satu-satunya akun admin aktif.',
+                ], 422);
+            }
+        }
+
+        $user->update($validated);
+        $user->refresh();
+
+        return response()->json([
+            'account' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'phone' => $user->phone,
+                'is_active' => $user->is_active,
+            ],
+            'message' => 'Data akun pegawai berhasil diperbarui.',
+        ]);
     }
 
     /**

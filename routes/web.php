@@ -81,6 +81,9 @@ Route::get('/dashboard/accounts', [AccountController::class, 'index'])
 Route::post('/dashboard/accounts', [AccountController::class, 'store'])
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.accounts.store');
+Route::patch('/dashboard/accounts/{user}', [AccountController::class, 'update'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.accounts.update');
 Route::delete('/dashboard/accounts/{user}', [AccountController::class, 'destroy'])
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.accounts.destroy');

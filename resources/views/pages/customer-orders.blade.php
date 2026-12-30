@@ -3,6 +3,47 @@
 @section('title', 'Pesanan Saya — Yudindo Elektrik')
 @section('meta_description', 'Pantau status pesanan belum dibayar, sudah dibayar, pengiriman, riwayat transaksi, dan pengaturan akun Anda di Yudindo Elektrik.')
 
+@push('head')
+<style>
+    @keyframes yudindoOrderCardIn {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 10px, 0) scale(0.99);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    @keyframes yudindoOrderDetailIn {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.992);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    .order-card-enter {
+        animation: yudindoOrderCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .order-detail-enter {
+        animation: yudindoOrderDetailIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .order-card-enter,
+        .order-detail-enter {
+            animation: none !important;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
     <div
         x-data="customerOrdersPage({
@@ -25,8 +66,12 @@
                     </h1>
                 </div>
 
-                {{-- Unified Filter Pill Tabs (Wraps cleanly to fit viewport — no sideways sliding) --}}
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Filter status pesanan">
+                {{-- Desktop Filter Pill Tabs (Mobile uses compact Search + Status Dropdown below) --}}
+                <div
+                    class="hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2"
+                    role="tablist"
+                    aria-label="Filter status pesanan"
+                >
                     <template x-for="tab in tabs" :key="tab.key">
                         <button
                             type="button"
@@ -36,13 +81,15 @@
                             :class="activeTab === tab.key
                                 ? 'bg-[#0B1E22] text-white border-[#0B1E22] shadow-xs dark:bg-[#0E8A80] dark:border-[#0E8A80]'
                                 : 'bg-white text-[#4D6367] border-[#C5D4D1] hover:border-[#0E1F22] hover:text-[#0E1F22] dark:bg-[#131E24] dark:text-slate-300 dark:border-white/15 dark:hover:border-[#2DD4BF] dark:hover:text-white'"
-                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1.5 text-[11px] font-bold transition-all sm:px-4 sm:py-2 sm:text-xs"
+                            class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2 text-xs font-bold transition-all duration-200 active:scale-[0.98]"
                         >
-                            <span x-text="$store.prefs.pick(tab.label, tab.label_en)"></span>
+                            <span class="truncate" x-text="$store.prefs.pick(tab.label, tab.label_en)"></span>
                             <span
                                 x-show="tab.key === 'all' || countByTab(tab.key) > 0"
-                                :class="activeTab === tab.key ? 'text-white/80' : 'text-[#0E1F22] dark:text-[#F4F4F1]'"
-                                class="font-mono text-[11px] font-extrabold tabular-nums"
+                                :class="activeTab === tab.key
+                                    ? 'bg-white/18 text-white'
+                                    : 'bg-[#112428]/[0.07] text-[#0E1F22] dark:bg-white/10 dark:text-[#F4F4F1]'"
+                                class="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-extrabold leading-none tabular-nums"
                                 x-text="countByTab(tab.key)"
                             ></span>
                         </button>
@@ -82,35 +129,129 @@
                     :class="mobileDetailOpen ? 'hidden lg:flex' : 'flex'"
                     class="min-w-0 max-w-full flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 dark:lg:border-white/12 xl:col-span-4"
                 >
-                    {{-- Search Bar --}}
-                    <div class="relative shrink-0">
-                        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094] dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="11" cy="11" r="8" />
-                            <path d="m21 21-4.3-4.3" />
-                        </svg>
-                        <input
-                            type="search"
-                            x-model="searchQuery"
-                            :placeholder="$store.prefs.pick('Cari Order ID atau nama produk...', 'Search Order ID or product name...')"
-                            placeholder="Cari Order ID atau nama produk..."
-                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-2.5 pl-10 pr-4 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
+                    {{-- Compact Search Bar + Status Dropdown (Single compact row on mobile/tablet) --}}
+                    <div class="relative z-30 flex shrink-0 items-center gap-2">
+                        <div class="relative min-w-0 flex-1">
+                            <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7B9094] dark:text-slate-400 sm:left-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                            </svg>
+                            <input
+                                type="search"
+                                x-model="searchQuery"
+                                :placeholder="$store.prefs.pick('Cari pesanan...', 'Search orders...')"
+                                placeholder="Cari pesanan..."
+                                class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-2 pl-9 pr-3 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF] sm:py-2.5 sm:pl-10 sm:pr-4"
+                            >
+                        </div>
+
+                        {{-- Mobile & Tablet Status Filter Dropdown --}}
+                        <div
+                            x-data="{ statusMenuOpen: false }"
+                            @click.outside="statusMenuOpen = false"
+                            @keydown.escape.window="statusMenuOpen = false"
+                            class="relative shrink-0 lg:hidden"
                         >
+                            <button
+                                type="button"
+                                @click="statusMenuOpen = ! statusMenuOpen"
+                                :aria-expanded="statusMenuOpen.toString()"
+                                aria-haspopup="listbox"
+                                aria-label="Filter status pesanan"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-[1.5px] border-[#0B1E22] bg-[#0B1E22] px-3 py-2 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-[#0E8A80] dark:border-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:px-3.5 sm:py-2.5"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                                </svg>
+                                <span
+                                    class="max-w-[96px] truncate sm:max-w-[130px]"
+                                    x-text="$store.prefs.pick((tabs.find((t) => t.key === activeTab) || tabs[0]).label, (tabs.find((t) => t.key === activeTab) || tabs[0]).label_en)"
+                                >Semua</span>
+                                <span
+                                    class="rounded-full bg-white/18 px-1.5 py-0.5 font-mono text-[10px] font-extrabold leading-none tabular-nums text-white"
+                                    x-text="countByTab(activeTab)"
+                                ></span>
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
+                                    :class="statusMenuOpen ? 'rotate-180' : ''"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </button>
+
+                            <div
+                                x-cloak
+                                x-show="statusMenuOpen"
+                                x-transition:enter="transition ease-out duration-180"
+                                x-transition:enter-start="opacity-0 -translate-y-1.5 scale-95"
+                                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave="transition ease-in duration-120"
+                                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave-end="opacity-0 -translate-y-1.5 scale-95"
+                                role="listbox"
+                                class="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right rounded-2xl border border-[#112428]/12 bg-white/98 p-1.5 shadow-[0_20px_48px_-14px_rgba(17,36,40,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-[#131E24]"
+                            >
+                                <template x-for="tab in tabs" :key="'mob-tab-' + tab.key">
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        :aria-selected="(activeTab === tab.key).toString()"
+                                        @click="setTab(tab.key); statusMenuOpen = false"
+                                        :class="activeTab === tab.key
+                                            ? 'bg-[#E6F4F2] text-[#0B5F58] font-bold dark:bg-[#0E8A80]/25 dark:text-[#2DD4BF]'
+                                            : 'text-[#0E1F22] hover:bg-[#F4F7F6] dark:text-slate-200 dark:hover:bg-white/8'"
+                                        class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs transition-colors"
+                                    >
+                                        <span x-text="$store.prefs.pick(tab.label, tab.label_en)"></span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <span
+                                                :class="activeTab === tab.key
+                                                    ? 'bg-[#0E8A80]/15 text-[#0B5F58] dark:bg-[#2DD4BF]/20 dark:text-[#2DD4BF]'
+                                                    : 'bg-[#112428]/[0.06] text-[#64787B] dark:bg-white/10 dark:text-slate-300'"
+                                                class="rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums"
+                                                x-text="countByTab(tab.key)"
+                                            ></span>
+                                            <svg
+                                                x-show="activeTab === tab.key"
+                                                viewBox="0 0 24 24"
+                                                class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Order Cards (Natural page scroll on mobile; independent wheel scroll on desktop) --}}
                     <div
-                        data-lenis-prevent
-                        @wheel="if (window.innerWidth >= 1024) $event.stopPropagation()"
-                        class="mt-4 space-y-2.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5"
+                        @wheel="if (window.innerWidth < 1024) return; const el = $el; const hasScroll = el.scrollHeight > el.clientHeight + 2; if (!hasScroll) return; const atTop = el.scrollTop <= 1 && $event.deltaY < 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && $event.deltaY > 0; if (!atTop && !atBottom) { $event.stopPropagation(); }"
+                        class="mt-4 space-y-2.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1.5"
                     >
-                        <template x-for="(order, idx) in filteredOrders" :key="orderKey(order) + '-' + idx">
+                        <template x-for="(order, idx) in filteredOrders" :key="activeTab + '-' + listAnimTick + '-' + orderKey(order) + '-' + idx">
                             <button
                                 type="button"
                                 @click="selectOrder(order)"
+                                :style="`animation-delay: ${Math.min(idx, 6) * 35}ms`"
                                 :class="selectedKey === orderKey(order)
                                     ? 'border-[1.5px] border-[#0E8A80] bg-[#F2FAF8]/80 ring-1 ring-[#0E8A80]/25 dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]/25'
                                     : 'border-[1.5px] border-[#CFDCD9] bg-white hover:border-[#0E8A80]/60 hover:bg-[#FAFDFC] dark:border-white/12 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60 dark:hover:bg-[#18262E]'"
-                                class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all"
+                                class="order-card-enter flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all duration-200 active:scale-[0.99]"
                             >
                                 {{-- Product Thumbnail --}}
                                 <div class="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-[#F5F8F7] dark:border-white/12 dark:bg-[#0B1215]">
@@ -186,7 +327,21 @@
                     </button>
 
                     <template x-if="selectedOrder">
-                        <div>
+                        <div :class="detailAnimating ? 'order-detail-enter' : ''">
+                            {{-- Mobile-First Total Pembayaran Banner (Harga paling atas, lalu status & detail) --}}
+                            <div class="mb-5 rounded-2xl bg-[#0B1E22] p-5 text-white dark:border dark:border-white/10 dark:bg-[#131E24] lg:hidden">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8DA6AA]" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
+                                    <span
+                                        :class="badgeClass(selectedOrder)"
+                                        class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold"
+                                    >
+                                        <span x-text="statusLabel(selectedOrder)"></span>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-2xl font-extrabold tracking-tight tabular-nums text-white" x-text="formatRupiah(selectedOrder.total)"></p>
+                            </div>
+
                             {{-- Detail Header --}}
                             <div class="flex flex-wrap items-start justify-between gap-4 border-b-[1.5px] border-[#C5D4D1] pb-5 dark:border-white/12">
                                 <div class="min-w-0 flex-1">
@@ -346,15 +501,39 @@
                                 </div>
                             </div>
 
-                            {{-- Bottom Action Bar --}}
-                            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#C5D4D1] pt-5 dark:border-white/12">
-                                <div class="flex flex-wrap items-center gap-2">
+                            {{-- Bottom Action Bar (Balanced Responsive Grid on Mobile, Split Row on Desktop) --}}
+                            <div class="mt-6 flex flex-col gap-3 border-t-[1.5px] border-[#C5D4D1] pt-5 dark:border-white/12 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                                {{-- Primary CTA: Full-width prominent button first on mobile, right-aligned on sm+ --}}
+                                <div class="order-1 w-full sm:order-2 sm:w-auto">
+                                    <template x-if="isUnpaid(selectedOrder) && selectedOrder.midtrans_order_id">
+                                        <a
+                                            :href="paymentPageUrl(selectedOrder)"
+                                            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E8A80] px-6 py-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6] sm:w-auto sm:py-2.5"
+                                        >
+                                            <span x-text="$store.prefs.pick('Bayar Sekarang', 'Pay Now')">Bayar Sekarang</span>
+                                            <span aria-hidden="true">→</span>
+                                        </a>
+                                    </template>
+
+                                    <template x-if="!isUnpaid(selectedOrder)">
+                                        <a
+                                            href="{{ route('shop.index') }}"
+                                            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B1E22] px-6 py-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:w-auto sm:py-2.5"
+                                        >
+                                            <span x-text="$store.prefs.pick('Beli Lagi', 'Buy Again')">Beli Lagi</span>
+                                            <span aria-hidden="true">→</span>
+                                        </a>
+                                    </template>
+                                </div>
+
+                                {{-- Secondary Actions: Clean 2-col grid on mobile, inline pill group on sm+ --}}
+                                <div class="order-2 grid w-full grid-cols-2 gap-2.5 sm:order-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2">
                                     <a
                                         x-show="selectedOrder.midtrans_order_id"
                                         :href="'/pembayaran/' + encodeURIComponent(selectedOrder.midtrans_order_id)"
-                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2.5 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] sm:py-2"
                                     >
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
                                             <path d="M8 7h8" />
                                             <path d="M8 11h8" />
@@ -366,9 +545,9 @@
                                     <a
                                         x-show="isPaid(selectedOrder)"
                                         :href="'/pesanan/' + encodeURIComponent(selectedOrder.midtrans_order_id || String(selectedOrder.id || '').replace(/^#/, '')) + '/invoice'"
-                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2.5 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] sm:py-2"
                                     >
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <polyline points="6 9 6 2 18 2 18 9" />
                                             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                             <rect width="12" height="8" x="6" y="14" />
@@ -380,9 +559,9 @@
                                         :href="'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya butuh bantuan terkait pesanan ' + (selectedOrder.midtrans_order_id || selectedOrder.id))"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2.5 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] sm:py-2"
                                     >
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
                                             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
                                             <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z" />
@@ -395,34 +574,11 @@
                                         x-show="isUnpaid(selectedOrder)"
                                         @click="cancelOrder(selectedOrder)"
                                         :disabled="cancellingId === orderKey(selectedOrder)"
-                                        class="inline-flex cursor-pointer items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                                        class="col-span-2 inline-flex cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white sm:col-span-1 sm:py-2"
                                     >
                                         <span x-show="cancellingId !== orderKey(selectedOrder)" x-text="$store.prefs.pick('Batalkan Pesanan', 'Cancel Order')">Batalkan Pesanan</span>
                                         <span x-cloak x-show="cancellingId === orderKey(selectedOrder)" x-text="$store.prefs.pick('Membatalkan...', 'Cancelling...')">Membatalkan...</span>
                                     </button>
-                                </div>
-
-                                {{-- Primary Right CTA --}}
-                                <div>
-                                    <template x-if="isUnpaid(selectedOrder) && selectedOrder.midtrans_order_id">
-                                        <a
-                                            :href="paymentPageUrl(selectedOrder)"
-                                            class="inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
-                                        >
-                                            <span x-text="$store.prefs.pick('Bayar Sekarang', 'Pay Now')">Bayar Sekarang</span>
-                                            <span aria-hidden="true">→</span>
-                                        </a>
-                                    </template>
-
-                                    <template x-if="!isUnpaid(selectedOrder)">
-                                        <a
-                                            href="{{ route('shop.index') }}"
-                                            class="inline-flex items-center gap-2 rounded-full bg-[#0B1E22] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
-                                        >
-                                            <span x-text="$store.prefs.pick('Beli Lagi', 'Buy Again')">Beli Lagi</span>
-                                            <span aria-hidden="true">→</span>
-                                        </a>
-                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -513,8 +669,26 @@
                 return order.midtrans_order_id || String(order.id || '').replace(/^#/, '');
             },
 
+            listAnimTick: 0,
+            detailAnimating: false,
+            detailAnimTimer: null,
+
+            triggerDetailAnimation() {
+                this.detailAnimating = false;
+                if (this.detailAnimTimer) {
+                    window.clearTimeout(this.detailAnimTimer);
+                }
+                window.requestAnimationFrame(() => {
+                    this.detailAnimating = true;
+                    this.detailAnimTimer = window.setTimeout(() => {
+                        this.detailAnimating = false;
+                    }, 380);
+                });
+            },
+
             setTab(tabKey) {
                 this.activeTab = tabKey;
+                this.listAnimTick += 1;
                 this.mobileDetailOpen = false;
                 const list = this.filteredOrders;
                 if (list.length > 0 && ! list.some((o) => this.orderKey(o) === this.selectedKey)) {
@@ -522,11 +696,13 @@
                 } else if (list.length === 0) {
                     this.selectedKey = null;
                 }
+                this.triggerDetailAnimation();
             },
 
             selectOrder(order) {
                 this.selectedKey = this.orderKey(order);
                 this.mobileDetailOpen = true;
+                this.triggerDetailAnimation();
                 if (window.innerWidth < 1024) {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
@@ -534,6 +710,7 @@
 
             closeMobileDetail() {
                 this.mobileDetailOpen = false;
+                this.listAnimTick += 1;
             },
 
             get selectedOrder() {

@@ -62,75 +62,172 @@
     class="relative isolate w-full overflow-hidden bg-[#F8F8F6] pb-0 pt-16 transition-colors duration-300 dark:bg-[#0B1215] lg:flex lg:min-h-[660px] lg:items-center lg:py-28"
 >
     {{-- Kolom Konten: Headline, Pencarian Arah & Kartu Info Gerai. --}}
-    <div x-data="scrollReveal()" data-reveal-group class="relative z-10 mx-auto w-full max-w-7xl px-6">
-        <div data-reveal="slide-left" class="max-w-xl">
-            <h2
-                id="locations-title"
-                class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[56px]"
-            >
-                <span class="block" x-text="$store.prefs.t('locations.titleLine1')">Kunjungi gerai</span>
-                <span class="block font-serif italic font-normal text-[#0E8A80]">Yudindo Electric.</span>
-            </h2>
+    <div x-data="scrollReveal()" data-reveal-group class="relative z-20 mx-auto w-full max-w-7xl px-6">
+        <div class="max-w-xl">
+            <div data-reveal="slide-left">
+                <h2
+                    id="locations-title"
+                    class="text-4xl font-bold leading-[1.06] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-5xl lg:text-[56px]"
+                >
+                    <span class="block" x-text="$store.prefs.t('locations.titleLine1')">Kunjungi gerai</span>
+                    <span class="block font-serif italic font-normal text-[#0E8A80]">Yudindo Electric.</span>
+                </h2>
 
-            <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('locations.description')">
-                Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222 — lihat langsung unit pilihan dan konsultasikan kebutuhan perangkat Anda di tempat.
-            </p>
+                <p class="mt-4 text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('locations.description')">
+                    Jl. Pulau Belitung, Pedungan, Denpasar Selatan, Kota Denpasar, Bali 80222 — lihat langsung unit pilihan dan konsultasikan kebutuhan perangkat Anda di tempat.
+                </p>
+            </div>
 
-            {{-- Bar Pencari Arah Menuju Toko. --}}
-            <div class="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
-                {{-- Pill Titik Berangkat + Tombol GPS Instan. --}}
-                <div class="flex flex-1 items-center gap-3 rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 px-4 py-3.5 transition-colors hover:bg-[#E2F1EC] dark:hover:bg-[#192830]">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#112428] dark:text-[#F4F4F1]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8" />
-                        <circle cx="12" cy="12" r="3" fill="currentColor" />
-                    </svg>
+            {{-- Bar Pencari Arah Menuju Toko (Custom Dropdown + Elevated Route Cards). --}}
+            <div class="relative z-30 mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+                {{-- Custom Dropdown Titik Berangkat + Tombol GPS Instan. --}}
+                <div
+                    @click.outside="originDropdownOpen = false"
+                    @keydown.escape.window="originDropdownOpen = false"
+                    class="relative flex-1"
+                >
+                    <div
+                        class="flex items-center gap-2 rounded-2xl border bg-white/95 p-1.5 pl-2.5 shadow-[0_6px_18px_-10px_rgba(17,36,40,0.14)] backdrop-blur-md transition-all dark:bg-[#131E24]/95"
+                        :class="originDropdownOpen
+                            ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/15 dark:border-[#2DD4BF] dark:ring-[#2DD4BF]/15'
+                            : 'border-[#112428]/10 hover:border-[#0E8A80]/50 dark:border-white/12 dark:hover:border-[#2DD4BF]/50'"
+                    >
+                        <button
+                            type="button"
+                            @click="originDropdownOpen = ! originDropdownOpen"
+                            :aria-expanded="originDropdownOpen.toString()"
+                            aria-haspopup="listbox"
+                            aria-label="Pilih titik berangkat menuju gerai"
+                            class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1 text-left focus:outline-none"
+                        >
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6F4F2] text-[#0E8A80] dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="8" />
+                                    <circle cx="12" cy="12" r="3" fill="currentColor" />
+                                </svg>
+                            </span>
 
-                    <select
-                        x-model="originPoint"
-                        @change="handleOriginChange()"
-                        aria-label="Pilih titik berangkat menuju gerai"
-                        class="w-full cursor-pointer bg-transparent text-xs font-medium text-[#112428] dark:text-[#F4F4F1] focus:outline-none sm:text-[13px]"
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.pick('Titik Berangkat', 'Starting Point')">Titik Berangkat</span>
+                                <span class="mt-0.5 block truncate text-xs font-bold text-[#112428] dark:text-[#F4F4F1] sm:text-[13px]" x-text="currentOriginLabel">Lokasi Anda Saat Ini</span>
+                            </span>
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                class="mr-0.5 h-4 w-4 shrink-0 text-[#5C6F73] transition-transform duration-200 dark:text-slate-400"
+                                :class="originDropdownOpen ? 'rotate-180 text-[#0E8A80] dark:text-[#2DD4BF]' : ''"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                        </button>
+
+                        <span class="h-6 w-px shrink-0 bg-[#112428]/10 dark:bg-white/10" aria-hidden="true"></span>
+
+                        <button
+                            type="button"
+                            @click.stop="detectCurrentLocation()"
+                            :disabled="isLocating"
+                            title="Deteksi Lokasi Saya"
+                            aria-label="Deteksi Lokasi Saya"
+                            class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#5C6F73] transition-colors hover:bg-[#E6F4F2] hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60 dark:text-slate-400 dark:hover:bg-[#0E8A80]/20 dark:hover:text-[#2DD4BF]"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                class="h-4 w-4"
+                                :class="isLocating ? 'animate-spin text-[#0E8A80] dark:text-[#2DD4BF]' : ''"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.9"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="7" />
+                                <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+                                <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    {{-- Custom Dropdown Popover Menu --}}
+                    <div
+                        x-cloak
+                        x-show="originDropdownOpen"
+                        x-transition:enter="transition ease-out duration-180"
+                        x-transition:enter-start="opacity-0 -translate-y-1.5 scale-[0.98]"
+                        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave="transition ease-in duration-120"
+                        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave-end="opacity-0 -translate-y-1.5 scale-[0.98]"
+                        role="listbox"
+                        aria-label="Daftar titik berangkat"
+                        class="absolute inset-x-0 top-full z-50 mt-2 origin-top rounded-2xl border border-[#112428]/12 bg-white/98 p-1.5 shadow-[0_22px_50px_-14px_rgba(17,36,40,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-[#131E24]"
                     >
                         @foreach ($origins as $key => $origin)
-                            <option value="{{ $key }}" x-text="$store.prefs.pick(@js($origin['label']), @js($origin['label_en']))">{{ $origin['label'] }}</option>
+                            <button
+                                type="button"
+                                role="option"
+                                :aria-selected="(originPoint === '{{ $key }}').toString()"
+                                @click="selectOrigin('{{ $key }}')"
+                                :class="originPoint === '{{ $key }}'
+                                    ? 'bg-[#E6F4F2] text-[#0B5F58] dark:bg-[#0E8A80]/25 dark:text-[#2DD4BF]'
+                                    : 'text-[#112428] hover:bg-[#F4F7F6] dark:text-slate-200 dark:hover:bg-white/8'"
+                                class="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors"
+                            >
+                                <span class="min-w-0 flex-1">
+                                    <span
+                                        class="block truncate text-xs font-semibold"
+                                        :class="originPoint === '{{ $key }}' ? 'font-bold' : ''"
+                                        x-text="$store.prefs.pick(@js($origin['label']), @js($origin['label_en']))"
+                                    >{{ $origin['label'] }}</span>
+                                </span>
+                                <span class="inline-flex shrink-0 items-center gap-1.5">
+                                    <span
+                                        class="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                                        :class="originPoint === '{{ $key }}'
+                                            ? 'bg-[#0E8A80]/15 text-[#0B5F58] dark:bg-[#2DD4BF]/20 dark:text-[#2DD4BF]'
+                                            : 'bg-[#112428]/[0.06] text-[#5C6F73] dark:bg-white/10 dark:text-slate-400'"
+                                        x-text="$store.prefs.pick(@js($origin['eta']), @js($origin['eta_en']))"
+                                    >{{ $origin['eta'] }}</span>
+                                    <svg
+                                        x-show="originPoint === '{{ $key }}'"
+                                        viewBox="0 0 24 24"
+                                        class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                            </button>
                         @endforeach
-                    </select>
-
-                    <button
-                        type="button"
-                        @click="detectCurrentLocation()"
-                        :disabled="isLocating"
-                        title="Deteksi Lokasi Saya"
-                        aria-label="Deteksi Lokasi Saya"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#0E8A80] disabled:cursor-wait disabled:opacity-60"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            class="h-4 w-4"
-                            :class="isLocating ? 'animate-spin' : ''"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="12" cy="12" r="7" />
-                            <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
-                            <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22" />
-                        </svg>
-                    </button>
+                    </div>
                 </div>
 
-                {{-- Pill Tujuan Tetap: Lokasi Toko. --}}
-                <div class="flex flex-1 items-center justify-between gap-2 rounded-xl border border-[#112428]/[0.06] dark:border-white/10 bg-[#E6F4F2] dark:bg-[#131E24] px-4 py-3.5">
-                    <div class="flex min-w-0 items-center gap-2.5">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="currentColor" aria-hidden="true">
-                            <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
-                        </svg>
-                        <span class="truncate text-xs font-semibold text-[#112428] dark:text-[#F4F4F1] sm:text-[13px]">
-                            Yudindo Electric, Pedungan
+                {{-- Pill Tujuan Tetap: Lokasi Toko (Seragam dengan dropdown asal). --}}
+                <div class="flex flex-1 items-center justify-between gap-2 rounded-2xl border border-[#112428]/10 bg-white/95 p-1.5 pl-2.5 shadow-[0_6px_18px_-10px_rgba(17,36,40,0.14)] backdrop-blur-md dark:border-white/12 dark:bg-[#131E24]/95">
+                    <div class="flex min-w-0 items-center gap-2.5 py-1">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0E8A80]/12 text-[#0E8A80] dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor">
+                                <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+                            </svg>
                         </span>
+                        <div class="min-w-0">
+                            <span class="block font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.pick('Tujuan Gerai', 'Store Destination')">Tujuan Gerai</span>
+                            <span class="mt-0.5 block truncate text-xs font-bold text-[#112428] dark:text-[#F4F4F1] sm:text-[13px]">
+                                Yudindo Electric, Pedungan
+                            </span>
+                        </div>
                     </div>
 
                     <button
@@ -138,7 +235,7 @@
                         @click="copyAddress()"
                         title="Salin Alamat"
                         :aria-label="addressCopied ? 'Alamat berhasil disalin' : 'Salin Alamat'"
-                        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5C6F73] dark:text-slate-400 transition-colors hover:bg-white dark:hover:bg-[#0D262D] hover:text-[#112428] dark:hover:text-white"
+                        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#5C6F73] transition-colors hover:bg-[#E6F4F2] hover:text-[#112428] dark:text-slate-400 dark:hover:bg-[#0E8A80]/20 dark:hover:text-white"
                     >
                         <span x-show="!addressCopied" class="inline-flex">
                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -146,16 +243,16 @@
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                             </svg>
                         </span>
-                        <span x-cloak x-show="addressCopied" class="text-xs font-bold text-[#0E8A80]">✓</span>
+                        <span x-cloak x-show="addressCopied" class="text-xs font-bold text-[#0E8A80] dark:text-[#2DD4BF]">✓</span>
                     </button>
                 </div>
 
-                {{-- Tombol Panah Fokus Peta. --}}
+                {{-- Tombol Panah Fokus Peta (Desktop/Tablet saja, disembunyikan di mobile). --}}
                 <button
                     type="button"
                     @click="highlightStore()"
                     aria-label="Fokuskan ke pin toko di peta"
-                    class="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#E6F4F2] dark:bg-[#131E24] dark:border dark:border-white/10 text-[#112428] dark:text-[#F4F4F1] transition-colors hover:bg-[#112428] dark:hover:bg-[#0E8A80] hover:text-white sm:w-12"
+                    class="hidden h-[52px] w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#112428]/10 bg-white/95 text-[#112428] shadow-[0_6px_18px_-10px_rgba(17,36,40,0.14)] transition-colors hover:border-[#112428] hover:bg-[#112428] hover:text-white dark:border-white/12 dark:bg-[#131E24]/95 dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80] sm:flex"
                 >
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9.5 6 6 6-6 6" />
@@ -174,7 +271,7 @@
             ></p>
 
             {{-- Kartu Ringkasan Jam Buka, Akses & Tombol Google Maps. --}}
-            <div class="mt-10 inline-flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#112428]/[0.08] dark:border-white/10 bg-white/90 dark:bg-[#131E24]/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md sm:mt-12 sm:gap-8 sm:px-6 sm:py-4">
+            <div class="mt-10 flex w-full flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#112428]/[0.08] bg-white/90 p-4 shadow-[0_12px_32px_rgba(17,36,40,0.05)] backdrop-blur-md dark:border-white/10 dark:bg-[#131E24]/90 sm:mt-12 sm:inline-flex sm:w-auto sm:gap-8 sm:px-6 sm:py-4">
                 <div>
                     <span class="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C6F73] dark:text-slate-400" x-text="$store.prefs.t('locations.hoursLabel')">JAM BUKA</span>
                     <span class="mt-1 block text-xs font-bold text-[#112428] dark:text-[#F4F4F1] tabular-nums sm:text-sm">16.00 – 23.00 WITA</span>
@@ -191,7 +288,7 @@
                     :href="mapsUrl"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="whitespace-nowrap rounded-xl bg-[#112428] px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0E8A80]"
+                    class="block w-full whitespace-nowrap rounded-xl bg-[#112428] px-5 py-3.5 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0E8A80] sm:w-auto"
                     x-text="$store.prefs.t('locations.openMaps')"
                 >
                     BUKA MAPS ↗
@@ -204,7 +301,7 @@
     <div
         x-data="scrollReveal()"
         data-reveal-group
-        class="relative order-2 z-0 mt-8 block h-[340px] w-full pointer-events-none select-none sm:h-[400px] lg:absolute lg:inset-y-0 lg:left-[28%] lg:right-0 lg:order-none lg:mt-0 lg:h-full lg:w-auto"
+        class="relative order-2 z-0 mt-8 block h-[430px] w-full pointer-events-none select-none sm:h-[480px] lg:absolute lg:inset-y-0 lg:left-[28%] lg:right-0 lg:order-none lg:mt-0 lg:h-full lg:w-auto"
         aria-hidden="true"
     >
         <svg
@@ -376,6 +473,7 @@
                 origins,
                 address,
                 originPoint: 'gps',
+                originDropdownOpen: false,
                 addressCopied: false,
                 copyTimeout: null,
                 pulsing: false,
@@ -390,6 +488,18 @@
 
                 get currentOrigin() {
                     return this.origins[this.originPoint] ?? Object.values(this.origins)[0];
+                },
+
+                get currentOriginLabel() {
+                    const isEn = Alpine.store('prefs')?.isEn;
+
+                    return (isEn ? this.currentOrigin?.label_en : this.currentOrigin?.label) ?? '';
+                },
+
+                selectOrigin(key) {
+                    this.originPoint = key;
+                    this.originDropdownOpen = false;
+                    this.handleOriginChange();
                 },
 
                 get accessText() {

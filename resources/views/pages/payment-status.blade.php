@@ -184,10 +184,24 @@
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
-            {{-- 2-Column Main Layout (Cardless Clean Editorial Split) --}}
-            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 dark:border-white/10 lg:grid-cols-12 lg:items-stretch lg:gap-0">
-                {{-- LEFT COLUMN: Status Hero & Transaction Receipt (Cardless) --}}
-                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10 dark:lg:border-white/10">
+            {{-- 2-Column Main Layout (Mobile: Harga -> Status & Aksi -> Ringkasan Produk; Desktop: Status Left, Harga + Ringkasan Right) --}}
+            <div class="grid gap-7 border-t border-[#ECEAE6] pt-8 dark:border-white/10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-0">
+                {{-- 1 (Mobile) / Top-Right (Desktop): Dark Total Pembayaran Banner --}}
+                <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24] lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:ml-10">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
+                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
+                            <span x-text="$store.prefs.pick(@js($isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai')), @js($isPaid ? 'Paid' : ($isPending ? 'Pending' : 'Closed')))">{{ $isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai') }}</span>
+                        </span>
+                    </div>
+
+                    <p class="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-white">
+                        Rp {{ number_format($totalAmount, 0, ',', '.') }}
+                    </p>
+                </div>
+
+                {{-- 2 (Mobile) / Full Left Column (Desktop): Status Hero & Transaction Receipt (Cardless) --}}
+                <div class="flex flex-col lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-full lg:border-r lg:border-[#ECEAE6] lg:pr-10 dark:lg:border-white/10">
                     <section class="flex h-full flex-col justify-between">
                         <div>
                         {{-- Status Hero Box --}}
@@ -258,12 +272,12 @@
                         </div>
                         </div>
 
-                        {{-- Action Buttons --}}
-                        <div class="mt-6 flex flex-wrap items-center gap-3 print:hidden">
+                        {{-- Action Buttons (Balanced Full-Width Primary + 2-Col Secondary Grid on Mobile, Inline Row on sm+) --}}
+                        <div class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 print:hidden">
                             @if ($isPending && (! empty($order['core_payment']) || ! empty($order['qris'])))
                                 <a
                                     href="{{ $resumePaymentUrl }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
+                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6] sm:w-auto"
                                 >
                                     <span x-text="$store.prefs.pick('Lanjutkan Pembayaran', 'Resume Payment')">Lanjutkan Pembayaran</span>
                                 </a>
@@ -274,7 +288,7 @@
                                     type="button"
                                     @click="refreshStatus()"
                                     :disabled="checking"
-                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:opacity-50 dark:bg-[#18262E] dark:hover:bg-[#0E8A80]"
+                                    class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:opacity-50 dark:bg-[#18262E] dark:hover:bg-[#0E8A80] sm:w-auto"
                                 >
                                     <span x-show="!checking" x-text="$store.prefs.pick('Cek Status Pembayaran', 'Check Payment Status')">Cek Status Pembayaran</span>
                                     <span x-cloak x-show="checking" x-text="$store.prefs.pick('Memeriksa...', 'Checking...')">Memeriksa...</span>
@@ -282,67 +296,56 @@
                             @else
                                 <a
                                     href="{{ route('orders.invoice', ['orderId' => $midtransOrderId]) }}"
-                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
+                                    class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:w-auto"
                                 >
                                     <span x-text="$store.prefs.pick('Cetak Invoice', 'Print Invoice')">Cetak Invoice</span>
                                 </a>
                             @endif
+
+                            <div class="grid w-full grid-cols-2 gap-2.5 sm:contents">
+                                @if ($customerLoggedIn ?? false)
+                                    <a
+                                        href="{{ route('customer.orders.index') }}"
+                                        class="inline-flex items-center justify-center rounded-xl border border-[#DCE6E4] bg-[#F9FBFB] px-4 py-3 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] sm:px-5"
+                                        x-text="$store.prefs.pick('Pesanan Saya', 'My Orders')"
+                                    >
+                                        Pesanan Saya
+                                    </a>
+                                @endif
+
+                                <a
+                                    href="{{ route('shop.index') }}"
+                                    class="{{ ($customerLoggedIn ?? false) ? '' : 'col-span-2' }} inline-flex items-center justify-center rounded-xl border border-[#ECEAE6] bg-white px-4 py-3 text-xs font-semibold text-[#5C5854] transition-colors hover:border-[#0E1F22] hover:text-[#0E1F22] dark:border-white/15 dark:bg-[#0B1215] dark:text-slate-300 dark:hover:border-[#2DD4BF] dark:hover:text-white sm:col-span-1 sm:px-5"
+                                    x-text="$store.prefs.pick('Belanja Lagi', 'Shop Again')"
+                                >
+                                    Belanja Lagi
+                                </a>
+                            </div>
 
                             @if ($isPending && ($customerLoggedIn ?? false))
                                 <form
                                     method="POST"
                                     action="{{ route('customer.orders.cancel', ['orderId' => $midtransOrderId]) }}"
                                     onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')"
+                                    class="w-full sm:w-auto"
                                 >
                                     @csrf
                                     <button
                                         type="submit"
-                                        class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                                        class="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white sm:w-auto"
                                         x-text="$store.prefs.pick('Batalkan Pesanan', 'Cancel Order')"
                                     >
                                         Batalkan Pesanan
                                     </button>
                                 </form>
                             @endif
-
-                            @if ($customerLoggedIn ?? false)
-                                <a
-                                    href="{{ route('customer.orders.index') }}"
-                                    class="inline-flex items-center justify-center rounded-xl border border-[#DCE6E4] bg-[#F9FBFB] px-5 py-3 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
-                                    x-text="$store.prefs.pick('Pesanan Saya', 'My Orders')"
-                                >
-                                    Pesanan Saya
-                                </a>
-                            @endif
-
-                            <a
-                                href="{{ route('shop.index') }}"
-                                class="inline-flex items-center justify-center rounded-xl border border-[#ECEAE6] bg-white px-5 py-3 text-xs font-semibold text-[#5C5854] transition-colors hover:border-[#0E1F22] hover:text-[#0E1F22] dark:border-white/15 dark:bg-[#0B1215] dark:text-slate-300 dark:hover:border-[#2DD4BF] dark:hover:text-white"
-                                x-text="$store.prefs.pick('Belanja Lagi', 'Shop Again')"
-                            >
-                                Belanja Lagi
-                            </a>
                         </div>
                     </section>
                 </div>
 
-                {{-- RIGHT COLUMN: Total Pembayaran + Cardless Ringkasan & Bantuan --}}
-                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:pl-10">
-                    {{-- 1. Dark Total Pembayaran Banner --}}
-                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24]">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
-                            <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
-                                <span x-text="$store.prefs.pick(@js($isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai')), @js($isPaid ? 'Paid' : ($isPending ? 'Pending' : 'Closed')))">{{ $isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai') }}</span>
-                            </span>
-                        </div>
-
-                        <p class="mt-4 text-3xl font-extrabold tracking-tight tabular-nums text-white">
-                            Rp {{ number_format($totalAmount, 0, ',', '.') }}
-                        </p>
-                    </div>
-
-                    {{-- 2. Ringkasan Pesanan Section (Minimalist Large Items + Easy Wheel Scroll) --}}
+                {{-- 3 (Mobile) / Bottom-Right (Desktop): Ringkasan Pesanan & Bantuan --}}
+                <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:pl-10 lg:pt-6">
+                    {{-- 2. Ringkasan Pesanan Section (Smart Wheel Scroll) --}}
                     <div class="flex-1 border-t border-[#ECEAE6] pt-6 dark:border-white/10">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-base font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Ringkasan Pesanan', 'Order Summary')">Ringkasan Pesanan</h2>
@@ -350,10 +353,8 @@
                         </div>
 
                         <div
-                            data-lenis-prevent
-                            @wheel.stop
-                            @touchmove.stop
-                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2 dark:divide-white/10"
+                            @wheel="const el = $el; const hasScroll = el.scrollHeight > el.clientHeight + 2; if (!hasScroll) return; const atTop = el.scrollTop <= 1 && $event.deltaY < 0; const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && $event.deltaY > 0; if (!atTop && !atBottom) { $event.stopPropagation(); }"
+                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto pr-2 dark:divide-white/10"
                         >
                             @forelse ($items as $item)
                                 <div class="flex items-center justify-between gap-4 py-4 first:pt-1 last:pb-1">

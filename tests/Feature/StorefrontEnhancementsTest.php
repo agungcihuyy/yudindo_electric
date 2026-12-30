@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\User;
 use App\Models\WhatsappOrder;
 use Database\Seeders\YudindoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -297,5 +298,75 @@ class StorefrontEnhancementsTest extends TestCase
         $this->assertStringContainsString('Kode Pesanan', $csvContent);
         $this->assertStringContainsString('YUD-20261230-CSV01', $csvContent);
         $this->assertStringContainsString("'=SUM(1+1) Putu", $csvContent);
+    }
+
+    public function test_admin_dashboard_uses_real_database_data_with_no_dummy_records(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Real Yudindo',
+            'email' => 'admin.real@yudindo.id',
+            'role' => User::ROLE_ADMIN,
+            'phone' => '082115668611',
+            'is_active' => true,
+        ]);
+
+        $staff = User::factory()->create([
+            'name' => 'Pegawai Real Denpasar',
+            'email' => 'staff.real@yudindo.id',
+            'role' => User::ROLE_STAFF,
+            'phone' => '081355001122',
+            'is_active' => true,
+        ]);
+
+        WhatsappOrder::query()->create([
+            'order_code' => '#WA-REAL1',
+            'midtrans_order_id' => 'YUD-20261230-REAL1',
+            'customer_name' => 'Pembeli Asli Bali',
+            'customer_email' => 'pembeli.asli@example.com',
+            'customer_phone' => '081900112233',
+            'shipping_address' => 'Jl. Bypass Ngurah Rai No. 5, Sanur',
+            'product_summary' => 'Krisbow Industrial Fan x1',
+            'total_qty' => 1,
+            'total_amount' => 890000,
+            'priority' => 'Sedang',
+            'pic' => 'Midtrans Online',
+            'status' => 'Lunas (Midtrans)',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'paid',
+            'source' => 'midtrans_checkout',
+            'deadline_label' => 'Hari Ini',
+        ]);
+
+        $session = [
+            'yudindo.admin' => [
+                'id' => $admin->id,
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'role' => User::ROLE_ADMIN,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+
+        $response = $this->withSession($session)->get('/dashboard');
+
+        $response->assertOk()
+            ->assertSee('Pembeli Asli Bali')
+            ->assertSee('Pegawai Real Denpasar')
+            ->assertSee('YUD-20261230-REAL1')
+            ->assertDontSee('#YD-2320')
+            ->assertDontSee('Ni Luh Sari')
+            ->assertDontSee('Gus De')
+            ->assertDontSee('Wayan Eka')
+            ->assertDontSee('142 unit elektronik');
+
+        // Updating employee status persists directly to the users table.
+        $this->withSession($session)
+            ->patchJson(route('admin.accounts.update', ['user' => $staff->id]), [
+                'is_active' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('account.is_active', false);
+
+        $this->assertFalse((bool) $staff->fresh()->is_active);
     }
 }

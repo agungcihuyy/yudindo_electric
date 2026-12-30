@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import './stackingScroll';
 import './specialOffersGsap';
+import { initCustomSelects } from './customSelect';
 
 gsap.registerPlugin(ScrollTrigger);
 window.gsap = gsap;
@@ -176,6 +177,8 @@ const translations = {
         faq: {
             titleLine1: 'Pertanyaan yang',
             titleLine2: 'sering diajukan',
+            titleLine2Prefix: 'sering',
+            titleLine2Accent: 'diajukan',
             subtitle: 'Punya pertanyaan lebih lanjut? Hubungi tim konsultan kami atau jadwalkan diskusi langsung bersama spesialis produk.',
             contactTeam: 'Hubungi Tim Kami',
             consultAdvisor: 'Konsultasi Advisor ›',
@@ -382,6 +385,8 @@ const translations = {
         faq: {
             titleLine1: 'Frequently asked',
             titleLine2: 'questions',
+            titleLine2Prefix: '',
+            titleLine2Accent: 'questions',
             subtitle: 'Have more questions? Reach out to our consultant team or schedule a direct chat with our product specialists.',
             contactTeam: 'Contact Our Team',
             consultAdvisor: 'Consult Advisor ›',
@@ -800,6 +805,14 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
     reviewSubmitting: false,
     reviewError: '',
     activeCategory: 'all',
+    catMenuOpen: false,
+    categoryOptions: [
+        { key: 'all', tKey: 'catalog.categoryAll', fallback: 'Semua Kategori' },
+        { key: 'pendingin', tKey: 'catalog.categoryPendingin', fallback: 'Kipas & Pendingin' },
+        { key: 'energy', tKey: 'catalog.categoryEnergy', fallback: 'Energy' },
+        { key: 'penerangan', tKey: 'catalog.categoryPenerangan', fallback: 'Lampu & Penerangan' },
+        { key: 'workspace', tKey: 'catalog.categoryWorkspace', fallback: 'Workspace' },
+    ],
     query: '',
     selected: null,
     selectedVariantIndex: 0,
@@ -913,9 +926,21 @@ Alpine.data('productCatalog', (products = [], reviews = []) => ({
         });
     },
 
+    get activeCategoryLabel() {
+        const found = this.categoryOptions.find((c) => c.key === this.activeCategory) || this.categoryOptions[0];
+
+        return Alpine.store('prefs')?.t(found.tKey) ?? found.fallback;
+    },
+
+    selectCategory(key) {
+        this.activeCategory = key;
+        this.catMenuOpen = false;
+    },
+
     applyHeroSearch(query) {
         this.query = query ?? '';
         this.activeCategory = 'all';
+        this.catMenuOpen = false;
     },
 
     open(product) {
@@ -1786,3 +1811,4 @@ Alpine.store('stocks', {
 window.Alpine = Alpine;
 
 Alpine.start();
+initCustomSelects();

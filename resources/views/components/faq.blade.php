@@ -78,7 +78,10 @@
                 class="text-3xl font-bold leading-[1.12] tracking-tight text-[#112428] dark:text-[#F4F4F1] sm:text-4xl lg:text-[42px]"
             >
                 <span class="block" x-text="$store.prefs.t('faq.titleLine1')">Pertanyaan yang</span>
-                <span class="block" x-text="$store.prefs.t('faq.titleLine2')">sering diajukan</span>
+                <span class="block">
+                    <span x-show="$store.prefs.t('faq.titleLine2Prefix')" x-text="$store.prefs.t('faq.titleLine2Prefix')">sering</span>
+                    <span class="font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.t('faq.titleLine2Accent')">diajukan</span>
+                </span>
             </h2>
 
             <p class="mt-4 max-w-sm text-xs leading-relaxed text-[#5C6F73] dark:text-slate-400 sm:text-sm" x-text="$store.prefs.t('faq.subtitle')">

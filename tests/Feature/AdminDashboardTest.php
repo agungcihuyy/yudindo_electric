@@ -89,7 +89,8 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Kategori Produk');
         $response->assertSee('Manajemen Stok');
         $response->assertSee('Pengaturan Toko');
-        $response->assertSee('YUDINDO25');
+        $response->assertSee('Promo &amp; Diskon', false);
+        $response->assertSee('Data Pelanggan Pembeli');
         $response->assertSee('Miyako Magic Com Rice Cooker Batik 1.8L');
         $response->assertSee('Philips Essential SmartBright Solar 200W (BRC010)');
         $response->assertSee('Blackfoot Bor Cordless 12V Lithium (2 Baterai)');
