@@ -2,6 +2,26 @@
 
 @section('title', 'Shop & Katalog Produk — Yudindo Elektrik')
 @section('meta_description', 'Belanja perangkat elektronik pilihan bergaransi resmi di Yudindo Elektrik Pedungan, Denpasar Selatan. Konsultasi spesifikasi dan rekomendasi produk berkualitas via AI Advisor.')
+@section('og_image', asset('images/yudindo-logo.png'))
+
+@php
+    $shopStructuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => 'Katalog Produk Yudindo Elektrik',
+        'description' => 'Koleksi perangkat elektronik rumah tangga, pendingin ruangan, penerangan, dan perangkat kerja bergaransi resmi di Yudindo Elektrik.',
+        'url' => route('shop.index'),
+        'isPartOf' => [
+            '@type' => 'WebSite',
+            'name' => 'Yudindo Elektrik',
+            'url' => route('home'),
+        ],
+    ];
+@endphp
+
+@push('structured_data')
+    <script type="application/ld+json">{!! json_encode($shopStructuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @push('head')
 <style>
@@ -909,16 +929,19 @@
                                     <div class="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px] lg:h-[132px] lg:w-[132px]">
                                         <img
                                             src="{{ asset('images/kipas-stand-3d.png') }}"
-                                            alt="Krisbow Stand Fan 16 Inch Special Offer"
-                                            x-on:error="$event.target.src = 'https://placehold.co/240x320/2B534B/FFFFFF?text=Krisbow+Fan'"
+                                            alt="Krisbow Industrial Fan Special Offer"
+                                            x-on:error="$event.target.src = 'https://placehold.co/240x320/2B534B/FFFFFF?text=Krisbow+Industrial+Fan'"
                                             loading="lazy"
                                             decoding="async"
                                             class="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_6px_12px_rgba(7,22,24,0.34)]"
                                         />
                                     </div>
 
-                                    <div class="min-w-0 text-left lg:max-w-[290px] lg:shrink-0">
-                                        <h2 id="shop-special-offers-title" class="text-[14px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[19px] lg:text-[31px]">
+                                    <div class="min-w-0 text-left lg:max-w-[300px] lg:shrink-0">
+                                        <p class="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#2DD4BF] sm:text-[10.5px]">
+                                            Krisbow Industrial Fan
+                                        </p>
+                                        <h2 id="shop-special-offers-title" class="mt-0.5 text-[14px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[19px] lg:text-[29px]">
                                             <span>Special Offers</span>
                                             <br>
                                             <span class="font-semibold text-white/95" x-text="$store.prefs.lang === 'en' ? 'Up to 25% Off' : 'Diskon hingga 25%'">Diskon hingga 25%</span>

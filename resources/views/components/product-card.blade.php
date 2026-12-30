@@ -45,6 +45,9 @@
         get currentPrice() {
             return this.activeVariant?.price ?? product.price;
         },
+        get liveStock() {
+            return Alpine.store('stocks')?.for(product, product.stock ?? 12) ?? Math.max(0, Number(product.stock ?? 12) || 0);
+        },
     }"
     class="group flex h-full flex-col justify-between bg-transparent [contain:layout_style]"
 >
@@ -94,6 +97,17 @@
                     x-text="{{ $formatFn }}(currentPrice)"
                 ></span>
             </div>
+
+            <div class="mt-1 text-[10px] font-medium tabular-nums">
+                <span
+                    :class="liveStock <= 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : (liveStock <= 5 ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-[#64748B] dark:text-slate-400')"
+                    x-text="liveStock <= 0
+                        ? $store.prefs.pick('Stok habis', 'Out of stock')
+                        : (liveStock <= 5
+                            ? $store.prefs.pick(`Sisa ${liveStock} unit`, `Only ${liveStock} left`)
+                            : $store.prefs.pick(`Stok ${liveStock}`, `${liveStock} in stock`))"
+                ></span>
+            </div>
         </div>
     </div>
 
@@ -102,7 +116,8 @@
         <button
             type="button"
             @click="{{ $ctaAction }}"
-            class="flex-1 cursor-pointer truncate rounded-full border border-[#112428]/20 bg-white px-2.5 py-1.5 text-center text-[10.5px] font-semibold text-[#112428] transition-colors hover:border-[#112428] hover:bg-[#F8FAFC] active:scale-[0.98] dark:border-white/20 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white sm:py-2 sm:text-[11.5px]"
+            :disabled="liveStock <= 0"
+            class="flex-1 cursor-pointer truncate rounded-full border border-[#112428]/20 bg-white px-2.5 py-1.5 text-center text-[10.5px] font-semibold text-[#112428] transition-colors hover:border-[#112428] hover:bg-[#F8FAFC] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white sm:py-2 sm:text-[11.5px]"
         >
             <span x-show="!({{ $addedCheck }})" x-text="$store.prefs.lang === 'en' ? 'Add to Cart' : 'Keranjang'">Keranjang</span>
             <span x-cloak x-show="{{ $addedCheck }}" class="text-[#0E8A80]">✓ Ditambah</span>
@@ -130,6 +145,9 @@
         },
         get currentOriginalPrice() {
             return this.activeVariant?.original_price ?? product.original_price ?? null;
+        },
+        get liveStock() {
+            return Alpine.store('stocks')?.for(product, product.stock ?? 12) ?? Math.max(0, Number(product.stock ?? 12) || 0);
         },
     }"
     class="group relative mx-auto flex h-full w-full flex-col rounded-[24px] border-[1.5px] border-[#C9DFDC] bg-[#F1F7F6] p-[3.5px] shadow-[0_12px_30px_-12px_rgba(14,138,128,0.14)] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[#0E8A80]/65 hover:bg-[#E2F3F0] hover:shadow-[0_20px_40px_-12px_rgba(14,138,128,0.22)] dark:border-[#2DD4BF]/20 dark:bg-[#18262E] dark:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)] dark:hover:border-[#2DD4BF]/55 dark:hover:bg-[#1D313B] sm:rounded-[28px] sm:p-[4.5px] [contain:layout_style]"
@@ -242,6 +260,17 @@
                     x-text="product.highlight || product.description || product.category_label"
                 ></p>
 
+                {{-- Real-Time Minimalist Stock Indicator --}}
+                <p
+                    class="mt-1.5 text-[10px] font-medium tabular-nums sm:text-[11px]"
+                    :class="liveStock <= 0 ? 'text-rose-600 dark:text-rose-400 font-semibold' : (liveStock <= 5 ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-[#5C6F73] dark:text-slate-400')"
+                    x-text="liveStock <= 0
+                        ? $store.prefs.pick('Stok habis', 'Out of stock')
+                        : (liveStock <= 5
+                            ? $store.prefs.pick(`Sisa ${liveStock} unit`, `Only ${liveStock} left`)
+                            : $store.prefs.pick(`Stok ${liveStock}`, `${liveStock} in stock`))"
+                ></p>
+
                 {{-- Interactive Variant Pills (Only when product has variants) --}}
                 <div
                     x-show="(product.variants || []).length > 0"
@@ -278,8 +307,9 @@
                     <button
                         type="button"
                         @click.stop="{{ $ctaAction }}"
+                        :disabled="liveStock <= 0"
                         aria-label="Tambah ke keranjang"
-                        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#112428] font-bold text-white shadow-[0_6px_14px_-6px_rgba(17,36,40,0.45)] transition-all hover:bg-[#0E8A80] active:scale-[0.95] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:h-auto sm:w-auto {{ $compact ? 'sm:px-3.5 sm:py-1.5 sm:text-[11.5px]' : 'sm:px-4 sm:py-2 sm:text-xs' }}"
+                        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#112428] font-bold text-white shadow-[0_6px_14px_-6px_rgba(17,36,40,0.45)] transition-all hover:bg-[#0E8A80] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] sm:h-auto sm:w-auto {{ $compact ? 'sm:px-3.5 sm:py-1.5 sm:text-[11.5px]' : 'sm:px-4 sm:py-2 sm:text-xs' }}"
                         @if ($addedCheck)
                             :class="{{ $addedCheck }} ? '!bg-[#0E8A80] !text-white' : ''"
                         @endif

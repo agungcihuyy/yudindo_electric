@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /dashboard
+Disallow: /akun
+Disallow: /checkout
+Disallow: /pembayaran
+Disallow: /pesanan-saya
+Disallow: /api/
+
+Sitemap: /sitemap.xml
+

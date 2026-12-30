@@ -42,11 +42,10 @@
 
     <div
         x-data="secureCheckoutPage(@js($checkoutConfig))"
-        class="min-h-screen text-[#1D1B1A]"
-        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
+        class="yudindo-dot-canvas min-h-screen text-[#1D1B1A] transition-colors duration-300 dark:text-[#F4F4F1]"
     >
         {{-- 1. Top Checkout Header with Existing Brand Logo, Inline 4-Step Stepper & Live Account --}}
-        <header class="border-b border-[#ECEAE6] bg-white">
+        <header class="border-b border-[#ECEAE6] bg-white transition-colors dark:border-white/10 dark:bg-[#0B1215]">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
                 <a href="{{ route('home') }}" class="group flex shrink-0 items-center" aria-label="Yudindo Elektrik — Beranda">
                     <img
@@ -54,7 +53,7 @@
                         alt="Yudindo Elektrik"
                         width="480"
                         height="156"
-                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
+                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5 dark:brightness-0 dark:invert"
                         loading="eager"
                         decoding="async"
                     />
@@ -62,60 +61,61 @@
 
                 {{-- Inline 4-Step Progress Stepper (Identical to QRIS & Status Page) --}}
                 <nav aria-label="Tahap Checkout" class="hidden items-center gap-2 text-xs lg:flex">
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
-                        <span>Keranjang</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80] dark:text-[#2DD4BF]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold dark:bg-[#0E8A80]/20">✓</span>
+                        <span x-text="$store.prefs.pick('Keranjang', 'Cart')">Keranjang</span>
                     </span>
-                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
+                    <span class="h-px w-5 bg-[#CFE4E0] dark:bg-[#0E8A80]/40"></span>
 
                     <span
                         :class="step >= 3
-                            ? 'inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]'
-                            : 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs'"
+                            ? 'inline-flex items-center gap-1.5 font-semibold text-[#0E8A80] dark:text-[#2DD4BF]'
+                            : 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs dark:bg-[#0E8A80]'"
                     >
                         <span
                             :class="step >= 3
-                                ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold'
+                                ? 'flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold dark:bg-[#0E8A80]/20'
                                 : 'flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]'"
                             x-text="step >= 3 ? '✓' : '2'"
                         >2</span>
-                        <span>Pengiriman</span>
+                        <span x-text="$store.prefs.pick('Pengiriman', 'Shipping')">Pengiriman</span>
                     </span>
-                    <span class="h-px w-5" :class="step >= 3 ? 'bg-[#CFE4E0]' : 'bg-[#E7E5E0]'"></span>
+                    <span class="h-px w-5" :class="step >= 3 ? 'bg-[#CFE4E0] dark:bg-[#0E8A80]/40' : 'bg-[#E7E5E0] dark:bg-white/15'"></span>
 
                     <span
                         :class="step >= 3
-                            ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs'
-                            : 'inline-flex items-center gap-1.5 font-medium text-[#8C8781]'"
+                            ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs dark:bg-[#0E8A80]'
+                            : 'inline-flex items-center gap-1.5 font-medium text-[#8C8781] dark:text-slate-500'"
                     >
                         <span
                             :class="step >= 3
                                 ? 'flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]'
-                                : 'flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]'"
+                                : 'flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763] dark:bg-white/10 dark:text-slate-400'"
                         >3</span>
-                        <span>Pembayaran</span>
+                        <span x-text="$store.prefs.pick('Pembayaran', 'Payment')">Pembayaran</span>
                     </span>
-                    <span class="h-px w-5 bg-[#E7E5E0]"></span>
+                    <span class="h-px w-5 bg-[#E7E5E0] dark:bg-white/15"></span>
 
-                    <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781]">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]">4</span>
-                        <span>Orderan Selesai</span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781] dark:text-slate-500">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763] dark:bg-white/10 dark:text-slate-400">4</span>
+                        <span x-text="$store.prefs.pick('Orderan Selesai', 'Order Complete')">Orderan Selesai</span>
                     </span>
                 </nav>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <x-prefs-toggles :show-theme="false" class="hidden sm:flex" />
                     <a
                         href="{{ route('customer.orders.index') }}"
-                        class="flex items-center gap-2.5 rounded-full border border-[#ECEAE6] bg-[#FAF9F7] py-1 pl-1.5 pr-3.5 text-xs text-[#6B6763] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#1D1B1A]"
+                        class="flex items-center gap-2.5 rounded-full border border-[#ECEAE6] bg-[#FAF9F7] py-1 pl-1.5 pr-3.5 text-xs text-[#6B6763] transition-colors hover:border-[#0E8A80] hover:bg-white hover:text-[#1D1B1A] dark:border-white/15 dark:bg-[#131E24] dark:text-slate-300 dark:hover:border-[#2DD4BF] dark:hover:text-white"
                     >
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1E22] text-[11px] font-bold uppercase text-white">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1E22] text-[11px] font-bold uppercase text-white dark:bg-[#0E8A80]">
                             @if (! empty($customer['avatar']))
                                 <img src="{{ $customer['avatar'] }}" alt="{{ $fullName ?: 'Pelanggan' }}" class="h-full w-full object-cover">
                             @else
                                 {{ strtoupper(substr($fullName ?: 'P', 0, 1)) }}
                             @endif
                         </span>
-                        <span class="max-w-[160px] truncate font-semibold text-[#1D1B1A]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
+                        <span class="max-w-[140px] truncate font-semibold text-[#1D1B1A] dark:text-[#F4F4F1]">{{ $fullName ?: ($customer['email'] ?? 'Pelanggan') }}</span>
                     </a>
                 </div>
             </div>
@@ -127,17 +127,17 @@
             <div
                 x-cloak
                 x-show="items.length === 0"
-                class="mx-auto max-w-lg rounded-2xl border border-dashed border-[#D6D3CD] bg-[#FAF9F7] px-6 py-14 text-center"
+                class="mx-auto max-w-lg rounded-2xl border border-dashed border-[#D6D3CD] bg-[#FAF9F7] px-6 py-14 text-center dark:border-white/15 dark:bg-[#131E24]"
             >
-                <p class="text-base font-bold text-[#1D1B1A]">Keranjang Checkout Masih Kosong</p>
-                <p class="mt-1.5 text-xs text-[#6B6763]">
+                <p class="text-base font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Keranjang Checkout Masih Kosong', 'Your Checkout Cart is Empty')">Keranjang Checkout Masih Kosong</p>
+                <p class="mt-1.5 text-xs text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Pilih produk elektronik terlebih dahulu dari halaman katalog atau detail produk untuk melanjutkan pembayaran.', 'Select electronic products from our catalog or product detail page first to proceed to payment.')">
                     Pilih produk elektronik terlebih dahulu dari halaman katalog atau detail produk untuk melanjutkan pembayaran.
                 </p>
                 <a
                     href="{{ route('shop.index') }}"
-                    class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#221F1D] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80]"
+                    class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#221F1D] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
                 >
-                    <span>Mulai Belanja</span>
+                    <span x-text="$store.prefs.pick('Mulai Belanja', 'Start Shopping')">Mulai Belanja</span>
                     <span aria-hidden="true">&rarr;</span>
                 </a>
             </div>
@@ -148,18 +148,18 @@
                 class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
             >
                 {{-- MOBILE-ONLY TOP ITEMS SUMMARY (Items above Form, Payment below Form on < lg) --}}
-                <section class="border-b-[1.5px] border-[#C9C5BE] pb-7 lg:hidden">
-                    <div class="flex items-center justify-between gap-2 border-b-[1.5px] border-[#C9C5BE] pb-3">
-                        <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
-                        <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
+                <section class="border-b-[1.5px] border-[#C9C5BE] pb-7 dark:border-white/12 lg:hidden">
+                    <div class="flex items-center justify-between gap-2 border-b-[1.5px] border-[#C9C5BE] pb-3 dark:border-white/12">
+                        <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Ringkasan Pesanan', 'Order Summary')">Ringkasan Pesanan</h2>
+                        <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A] dark:text-slate-400 dark:hover:text-white" x-text="$store.prefs.pick('Ubah keranjang', 'Edit cart')">
                             Ubah keranjang
                         </a>
                     </div>
 
-                    <div class="mt-3 divide-y divide-[#D6D3CD]">
+                    <div class="mt-3 divide-y divide-[#D6D3CD] dark:divide-white/10">
                         <template x-for="(item, idx) in items" :key="'co-mobile-item-' + idx">
                             <div class="flex items-center gap-3.5 py-3.5 first:pt-1 last:pb-1">
-                                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
+                                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] dark:border-white/10 dark:bg-[#131E24]">
                                     <img
                                         :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
                                         :alt="item.name"
@@ -168,23 +168,23 @@
                                     >
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
-                                    <p class="mt-0.5 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                    <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="item.name"></p>
+                                    <p class="mt-0.5 text-xs text-[#6B6763] dark:text-slate-400" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
                                     <div class="mt-2 flex items-center gap-2">
                                         <button
                                             type="button"
                                             @click="updateItemQty(idx, -1)"
-                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                                         >&minus;</button>
-                                        <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
+                                        <span class="min-w-6 text-center text-xs font-bold tabular-nums dark:text-[#F4F4F1]" x-text="item.qty"></span>
                                         <button
                                             type="button"
                                             @click="updateItemQty(idx, 1)"
-                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                                         >+</button>
                                     </div>
                                 </div>
-                                <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
+                                <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(item.price * item.qty)"></span>
                             </div>
                         </template>
                     </div>
@@ -192,30 +192,30 @@
                     {{-- Proteksi Pengiriman (5% dari Subtotal Produk) - Mobile --}}
                     <label
                         :class="shippingProtection
-                            ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20'
-                            : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60'"
+                            ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20 dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]/25'
+                            : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60 dark:border-white/15 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60'"
                         class="mt-4 flex cursor-pointer items-start justify-between gap-3 rounded-xl border-[1.5px] p-3.5 transition-all"
                     >
                         <div class="flex items-start gap-2.5">
                             <input
                                 type="checkbox"
                                 x-model="shippingProtection"
-                                class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80]"
+                                class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80] dark:border-white/20"
                             >
                             <div>
-                                <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A]">
-                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]">
+                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
                                         <path d="m9 12 2 2 4-4" />
                                     </svg>
-                                    <span>Proteksi Pengiriman (5%)</span>
+                                    <span x-text="$store.prefs.pick('Proteksi Pengiriman (5%)', 'Shipping Protection (5%)')">Proteksi Pengiriman (5%)</span>
                                 </p>
-                                <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763]">
+                                <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Lindungi barang dari kerusakan atau kehilangan selama pengiriman.', 'Protect your items against damage or loss during transit.')">
                                     Lindungi barang dari kerusakan atau kehilangan selama pengiriman.
                                 </p>
                             </div>
                         </div>
-                        <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(protectionFee)"></span>
+                        <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80] dark:text-[#2DD4BF]" x-text="formatRupiah(protectionFee)"></span>
                     </label>
                 </section>
 
@@ -223,15 +223,15 @@
                 <div class="space-y-8 lg:col-span-7">
                     {{-- Shipping Information --}}
                     <section>
-                        <div class="border-b border-[#ECEAE6] pb-3">
-                            <h1 class="text-lg font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Informasi Pengiriman</h1>
-                            <p class="mt-0.5 text-xs text-[#6B6763]">Lengkapi data penerima dan tandai titik alamat pengiriman Anda.</p>
+                        <div class="border-b border-[#ECEAE6] pb-3 dark:border-white/10">
+                            <h1 class="text-lg font-extrabold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Informasi Pengiriman', 'Shipping Information')">Informasi Pengiriman</h1>
+                            <p class="mt-0.5 text-xs text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Lengkapi data penerima dan tandai titik alamat pengiriman Anda.', 'Complete recipient details and pin your delivery location.')">Lengkapi data penerima dan tandai titik alamat pengiriman Anda.</p>
                         </div>
 
                         <div class="mt-5 space-y-4">
                             {{-- Locked Country Field --}}
                             <div>
-                                <label for="co-country" class="block text-xs font-bold text-[#1D1B1A]">Negara / Wilayah</label>
+                                <label for="co-country" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Negara / Wilayah', 'Country / Region')">Negara / Wilayah</label>
                                 <div class="relative mt-1.5">
                                     <input
                                         id="co-country"
@@ -240,63 +240,65 @@
                                         readonly
                                         disabled
                                         aria-readonly="true"
-                                        class="w-full cursor-not-allowed rounded-xl border-[1.5px] border-[#D8D4CE] bg-[#F2F1ED] py-3 pl-4 pr-24 text-sm font-semibold text-[#5C5854] select-none focus:outline-none"
+                                        class="w-full cursor-not-allowed rounded-xl border-[1.5px] border-[#D8D4CE] bg-[#F2F1ED] py-3 pl-4 pr-24 text-sm font-semibold text-[#5C5854] select-none focus:outline-none dark:border-white/10 dark:bg-[#131E24]/70 dark:text-slate-400"
                                     >
-                                    <span class="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#6B6763] ring-1 ring-[#D8D4CE]">
+                                    <span class="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#6B6763] ring-1 ring-[#D8D4CE] dark:bg-white/10 dark:text-slate-300 dark:ring-white/15">
                                         <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                         </svg>
-                                        <span>Tetap</span>
+                                        <span x-text="$store.prefs.pick('Tetap', 'Fixed')">Tetap</span>
                                     </span>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label for="co-first-name" class="block text-xs font-bold text-[#1D1B1A]">Nama Depan <span class="text-rose-600">*</span></label>
+                                    <label for="co-first-name" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Nama Depan', 'First Name')">Nama Depan</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <input
                                         id="co-first-name"
                                         type="text"
                                         x-model="form.first_name"
                                         required
+                                        :placeholder="$store.prefs.pick('Nama depan', 'First name')"
                                         placeholder="Nama depan"
-                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                     >
                                 </div>
                                 <div>
-                                    <label for="co-last-name" class="block text-xs font-bold text-[#1D1B1A]">Nama Belakang</label>
+                                    <label for="co-last-name" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Nama Belakang', 'Last Name')">Nama Belakang</label>
                                     <input
                                         id="co-last-name"
                                         type="text"
                                         x-model="form.last_name"
+                                        :placeholder="$store.prefs.pick('Nama belakang (opsional)', 'Last name (optional)')"
                                         placeholder="Nama belakang (opsional)"
-                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                     >
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label for="co-email" class="block text-xs font-bold text-[#1D1B1A]">Alamat Email <span class="text-rose-600">*</span></label>
+                                    <label for="co-email" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Alamat Email', 'Email Address')">Alamat Email</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <input
                                         id="co-email"
                                         type="email"
                                         x-model="form.email"
                                         required
                                         placeholder="nama@email.com"
-                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                     >
                                 </div>
                                 <div>
-                                    <label for="co-phone" class="block text-xs font-bold text-[#1D1B1A]">Nomor WhatsApp / HP <span class="text-rose-600">*</span></label>
+                                    <label for="co-phone" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Nomor WhatsApp / HP', 'WhatsApp / Phone Number')">Nomor WhatsApp / HP</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <input
                                         id="co-phone"
                                         type="tel"
                                         x-model="form.phone"
                                         required
                                         placeholder="081234567890"
-                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                     >
                                 </div>
                             </div>
@@ -305,20 +307,20 @@
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                 {{-- Custom Searchable Provinsi Dropdown (Always Opens Downward) --}}
                                 <div class="relative" @click.outside="provinceOpen = false" @keydown.escape.window="provinceOpen = false">
-                                    <label for="co-province-btn" class="block text-xs font-bold text-[#1D1B1A]">Provinsi <span class="text-rose-600">*</span></label>
+                                    <label for="co-province-btn" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Provinsi', 'Province')">Provinsi</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <button
                                         id="co-province-btn"
                                         type="button"
                                         @click="toggleProvinceDropdown()"
                                         :aria-expanded="provinceOpen.toString()"
-                                        :class="provinceOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20' : 'border-[#C9C5BE] hover:border-[#1D1B1A]'"
-                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none"
+                                        :class="provinceOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20 dark:border-[#2DD4BF]' : 'border-[#C9C5BE] hover:border-[#1D1B1A] dark:border-white/15 dark:hover:border-[#2DD4BF]'"
+                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none dark:bg-[#131E24] dark:text-[#F4F4F1]"
                                     >
-                                        <span class="truncate" x-text="form.province || 'Pilih Provinsi'">Bali</span>
+                                        <span class="truncate" x-text="form.province || $store.prefs.pick('Pilih Provinsi', 'Select Province')">Bali</span>
                                         <svg
                                             viewBox="0 0 24 24"
-                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200"
-                                            :class="provinceOpen ? 'rotate-180 text-[#0E8A80]' : ''"
+                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200 dark:text-slate-400"
+                                            :class="provinceOpen ? 'rotate-180 text-[#0E8A80] dark:text-[#2DD4BF]' : ''"
                                             fill="none"
                                             stroke="currentColor"
                                             stroke-width="2"
@@ -339,9 +341,9 @@
                                         x-transition:leave="transition ease-in duration-100"
                                         x-transition:leave-start="opacity-100 translate-y-0"
                                         x-transition:leave-end="opacity-0 -translate-y-1"
-                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)]"
+                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)] dark:border-white/15 dark:bg-[#131E24]"
                                     >
-                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2">
+                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2 dark:border-white/10 dark:bg-[#0B1215]">
                                             <div class="relative">
                                                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <circle cx="11" cy="11" r="8" />
@@ -352,8 +354,9 @@
                                                     x-ref="provinceSearchInput"
                                                     x-model="provinceQuery"
                                                     @keydown.enter.prevent="if (filteredProvinces.length > 0) selectProvince(filteredProvinces[0])"
+                                                    :placeholder="$store.prefs.pick('Ketik provinsi...', 'Search province...')"
                                                     placeholder="Ketik provinsi..."
-                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none"
+                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500"
                                                 >
                                             </div>
                                         </div>
@@ -369,17 +372,17 @@
                                                     type="button"
                                                     @click="selectProvince(prov)"
                                                     :class="form.province === prov
-                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58]'
-                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7]'"
+                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58] dark:bg-[#0E8A80]/25 dark:text-[#2DD4BF]'
+                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7] dark:text-slate-200 dark:hover:bg-white/10'"
                                                     class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors"
                                                 >
                                                     <span class="truncate" x-text="prov"></span>
-                                                    <svg x-show="form.province === prov" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg x-show="form.province === prov" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                 </button>
                                             </template>
-                                            <p x-show="filteredProvinces.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094]">
+                                            <p x-show="filteredProvinces.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094] dark:text-slate-400" x-text="$store.prefs.pick('Provinsi tidak ditemukan', 'Province not found')">
                                                 Provinsi tidak ditemukan
                                             </p>
                                         </div>
@@ -388,20 +391,20 @@
 
                                 {{-- Custom Searchable Kota / Kabupaten Dropdown (Always Opens Downward) --}}
                                 <div class="relative" @click.outside="cityOpen = false" @keydown.escape.window="cityOpen = false">
-                                    <label for="co-city-btn" class="block text-xs font-bold text-[#1D1B1A]">Kota / Kabupaten <span class="text-rose-600">*</span></label>
+                                    <label for="co-city-btn" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Kota / Kabupaten', 'City / Regency')">Kota / Kabupaten</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <button
                                         id="co-city-btn"
                                         type="button"
                                         @click="toggleCityDropdown()"
                                         :aria-expanded="cityOpen.toString()"
-                                        :class="cityOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20' : 'border-[#C9C5BE] hover:border-[#1D1B1A]'"
-                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none"
+                                        :class="cityOpen ? 'border-[#0E8A80] ring-2 ring-[#0E8A80]/20 dark:border-[#2DD4BF]' : 'border-[#C9C5BE] hover:border-[#1D1B1A] dark:border-white/15 dark:hover:border-[#2DD4BF]'"
+                                        class="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white px-4 py-3 text-left text-sm font-medium text-[#1D1B1A] shadow-2xs transition-all focus:outline-none dark:bg-[#131E24] dark:text-[#F4F4F1]"
                                     >
-                                        <span class="truncate" x-text="form.city || 'Pilih Kota / Kab'">Kota Denpasar</span>
+                                        <span class="truncate" x-text="form.city || $store.prefs.pick('Pilih Kota / Kab', 'Select City')">Kota Denpasar</span>
                                         <svg
                                             viewBox="0 0 24 24"
-                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200"
-                                            :class="cityOpen ? 'rotate-180 text-[#0E8A80]' : ''"
+                                            class="h-4 w-4 shrink-0 text-[#6B6763] transition-transform duration-200 dark:text-slate-400"
+                                            :class="cityOpen ? 'rotate-180 text-[#0E8A80] dark:text-[#2DD4BF]' : ''"
                                             fill="none"
                                             stroke="currentColor"
                                             stroke-width="2"
@@ -422,9 +425,9 @@
                                         x-transition:leave="transition ease-in duration-100"
                                         x-transition:leave-start="opacity-100 translate-y-0"
                                         x-transition:leave-end="opacity-0 -translate-y-1"
-                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)]"
+                                        class="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-2xl border border-[#DCE6E4] bg-white shadow-[0_18px_40px_-14px_rgba(11,30,34,0.24)] dark:border-white/15 dark:bg-[#131E24]"
                                     >
-                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2">
+                                        <div class="border-b border-[#EDF2F1] bg-[#FAFDFC] p-2 dark:border-white/10 dark:bg-[#0B1215]">
                                             <div class="relative">
                                                 <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <circle cx="11" cy="11" r="8" />
@@ -435,8 +438,9 @@
                                                     x-ref="citySearchInput"
                                                     x-model="cityQuery"
                                                     @keydown.enter.prevent="if (filteredCities.length > 0) selectCity(filteredCities[0])"
+                                                    :placeholder="$store.prefs.pick('Ketik kota/kab...', 'Search city...')"
                                                     placeholder="Ketik kota/kab..."
-                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none"
+                                                    class="w-full rounded-xl border border-[#DCE6E4] bg-white py-2 pl-8 pr-3 text-xs text-[#1D1B1A] placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500"
                                                 >
                                             </div>
                                         </div>
@@ -452,17 +456,17 @@
                                                     type="button"
                                                     @click="selectCity(cityName)"
                                                     :class="form.city === cityName
-                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58]'
-                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7]'"
+                                                        ? 'bg-[#E3F5F2] font-bold text-[#0B5F58] dark:bg-[#0E8A80]/25 dark:text-[#2DD4BF]'
+                                                        : 'font-medium text-[#1D1B1A] hover:bg-[#F5F8F7] dark:text-slate-200 dark:hover:bg-white/10'"
                                                     class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors"
                                                 >
                                                     <span class="truncate" x-text="cityName"></span>
-                                                    <svg x-show="form.city === cityName" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg x-show="form.city === cityName" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                 </button>
                                             </template>
-                                            <p x-show="filteredCities.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094]">
+                                            <p x-show="filteredCities.length === 0" class="px-3 py-4 text-center text-xs text-[#7B9094] dark:text-slate-400" x-text="$store.prefs.pick('Kota / Kabupaten tidak ditemukan', 'City not found')">
                                                 Kota / Kabupaten tidak ditemukan
                                             </p>
                                         </div>
@@ -470,7 +474,7 @@
                                 </div>
 
                                 <div>
-                                    <label for="co-postal" class="block text-xs font-bold text-[#1D1B1A]">Kode Pos</label>
+                                    <label for="co-postal" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Kode Pos', 'Postal Code')">Kode Pos</label>
                                     <input
                                         id="co-postal"
                                         type="text"
@@ -478,7 +482,7 @@
                                         maxlength="10"
                                         x-model="form.postal_code"
                                         placeholder="80222"
-                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                        class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                     >
                                 </div>
                             </div>
@@ -486,27 +490,27 @@
                             {{-- Full Address + Interactive Map Pin Picker --}}
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <label for="co-address" class="block text-xs font-bold text-[#1D1B1A]">Alamat Lengkap (Jalan, No. Rumah, Patokan) <span class="text-rose-600">*</span></label>
+                                    <label for="co-address" class="block text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]"><span x-text="$store.prefs.pick('Alamat Lengkap (Jalan, No. Rumah, Patokan)', 'Full Address (Street, House No., Landmark)')">Alamat Lengkap (Jalan, No. Rumah, Patokan)</span> <span class="text-rose-600 dark:text-rose-400">*</span></label>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <button
                                             type="button"
                                             @click="toggleMapPicker()"
-                                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0E8A80]/40 bg-[#E3F5F2] px-3 py-1 text-[11px] font-bold text-[#0B5F58] transition-colors hover:bg-[#0E8A80] hover:text-white"
+                                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0E8A80]/40 bg-[#E3F5F2] px-3 py-1 text-[11px] font-bold text-[#0B5F58] transition-colors hover:bg-[#0E8A80] hover:text-white dark:border-[#2DD4BF]/35 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF] dark:hover:bg-[#0E8A80] dark:hover:text-white"
                                         >
                                             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                                                 <circle cx="12" cy="10" r="3" />
                                             </svg>
-                                            <span x-text="mapOpen ? 'Tutup Peta' : 'Tandai di Maps'">Tandai di Maps</span>
+                                            <span x-text="mapOpen ? $store.prefs.pick('Tutup Peta', 'Close Map') : $store.prefs.pick('Tandai di Maps', 'Pin on Map')">Tandai di Maps</span>
                                         </button>
 
                                         <button
                                             type="button"
                                             @click="useCurrentLocation()"
                                             :disabled="locatingMap"
-                                            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C9C5BE] bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] disabled:opacity-50"
+                                            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C9C5BE] bg-white px-3 py-1 text-[11px] font-semibold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] disabled:opacity-50 dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
                                         >
-                                            <span x-text="locatingMap ? 'Mencari GPS...' : 'Lokasi Saya'">Lokasi Saya</span>
+                                            <span x-text="locatingMap ? $store.prefs.pick('Mencari GPS...', 'Locating GPS...') : $store.prefs.pick('Lokasi Saya', 'My Location')">Lokasi Saya</span>
                                         </button>
                                     </div>
                                 </div>
@@ -516,14 +520,15 @@
                                     type="text"
                                     x-model="form.address"
                                     required
+                                    :placeholder="$store.prefs.pick('Contoh: Jl. Pulau Belitung No. 18, Pedungan', 'Example: Jl. Pulau Belitung No. 18, Pedungan')"
                                     placeholder="Contoh: Jl. Pulau Belitung No. 18, Pedungan"
-                                    class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none"
+                                    class="mt-1.5 w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-4 py-3 text-sm text-[#1D1B1A] shadow-2xs placeholder:text-[#9A958E] transition-colors focus:border-[#0E8A80] focus:ring-2 focus:ring-[#0E8A80]/20 focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                                 >
 
                                 {{-- Pinned Coordinates Indicator --}}
-                                <div x-cloak x-show="form.lat && form.lng" class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E8A80]/25 bg-[#F2FAF8] px-3.5 py-2 text-[11px]">
-                                    <span class="font-medium text-[#0B5F58]">
-                                        Titik Maps ditandai:
+                                <div x-cloak x-show="form.lat && form.lng" class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0E8A80]/25 bg-[#F2FAF8] px-3.5 py-2 text-[11px] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/15">
+                                    <span class="font-medium text-[#0B5F58] dark:text-[#2DD4BF]">
+                                        <span x-text="$store.prefs.pick('Titik Maps ditandai:', 'Map pin set:')">Titik Maps ditandai:</span>
                                         <strong class="font-mono" x-text="`${Number(form.lat).toFixed(5)}, ${Number(form.lng).toFixed(5)}`"></strong>
                                     </span>
                                     <div class="flex items-center gap-3">
@@ -531,14 +536,16 @@
                                             :href="`https://www.google.com/maps?q=${form.lat},${form.lng}`"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="font-bold text-[#0E8A80] hover:underline"
+                                            class="font-bold text-[#0E8A80] hover:underline dark:text-[#2DD4BF]"
+                                            x-text="$store.prefs.pick('Buka Google Maps ↗', 'Open Google Maps ↗')"
                                         >
                                             Buka Google Maps ↗
                                         </a>
                                         <button
                                             type="button"
                                             @click="clearMapPin()"
-                                            class="cursor-pointer font-bold text-rose-600 hover:underline"
+                                            class="cursor-pointer font-bold text-rose-600 hover:underline dark:text-rose-400"
+                                            x-text="$store.prefs.pick('Hapus Pin', 'Remove Pin')"
                                         >
                                             Hapus Pin
                                         </button>
@@ -550,11 +557,11 @@
                                     x-cloak
                                     x-show="mapOpen"
                                     x-transition
-                                    class="mt-3 overflow-hidden rounded-2xl border-[1.5px] border-[#C9C5BE] bg-white shadow-sm"
+                                    class="mt-3 overflow-hidden rounded-2xl border-[1.5px] border-[#C9C5BE] bg-white shadow-sm dark:border-white/15 dark:bg-[#131E24]"
                                 >
-                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE6] bg-[#FAF9F7] px-3.5 py-2 text-[11px] text-[#5C5854]">
-                                        <span>Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
-                                        <span x-show="geocodingMap" class="font-semibold text-[#0E8A80]">Mengambil nama alamat...</span>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE6] bg-[#FAF9F7] px-3.5 py-2 text-[11px] text-[#5C5854] dark:border-white/10 dark:bg-[#0B1215] dark:text-slate-300">
+                                        <span x-text="$store.prefs.pick('Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.', 'Click the map or drag the pin to mark your delivery location.')">Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
+                                        <span x-show="geocodingMap" class="font-semibold text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Mengambil nama alamat...', 'Looking up address...')">Mengambil nama alamat...</span>
                                     </div>
                                     <div
                                         id="checkout-map-picker"
@@ -566,9 +573,9 @@
                                 </div>
                             </div>
 
-                            <label class="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-[#4A4744]">
-                                <input type="checkbox" x-model="saveAddress" class="h-4 w-4 rounded border-[#C9C5BE] accent-[#0E8A80]">
-                                <span>Simpan alamat ini untuk pesanan berikutnya.</span>
+                            <label class="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-[#4A4744] dark:text-slate-300">
+                                <input type="checkbox" x-model="saveAddress" class="h-4 w-4 rounded border-[#C9C5BE] accent-[#0E8A80] dark:border-white/20">
+                                <span x-text="$store.prefs.pick('Simpan alamat ini untuk pesanan berikutnya.', 'Save this address for future orders.')">Simpan alamat ini untuk pesanan berikutnya.</span>
                             </label>
                         </div>
                     </section>
@@ -576,9 +583,9 @@
                     {{-- Delivery Method (Dynamic Regional Rates) --}}
                     <section>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pengiriman</h2>
+                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Metode Pengiriman', 'Shipping Method')">Metode Pengiriman</h2>
                             <span
-                                class="rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0B5F58]"
+                                class="rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]"
                                 x-text="shippingQuote.zone_label"
                             >Area Denpasar &amp; Badung</span>
                         </div>
@@ -588,25 +595,25 @@
                                 type="button"
                                 @click="deliveryMethod = 'standard'"
                                 :class="deliveryMethod === 'standard'
-                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A] dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40 dark:border-white/15 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60'"
                                 class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all"
                             >
                                 <div class="flex items-start gap-3">
                                     <span
                                         class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
-                                        :class="deliveryMethod === 'standard' ? 'border-[#1D1B1A]' : 'border-[#C7C3BC]'"
+                                        :class="deliveryMethod === 'standard' ? 'border-[#1D1B1A] dark:border-[#2DD4BF]' : 'border-[#C7C3BC] dark:border-white/30'"
                                     >
-                                        <span x-show="deliveryMethod === 'standard'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
+                                        <span x-show="deliveryMethod === 'standard'" class="h-2 w-2 rounded-full bg-[#1D1B1A] dark:bg-[#2DD4BF]"></span>
                                     </span>
                                     <div>
-                                        <p class="text-xs font-bold text-[#1D1B1A]" x-text="shippingQuote.options.standard.service">Pengiriman Standar / Ambil Gerai</p>
-                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="`${shippingQuote.options.standard.courier} • ${shippingQuote.options.standard.eta}`">Kurir Yudindo • 1-2 hari kerja</p>
+                                        <p class="text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="shippingQuote.options.standard.service">Pengiriman Standar / Ambil Gerai</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763] dark:text-slate-400" x-text="`${shippingQuote.options.standard.courier} • ${shippingQuote.options.standard.eta}`">Kurir Yudindo • 1-2 hari kerja</p>
                                     </div>
                                 </div>
                                 <span
-                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]"
-                                    x-text="shippingQuote.options.standard.cost > 0 ? formatRupiah(shippingQuote.options.standard.cost) : 'GRATIS'"
+                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]"
+                                    x-text="shippingQuote.options.standard.cost > 0 ? formatRupiah(shippingQuote.options.standard.cost) : $store.prefs.pick('GRATIS', 'FREE')"
                                 >GRATIS</span>
                             </button>
 
@@ -614,24 +621,24 @@
                                 type="button"
                                 @click="deliveryMethod = 'express'"
                                 :class="deliveryMethod === 'express'
-                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40'"
+                                    ? 'border-[#1D1B1A] bg-[#F7F6F4] ring-1 ring-[#1D1B1A] dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#1D1B1A]/40 dark:border-white/15 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60'"
                                 class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all"
                             >
                                 <div class="flex items-start gap-3">
                                     <span
                                         class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
-                                        :class="deliveryMethod === 'express' ? 'border-[#1D1B1A]' : 'border-[#C7C3BC]'"
+                                        :class="deliveryMethod === 'express' ? 'border-[#1D1B1A] dark:border-[#2DD4BF]' : 'border-[#C7C3BC] dark:border-white/30'"
                                     >
-                                        <span x-show="deliveryMethod === 'express'" class="h-2 w-2 rounded-full bg-[#1D1B1A]"></span>
+                                        <span x-show="deliveryMethod === 'express'" class="h-2 w-2 rounded-full bg-[#1D1B1A] dark:bg-[#2DD4BF]"></span>
                                     </span>
                                     <div>
-                                        <p class="text-xs font-bold text-[#1D1B1A]" x-text="shippingQuote.options.express.service">Express + Instalasi Teknisi</p>
-                                        <p class="mt-0.5 text-[11px] text-[#6B6763]" x-text="`${shippingQuote.options.express.courier} • ${shippingQuote.options.express.eta}`">Kurir Yudindo Express • Same-day</p>
+                                        <p class="text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="shippingQuote.options.express.service">Express + Instalasi Teknisi</p>
+                                        <p class="mt-0.5 text-[11px] text-[#6B6763] dark:text-slate-400" x-text="`${shippingQuote.options.express.courier} • ${shippingQuote.options.express.eta}`">Kurir Yudindo Express • Same-day</p>
                                     </div>
                                 </div>
                                 <span
-                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A]"
+                                    class="shrink-0 text-xs font-bold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]"
                                     x-text="formatRupiah(shippingQuote.options.express.cost)"
                                 >Rp 50.000</span>
                             </button>
@@ -641,24 +648,24 @@
                     {{-- Payment Method — Inline Selection Directly on This Page (AERA Style) --}}
                     <section>
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A]">Metode Pembayaran</h2>
+                            <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Metode Pembayaran', 'Payment Method')">Metode Pembayaran</h2>
                             <span
                                 class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em]"
-                                :class="paymentGroup === 'whatsapp' ? 'text-[#16A34A]' : 'text-[#0E8A80]'"
-                                x-text="paymentGroup === 'whatsapp' ? 'Konfirmasi Admin WA' : 'Midtrans {{ $midtransIsProduction ? 'Live' : 'Sandbox' }}'"
+                                :class="paymentGroup === 'whatsapp' ? 'text-[#16A34A] dark:text-emerald-400' : 'text-[#0E8A80] dark:text-[#2DD4BF]'"
+                                x-text="paymentGroup === 'whatsapp' ? $store.prefs.pick('Konfirmasi Admin WA', 'WhatsApp Admin Confirmation') : 'Midtrans {{ $midtransIsProduction ? 'Live' : 'Sandbox' }}'"
                             ></span>
                         </div>
 
                         <div
                             x-cloak
                             x-show="isWhatsappOnlyCheckout"
-                            class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-3.5 py-2.5 text-xs text-[#166534]"
+                            class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-3.5 py-2.5 text-xs text-[#166534] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
                         >
-                            <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A] dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                             </svg>
-                            <p class="leading-relaxed">
+                            <p class="leading-relaxed" x-text="$store.prefs.pick('Khusus pembelian promo Krisbow Industrial Fan, metode pembayaran Midtrans lainnya dikunci sementara — silakan selesaikan pemesanan melalui WhatsApp.', 'For the Krisbow Industrial Fan promo, other Midtrans methods are temporarily locked — please complete your order via WhatsApp.')">
                                 Khusus pembelian promo <strong>Krisbow Industrial Fan</strong>, metode pembayaran Midtrans lainnya dikunci sementara — silakan selesaikan pemesanan melalui <strong>WhatsApp</strong>.
                             </p>
                         </div>
@@ -670,26 +677,26 @@
                                 :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('qris')"
                                 :class="isWhatsappOnlyCheckout
-                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60 dark:border-white/10 dark:bg-[#131E24]/50 dark:text-slate-500'
                                     : (paymentGroup === 'qris'
-                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
-                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A] dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:text-white dark:ring-[#2DD4BF]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40 dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]/60')"
                                 class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
                                 <span class="flex items-center gap-2">
-                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="3" width="7" height="7" rx="1" />
                                         <rect x="14" y="3" width="7" height="7" rx="1" />
                                         <rect x="3" y="14" width="7" height="7" rx="1" />
                                         <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
                                     </svg>
-                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84] dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                     </svg>
                                     <span>QRIS / GoPay</span>
                                 </span>
-                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84] dark:text-slate-500" x-text="$store.prefs.pick('Terkunci', 'Locked')">Terkunci</span>
                             </button>
 
                             {{-- Option 2: Virtual Account --}}
@@ -698,23 +705,23 @@
                                 :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('va')"
                                 :class="isWhatsappOnlyCheckout
-                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60 dark:border-white/10 dark:bg-[#131E24]/50 dark:text-slate-500'
                                     : (paymentGroup === 'va'
-                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
-                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A] dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:text-white dark:ring-[#2DD4BF]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40 dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]/60')"
                                 class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
                                 <span class="flex items-center gap-2">
-                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A] dark:text-[#F4F4F1]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
                                     </svg>
-                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84] dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                     </svg>
                                     <span>Virtual Account</span>
                                 </span>
-                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84] dark:text-slate-500" x-text="$store.prefs.pick('Terkunci', 'Locked')">Terkunci</span>
                             </button>
 
                             {{-- Option 3: Credit / Debit Card --}}
@@ -723,24 +730,24 @@
                                 :disabled="isWhatsappOnlyCheckout"
                                 @click="selectPaymentGroup('card')"
                                 :class="isWhatsappOnlyCheckout
-                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60'
+                                    ? 'cursor-not-allowed border-[#E5E2DC] bg-[#F3F2EF] text-[#8E8A84] opacity-60 dark:border-white/10 dark:bg-[#131E24]/50 dark:text-slate-500'
                                     : (paymentGroup === 'card'
-                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A]'
-                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40')"
+                                        ? 'cursor-pointer border-[#1D1B1A] bg-[#F7F6F4] text-[#1D1B1A] ring-1 ring-[#1D1B1A] dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:text-white dark:ring-[#2DD4BF]'
+                                        : 'cursor-pointer border-[#E5E2DC] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]/40 dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]/60')"
                                 class="relative flex flex-col items-center justify-center gap-1 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all"
                             >
                                 <span class="flex items-center gap-2">
-                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-show="!isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-[#1D1B1A] dark:text-[#F4F4F1]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="2" y="5" width="20" height="14" rx="2" />
                                         <line x1="2" y1="10" x2="22" y2="10" />
                                     </svg>
-                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg x-cloak x-show="isWhatsappOnlyCheckout" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#8E8A84] dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                     </svg>
-                                    <span>Kartu Kredit</span>
+                                    <span x-text="$store.prefs.pick('Kartu Kredit', 'Credit Card')">Kartu Kredit</span>
                                 </span>
-                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84]">Terkunci</span>
+                                <span x-cloak x-show="isWhatsappOnlyCheckout" class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#8E8A84] dark:text-slate-500" x-text="$store.prefs.pick('Terkunci', 'Locked')">Terkunci</span>
                             </button>
 
                             {{-- Option 4: WhatsApp --}}
@@ -748,9 +755,9 @@
                                 type="button"
                                 @click="selectPaymentGroup('whatsapp')"
                                 :class="paymentGroup === 'whatsapp'
-                                    ? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
-                                    : 'border-[#E5E2DC] bg-white hover:border-[#16A34A]/50'"
-                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all"
+                                    ? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A] dark:border-emerald-400 dark:bg-emerald-500/15 dark:ring-emerald-400'
+                                    : 'border-[#E5E2DC] bg-white hover:border-[#16A34A]/50 dark:border-white/15 dark:bg-[#131E24] dark:hover:border-emerald-400/60'"
+                                class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-3.5 text-xs font-bold text-[#1D1B1A] transition-all dark:text-[#F4F4F1]"
                             >
                                 <svg viewBox="0 0 32 32" class="h-4 w-4 shrink-0 fill-[#25D366]" aria-hidden="true">
                                     <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
@@ -760,24 +767,24 @@
                         </div>
 
                         {{-- Inline Dynamic Sub-Panel for Selected Payment Method --}}
-                        <div class="mt-3.5 rounded-xl border border-[#E7E5E0] bg-[#FAF9F7] p-4 text-xs">
+                        <div class="mt-3.5 rounded-xl border border-[#E7E5E0] bg-[#FAF9F7] p-4 text-xs dark:border-white/10 dark:bg-[#131E24]">
                             <template x-if="paymentGroup === 'qris'">
                                 <div>
-                                    <p class="font-bold text-[#1D1B1A]">Pilih Channel QR / e-Wallet (Langsung Muncul QR):</p>
+                                    <p class="font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Pilih Channel QR / e-Wallet (Langsung Muncul QR):', 'Select QR / e-Wallet Channel (Instant QR):')">Pilih Channel QR / e-Wallet (Langsung Muncul QR):</p>
                                     <div class="mt-2.5 flex flex-wrap gap-2">
                                         <template x-for="wallet in qrisChannels" :key="wallet.channel">
                                             <button
                                                 type="button"
                                                 @click="selectedQrisChannel = wallet.channel"
                                                 :class="selectedQrisChannel === wallet.channel
-                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white'
-                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]'"
+                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white dark:border-[#0E8A80] dark:bg-[#0E8A80]'
+                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A] dark:border-white/15 dark:bg-[#0B1215] dark:text-slate-200 dark:hover:border-[#2DD4BF]'"
                                                 class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors"
                                                 x-text="wallet.label"
                                             ></button>
                                         </template>
                                     </div>
-                                    <p class="mt-2.5 text-[#6B6763]">
+                                    <p class="mt-2.5 text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Setelah Anda klik Bayar Sekarang, kode QR langsung tampil tanpa layar pemilihan ulang.', 'Once you click Pay Now, your QR code appears immediately with no extra steps.')">
                                         Setelah Anda klik <strong>Bayar Sekarang</strong>, kode QR langsung tampil tanpa layar pemilihan ulang.
                                     </p>
                                 </div>
@@ -785,21 +792,21 @@
 
                             <template x-if="paymentGroup === 'va'">
                                 <div>
-                                    <p class="font-bold text-[#1D1B1A]">Pilih Bank Virtual Account (Langsung Muncul Nomor VA):</p>
+                                    <p class="font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Pilih Bank Virtual Account (Langsung Muncul Nomor VA):', 'Choose Virtual Account Bank (Instant VA Number):')">Pilih Bank Virtual Account (Langsung Muncul Nomor VA):</p>
                                     <div class="mt-2.5 flex flex-wrap gap-2">
                                         <template x-for="bank in vaBanks" :key="bank.channel">
                                             <button
                                                 type="button"
                                                 @click="selectedVaChannel = bank.channel"
                                                 :class="selectedVaChannel === bank.channel
-                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white'
-                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A]'"
+                                                    ? 'border-[#1D1B1A] bg-[#1D1B1A] text-white dark:border-[#0E8A80] dark:bg-[#0E8A80]'
+                                                    : 'border-[#D6D3CD] bg-white text-[#1D1B1A] hover:border-[#1D1B1A] dark:border-white/15 dark:bg-[#0B1215] dark:text-slate-200 dark:hover:border-[#2DD4BF]'"
                                                 class="cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors"
                                                 x-text="bank.label"
                                             ></button>
                                         </template>
                                     </div>
-                                    <p class="mt-2.5 text-[#6B6763]">
+                                    <p class="mt-2.5 text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Nomor Virtual Account bank pilihan Anda langsung terbit tanpa memilih ulang.', 'Your chosen bank Virtual Account number is generated right away.')">
                                         Nomor Virtual Account bank pilihan Anda langsung terbit tanpa memilih ulang.
                                     </p>
                                 </div>
@@ -807,10 +814,10 @@
 
                             <template x-if="paymentGroup === 'card'">
                                 <div class="space-y-3">
-                                    <p class="font-bold text-[#1D1B1A]">Kartu Kredit / Debit (Visa, Mastercard, JCB — Midtrans Core API 3DS)</p>
+                                    <p class="font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Kartu Kredit / Debit (Visa, Mastercard, JCB — Midtrans Core API 3DS)', 'Credit / Debit Card (Visa, Mastercard, JCB — Midtrans Core API 3DS)')">Kartu Kredit / Debit (Visa, Mastercard, JCB — Midtrans Core API 3DS)</p>
                                     <div class="grid gap-3 sm:grid-cols-12">
                                         <div class="sm:col-span-6">
-                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Nomor Kartu</label>
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854] dark:text-slate-300" x-text="$store.prefs.pick('Nomor Kartu', 'Card Number')">Nomor Kartu</label>
                                             <input
                                                 type="text"
                                                 inputmode="numeric"
@@ -818,11 +825,11 @@
                                                 x-model="card.number"
                                                 placeholder="4811 1111 1111 1114"
                                                 maxlength="19"
-                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#0B1215] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
                                             >
                                         </div>
                                         <div class="sm:col-span-2">
-                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Bulan</label>
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854] dark:text-slate-300" x-text="$store.prefs.pick('Bulan', 'Month')">Bulan</label>
                                             <input
                                                 type="text"
                                                 inputmode="numeric"
@@ -830,11 +837,11 @@
                                                 x-model="card.exp_month"
                                                 placeholder="12"
                                                 maxlength="2"
-                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#0B1215] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
                                             >
                                         </div>
                                         <div class="sm:col-span-2">
-                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">Tahun</label>
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854] dark:text-slate-300" x-text="$store.prefs.pick('Tahun', 'Year')">Tahun</label>
                                             <input
                                                 type="text"
                                                 inputmode="numeric"
@@ -842,11 +849,11 @@
                                                 x-model="card.exp_year"
                                                 placeholder="2028"
                                                 maxlength="4"
-                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#0B1215] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
                                             >
                                         </div>
                                         <div class="sm:col-span-2">
-                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854]">CVV</label>
+                                            <label class="mb-1 block text-[11px] font-semibold text-[#5C5854] dark:text-slate-300">CVV</label>
                                             <input
                                                 type="password"
                                                 inputmode="numeric"
@@ -854,11 +861,11 @@
                                                 x-model="card.cvv"
                                                 placeholder="123"
                                                 maxlength="4"
-                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none"
+                                                class="w-full rounded-lg border border-[#D6D3CD] bg-white px-3 py-2 text-xs font-mono text-[#1D1B1A] focus:border-[#0E8A80] focus:outline-none dark:border-white/15 dark:bg-[#0B1215] dark:text-[#F4F4F1] dark:focus:border-[#2DD4BF]"
                                             >
                                         </div>
                                     </div>
-                                    <p class="text-[11px] text-[#6B6763]">
+                                    <p class="text-[11px] text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Data kartu dienkripsi langsung ke Midtrans Core API (PCI-DSS & 3DS) dan tidak pernah disimpan di server kami.', 'Card data is encrypted directly to Midtrans Core API (PCI-DSS & 3DS) and never stored on our servers.')">
                                         Data kartu dienkripsi langsung ke Midtrans Core API (PCI-DSS &amp; 3DS) dan tidak pernah disimpan di server kami.
                                     </p>
                                 </div>
@@ -866,16 +873,16 @@
 
                             <template x-if="paymentGroup === 'whatsapp'">
                                 <div class="space-y-1.5">
-                                    <p class="font-bold text-[#1D1B1A]">Pembayaran &amp; Konfirmasi via WhatsApp Admin</p>
-                                    <p class="leading-relaxed text-[#5C5854]">
-                                        Pesanan Anda akan tercatat otomatis lalu langsung membuka WhatsApp Admin Yudindo Elektrik (<strong class="text-[#1D1B1A]">{{ $whatsappDisplay }}</strong>) lengkap dengan rincian produk, alamat pengiriman, dan total tagihan untuk konfirmasi transfer bank atau COD.
+                                    <p class="font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Pembayaran & Konfirmasi via WhatsApp Admin', 'Payment & Confirmation via WhatsApp Admin')">Pembayaran &amp; Konfirmasi via WhatsApp Admin</p>
+                                    <p class="leading-relaxed text-[#5C5854] dark:text-slate-300" x-text="$store.prefs.pick('Pesanan Anda akan tercatat otomatis lalu langsung membuka WhatsApp Admin Yudindo Elektrik ({{ $whatsappDisplay }}) lengkap dengan rincian produk, alamat pengiriman, dan total tagihan untuk konfirmasi transfer bank atau COD.', 'Your order will be recorded automatically and open Yudindo Elektrik WhatsApp Admin ({{ $whatsappDisplay }}) with full product details, shipping address, and total bill for bank transfer or COD confirmation.')">
+                                        Pesanan Anda akan tercatat otomatis lalu langsung membuka WhatsApp Admin Yudindo Elektrik (<strong class="text-[#1D1B1A] dark:text-white">{{ $whatsappDisplay }}</strong>) lengkap dengan rincian produk, alamat pengiriman, dan total tagihan untuk konfirmasi transfer bank atau COD.
                                     </p>
                                 </div>
                             </template>
                         </div>
 
                         @if (! $midtransConfigured)
-                            <div class="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                            <div class="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
                                 <strong>Info Konfigurasi:</strong> Isi <code>MIDTRANS_SERVER_KEY</code> &amp; <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan Midtrans Core API.
                             </div>
                         @endif
@@ -883,19 +890,19 @@
                         <div
                             x-cloak
                             x-show="errorMessage !== ''"
-                            class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+                            class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"
                             x-text="errorMessage"
                         ></div>
                     </section>
                 </div>
 
                 {{-- RIGHT COLUMN: Minimalist Order Summary (Desktop: Full Sticky; Mobile: Totals & Pay below Form) --}}
-                <aside class="space-y-6 lg:col-span-5 lg:border-l lg:border-[#ECEAE6] lg:pl-10 lg:sticky lg:top-8">
+                <aside class="space-y-6 lg:col-span-5 lg:border-l lg:border-[#ECEAE6] lg:pl-10 dark:lg:border-white/10 lg:sticky lg:top-8">
                     <div>
                         <div class="hidden lg:block">
-                            <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#ECEAE6]">
-                                <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A]">Ringkasan Pesanan</h2>
-                                <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A]">
+                            <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#ECEAE6] dark:border-white/10">
+                                <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Ringkasan Pesanan', 'Order Summary')">Ringkasan Pesanan</h2>
+                                <a href="{{ route('shop.index') }}" class="text-xs font-semibold text-[#6B6763] underline underline-offset-4 transition-colors hover:text-[#1D1B1A] dark:text-slate-400 dark:hover:text-white" x-text="$store.prefs.pick('Ubah keranjang', 'Edit cart')">
                                     Ubah keranjang
                                 </a>
                             </div>
@@ -904,11 +911,11 @@
                             <div
                                 data-lenis-prevent
                                 @wheel.stop
-                                class="mt-4 max-h-[360px] divide-y divide-[#D6D3CD] overflow-y-auto overscroll-contain pr-2"
+                                class="mt-4 max-h-[360px] divide-y divide-[#D6D3CD] overflow-y-auto overscroll-contain pr-2 dark:divide-white/10"
                             >
                                 <template x-for="(item, idx) in items" :key="'co-item-' + idx">
                                     <div class="flex items-center gap-4 py-4 first:pt-1 last:pb-1">
-                                        <div class="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
+                                        <div class="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] dark:border-white/10 dark:bg-[#131E24]">
                                             <img
                                                 :src="item.image || '{{ asset('images/yudindo-logo.png') }}'"
                                                 :alt="item.name"
@@ -917,23 +924,23 @@
                                             >
                                         </div>
                                         <div class="min-w-0 flex-1">
-                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A]" x-text="item.name"></p>
-                                            <p class="mt-1 text-xs text-[#6B6763]" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
+                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="item.name"></p>
+                                            <p class="mt-1 text-xs text-[#6B6763] dark:text-slate-400" x-text="(item.variant ? item.variant + ' • ' : '') + 'Qty: ' + item.qty"></p>
                                             <div class="mt-2.5 flex items-center gap-2">
                                                 <button
                                                     type="button"
                                                     @click="updateItemQty(idx, -1)"
-                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                                                 >&minus;</button>
-                                                <span class="min-w-6 text-center text-xs font-bold tabular-nums" x-text="item.qty"></span>
+                                                <span class="min-w-6 text-center text-xs font-bold tabular-nums dark:text-[#F4F4F1]" x-text="item.qty"></span>
                                                 <button
                                                     type="button"
                                                     @click="updateItemQty(idx, 1)"
-                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white"
+                                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F7] text-xs font-bold text-[#1D1B1A] transition-colors hover:border-[#1D1B1A] hover:bg-[#1D1B1A] hover:text-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#0E8A80] dark:hover:bg-[#0E8A80]"
                                                 >+</button>
                                             </div>
                                         </div>
-                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(item.price * item.qty)"></span>
+                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(item.price * item.qty)"></span>
                                     </div>
                                 </template>
                             </div>
@@ -941,36 +948,36 @@
                             {{-- Proteksi Pengiriman (5% dari Subtotal Produk) - Desktop --}}
                             <label
                                 :class="shippingProtection
-                                    ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20'
-                                    : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60'"
+                                    ? 'border-[#0E8A80] bg-[#F2FAF8] ring-1 ring-[#0E8A80]/20 dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]/25'
+                                    : 'border-[#C9C5BE] bg-white hover:border-[#0E8A80]/60 dark:border-white/15 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60'"
                                 class="mt-4 flex cursor-pointer items-start justify-between gap-3 rounded-xl border-[1.5px] p-3.5 transition-all"
                             >
                                 <div class="flex items-start gap-2.5">
                                     <input
                                         type="checkbox"
                                         x-model="shippingProtection"
-                                        class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80]"
+                                        class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#C9C5BE] accent-[#0E8A80] dark:border-white/20"
                                     >
                                     <div>
-                                        <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A]">
-                                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <p class="flex items-center gap-1.5 text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]">
+                                            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
                                                 <path d="m9 12 2 2 4-4" />
                                             </svg>
-                                            <span>Proteksi Pengiriman (5%)</span>
+                                            <span x-text="$store.prefs.pick('Proteksi Pengiriman (5%)', 'Shipping Protection (5%)')">Proteksi Pengiriman (5%)</span>
                                         </p>
-                                        <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763]">
+                                        <p class="mt-0.5 text-[11px] leading-snug text-[#6B6763] dark:text-slate-400" x-text="$store.prefs.pick('Lindungi barang dari kerusakan atau kehilangan selama pengiriman.', 'Protect your items against damage or loss during transit.')">
                                             Lindungi barang dari kerusakan atau kehilangan selama pengiriman.
                                         </p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80]" x-text="formatRupiah(protectionFee)"></span>
+                                <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#0E8A80] dark:text-[#2DD4BF]" x-text="formatRupiah(protectionFee)"></span>
                             </label>
                         </div>
 
                         {{-- Kode Voucher / Promo --}}
                         <div class="mt-4">
-                            <label for="co-voucher" class="block text-[11px] font-bold uppercase tracking-[0.1em] text-[#5C5854]">Kode Voucher / Promo</label>
+                            <label for="co-voucher" class="block text-[11px] font-bold uppercase tracking-[0.1em] text-[#5C5854] dark:text-slate-400" x-text="$store.prefs.pick('Kode Voucher / Promo', 'Voucher / Promo Code')">Kode Voucher / Promo</label>
                             <div class="mt-1.5 flex items-center gap-2">
                                 <input
                                     id="co-voucher"
@@ -978,59 +985,61 @@
                                     x-model="voucherInput"
                                     :disabled="Boolean(appliedVoucher)"
                                     @keydown.enter.prevent="applyVoucher()"
+                                    :placeholder="$store.prefs.pick('Contoh: YUDINDO10', 'Example: YUDINDO10')"
                                     placeholder="Contoh: YUDINDO10"
-                                    class="w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-3.5 py-2.5 font-mono text-xs font-semibold uppercase text-[#1D1B1A] placeholder:font-sans placeholder:normal-case placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none disabled:bg-[#F5F4F1]"
+                                    class="w-full rounded-xl border-[1.5px] border-[#C9C5BE] bg-white px-3.5 py-2.5 font-mono text-xs font-semibold uppercase text-[#1D1B1A] placeholder:font-sans placeholder:normal-case placeholder:text-[#9A958E] focus:border-[#0E8A80] focus:outline-none disabled:bg-[#F5F4F1] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:disabled:bg-white/5"
                                 >
                                 <button
                                     type="button"
                                     x-show="!appliedVoucher"
                                     @click="applyVoucher()"
                                     :disabled="voucherLoading || !voucherInput.trim()"
-                                    class="shrink-0 cursor-pointer rounded-xl bg-[#1D1B1A] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-45"
-                                    x-text="voucherLoading ? 'Cek...' : 'Pakai'"
+                                    class="shrink-0 cursor-pointer rounded-xl bg-[#1D1B1A] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
+                                    x-text="voucherLoading ? $store.prefs.pick('Cek...', 'Checking...') : $store.prefs.pick('Pakai', 'Apply')"
                                 >Pakai</button>
                                 <button
                                     type="button"
                                     x-cloak
                                     x-show="appliedVoucher"
                                     @click="removeVoucher()"
-                                    class="shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                                    class="shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                                    x-text="$store.prefs.pick('Hapus', 'Remove')"
                                 >Hapus</button>
                             </div>
-                            <p x-cloak x-show="voucherMessage" class="mt-1.5 text-[11px] font-semibold text-[#0B5F58]" x-text="voucherMessage"></p>
-                            <p x-cloak x-show="voucherError" class="mt-1.5 text-[11px] font-semibold text-rose-600" x-text="voucherError"></p>
+                            <p x-cloak x-show="voucherMessage" class="mt-1.5 text-[11px] font-semibold text-[#0B5F58] dark:text-[#2DD4BF]" x-text="voucherMessage"></p>
+                            <p x-cloak x-show="voucherError" class="mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400" x-text="voucherError"></p>
                         </div>
 
-                        <div class="border-t-[1.5px] border-[#C9C5BE] pt-6 lg:border-t-0 lg:pt-0">
-                            <h2 class="mb-3 text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] lg:hidden">Ringkasan Pembayaran</h2>
+                        <div class="border-t-[1.5px] border-[#C9C5BE] pt-6 dark:border-white/12 lg:border-t-0 lg:pt-0">
+                            <h2 class="mb-3 text-base font-extrabold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1] lg:hidden" x-text="$store.prefs.pick('Ringkasan Pembayaran', 'Payment Summary')">Ringkasan Pembayaran</h2>
 
                             {{-- Totals Breakdown --}}
-                            <div class="space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs lg:mt-5">
-                            <div class="flex items-center justify-between text-[#6B6763]">
+                            <div class="space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs dark:border-white/10 lg:mt-5">
+                            <div class="flex items-center justify-between text-[#6B6763] dark:text-slate-400">
                                 <span>Subtotal</span>
-                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(subtotalAmount)"></span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(subtotalAmount)"></span>
                             </div>
-                            <div class="flex items-center justify-between text-[#6B6763]">
-                                <span x-text="`Pengiriman (${activeShippingOption.courier})`">Pengiriman</span>
-                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="shippingCost > 0 ? formatRupiah(shippingCost) : 'GRATIS'"></span>
+                            <div class="flex items-center justify-between text-[#6B6763] dark:text-slate-400">
+                                <span x-text="`${$store.prefs.pick('Pengiriman', 'Shipping')} (${activeShippingOption.courier})`">Pengiriman</span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="shippingCost > 0 ? formatRupiah(shippingCost) : $store.prefs.pick('GRATIS', 'FREE')"></span>
                             </div>
-                            <div x-cloak x-show="shippingProtection && protectionCost > 0" class="flex items-center justify-between text-[#6B6763]">
-                                <span>Proteksi Pengiriman (5%)</span>
-                                <span class="font-semibold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(protectionCost)"></span>
+                            <div x-cloak x-show="shippingProtection && protectionCost > 0" class="flex items-center justify-between text-[#6B6763] dark:text-slate-400">
+                                <span x-text="$store.prefs.pick('Proteksi Pengiriman (5%)', 'Shipping Protection (5%)')">Proteksi Pengiriman (5%)</span>
+                                <span class="font-semibold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(protectionCost)"></span>
                             </div>
-                            <div x-cloak x-show="voucherDiscount > 0" class="flex items-center justify-between text-[#0B5F58]">
-                                <span class="font-semibold" x-text="`Diskon Voucher (${appliedVoucher?.code || ''})`">Diskon Voucher</span>
+                            <div x-cloak x-show="voucherDiscount > 0" class="flex items-center justify-between text-[#0B5F58] dark:text-[#2DD4BF]">
+                                <span class="font-semibold" x-text="`${$store.prefs.pick('Diskon Voucher', 'Voucher Discount')} (${appliedVoucher?.code || ''})`">Diskon Voucher</span>
                                 <span class="font-bold tabular-nums" x-text="`- ${formatRupiah(voucherDiscount)}`"></span>
                             </div>
-                            <div class="flex items-center justify-between text-[#6B6763]">
-                                <span>Biaya Layanan / PPN</span>
-                                <span class="font-semibold text-[#0E8A80]">Termasuk</span>
+                            <div class="flex items-center justify-between text-[#6B6763] dark:text-slate-400">
+                                <span x-text="$store.prefs.pick('Biaya Layanan / PPN', 'Service Fee / Tax')">Biaya Layanan / PPN</span>
+                                <span class="font-semibold text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Termasuk', 'Included')">Termasuk</span>
                             </div>
                         </div>
 
-                        <div class="mt-4 flex items-center justify-between border-t border-[#ECEAE6] pt-4">
-                            <span class="text-sm font-bold text-[#1D1B1A]">Total</span>
-                            <span class="text-xl font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></span>
+                        <div class="mt-4 flex items-center justify-between border-t border-[#ECEAE6] pt-4 dark:border-white/10">
+                            <span class="text-sm font-bold text-[#1D1B1A] dark:text-[#F4F4F1]">Total</span>
+                            <span class="text-xl font-extrabold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(grandTotal)"></span>
                         </div>
 
                         {{-- Primary Place Order Button (Desktop inline; Mobile uses sticky bottom bar) --}}
@@ -1039,7 +1048,7 @@
                             :disabled="submitting || items.length === 0"
                             :class="paymentGroup === 'whatsapp'
                                 ? 'bg-[#16A34A] hover:bg-[#15803D]'
-                                : 'bg-[#221F1D] hover:bg-[#0E8A80]'"
+                                : 'bg-[#221F1D] hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]'"
                             class="mt-5 hidden w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
                         >
                             <svg x-show="!submitting && paymentGroup !== 'whatsapp'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1052,33 +1061,33 @@
                             </svg>
                             <span
                                 x-show="!submitting"
-                                x-text="paymentGroup === 'whatsapp' ? `Pesan via WhatsApp — ${formatRupiah(grandTotal)}` : `Bayar Sekarang — ${formatRupiah(grandTotal)}`"
+                                x-text="paymentGroup === 'whatsapp' ? `${$store.prefs.pick('Pesan via WhatsApp', 'Order via WhatsApp')} — ${formatRupiah(grandTotal)}` : `${$store.prefs.pick('Bayar Sekarang', 'Pay Now')} — ${formatRupiah(grandTotal)}`"
                             >Bayar Sekarang</span>
                             <span
                                 x-cloak
                                 x-show="submitting"
-                                x-text="paymentGroup === 'whatsapp' ? 'Membuka WhatsApp...' : 'Memproses Pembayaran...'"
+                                x-text="paymentGroup === 'whatsapp' ? $store.prefs.pick('Membuka WhatsApp...', 'Opening WhatsApp...') : $store.prefs.pick('Memproses Pembayaran...', 'Processing Payment...')"
                             >Memproses Pembayaran...</span>
                         </button>
 
-                        <p class="mt-3 text-[11px] leading-relaxed text-[#7D7872]">
-                            Dengan melakukan pemesanan, Anda menyetujui
-                            <a href="{{ route('home') }}#faq" class="underline underline-offset-2 hover:text-[#1D1B1A]">Syarat &amp; Ketentuan</a>
-                            serta Garansi Resmi Yudindo Elektrik.
+                        <p class="mt-3 text-[11px] leading-relaxed text-[#7D7872] dark:text-slate-400">
+                            <span x-text="$store.prefs.pick('Dengan melakukan pemesanan, Anda menyetujui', 'By placing an order, you agree to our')">Dengan melakukan pemesanan, Anda menyetujui</span>
+                            <a href="{{ route('home') }}#faq" class="underline underline-offset-2 hover:text-[#1D1B1A] dark:hover:text-white" x-text="$store.prefs.pick('Syarat & Ketentuan', 'Terms & Conditions')">Syarat &amp; Ketentuan</a>
+                            <span x-text="$store.prefs.pick('serta Garansi Resmi Yudindo Elektrik.', 'and Yudindo Elektrik Official Warranty.')">serta Garansi Resmi Yudindo Elektrik.</span>
                         </p>
                         </div>
                     </div>
 
                     {{-- Minimalist Need Help Strip — Gemini AI & WhatsApp Logos Only --}}
-                    <div class="flex items-center justify-between border-t border-[#ECEAE6] pt-5">
-                        <h3 class="text-xs font-bold text-[#1D1B1A]">Butuh Bantuan?</h3>
+                    <div class="flex items-center justify-between border-t border-[#ECEAE6] pt-5 dark:border-white/10">
+                        <h3 class="text-xs font-bold text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Butuh Bantuan?', 'Need Help?')">Butuh Bantuan?</h3>
                         <div class="flex items-center gap-2.5">
                             <button
                                 type="button"
                                 @click="window.dispatchEvent(new CustomEvent('advisor:open'))"
                                 aria-label="Tanya AI Gemini"
                                 title="Tanya AI Gemini"
-                                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#4285F4]/50 hover:shadow-sm"
+                                class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#4285F4]/50 hover:shadow-sm dark:border-white/15 dark:bg-[#131E24]"
                             >
                                 <svg viewBox="0 0 28 28" class="h-6 w-6" fill="none" aria-hidden="true">
                                     <defs>
@@ -1101,7 +1110,7 @@
                                 rel="noopener noreferrer"
                                 aria-label="Hubungi WhatsApp"
                                 title="Hubungi WhatsApp"
-                                class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#25D366]/60 hover:shadow-sm"
+                                class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E2DC] bg-white shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#25D366]/60 hover:shadow-sm dark:border-white/15 dark:bg-[#131E24]"
                             >
                                 <svg viewBox="0 0 32 32" class="h-6 w-6 fill-[#25D366]" aria-hidden="true">
                                     <path d="M16.002 3C8.832 3 3 8.832 3 16c0 2.29.6 4.524 1.74 6.494L3 29l6.688-1.714A12.95 12.95 0 0 0 16.002 29C23.17 29 29 23.168 29 16S23.17 3 16.002 3zm0 23.62c-2.01 0-3.98-.54-5.7-1.56l-.41-.24-3.97 1.02 1.06-3.87-.27-.42A10.56 10.56 0 0 1 5.38 16c0-5.856 4.764-10.62 10.622-10.62 5.856 0 10.618 4.764 10.618 10.62 0 5.856-4.762 10.62-10.618 10.62zm5.826-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.68.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z" />
@@ -1112,14 +1121,14 @@
                 </aside>
 
                 {{-- MOBILE STICKY BOTTOM PAYMENT BAR (Follows scroll on responsive < lg) --}}
-                <div class="fixed inset-x-0 bottom-0 z-50 border-t-[1.5px] border-[#C9C5BE] bg-white/95 px-4 py-3 shadow-[0_-12px_32px_-12px_rgba(17,36,40,0.2)] backdrop-blur-md lg:hidden">
+                <div class="fixed inset-x-0 bottom-0 z-50 border-t-[1.5px] border-[#C9C5BE] bg-white/95 px-4 py-3 shadow-[0_-12px_32px_-12px_rgba(17,36,40,0.2)] backdrop-blur-md dark:border-white/12 dark:bg-[#0B1215]/95 lg:hidden">
                     <div class="mx-auto flex max-w-2xl items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B6763]">
-                                <span>Total Bayar</span>
-                                <span x-cloak x-show="shippingProtection" class="rounded bg-[#E3F5F2] px-1.5 py-0.5 text-[9px] font-bold text-[#0E8A80]">+Proteksi</span>
+                            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6B6763] dark:text-slate-400">
+                                <span x-text="$store.prefs.pick('Total Bayar', 'Total Due')">Total Bayar</span>
+                                <span x-cloak x-show="shippingProtection" class="rounded bg-[#E3F5F2] px-1.5 py-0.5 text-[9px] font-bold text-[#0E8A80] dark:bg-[#0E8A80]/25 dark:text-[#2DD4BF]" x-text="$store.prefs.pick('+Proteksi', '+Protected')">+Proteksi</span>
                             </p>
-                            <p class="truncate text-lg font-extrabold tabular-nums text-[#1D1B1A]" x-text="formatRupiah(grandTotal)"></p>
+                            <p class="truncate text-lg font-extrabold tabular-nums text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="formatRupiah(grandTotal)"></p>
                         </div>
 
                         <button
@@ -1127,7 +1136,7 @@
                             :disabled="submitting || items.length === 0"
                             :class="paymentGroup === 'whatsapp'
                                 ? 'bg-[#16A34A] hover:bg-[#15803D]'
-                                : 'bg-[#221F1D] hover:bg-[#0E8A80]'"
+                                : 'bg-[#221F1D] hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]'"
                             class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-xs font-bold text-white shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:text-sm"
                         >
                             <svg x-show="!submitting && paymentGroup !== 'whatsapp'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1140,12 +1149,12 @@
                             </svg>
                             <span
                                 x-show="!submitting"
-                                x-text="paymentGroup === 'whatsapp' ? 'Pesan WhatsApp' : 'Bayar Sekarang'"
+                                x-text="paymentGroup === 'whatsapp' ? $store.prefs.pick('Pesan WhatsApp', 'Order WhatsApp') : $store.prefs.pick('Bayar Sekarang', 'Pay Now')"
                             >Bayar Sekarang</span>
                             <span
                                 x-cloak
                                 x-show="submitting"
-                                x-text="paymentGroup === 'whatsapp' ? 'Membuka WA...' : 'Memproses...'"
+                                x-text="paymentGroup === 'whatsapp' ? $store.prefs.pick('Membuka WA...', 'Opening WA...') : $store.prefs.pick('Memproses...', 'Processing...')"
                             >Memproses...</span>
                         </button>
                     </div>

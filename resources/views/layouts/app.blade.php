@@ -7,11 +7,20 @@
         <meta name="description" content="@yield('meta_description', 'Yudindo Elektrik — solusi elektronik untuk hunian dan kerja modern, dengan garansi resmi dan layanan purna jual.')">
 
         <title>@yield('title', 'Yudindo Elektrik — Solusi Elektronik Hunian & Kerja')</title>
+        <link rel="canonical" href="@yield('canonical', url()->current())">
 
-        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Yudindo Elektrik">
+        <meta property="og:type" content="@yield('og_type', 'website')">
+        <meta property="og:url" content="@yield('canonical', url()->current())">
         <meta property="og:title" content="@yield('title', 'Yudindo Elektrik — Solusi Elektronik Hunian & Kerja')">
         <meta property="og:description" content="@yield('meta_description', 'Yudindo Elektrik — solusi elektronik untuk hunian dan kerja modern, dengan garansi resmi dan layanan purna jual.')">
+        <meta property="og:image" content="@yield('og_image', asset('images/yudindo-logo.png'))">
         <meta property="og:locale" content="id_ID">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="@yield('title', 'Yudindo Elektrik — Solusi Elektronik Hunian & Kerja')">
+        <meta name="twitter:description" content="@yield('meta_description', 'Yudindo Elektrik — solusi elektronik untuk hunian dan kerja modern, dengan garansi resmi dan layanan purna jual.')">
+        <meta name="twitter:image" content="@yield('og_image', asset('images/yudindo-logo.png'))">
 
         <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
@@ -170,6 +179,7 @@
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @endif
 
+        @stack('structured_data')
         @stack('head')
     </head>
     <body class="min-h-screen bg-[#F8F8F6] font-sans text-[#112428] antialiased">

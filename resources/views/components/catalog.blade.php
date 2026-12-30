@@ -80,6 +80,7 @@
                 'default_variant_index' => data_get($product, 'default_variant_index', 0),
                 'description' => data_get($product, 'description'),
                 'specs' => array_values((array) data_get($product, 'specs', [])),
+                'stock' => max(0, (int) data_get($product, 'stock', 12)),
                 'stock_status' => data_get($product, 'stock_status'),
                 'stock_note' => data_get($product, 'stock_note'),
                 'image' => $sources['image'],

@@ -342,7 +342,7 @@
                     src="{{ $fanModel }}"
                     loading="eager"
                     reveal="auto"
-                    alt="Model 3D Kipas Angin Krisbow"
+                    alt="Model 3D Krisbow Industrial Fan"
                     camera-controls
                     disable-zoom
                     disable-pan
@@ -643,7 +643,7 @@
             Edisi Industrial 16 Inch · Motor Tembaga 90W
         </p>
         <p data-offers-closing-item class="mx-auto mt-2.5 max-w-xl font-sans text-sm font-normal leading-relaxed text-[#52696D] dark:text-slate-400 sm:text-[15.5px]" x-text="$store.prefs.t('offers.description')">
-            Krisbow Industrial fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
+            Krisbow Industrial Fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.
         </p>
 
         <div data-offers-closing-item class="mt-6 flex items-baseline justify-center gap-3 tabular-nums">
@@ -726,11 +726,54 @@
                                 :aria-label="fanOn ? 'Matikan kipas 3D' : 'Hidupkan kipas 3D'"
                                 :title="fanOn ? 'Matikan kipas' : 'Hidupkan kipas'"
                                 :class="fanOn
-                                    ? 'bg-[#0E8A80] text-white border-[#0E8A80]'
-                                    : 'bg-[#F4F9F8] text-[#112428] border-[#112428]/15 hover:border-[#0E8A80] dark:bg-white/10 dark:text-white'"
-                                class="absolute bottom-3.5 right-3.5 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95"
+                                    ? 'bg-[#112428] text-white border-[#112428] shadow-[0_6px_18px_rgba(17,36,40,0.24)] hover:bg-rose-600 hover:border-rose-600 dark:bg-[#0E8A80] dark:border-[#0E8A80] dark:hover:bg-rose-600 dark:hover:border-rose-600'
+                                    : 'bg-[#F4F9F8] text-[#0E8A80] border-[#0E8A80]/30 hover:bg-[#0E8A80] hover:text-white hover:border-[#0E8A80] dark:bg-white/10 dark:text-[#2DD4BF] dark:border-[#2DD4BF]/30 dark:hover:bg-[#0E8A80] dark:hover:text-white'"
+                                class="absolute bottom-3.5 right-3.5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 active:scale-95"
                             >
-                                <span x-text="fanOn ? $store.prefs.pick('Kipas ON', 'Fan ON') : $store.prefs.pick('Hidupkan kipas 3D', 'Spin 3D Fan')">Hidupkan kipas 3D</span>
+                                {{-- Logo ON (Hidupkan kipas) --}}
+                                <svg
+                                    x-show="!fanOn"
+                                    viewBox="0 0 24 24"
+                                    class="h-[18px] w-[18px]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.1"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 2v10" />
+                                    <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+                                </svg>
+
+                                {{-- Logo OFF (Matikan kipas) --}}
+                                <svg
+                                    x-cloak
+                                    x-show="fanOn"
+                                    viewBox="0 0 24 24"
+                                    class="h-[18px] w-[18px]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.1"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M18.36 6.64A9 9 0 0 1 20.77 15" />
+                                    <path d="M6.16 6.16a9 9 0 1 0 12.68 12.68" />
+                                    <path d="M12 2v4" />
+                                    <path d="m2 2 20 20" />
+                                </svg>
+
+                                <span
+                                    x-cloak
+                                    x-show="fanOn"
+                                    aria-hidden="true"
+                                    class="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5"
+                                >
+                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-75"></span>
+                                    <span class="relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-[#2DD4BF] dark:border-[#131E24]"></span>
+                                </span>
                             </button>
 
                             <template x-if="modalOpen">

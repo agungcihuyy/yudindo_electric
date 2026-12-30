@@ -102,7 +102,7 @@
                                 Konsultasi Produk AI
                             </button>
                         </li>
-                        <li><a href="{{ route('home') }}#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWarranty')">Garansi Resmi &amp; Tukar Baru</a></li>
+                        <li><a href="{{ route('legal.warranty') }}" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWarranty')">Garansi Resmi &amp; Tukar Baru</a></li>
                         <li><a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.svcWhatsappOrder')">Pemesanan via WhatsApp</a></li>
                     </ul>
                 </div>
@@ -125,6 +125,7 @@
                 <div>
                     <h2 class="mb-4 text-xs font-semibold text-white sm:text-[13px]" x-text="$store.prefs.t('footer.colHelp')">Bantuan</h2>
                     <ul>
+                        <li><a href="{{ route('orders.track') }}" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.pick('Lacak Pesanan', 'Track Order')">Lacak Pesanan</a></li>
                         <li><a href="#faq" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.helpFaq')">FAQ</a></li>
                         <li><a href="#reviews" class="block py-1 text-xs text-white/60 transition-colors hover:text-white sm:text-[13px]" x-text="$store.prefs.t('footer.helpReviews')">Ulasan Pelanggan</a></li>
                         <li>
@@ -159,9 +160,9 @@
             <p>&copy; {{ date('Y') }} <span x-text="$store.prefs.t('footer.copyright')">Yudindo Elektrik. Seluruh hak cipta dilindungi.</span></p>
 
             <div class="flex items-center gap-6">
-                <a href="#main" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.privacy')">Kebijakan Privasi</a>
-                <a href="#main" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.terms')">Syarat &amp; Ketentuan</a>
-                <a href="#faq" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.warranty')">Jaminan Garansi</a>
+                <a href="{{ route('legal.privacy') }}" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.privacy')">Kebijakan Privasi</a>
+                <a href="{{ route('legal.terms') }}" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.terms')">Syarat &amp; Ketentuan</a>
+                <a href="{{ route('legal.warranty') }}" class="transition-colors hover:text-white" x-text="$store.prefs.t('footer.warranty')">Jaminan Garansi</a>
             </div>
         </div>
     </div>

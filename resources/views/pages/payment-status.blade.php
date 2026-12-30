@@ -32,6 +32,26 @@
         default => 'Status transaksi Anda sedang diproses.',
     };
 
+    $statusLabelEn = match ($paymentStatus) {
+        'paid' => 'Payment Successful (Paid)',
+        'pending' => 'Awaiting Payment',
+        'expired' => 'Payment Expired',
+        'cancelled' => 'Payment Cancelled',
+        'failed' => 'Payment Failed',
+        'refunded' => 'Refunded',
+        default => 'Processing',
+    };
+
+    $statusDescriptionEn = match ($paymentStatus) {
+        'paid' => 'Thank you! Your payment has been automatically verified by Midtrans. We are preparing your order now.',
+        'pending' => 'Your transaction is still awaiting payment completion. You can resume payment or refresh the latest status.',
+        'expired' => 'The payment window has expired. Please create a new order if you still wish to purchase.',
+        'cancelled' => 'This order has been cancelled. You can reorder anytime from our catalog.',
+        'failed' => 'Payment could not be processed. Please try again with another payment method.',
+        'refunded' => 'This transaction has been refunded in accordance with Midtrans and Yudindo Elektrik policy.',
+        default => 'Your transaction status is being processed.',
+    };
+
     $heroPillClass = match ($paymentStatus) {
         'paid' => 'bg-emerald-50 text-emerald-700',
         'pending' => 'bg-amber-50 text-amber-800',
@@ -64,14 +84,13 @@
 
 @section('content')
     <div
-        class="min-h-screen text-[#1D1B1A]"
-        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
+        class="yudindo-dot-canvas min-h-screen text-[#1D1B1A] transition-colors duration-300 dark:text-[#F4F4F1]"
         x-data="paymentStatusPage({
             statusEndpoint: @js(route('midtrans.status', ['orderId' => $midtransOrderId])),
         })"
     >
         {{-- Single Top Navigation Header (Same as Checkout & QRIS Page — Step 4 Active) --}}
-        <header class="border-b border-[#ECEAE6] bg-white print:hidden">
+        <header class="border-b border-[#ECEAE6] bg-white transition-colors dark:border-white/10 dark:bg-[#0B1215] print:hidden">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
                 <a href="{{ route('home') }}" class="group flex shrink-0 items-center" aria-label="Yudindo Elektrik — Beranda">
                     <img
@@ -79,7 +98,7 @@
                         alt="Yudindo Elektrik"
                         width="480"
                         height="156"
-                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
+                        class="h-9 w-auto object-contain transition-transform duration-300 group-hover:-translate-y-0.5 dark:brightness-0 dark:invert"
                         loading="eager"
                         decoding="async"
                     />
@@ -87,41 +106,43 @@
 
                 {{-- 4-Step Progress Stepper: Step 3 (Pembayaran) stays active until paid; Step 4 (Orderan Selesai) activates only when paid --}}
                 <nav aria-label="Tahap Pembayaran" class="hidden items-center gap-2 text-xs lg:flex">
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
-                        <span>Keranjang</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80] dark:text-[#2DD4BF]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold dark:bg-[#0E8A80]/20">✓</span>
+                        <span x-text="$store.prefs.pick('Keranjang', 'Cart')">Keranjang</span>
                     </span>
-                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
-                        <span>Pengiriman</span>
+                    <span class="h-px w-5 bg-[#CFE4E0] dark:bg-[#0E8A80]/40"></span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80] dark:text-[#2DD4BF]">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold dark:bg-[#0E8A80]/20">✓</span>
+                        <span x-text="$store.prefs.pick('Pengiriman', 'Shipping')">Pengiriman</span>
                     </span>
-                    <span class="h-px w-5 bg-[#CFE4E0]"></span>
+                    <span class="h-px w-5 bg-[#CFE4E0] dark:bg-[#0E8A80]/40"></span>
 
                     @if ($isPaid)
-                        <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80]">
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold">✓</span>
-                            <span>Pembayaran</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-[#0E8A80] dark:text-[#2DD4BF]">
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3F5F2] text-[10px] font-bold dark:bg-[#0E8A80]/20">✓</span>
+                            <span x-text="$store.prefs.pick('Pembayaran', 'Payment')">Pembayaran</span>
                         </span>
-                        <span class="h-px w-5 bg-[#CFE4E0]"></span>
+                        <span class="h-px w-5 bg-[#CFE4E0] dark:bg-[#0E8A80]/40"></span>
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#0E8A80] px-3.5 py-1.5 font-bold text-white shadow-xs">
                             <span class="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[10px]">✓</span>
-                            <span>Orderan Selesai</span>
+                            <span x-text="$store.prefs.pick('Orderan Selesai', 'Order Complete')">Orderan Selesai</span>
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#0B1E22] px-3.5 py-1.5 font-bold text-white shadow-xs dark:bg-[#0E8A80]">
                             <span class="flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px]">3</span>
-                            <span>Pembayaran</span>
+                            <span x-text="$store.prefs.pick('Pembayaran', 'Payment')">Pembayaran</span>
                         </span>
-                        <span class="h-px w-5 bg-[#E7E5E0]"></span>
-                        <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781]">
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763]">4</span>
-                            <span>Orderan Selesai</span>
+                        <span class="h-px w-5 bg-[#E7E5E0] dark:bg-white/15"></span>
+                        <span class="inline-flex items-center gap-1.5 font-medium text-[#8C8781] dark:text-slate-500">
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#ECEAE6] text-[10px] font-bold text-[#6B6763] dark:bg-white/10 dark:text-slate-400">4</span>
+                            <span x-text="$store.prefs.pick('Orderan Selesai', 'Order Complete')">Orderan Selesai</span>
                         </span>
                     @endif
                 </nav>
 
-                <div class="hidden w-28 md:block" aria-hidden="true"></div>
+                <div class="flex items-center justify-end">
+                    <x-prefs-toggles :show-theme="false" />
+                </div>
             </div>
         </header>
 
@@ -129,15 +150,9 @@
             {{-- Page Title Row + Order ID Pill --}}
             <div class="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <div class="mb-2.5 flex flex-wrap items-center gap-2">
-                        <!-- <span class="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] uppercase {{ $heroPillClass }}">
-                            Bukti Pembayaran
-                        </span> -->
-                    </div>
-
-                    <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] sm:text-3xl">
-                        Status Pembayaran
-                        <span class="font-serif italic font-normal text-[#0E8A80]">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#0E1F22] dark:text-[#F4F4F1] sm:text-3xl">
+                        <span x-text="$store.prefs.pick('Status Pembayaran', 'Payment Status')">Status Pembayaran</span>
+                        <span class="font-serif italic font-normal text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick(@js($isPaid ? 'Selesai' : 'Transaksi'), @js($isPaid ? 'Completed' : 'Summary'))">
                             {{ $isPaid ? 'Selesai' : 'Transaksi' }}
                         </span>
                     </h1>
@@ -145,13 +160,13 @@
 
                 <button
                     type="button"
-                    @click="copyText(@js($midtransOrderId), 'Order ID berhasil disalin.')"
-                    class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-2 text-xs shadow-2xs transition-colors hover:border-[#0E8A80] print:hidden"
+                    @click="copyText(@js($midtransOrderId), $store.prefs.pick('Order ID berhasil disalin.', 'Order ID copied.'))"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-2 text-xs shadow-2xs transition-colors hover:border-[#0E8A80] dark:border-white/15 dark:bg-[#131E24] dark:hover:border-[#2DD4BF] print:hidden"
                     title="Salin Order ID"
                 >
-                    <span class="text-[#6B7E82]">Order ID:</span>
-                    <span class="font-mono font-bold text-[#0E1F22]">{{ $midtransOrderId }}</span>
-                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <span class="text-[#6B7E82] dark:text-slate-400">Order ID:</span>
+                    <span class="font-mono font-bold text-[#0E1F22] dark:text-[#F4F4F1]">{{ $midtransOrderId }}</span>
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                     </svg>
@@ -163,35 +178,35 @@
                 x-cloak
                 x-show="feedbackMessage"
                 x-transition
-                class="mb-6 flex items-center justify-between rounded-2xl border border-[#0E8A80]/25 bg-[#F4FBF9] px-4 py-3 text-xs font-semibold text-[#0E8A80] print:hidden"
+                class="mb-6 flex items-center justify-between rounded-2xl border border-[#0E8A80]/25 bg-[#F4FBF9] px-4 py-3 text-xs font-semibold text-[#0E8A80] dark:border-[#2DD4BF]/30 dark:bg-[#131E24] dark:text-[#2DD4BF] print:hidden"
             >
                 <span x-text="feedbackMessage"></span>
                 <button type="button" @click="feedbackMessage = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
             {{-- 2-Column Main Layout (Cardless Clean Editorial Split) --}}
-            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+            <div class="grid gap-10 border-t border-[#ECEAE6] pt-8 dark:border-white/10 lg:grid-cols-12 lg:items-stretch lg:gap-0">
                 {{-- LEFT COLUMN: Status Hero & Transaction Receipt (Cardless) --}}
-                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10">
+                <div class="flex flex-col lg:col-span-7 lg:border-r lg:border-[#ECEAE6] lg:pr-10 dark:lg:border-white/10">
                     <section class="flex h-full flex-col justify-between">
                         <div>
                         {{-- Status Hero Box --}}
-                        <div class="flex flex-col items-center rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-6 py-8 text-center">
+                        <div class="flex flex-col items-center rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-6 py-8 text-center dark:border-white/10 dark:bg-[#131E24]">
                             @if ($isPaid)
-                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 ring-8 ring-emerald-50">
+                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 ring-8 ring-emerald-50 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-500/10">
                                     <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <polyline points="20 6 9 17 4 12" />
                                     </svg>
                                 </span>
                             @elseif ($isPending)
-                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-8 ring-amber-50">
+                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-8 ring-amber-50 dark:bg-amber-500/20 dark:text-amber-300 dark:ring-amber-500/10">
                                     <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="12" r="10" />
                                         <polyline points="12 6 12 12 16 14" />
                                     </svg>
                                 </span>
                             @else
-                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-600 ring-8 ring-rose-50">
+                                <span class="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-600 ring-8 ring-rose-50 dark:bg-rose-500/20 dark:text-rose-300 dark:ring-rose-500/10">
                                     <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="m18 6-12 12" />
                                         <path d="m6 6 12 12" />
@@ -199,45 +214,45 @@
                                 </span>
                             @endif
 
-                            <h2 class="mt-4 text-xl font-extrabold text-[#0E1F22]">{{ $statusLabel }}</h2>
-                            <p class="mt-2 max-w-md text-xs leading-relaxed text-[#6B7E82]">
+                            <h2 class="mt-4 text-xl font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick(@js($statusLabel), @js($statusLabelEn))">{{ $statusLabel }}</h2>
+                            <p class="mt-2 max-w-md text-xs leading-relaxed text-[#6B7E82] dark:text-slate-400" x-text="$store.prefs.pick(@js($statusDescription), @js($statusDescriptionEn))">
                                 {{ $statusDescription }}
                             </p>
                         </div>
 
                         {{-- Transaction Metadata Grid --}}
                         <div class="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Metode Pembayaran</p>
-                                <p class="mt-1 text-xs font-extrabold text-[#0E1F22]">{{ $paymentMethodLabel }}</p>
+                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 dark:border-white/10 dark:bg-[#131E24]">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872] dark:text-slate-400" x-text="$store.prefs.pick('Metode Pembayaran', 'Payment Method')">Metode Pembayaran</p>
+                                <p class="mt-1 text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]">{{ $paymentMethodLabel }}</p>
                             </div>
-                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Tanggal Transaksi</p>
-                                <p class="mt-1 text-xs font-extrabold text-[#0E1F22]">{{ ($order['date'] ?? '-') }} {{ ($order['time'] ?? '') }}</p>
+                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 dark:border-white/10 dark:bg-[#131E24]">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872] dark:text-slate-400" x-text="$store.prefs.pick('Tanggal Transaksi', 'Transaction Date')">Tanggal Transaksi</p>
+                                <p class="mt-1 text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]">{{ ($order['date'] ?? '-') }} {{ ($order['time'] ?? '') }}</p>
                             </div>
-                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Kode Pesanan</p>
-                                <p class="mt-1 font-mono text-xs font-bold text-[#0E1F22]">{{ $orderCode }}</p>
+                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 dark:border-white/10 dark:bg-[#131E24]">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872] dark:text-slate-400" x-text="$store.prefs.pick('Kode Pesanan', 'Order Code')">Kode Pesanan</p>
+                                <p class="mt-1 font-mono text-xs font-bold text-[#0E1F22] dark:text-[#F4F4F1]">{{ $orderCode }}</p>
                             </div>
-                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5">
-                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Nomor Referensi</p>
-                                <p class="mt-1 truncate font-mono text-xs font-semibold text-[#4D6367]">{{ $order['midtrans_transaction_id'] ?? '-' }}</p>
+                            <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 dark:border-white/10 dark:bg-[#131E24]">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872] dark:text-slate-400" x-text="$store.prefs.pick('Nomor Referensi', 'Reference ID')">Nomor Referensi</p>
+                                <p class="mt-1 truncate font-mono text-xs font-semibold text-[#4D6367] dark:text-slate-300">{{ $order['midtrans_transaction_id'] ?? '-' }}</p>
                             </div>
                             @if (! empty($order['shipping_courier']) || ! empty($order['tracking_number']))
-                                <div class="rounded-2xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-4 py-3.5 sm:col-span-2">
-                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0B5F58]">Kurir &amp; Nomor Resi</p>
-                                    <p class="mt-1 text-xs font-extrabold text-[#0E1F22]">
+                                <div class="rounded-2xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-4 py-3.5 dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/15 sm:col-span-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0B5F58] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Kurir & Nomor Resi', 'Courier & Tracking Number')">Kurir &amp; Nomor Resi</p>
+                                    <p class="mt-1 text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]">
                                         {{ $order['shipping_courier'] ?: 'Kurir Pengiriman' }}
                                         @if (! empty($order['tracking_number']))
-                                            &bull; <span class="font-mono text-[#0B5F58]">{{ $order['tracking_number'] }}</span>
+                                            &bull; <span class="font-mono text-[#0B5F58] dark:text-[#2DD4BF]">{{ $order['tracking_number'] }}</span>
                                         @endif
                                     </p>
                                 </div>
                             @endif
                             @if (! empty($order['voucher_code']) && (int) ($order['discount_amount'] ?? 0) > 0)
-                                <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 sm:col-span-2">
-                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872]">Diskon Voucher ({{ $order['voucher_code'] }})</p>
-                                    <p class="mt-1 text-xs font-extrabold text-[#0B5F58]">-Rp {{ number_format((int) $order['discount_amount'], 0, ',', '.') }}</p>
+                                <div class="rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] px-4 py-3.5 dark:border-white/10 dark:bg-[#131E24] sm:col-span-2">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7D7872] dark:text-slate-400"><span x-text="$store.prefs.pick('Diskon Voucher', 'Voucher Discount')">Diskon Voucher</span> ({{ $order['voucher_code'] }})</p>
+                                    <p class="mt-1 text-xs font-extrabold text-[#0B5F58] dark:text-[#2DD4BF]">-Rp {{ number_format((int) $order['discount_amount'], 0, ',', '.') }}</p>
                                 </div>
                             @endif
                         </div>
@@ -248,9 +263,9 @@
                             @if ($isPending && (! empty($order['core_payment']) || ! empty($order['qris'])))
                                 <a
                                     href="{{ $resumePaymentUrl }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22]"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E8A80] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
                                 >
-                                    <span>Lanjutkan Pembayaran</span>
+                                    <span x-text="$store.prefs.pick('Lanjutkan Pembayaran', 'Resume Payment')">Lanjutkan Pembayaran</span>
                                 </a>
                             @endif
 
@@ -259,19 +274,18 @@
                                     type="button"
                                     @click="refreshStatus()"
                                     :disabled="checking"
-                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:opacity-50"
+                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] disabled:opacity-50 dark:bg-[#18262E] dark:hover:bg-[#0E8A80]"
                                 >
-                                    <span x-show="!checking">Cek Status Pembayaran</span>
-                                    <span x-cloak x-show="checking">Memeriksa...</span>
+                                    <span x-show="!checking" x-text="$store.prefs.pick('Cek Status Pembayaran', 'Check Payment Status')">Cek Status Pembayaran</span>
+                                    <span x-cloak x-show="checking" x-text="$store.prefs.pick('Memeriksa...', 'Checking...')">Memeriksa...</span>
                                 </button>
                             @else
-                                <button
-                                    type="button"
-                                    onclick="window.print()"
-                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80]"
+                                <a
+                                    href="{{ route('orders.invoice', ['orderId' => $midtransOrderId]) }}"
+                                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B1E22] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
                                 >
-                                    <span>Cetak Struk</span>
-                                </button>
+                                    <span x-text="$store.prefs.pick('Cetak Invoice', 'Print Invoice')">Cetak Invoice</span>
+                                </a>
                             @endif
 
                             @if ($isPending && ($customerLoggedIn ?? false))
@@ -283,7 +297,8 @@
                                     @csrf
                                     <button
                                         type="submit"
-                                        class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                                        class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                                        x-text="$store.prefs.pick('Batalkan Pesanan', 'Cancel Order')"
                                     >
                                         Batalkan Pesanan
                                     </button>
@@ -293,7 +308,8 @@
                             @if ($customerLoggedIn ?? false)
                                 <a
                                     href="{{ route('customer.orders.index') }}"
-                                    class="inline-flex items-center justify-center rounded-xl border border-[#DCE6E4] bg-[#F9FBFB] px-5 py-3 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
+                                    class="inline-flex items-center justify-center rounded-xl border border-[#DCE6E4] bg-[#F9FBFB] px-5 py-3 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                                    x-text="$store.prefs.pick('Pesanan Saya', 'My Orders')"
                                 >
                                     Pesanan Saya
                                 </a>
@@ -301,7 +317,8 @@
 
                             <a
                                 href="{{ route('shop.index') }}"
-                                class="inline-flex items-center justify-center rounded-xl border border-[#ECEAE6] bg-white px-5 py-3 text-xs font-semibold text-[#5C5854] transition-colors hover:border-[#0E1F22] hover:text-[#0E1F22]"
+                                class="inline-flex items-center justify-center rounded-xl border border-[#ECEAE6] bg-white px-5 py-3 text-xs font-semibold text-[#5C5854] transition-colors hover:border-[#0E1F22] hover:text-[#0E1F22] dark:border-white/15 dark:bg-[#0B1215] dark:text-slate-300 dark:hover:border-[#2DD4BF] dark:hover:text-white"
+                                x-text="$store.prefs.pick('Belanja Lagi', 'Shop Again')"
                             >
                                 Belanja Lagi
                             </a>
@@ -312,11 +329,11 @@
                 {{-- RIGHT COLUMN: Total Pembayaran + Cardless Ringkasan & Bantuan --}}
                 <aside class="flex h-full flex-col gap-6 lg:col-span-5 lg:pl-10">
                     {{-- 1. Dark Total Pembayaran Banner --}}
-                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white">
+                    <div class="shrink-0 rounded-2xl bg-[#0B1E22] p-6 text-white dark:border dark:border-white/10 dark:bg-[#131E24]">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase">Total Pembayaran</span>
+                            <span class="text-[10px] font-bold tracking-[0.14em] text-[#8DA6AA] uppercase" x-text="$store.prefs.pick('Total Pembayaran', 'Total Payment')">Total Pembayaran</span>
                             <span class="inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold {{ $darkStatusPillClass }}">
-                                <span>{{ $isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai') }}</span>
+                                <span x-text="$store.prefs.pick(@js($isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai')), @js($isPaid ? 'Paid' : ($isPending ? 'Pending' : 'Closed')))">{{ $isPaid ? 'Lunas' : ($isPending ? 'Menunggu' : 'Selesai') }}</span>
                             </span>
                         </div>
 
@@ -326,22 +343,22 @@
                     </div>
 
                     {{-- 2. Ringkasan Pesanan Section (Minimalist Large Items + Easy Wheel Scroll) --}}
-                    <div class="flex-1 border-t border-[#ECEAE6] pt-6">
+                    <div class="flex-1 border-t border-[#ECEAE6] pt-6 dark:border-white/10">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-base font-extrabold text-[#0E1F22]">Ringkasan Pesanan</h2>
-                            <span class="font-mono text-xs font-semibold text-[#6B7E82]">{{ $orderCode }}</span>
+                            <h2 class="text-base font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Ringkasan Pesanan', 'Order Summary')">Ringkasan Pesanan</h2>
+                            <span class="font-mono text-xs font-semibold text-[#6B7E82] dark:text-slate-400">{{ $orderCode }}</span>
                         </div>
 
                         <div
                             data-lenis-prevent
                             @wheel.stop
                             @touchmove.stop
-                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2"
+                            class="mt-4 max-h-[340px] divide-y divide-[#F0EFEA] overflow-y-auto overscroll-contain pr-2 dark:divide-white/10"
                         >
                             @forelse ($items as $item)
                                 <div class="flex items-center justify-between gap-4 py-4 first:pt-1 last:pb-1">
                                     <div class="flex min-w-0 items-center gap-4">
-                                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7]">
+                                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECEAE6] bg-[#FAF9F7] dark:border-white/10 dark:bg-[#131E24]">
                                             @if (! empty($item['image']))
                                                 <img
                                                     src="{{ $item['image'] }}"
@@ -350,7 +367,7 @@
                                                     loading="lazy"
                                                 >
                                             @else
-                                                <svg viewBox="0 0 24 24" class="h-6 w-6 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" class="h-6 w-6 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                                     <path d="M3 6h18" />
                                                     <path d="M16 10a4 4 0 0 1-8 0" />
@@ -358,70 +375,70 @@
                                             @endif
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#0E1F22]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
-                                            <p class="mt-1 text-xs text-[#6B7E82]">
+                                            <p class="line-clamp-2 text-sm font-bold leading-snug text-[#0E1F22] dark:text-[#F4F4F1]">{{ $item['name'] ?? 'Produk Yudindo' }}</p>
+                                            <p class="mt-1 text-xs text-[#6B7E82] dark:text-slate-400">
                                                 {{ (int) ($item['qty'] ?? 1) }} &times; Rp {{ number_format((int) ($item['price'] ?? 0), 0, ',', '.') }}
                                             </p>
                                         </div>
                                     </div>
-                                    <p class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22]">
+                                    <p class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]">
                                         Rp {{ number_format(((int) ($item['price'] ?? 0)) * ((int) ($item['qty'] ?? 1)), 0, ',', '.') }}
                                     </p>
                                 </div>
                             @empty
-                                <p class="py-2 text-sm font-semibold text-[#0E1F22]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
+                                <p class="py-2 text-sm font-semibold text-[#0E1F22] dark:text-[#F4F4F1]">{{ $order['product'] ?? 'Pesanan Yudindo Elektrik' }}</p>
                             @endforelse
                         </div>
 
                         {{-- Customer Details --}}
-                        <div class="mt-5 space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs">
+                        <div class="mt-5 space-y-2.5 border-t border-[#ECEAE6] pt-4 text-xs dark:border-white/10">
                             <div class="flex justify-between gap-4">
-                                <span class="text-[#6B7E82]">Pelanggan</span>
-                                <span class="text-right font-bold text-[#0E1F22]">{{ $order['customer'] ?? '-' }}</span>
+                                <span class="text-[#6B7E82] dark:text-slate-400" x-text="$store.prefs.pick('Pelanggan', 'Customer')">Pelanggan</span>
+                                <span class="text-right font-bold text-[#0E1F22] dark:text-[#F4F4F1]">{{ $order['customer'] ?? '-' }}</span>
                             </div>
                             @if (! empty($order['customer_email']))
                                 <div class="flex justify-between gap-4">
-                                    <span class="text-[#6B7E82]">Email</span>
-                                    <span class="text-right font-medium text-[#0E1F22]">{{ $order['customer_email'] }}</span>
+                                    <span class="text-[#6B7E82] dark:text-slate-400">Email</span>
+                                    <span class="text-right font-medium text-[#0E1F22] dark:text-[#F4F4F1]">{{ $order['customer_email'] }}</span>
                                 </div>
                             @endif
                             @if (! empty($order['customer_phone']))
                                 <div class="flex justify-between gap-4">
-                                    <span class="text-[#6B7E82]">WhatsApp</span>
-                                    <span class="text-right font-medium text-[#0E1F22]">{{ $order['customer_phone'] }}</span>
+                                    <span class="text-[#6B7E82] dark:text-slate-400">WhatsApp</span>
+                                    <span class="text-right font-medium text-[#0E1F22] dark:text-[#F4F4F1]">{{ $order['customer_phone'] }}</span>
                                 </div>
                             @endif
                             @if (! empty($order['shipping_address']))
                                 <div class="flex justify-between gap-4">
-                                    <span class="shrink-0 text-[#6B7E82]">Alamat</span>
-                                    <span class="text-right font-medium text-[#0E1F22]">{{ $order['shipping_address'] }}</span>
+                                    <span class="shrink-0 text-[#6B7E82] dark:text-slate-400" x-text="$store.prefs.pick('Alamat', 'Address')">Alamat</span>
+                                    <span class="text-right font-medium text-[#0E1F22] dark:text-[#F4F4F1]">{{ $order['shipping_address'] }}</span>
                                 </div>
                             @endif
                         </div>
                     </div>
 
                     {{-- 3. Butuh Bantuan Section (Cardless) --}}
-                    <div class="border-t border-[#ECEAE6] pt-5 print:hidden">
+                    <div class="border-t border-[#ECEAE6] pt-5 dark:border-white/10 print:hidden">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#E3F5F2] text-[#0E8A80]">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#E3F5F2] text-[#0E8A80] dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]">
                                 <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
                                     <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
                                     <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z" />
                                 </svg>
                             </span>
-                            <p class="text-xs font-extrabold text-[#0E1F22]">Konfirmasi &amp; Bantuan Pesanan</p>
+                            <p class="text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Konfirmasi & Bantuan Pesanan', 'Order Confirmation & Support')">Konfirmasi &amp; Bantuan Pesanan</p>
                         </div>
-                        <p class="mt-2 text-[11px] leading-relaxed text-[#6B7E82]">
+                        <p class="mt-2 text-[11px] leading-relaxed text-[#6B7E82] dark:text-slate-400" x-text="$store.prefs.pick('Butuh jadwal pengiriman atau bantuan terkait transaksi ini? Hubungi admin kami melalui WhatsApp.', 'Need delivery scheduling or help with this transaction? Reach out to our admin via WhatsApp.')">
                             Butuh jadwal pengiriman atau bantuan terkait transaksi ini? Hubungi admin kami melalui WhatsApp.
                         </p>
                         <a
                             href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0E8A80] hover:underline"
+                            class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0E8A80] hover:underline dark:text-[#2DD4BF]"
                         >
-                            <span>Konfirmasi ke Admin WhatsApp ({{ $whatsappDisplay ?? '082115668611' }})</span>
+                            <span><span x-text="$store.prefs.pick('Konfirmasi ke Admin WhatsApp', 'Confirm via WhatsApp Admin')">Konfirmasi ke Admin WhatsApp</span> ({{ $whatsappDisplay ?? '082115668611' }})</span>
                             <span aria-hidden="true">→</span>
                         </a>
                     </div>

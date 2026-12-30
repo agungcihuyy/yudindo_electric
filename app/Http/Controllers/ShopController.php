@@ -7,6 +7,7 @@ use App\Models\ProductVariant;
 use App\Services\MidtransService;
 use App\Services\ProductReviewStore;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -16,6 +17,51 @@ class ShopController extends Controller
         public ProductReviewStore $reviewStore,
         public MidtransService $midtrans,
     ) {}
+
+    /**
+     * Return real-time product stock counts keyed by SKU and slug for storefront polling.
+     */
+    public function stocks(): JsonResponse
+    {
+        $stocks = [];
+
+        if (Schema::hasTable('products')) {
+            $rows = Product::query()
+                ->where('is_active', true)
+                ->get(['sku', 'slug', 'stock']);
+
+            foreach ($rows as $row) {
+                $qty = max(0, (int) $row->stock);
+                if (is_string($row->sku) && $row->sku !== '') {
+                    $stocks[$row->sku] = $qty;
+                }
+                if (is_string($row->slug) && $row->slug !== '') {
+                    $stocks[$row->slug] = $qty;
+                }
+            }
+        }
+
+        if ($stocks === []) {
+            foreach (array_merge(self::staticCatalogItems(), self::staticPromoItems()) as $item) {
+                $qty = max(0, (int) ($item['stock'] ?? 12));
+                $sku = (string) ($item['sku'] ?? '');
+                $slug = (string) ($item['slug'] ?? Str::slug((string) ($item['name'] ?? '')));
+                if ($sku !== '') {
+                    $stocks[$sku] = $qty;
+                }
+                if ($slug !== '') {
+                    $stocks[$slug] = $qty;
+                }
+            }
+        }
+
+        return response()
+            ->json([
+                'stocks' => $stocks,
+                'updated_at' => now()->toIso8601String(),
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
 
     /**
      * Display the Yudindo Elektrik shopping catalog page.

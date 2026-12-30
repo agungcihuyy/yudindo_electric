@@ -73,8 +73,10 @@
                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m15 18-6-6 6-6" />
                         </svg>
-                        <span>Kembali ke Halaman Utama</span>
+                        <span x-text="$store.prefs.pick('Kembali ke Halaman Utama', 'Back to Home')">Kembali ke Halaman Utama</span>
                     </a>
+
+                    <x-prefs-toggles />
                 </div>
 
                 {{-- Profile Identity Block Floating Over the Soft Dissolve --}}
@@ -150,7 +152,7 @@
                                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                                     <circle cx="12" cy="13" r="4" />
                                 </svg>
-                                <span>Ganti Foto Profil</span>
+                                <span x-text="$store.prefs.pick('Ganti Foto Profil', 'Change Profile Photo')">Ganti Foto Profil</span>
                             </button>
 
                             <button
@@ -165,7 +167,7 @@
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
                                     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
                                 </svg>
-                                <span>Hapus Foto</span>
+                                <span x-text="$store.prefs.pick('Hapus Foto', 'Remove Photo')">Hapus Foto</span>
                             </button>
                         </div>
                     </div>
@@ -208,12 +210,14 @@
                             <a
                                 href="{{ route('shop.index') }}"
                                 class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#9EB2AF] bg-white px-5 py-2.5 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:border-white/25 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
+                                x-text="$store.prefs.pick('Katalog Produk', 'Product Catalog')"
                             >
                                 Katalog Produk
                             </a>
                             <a
                                 href="{{ route('customer.orders.index') }}"
                                 class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#11181C] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6E66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:bg-white dark:text-[#0B1215] dark:hover:bg-[#2DD4BF]"
+                                x-text="$store.prefs.pick('Pesanan Saya', 'My Orders')"
                             >
                                 Pesanan Saya
                             </a>
@@ -276,15 +280,15 @@
                 {{-- Bagian 1: Profil & Kontak --}}
                 <div class="space-y-5">
                     <div>
-                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Profil & Kontak</h2>
-                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Profil & Kontak', 'Profile & Contact')">Profil & Kontak</h2>
+                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]" x-text="$store.prefs.pick('Data penerima untuk bukti transaksi dan konfirmasi pesanan. Klik ikon kamera pada foto untuk mengubah Foto Profil.', 'Recipient details for receipts and order confirmations. Click the camera icon on your photo to update your Profile Photo.')">
                             Data penerima untuk bukti transaksi dan konfirmasi pesanan. Klik ikon kamera pada foto untuk mengubah Foto Profil.
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <label for="acc-name" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-name" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Nama Lengkap', 'Full Name')">
                                 Nama Lengkap
                             </label>
                             <input
@@ -293,13 +297,14 @@
                                 required
                                 autocomplete="name"
                                 x-model="form.name"
+                                :placeholder="$store.prefs.pick('Nama lengkap Anda', 'Your full name')"
                                 placeholder="Nama lengkap Anda"
                                 class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-2.5 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                             >
                         </div>
 
                         <div>
-                            <label for="acc-phone" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-phone" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Nomor WhatsApp / HP', 'WhatsApp / Phone Number')">
                                 Nomor WhatsApp / HP
                             </label>
                             <input
@@ -314,7 +319,7 @@
                     </div>
 
                     <div>
-                        <label for="acc-email" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                        <label for="acc-email" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Alamat Email', 'Email Address')">
                             Alamat Email
                         </label>
                         <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -336,12 +341,12 @@
                                 type="button"
                                 @click="toggleEditEmail()"
                                 class="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-5 py-2 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] hover:bg-[#F4F8F7] dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
-                                x-text="editingEmail ? 'Selesai' : 'Ubah Email'"
+                                x-text="editingEmail ? $store.prefs.pick('Selesai', 'Done') : $store.prefs.pick('Ubah Email', 'Change Email')"
                             >
                                 Ubah Email
                             </button>
                         </div>
-                        <p class="mt-1.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                        <p class="mt-1.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]" x-text="$store.prefs.pick('Digunakan untuk masuk ke akun dan menerima bukti pembayaran.', 'Used to sign in to your account and receive payment receipts.')">
                             Digunakan untuk masuk ke akun dan menerima bukti pembayaran.
                         </p>
                     </div>
@@ -350,15 +355,15 @@
                 {{-- Bagian 2: Alamat Pengiriman & Peta Lokasi --}}
                 <div class="space-y-5 border-t-[1.5px] border-[#C5D4D1] pt-8 dark:border-white/15">
                     <div>
-                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Alamat Pengiriman</h2>
-                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                        <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Alamat Pengiriman', 'Shipping Address')">Alamat Pengiriman</h2>
+                        <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]" x-text="$store.prefs.pick('Alamat utama dan titik peta akan otomatis terisi saat Anda melanjutkan pesanan ke halaman checkout.', 'Your primary address and map pin are auto-filled whenever you proceed to checkout.')">
                             Alamat utama dan titik peta akan otomatis terisi saat Anda melanjutkan pesanan ke halaman checkout.
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         <div>
-                            <label for="acc-province" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-province" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Provinsi', 'Province')">
                                 Provinsi
                             </label>
                             <select
@@ -374,7 +379,7 @@
                         </div>
 
                         <div>
-                            <label for="acc-city" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-city" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Kota / Kabupaten', 'City / Regency')">
                                 Kota / Kabupaten
                             </label>
                             <select
@@ -389,7 +394,7 @@
                         </div>
 
                         <div>
-                            <label for="acc-postal" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-postal" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Kode Pos', 'Postal Code')">
                                 Kode Pos
                             </label>
                             <input
@@ -407,7 +412,7 @@
                     {{-- Alamat Lengkap + Tombol Peta & GPS --}}
                     <div>
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                            <label for="acc-address" class="block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-address" class="block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Alamat Lengkap Pengiriman', 'Full Shipping Address')">
                                 Alamat Lengkap Pengiriman
                             </label>
                             <div class="flex flex-wrap items-center gap-2">
@@ -420,7 +425,7 @@
                                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                                         <circle cx="12" cy="10" r="3" />
                                     </svg>
-                                    <span x-text="mapOpen ? 'Sembunyikan Peta' : 'Tandai di Maps'">Tandai di Maps</span>
+                                    <span x-text="mapOpen ? $store.prefs.pick('Sembunyikan Peta', 'Hide Map') : $store.prefs.pick('Tandai di Maps', 'Pin on Map')">Tandai di Maps</span>
                                 </button>
 
                                 <button
@@ -429,7 +434,7 @@
                                     :disabled="locatingMap"
                                     class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-3.5 py-1 text-xs font-semibold text-[#09191F] transition-colors hover:border-[#09191F] disabled:opacity-50 dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
                                 >
-                                    <span x-text="locatingMap ? 'Mencari GPS...' : 'Lokasi Saya'">Lokasi Saya</span>
+                                    <span x-text="locatingMap ? $store.prefs.pick('Mencari GPS...', 'Locating GPS...') : $store.prefs.pick('Lokasi Saya', 'My Location')">Lokasi Saya</span>
                                 </button>
                             </div>
                         </div>
@@ -438,6 +443,7 @@
                             id="acc-address"
                             rows="2"
                             x-model="form.address"
+                            :placeholder="$store.prefs.pick('Nama jalan, nomor rumah, kelurahan, atau patokan lokasi', 'Street name, house number, district, or landmark')"
                             placeholder="Nama jalan, nomor rumah, kelurahan, atau patokan lokasi"
                             class="w-full resize-y rounded-xl border-[1.5px] border-[#8FA3A0] bg-white px-4 py-3 text-sm font-medium leading-relaxed text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                         ></textarea>
@@ -449,7 +455,7 @@
                             class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border-[1.5px] border-[#0B6E66]/35 bg-[#F2FAF8] px-3.5 py-2 text-xs dark:border-[#2DD4BF]/35 dark:bg-[#0E2A28]"
                         >
                             <span class="font-medium text-[#0B5F58] dark:text-[#2DD4BF]">
-                                Titik lokasi ditandai:
+                                <span x-text="$store.prefs.pick('Titik lokasi ditandai:', 'Pinned location:')">Titik lokasi ditandai:</span>
                                 <strong class="font-mono" x-text="`${Number(form.lat).toFixed(5)}, ${Number(form.lng).toFixed(5)}`"></strong>
                             </span>
                             <div class="flex items-center gap-3">
@@ -458,6 +464,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="font-bold text-[#0B6E66] hover:underline dark:text-[#2DD4BF]"
+                                    x-text="$store.prefs.pick('Buka Google Maps', 'Open Google Maps')"
                                 >
                                     Buka Google Maps
                                 </a>
@@ -465,6 +472,7 @@
                                     type="button"
                                     @click="clearMapPin()"
                                     class="cursor-pointer font-bold text-[#B91C1C] hover:underline dark:text-rose-400"
+                                    x-text="$store.prefs.pick('Hapus Pin', 'Remove Pin')"
                                 >
                                     Hapus Pin
                                 </button>
@@ -483,8 +491,8 @@
                                     :class="mapOpen ? 'translate-y-0 scale-100' : '-translate-y-2 scale-[0.985]'"
                                 >
                                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4DFDD] bg-[#F7FAFA] px-4 py-2 text-xs font-medium text-[#475D61] dark:border-white/10 dark:bg-[#0F191E] dark:text-[#A7B8BC]">
-                                        <span>Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
-                                        <span x-show="geocodingMap" class="font-semibold text-[#0B6E66] dark:text-[#2DD4BF]">Mengambil nama alamat...</span>
+                                        <span x-text="$store.prefs.pick('Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.', 'Click the map or drag the pin to set your shipping location.')">Klik pada peta atau geser pin untuk menandai lokasi pengiriman Anda.</span>
+                                        <span x-show="geocodingMap" class="font-semibold text-[#0B6E66] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Mengambil nama alamat...', 'Looking up address...')">Mengambil nama alamat...</span>
                                     </div>
                                     <div
                                         id="account-map-picker"
@@ -503,14 +511,15 @@
                 <div class="space-y-5 border-t-[1.5px] border-[#C5D4D1] pt-8 dark:border-white/15">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]">Keamanan</h2>
-                            <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]">
+                            <h2 class="text-base font-bold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Keamanan', 'Security')">Keamanan</h2>
+                            <p class="mt-0.5 text-xs font-medium text-[#475D61] dark:text-[#9CB0B5]" x-text="$store.prefs.pick('Kosongkan bila tidak ingin mengganti password. Password saat ini diperlukan untuk verifikasi.', 'Leave blank to keep your current password. Your current password is required to change it.')">
                                 Kosongkan bila tidak ingin mengganti password. Password saat ini diperlukan untuk verifikasi.
                             </p>
                         </div>
                         <a
                             :href="forgotPasswordUrl"
                             class="text-xs font-bold text-[#0B6E66] underline decoration-[#0B6E66]/40 underline-offset-4 hover:text-[#09191F] dark:text-[#2DD4BF] dark:hover:text-white"
+                            x-text="$store.prefs.pick('Lupa password saat ini?', 'Forgot current password?')"
                         >
                             Lupa password saat ini?
                         </a>
@@ -518,7 +527,7 @@
 
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         <div>
-                            <label for="acc-current-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-current-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Password Saat Ini', 'Current Password')">
                                 Password Saat Ini
                             </label>
                             <div class="relative">
@@ -527,6 +536,7 @@
                                     :type="showCurrentPassword ? 'text' : 'password'"
                                     autocomplete="current-password"
                                     x-model="form.current_password"
+                                    :placeholder="$store.prefs.pick('Password sekarang', 'Current password')"
                                     placeholder="Password sekarang"
                                     class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                                 >
@@ -551,7 +561,7 @@
                         </div>
 
                         <div>
-                            <label for="acc-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-password" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Password Baru', 'New Password')">
                                 Password Baru
                             </label>
                             <div class="relative">
@@ -560,6 +570,7 @@
                                     :type="showPassword ? 'text' : 'password'"
                                     autocomplete="new-password"
                                     x-model="form.password"
+                                    :placeholder="$store.prefs.pick('Minimal 6 karakter', 'Minimum 6 characters')"
                                     placeholder="Minimal 6 karakter"
                                     class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                                 >
@@ -584,7 +595,7 @@
                         </div>
 
                         <div>
-                            <label for="acc-password-confirm" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]">
+                            <label for="acc-password-confirm" class="mb-2 block text-sm font-semibold text-[#09191F] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Konfirmasi Password', 'Confirm Password')">
                                 Konfirmasi Password
                             </label>
                             <div class="relative">
@@ -593,6 +604,7 @@
                                     :type="showPasswordConfirm ? 'text' : 'password'"
                                     autocomplete="new-password"
                                     x-model="form.password_confirmation"
+                                    :placeholder="$store.prefs.pick('Ulangi password baru', 'Repeat new password')"
                                     placeholder="Ulangi password baru"
                                     class="min-h-[48px] w-full rounded-xl border-[1.5px] border-[#8FA3A0] bg-white py-2.5 pl-4 pr-12 text-sm font-medium text-[#09191F] shadow-[0_1px_2px_rgba(9,25,31,0.05)] placeholder:text-[#64787B] transition-all hover:border-[#475D61] focus:border-[#0B6E66] focus:ring-2 focus:ring-[#0B6E66]/20 focus:outline-none dark:border-white/30 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-[#8DA1A6] dark:focus:border-[#2DD4BF]"
                                 >
@@ -630,13 +642,14 @@
                             <polyline points="16 17 21 12 16 7" />
                             <line x1="21" y1="12" x2="9" y2="12" />
                         </svg>
-                        <span>Keluar dari Akun</span>
+                        <span x-text="$store.prefs.pick('Keluar dari Akun', 'Sign Out')">Keluar dari Akun</span>
                     </button>
 
                     <div class="flex items-center gap-3">
                         <a
                             href="{{ route('home') }}"
                             class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#8FA3A0] bg-white px-5 py-2.5 text-sm font-semibold text-[#09191F] transition-colors hover:border-[#09191F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] dark:border-white/30 dark:bg-transparent dark:text-[#F4F4F1] dark:hover:border-white"
+                            x-text="$store.prefs.pick('Batal', 'Cancel')"
                         >
                             Batal
                         </a>
@@ -647,8 +660,8 @@
                             :aria-busy="saving ? 'true' : 'false'"
                             class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#11181C] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B6E66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E66] disabled:cursor-not-allowed disabled:opacity-55 dark:bg-white dark:text-[#0B1215] dark:hover:bg-[#2DD4BF]"
                         >
-                            <span x-show="!saving">Simpan Perubahan</span>
-                            <span x-cloak x-show="saving">Menyimpan...</span>
+                            <span x-show="!saving" x-text="$store.prefs.pick('Simpan Perubahan', 'Save Changes')">Simpan Perubahan</span>
+                            <span x-cloak x-show="saving" x-text="$store.prefs.pick('Menyimpan...', 'Saving...')">Menyimpan...</span>
                         </button>
                     </div>
                 </div>

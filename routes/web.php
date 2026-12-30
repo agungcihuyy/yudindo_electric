@@ -13,15 +13,19 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MidtransPaymentController;
+use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WhatsappOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/company-profile', [HomeController::class, 'index'])->name('company.profile');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::get('/belanja', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.legacy');
@@ -44,6 +48,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])
     ->middleware('admin.auth')
     ->name('admin.analytics');
+Route::get('/dashboard/orders/export', [DashboardController::class, 'exportOrders'])
+    ->middleware('admin.auth')
+    ->name('admin.orders.export');
 
 Route::patch('/dashboard/orders/{orderId}/status', [WhatsappOrderController::class, 'updateStatus'])
     ->middleware('admin.auth')
@@ -130,6 +137,9 @@ Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'
     ->whereIn('provider', ['google'])
     ->name('customer.social.callback');
 
+Route::get('/api/products/stocks', [ShopController::class, 'stocks'])
+    ->middleware('throttle:120,1')
+    ->name('products.stocks');
 Route::get('/api/cart', [CustomerCartController::class, 'show'])->name('customer.cart.show');
 Route::put('/api/cart', [CustomerCartController::class, 'update'])
     ->middleware('throttle:60,1')
@@ -185,6 +195,21 @@ Route::get('/pembayaran/{orderId}/qris/download', [MidtransPaymentController::cl
 
 Route::get('/pembayaran/{orderId}', [MidtransPaymentController::class, 'show'])
     ->name('payment.show');
+
+Route::get('/lacak-pesanan', [OrderTrackingController::class, 'index'])
+    ->name('orders.track');
+Route::post('/lacak-pesanan', [OrderTrackingController::class, 'search'])
+    ->middleware('throttle:20,1')
+    ->name('orders.track.search');
+Route::get('/pesanan/{orderId}/invoice', [OrderTrackingController::class, 'invoice'])
+    ->name('orders.invoice');
+
+Route::get('/kebijakan-privasi', [LegalController::class, 'privacy'])
+    ->name('legal.privacy');
+Route::get('/syarat-ketentuan', [LegalController::class, 'terms'])
+    ->name('legal.terms');
+Route::get('/kebijakan-garansi', [LegalController::class, 'warranty'])
+    ->name('legal.warranty');
 
 Route::post('/reviews', [ProductReviewController::class, 'store'])
     ->middleware('throttle:15,1')

@@ -14,15 +14,14 @@
             clientKey: @js($midtransClientKey),
             whatsapp: @js($whatsapp),
         })"
-        class="min-h-screen w-full max-w-full overflow-x-clip pb-16 pt-24 text-[#0E1F22] sm:pt-32 lg:pt-36"
-        style="background-color: #FCFDFC; background-image: radial-gradient(circle at 12% 14%, rgba(14, 138, 128, 0.07), transparent 38%), radial-gradient(circle at 88% 82%, rgba(14, 138, 128, 0.055), transparent 42%), radial-gradient(rgba(17, 36, 40, 0.055) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 28px 28px;"
+        class="yudindo-dot-canvas min-h-screen w-full max-w-full overflow-x-clip pb-16 pt-24 text-[#0E1F22] transition-colors duration-300 dark:text-[#F4F4F1] sm:pt-32 lg:pt-36"
     >
         <div class="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10">
             {{-- Top Page Header + Unified Filter Tabs --}}
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                    <h1 class="text-3xl font-black tracking-[-0.03em] text-[#09191F] sm:text-4xl">
-                        Pesanan <span class="font-serif italic font-bold text-[#0B746B]">Saya</span>
+                    <h1 class="text-3xl font-black tracking-[-0.03em] text-[#09191F] dark:text-[#F4F4F1] sm:text-4xl">
+                        <span x-text="$store.prefs.pick('Pesanan', 'My')">Pesanan</span> <span class="font-serif italic font-bold text-[#0B746B] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Saya', 'Orders')">Saya</span>
                     </h1>
                 </div>
 
@@ -35,14 +34,14 @@
                             :aria-selected="(activeTab === tab.key).toString()"
                             @click="setTab(tab.key)"
                             :class="activeTab === tab.key
-                                ? 'bg-[#0B1E22] text-white border-[#0B1E22] shadow-xs'
-                                : 'bg-white text-[#4D6367] border-[#C5D4D1] hover:border-[#0E1F22] hover:text-[#0E1F22]'"
+                                ? 'bg-[#0B1E22] text-white border-[#0B1E22] shadow-xs dark:bg-[#0E8A80] dark:border-[#0E8A80]'
+                                : 'bg-white text-[#4D6367] border-[#C5D4D1] hover:border-[#0E1F22] hover:text-[#0E1F22] dark:bg-[#131E24] dark:text-slate-300 dark:border-white/15 dark:hover:border-[#2DD4BF] dark:hover:text-white'"
                             class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1.5 text-[11px] font-bold transition-all sm:px-4 sm:py-2 sm:text-xs"
                         >
-                            <span x-text="tab.label"></span>
+                            <span x-text="$store.prefs.pick(tab.label, tab.label_en)"></span>
                             <span
                                 x-show="tab.key === 'all' || countByTab(tab.key) > 0"
-                                :class="activeTab === tab.key ? 'text-white/80' : 'text-[#0E1F22]'"
+                                :class="activeTab === tab.key ? 'text-white/80' : 'text-[#0E1F22] dark:text-[#F4F4F1]'"
                                 class="font-mono text-[11px] font-extrabold tabular-nums"
                                 x-text="countByTab(tab.key)"
                             ></span>
@@ -53,7 +52,7 @@
 
             {{-- Feedback Banners --}}
             @if (session('status'))
-                <div class="mt-5 rounded-2xl border border-[#0E8A80]/25 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58]">
+                <div class="mt-5 rounded-2xl border border-[#0E8A80]/25 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]">
                     {{ session('status') }}
                 </div>
             @endif
@@ -61,7 +60,7 @@
             <div
                 x-cloak
                 x-show="feedback !== ''"
-                class="mt-5 flex items-center justify-between rounded-2xl border border-[#0E8A80]/25 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58]"
+                class="mt-5 flex items-center justify-between rounded-2xl border border-[#0E8A80]/25 bg-[#E3F5F2] px-4 py-3 text-xs font-semibold text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]"
             >
                 <span x-text="feedback"></span>
                 <button type="button" @click="feedback = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
@@ -70,30 +69,31 @@
             <div
                 x-cloak
                 x-show="errorMsg !== ''"
-                class="mt-5 flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+                class="mt-5 flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"
             >
                 <span x-text="errorMsg"></span>
                 <button type="button" @click="errorMsg = ''" class="cursor-pointer opacity-70 hover:opacity-100">✕</button>
             </div>
 
             {{-- 2-Column Split Master-Detail Layout (Mobile: List first, Detail on tap; Desktop: Split) --}}
-            <div class="mt-6 grid gap-6 border-t-[1.5px] border-[#C5D4D1] pt-6 sm:mt-8 sm:pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
+            <div class="mt-6 grid gap-6 border-t-[1.5px] border-[#C5D4D1] pt-6 dark:border-white/12 sm:mt-8 sm:pt-7 lg:grid-cols-12 lg:items-stretch lg:gap-0">
                 {{-- LEFT PANEL: Search + Order List --}}
                 <aside
                     :class="mobileDetailOpen ? 'hidden lg:flex' : 'flex'"
-                    class="min-w-0 max-w-full flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 xl:col-span-4"
+                    class="min-w-0 max-w-full flex-col lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[540px] lg:border-r-[1.5px] lg:border-[#C5D4D1] lg:pr-8 dark:lg:border-white/12 xl:col-span-4"
                 >
                     {{-- Search Bar --}}
                     <div class="relative shrink-0">
-                        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B9094] dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="8" />
                             <path d="m21 21-4.3-4.3" />
                         </svg>
                         <input
                             type="search"
                             x-model="searchQuery"
+                            :placeholder="$store.prefs.pick('Cari Order ID atau nama produk...', 'Search Order ID or product name...')"
                             placeholder="Cari Order ID atau nama produk..."
-                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-2.5 pl-10 pr-4 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none"
+                            class="w-full rounded-xl border-[1.5px] border-[#C5D4D1] bg-white py-2.5 pl-10 pr-4 text-xs text-[#0E1F22] placeholder-[#7B9094] transition-colors focus:border-[#0E8A80] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF]"
                         >
                     </div>
 
@@ -108,12 +108,12 @@
                                 type="button"
                                 @click="selectOrder(order)"
                                 :class="selectedKey === orderKey(order)
-                                    ? 'border-[1.5px] border-[#0E8A80] bg-[#F2FAF8]/80 ring-1 ring-[#0E8A80]/25'
-                                    : 'border-[1.5px] border-[#CFDCD9] bg-white hover:border-[#0E8A80]/60 hover:bg-[#FAFDFC]'"
+                                    ? 'border-[1.5px] border-[#0E8A80] bg-[#F2FAF8]/80 ring-1 ring-[#0E8A80]/25 dark:border-[#2DD4BF] dark:bg-[#0E8A80]/15 dark:ring-[#2DD4BF]/25'
+                                    : 'border-[1.5px] border-[#CFDCD9] bg-white hover:border-[#0E8A80]/60 hover:bg-[#FAFDFC] dark:border-white/12 dark:bg-[#131E24] dark:hover:border-[#2DD4BF]/60 dark:hover:bg-[#18262E]'"
                                 class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all"
                             >
                                 {{-- Product Thumbnail --}}
-                                <div class="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-[#F5F8F7]">
+                                <div class="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-[#F5F8F7] dark:border-white/12 dark:bg-[#0B1215]">
                                     <template x-if="primaryImage(order)">
                                         <img
                                             :src="primaryImage(order)"
@@ -123,7 +123,7 @@
                                         >
                                     </template>
                                     <template x-if="!primaryImage(order)">
-                                        <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                             <path d="M3 6h18" />
                                             <path d="M16 10a4 4 0 0 1-8 0" />
@@ -133,7 +133,7 @@
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="truncate font-mono text-[10.5px] font-bold text-[#64787B]" x-text="order.id || order.midtrans_order_id"></span>
+                                        <span class="truncate font-mono text-[10.5px] font-bold text-[#64787B] dark:text-slate-400" x-text="order.id || order.midtrans_order_id"></span>
                                         <span
                                             :class="badgeClass(order)"
                                             class="inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold"
@@ -142,11 +142,11 @@
                                         </span>
                                     </div>
 
-                                    <p class="mt-1 truncate text-xs font-extrabold text-[#0E1F22]" x-text="primaryTitle(order)"></p>
+                                    <p class="mt-1 truncate text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="primaryTitle(order)"></p>
 
                                     <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
-                                        <span class="text-[#7B9094]" x-text="order.date || '-'"></span>
-                                        <span class="font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah(order.total)"></span>
+                                        <span class="text-[#7B9094] dark:text-slate-400" x-text="order.date || '-'"></span>
+                                        <span class="font-extrabold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]" x-text="formatRupiah(order.total)"></span>
                                     </div>
                                 </div>
                             </button>
@@ -156,15 +156,15 @@
                         <div
                             x-cloak
                             x-show="filteredOrders.length === 0"
-                            class="rounded-2xl border-[1.5px] border-dashed border-[#B8CAC7] bg-[#F9FBFB] px-4 py-12 text-center"
+                            class="rounded-2xl border-[1.5px] border-dashed border-[#B8CAC7] bg-[#F9FBFB] px-4 py-12 text-center dark:border-white/15 dark:bg-[#131E24]/70"
                         >
-                            <p class="text-xs font-bold text-[#0E1F22]">Belum ada pesanan ditemukan</p>
-                            <p class="mt-1 text-[11px] text-[#64787B]">Coba ubah filter status atau kata kunci pencarian.</p>
+                            <p class="text-xs font-bold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Belum ada pesanan ditemukan', 'No orders found')">Belum ada pesanan ditemukan</p>
+                            <p class="mt-1 text-[11px] text-[#64787B] dark:text-slate-400" x-text="$store.prefs.pick('Coba ubah filter status atau kata kunci pencarian.', 'Try changing the status filter or search keyword.')">Coba ubah filter status atau kata kunci pencarian.</p>
                             <a
                                 href="{{ route('shop.index') }}"
-                                class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0E8A80] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22]"
+                                class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0E8A80] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
                             >
-                                <span>Belanja Sekarang</span>
+                                <span x-text="$store.prefs.pick('Belanja Sekarang', 'Shop Now')">Belanja Sekarang</span>
                                 <span aria-hidden="true">→</span>
                             </a>
                         </div>
@@ -179,20 +179,20 @@
                     <button
                         type="button"
                         @click="closeMobileDetail()"
-                        class="mb-4 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-[#C5D4D1] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] shadow-2xs transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] lg:hidden"
+                        class="mb-4 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-[#C5D4D1] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] shadow-2xs transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80] dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF] dark:hover:text-[#2DD4BF] lg:hidden"
                     >
                         <span aria-hidden="true">&larr;</span>
-                        <span>Kembali ke Daftar Pesanan</span>
+                        <span x-text="$store.prefs.pick('Kembali ke Daftar Pesanan', 'Back to Order List')">Kembali ke Daftar Pesanan</span>
                     </button>
 
                     <template x-if="selectedOrder">
                         <div>
                             {{-- Detail Header --}}
-                            <div class="flex flex-wrap items-start justify-between gap-4 border-b-[1.5px] border-[#C5D4D1] pb-5">
+                            <div class="flex flex-wrap items-start justify-between gap-4 border-b-[1.5px] border-[#C5D4D1] pb-5 dark:border-white/12">
                                 <div class="min-w-0 flex-1">
-                                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80]">Detail Pesanan</p>
-                                    <h2 class="mt-1 break-all font-mono text-base font-extrabold tracking-tight text-[#0E1F22] sm:text-xl" x-text="selectedOrder.midtrans_order_id || selectedOrder.id"></h2>
-                                    <p class="mt-1 text-xs text-[#64787B]">
+                                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Detail Pesanan', 'Order Details')">Detail Pesanan</p>
+                                    <h2 class="mt-1 break-all font-mono text-base font-extrabold tracking-tight text-[#0E1F22] dark:text-[#F4F4F1] sm:text-xl" x-text="selectedOrder.midtrans_order_id || selectedOrder.id"></h2>
+                                    <p class="mt-1 text-xs text-[#64787B] dark:text-slate-400">
                                         <span x-text="selectedOrder.date || '-'"></span>
                                         <template x-if="selectedOrder.time">
                                             <span> &bull; <span x-text="selectedOrder.time"></span></span>
@@ -231,14 +231,14 @@
                             {{-- Product Item(s) Highlight Box --}}
                             <div class="mt-5 space-y-2.5">
                                 <template x-for="(item, iIdx) in (selectedOrder.items || [])" :key="'sel-item-' + iIdx">
-                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4">
+                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4 dark:border-white/12 dark:bg-[#131E24]">
                                         <div class="flex min-w-0 items-center gap-3.5">
-                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white shadow-2xs">
+                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white shadow-2xs dark:border-white/12 dark:bg-[#0B1215]">
                                                 <template x-if="item.image">
                                                     <img :src="item.image" :alt="item.name" class="h-full w-full object-cover" loading="lazy">
                                                 </template>
                                                 <template x-if="!item.image">
-                                                    <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                                         <path d="M3 6h18" />
                                                         <path d="M16 10a4 4 0 0 1-8 0" />
@@ -247,36 +247,36 @@
                                             </div>
                                             <div class="min-w-0">
                                                 <template x-if="item.detail_url">
-                                                    <a :href="item.detail_url" class="line-clamp-1 text-sm font-extrabold text-[#0E1F22] transition-colors hover:text-[#0E8A80]" x-text="item.name"></a>
+                                                    <a :href="item.detail_url" class="line-clamp-1 text-sm font-extrabold text-[#0E1F22] transition-colors hover:text-[#0E8A80] dark:text-[#F4F4F1] dark:hover:text-[#2DD4BF]" x-text="item.name"></a>
                                                 </template>
                                                 <template x-if="!item.detail_url">
-                                                    <p class="line-clamp-1 text-sm font-extrabold text-[#0E1F22]" x-text="item.name"></p>
+                                                    <p class="line-clamp-1 text-sm font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="item.name"></p>
                                                 </template>
-                                                <p class="mt-0.5 text-[11px] text-[#64787B]">
+                                                <p class="mt-0.5 text-[11px] text-[#64787B] dark:text-slate-400">
                                                     <template x-if="item.sku">
                                                         <span>SKU: <span class="font-mono" x-text="item.sku"></span> &bull; </span>
                                                     </template>
                                                     <span>Qty: <span x-text="item.qty"></span></span>
                                                     <template x-if="item.withInstallation">
-                                                        <span> &bull; + Instalasi</span>
+                                                        <span x-text="$store.prefs.pick(' • + Instalasi', ' • + Installation')"> &bull; + Instalasi</span>
                                                     </template>
                                                 </p>
-                                                <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80]">Garansi Resmi Yudindo Elektrik</p>
+                                                <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Garansi Resmi Yudindo Elektrik', 'Yudindo Elektrik Official Warranty')">Garansi Resmi Yudindo Elektrik</p>
                                             </div>
                                         </div>
-                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah((Number(item.price) || 0) * (Number(item.qty) || 1))"></span>
+                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]" x-text="formatRupiah((Number(item.price) || 0) * (Number(item.qty) || 1))"></span>
                                     </div>
                                 </template>
 
                                 <template x-if="!selectedOrder.items || selectedOrder.items.length === 0">
-                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4">
+                                    <div class="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-[#C5D4D1] bg-[#F5F8F7] p-4 dark:border-white/12 dark:bg-[#131E24]">
                                         <div class="flex min-w-0 items-center gap-3.5">
-                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white">
+                                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C5D4D1] bg-white dark:border-white/12 dark:bg-[#0B1215]">
                                                 <template x-if="selectedOrder.thumbnail">
                                                     <img :src="selectedOrder.thumbnail" :alt="selectedOrder.product" class="h-full w-full object-cover" loading="lazy">
                                                 </template>
                                                 <template x-if="!selectedOrder.thumbnail">
-                                                    <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24" class="h-5 w-5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                                         <path d="M3 6h18" />
                                                         <path d="M16 10a4 4 0 0 1-8 0" />
@@ -284,34 +284,35 @@
                                                 </template>
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-sm font-extrabold text-[#0E1F22]" x-text="selectedOrder.product"></p>
-                                                <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80]">Garansi Resmi Yudindo Elektrik</p>
+                                                <p class="text-sm font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="selectedOrder.product"></p>
+                                                <p class="mt-0.5 text-[11px] font-semibold text-[#0E8A80] dark:text-[#2DD4BF]" x-text="$store.prefs.pick('Garansi Resmi Yudindo Elektrik', 'Yudindo Elektrik Official Warranty')">Garansi Resmi Yudindo Elektrik</p>
                                             </div>
                                         </div>
-                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>
+                                        <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]" x-text="formatRupiah(selectedOrder.total)"></span>
                                     </div>
                                 </template>
                             </div>
 
                             {{-- 2-Column Info Grid: Alamat Pengiriman + Price Breakdown --}}
                             <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4">
-                                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#7B9094]">Alamat Pengiriman</p>
-                                    <p class="mt-1.5 text-xs font-extrabold text-[#0E1F22]" x-text="selectedOrder.customer || profile.name"></p>
-                                    <p class="mt-1 text-xs leading-relaxed text-[#64787B]" x-text="selectedOrder.shipping_address || 'Pengiriman Standar / Ambil di Gerai Pedungan, Denpasar Selatan'"></p>
+                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 dark:border-white/12 dark:bg-[#131E24]">
+                                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#7B9094] dark:text-slate-400" x-text="$store.prefs.pick('Alamat Pengiriman', 'Shipping Address')">Alamat Pengiriman</p>
+                                    <p class="mt-1.5 text-xs font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="selectedOrder.customer || profile.name"></p>
+                                    <p class="mt-1 text-xs leading-relaxed text-[#64787B] dark:text-slate-300" x-text="selectedOrder.shipping_address || $store.prefs.pick('Pengiriman Standar / Ambil di Gerai Pedungan, Denpasar Selatan', 'Standard Delivery / Store Pickup at Pedungan, South Denpasar')"></p>
                                     <template x-if="selectedOrder.customer_phone">
-                                        <p class="mt-1 font-mono text-[11px] text-[#7B9094]" x-text="selectedOrder.customer_phone"></p>
+                                        <p class="mt-1 font-mono text-[11px] text-[#7B9094] dark:text-slate-400" x-text="selectedOrder.customer_phone"></p>
                                     </template>
                                     <template x-if="selectedOrder.shipping_courier || selectedOrder.tracking_number">
-                                        <div class="mt-2.5 rounded-xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-3 py-2 text-[11px]">
-                                            <p class="font-bold text-[#0B5F58]" x-text="selectedOrder.shipping_courier || 'Kurir Pengiriman'"></p>
+                                        <div class="mt-2.5 rounded-xl border border-[#0E8A80]/30 bg-[#F2FAF8] px-3 py-2 text-[11px] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/15">
+                                            <p class="font-bold text-[#0B5F58] dark:text-[#2DD4BF]" x-text="selectedOrder.shipping_courier || $store.prefs.pick('Kurir Pengiriman', 'Shipping Courier')"></p>
                                             <template x-if="selectedOrder.tracking_number">
                                                 <div class="mt-0.5 flex items-center justify-between gap-2">
-                                                    <span class="font-mono font-bold text-[#0E1F22]" x-text="'Resi: ' + selectedOrder.tracking_number"></span>
+                                                    <span class="font-mono font-bold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="`${$store.prefs.pick('Resi', 'Tracking')}: ${selectedOrder.tracking_number}`"></span>
                                                     <button
                                                         type="button"
                                                         @click="navigator.clipboard?.writeText(selectedOrder.tracking_number)"
-                                                        class="cursor-pointer font-bold text-[#0E8A80] hover:underline"
+                                                        class="cursor-pointer font-bold text-[#0E8A80] hover:underline dark:text-[#2DD4BF]"
+                                                        x-text="$store.prefs.pick('Salin', 'Copy')"
                                                     >Salin</button>
                                                 </div>
                                             </template>
@@ -319,61 +320,74 @@
                                     </template>
                                 </div>
 
-                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 text-xs">
-                                    <div class="flex items-center justify-between text-[#64787B]">
-                                        <span>Subtotal Produk</span>
-                                        <span class="font-bold tabular-nums text-[#0E1F22]" x-text="formatRupiah((Number(selectedOrder.total) || 0) + (Number(selectedOrder.discount_amount) || 0) - (Number(selectedOrder.shipping_cost) || 0))"></span>
+                                <div class="rounded-2xl border-[1.5px] border-[#C5D4D1] bg-white p-4 text-xs dark:border-white/12 dark:bg-[#131E24]">
+                                    <div class="flex items-center justify-between text-[#64787B] dark:text-slate-400">
+                                        <span x-text="$store.prefs.pick('Subtotal Produk', 'Product Subtotal')">Subtotal Produk</span>
+                                        <span class="font-bold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]" x-text="formatRupiah((Number(selectedOrder.total) || 0) + (Number(selectedOrder.discount_amount) || 0) - (Number(selectedOrder.shipping_cost) || 0))"></span>
                                     </div>
-                                    <div class="mt-2 flex items-center justify-between text-[#64787B]">
-                                        <span x-text="selectedOrder.shipping_courier ? `Ongkos Kirim (${selectedOrder.shipping_courier})` : 'Ongkos Kirim'">Ongkos Kirim</span>
+                                    <div class="mt-2 flex items-center justify-between text-[#64787B] dark:text-slate-400">
+                                        <span x-text="selectedOrder.shipping_courier ? `${$store.prefs.pick('Ongkos Kirim', 'Shipping')} (${selectedOrder.shipping_courier})` : $store.prefs.pick('Ongkos Kirim', 'Shipping')">Ongkos Kirim</span>
                                         <span
                                             class="font-bold tabular-nums"
-                                            :class="(Number(selectedOrder.shipping_cost) || 0) > 0 ? 'text-[#0E1F22]' : 'text-[#0E8A80]'"
-                                            x-text="(Number(selectedOrder.shipping_cost) || 0) > 0 ? formatRupiah(selectedOrder.shipping_cost) : 'Gratis (Area Denpasar)'"
+                                            :class="(Number(selectedOrder.shipping_cost) || 0) > 0 ? 'text-[#0E1F22] dark:text-[#F4F4F1]' : 'text-[#0E8A80] dark:text-[#2DD4BF]'"
+                                            x-text="(Number(selectedOrder.shipping_cost) || 0) > 0 ? formatRupiah(selectedOrder.shipping_cost) : $store.prefs.pick('Gratis (Area Denpasar)', 'Free (Denpasar Area)')"
                                         ></span>
                                     </div>
                                     <template x-if="(Number(selectedOrder.discount_amount) || 0) > 0">
-                                        <div class="mt-2 flex items-center justify-between text-[#0B5F58]">
+                                        <div class="mt-2 flex items-center justify-between text-[#0B5F58] dark:text-[#2DD4BF]">
                                             <span class="font-semibold" x-text="`Voucher (${selectedOrder.voucher_code || 'PROMO'})`"></span>
                                             <span class="font-bold tabular-nums" x-text="'-' + formatRupiah(selectedOrder.discount_amount)"></span>
                                         </div>
                                     </template>
-                                    <div class="mt-3.5 flex items-center justify-between border-t-[1.5px] border-[#C5D4D1] pt-3">
-                                        <span class="font-extrabold text-[#0E1F22]">Total</span>
-                                        <span class="text-base font-extrabold tabular-nums text-[#0E1F22]" x-text="formatRupiah(selectedOrder.total)"></span>
+                                    <div class="mt-3.5 flex items-center justify-between border-t-[1.5px] border-[#C5D4D1] pt-3 dark:border-white/12">
+                                        <span class="font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]">Total</span>
+                                        <span class="text-base font-extrabold tabular-nums text-[#0E1F22] dark:text-[#F4F4F1]" x-text="formatRupiah(selectedOrder.total)"></span>
                                     </div>
                                 </div>
                             </div>
 
                             {{-- Bottom Action Bar --}}
-                            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#C5D4D1] pt-5">
+                            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-[#C5D4D1] pt-5 dark:border-white/12">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <a
                                         x-show="selectedOrder.midtrans_order_id"
                                         :href="'/pembayaran/' + encodeURIComponent(selectedOrder.midtrans_order_id)"
-                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
+                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
                                     >
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
                                             <path d="M8 7h8" />
                                             <path d="M8 11h8" />
                                             <path d="M8 15h5" />
                                         </svg>
-                                        <span>Lihat Struk</span>
+                                        <span x-text="$store.prefs.pick('Lihat Struk', 'View Receipt')">Lihat Struk</span>
+                                    </a>
+
+                                    <a
+                                        x-show="isPaid(selectedOrder)"
+                                        :href="'/pesanan/' + encodeURIComponent(selectedOrder.midtrans_order_id || String(selectedOrder.id || '').replace(/^#/, '')) + '/invoice'"
+                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
+                                    >
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 6 2 18 2 18 9" />
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                            <rect width="12" height="8" x="6" y="14" />
+                                        </svg>
+                                        <span x-text="$store.prefs.pick('Cetak Invoice', 'Print Invoice')">Cetak Invoice</span>
                                     </a>
 
                                     <a
                                         :href="'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent('Halo Yudindo Elektrik, saya butuh bantuan terkait pesanan ' + (selectedOrder.midtrans_order_id || selectedOrder.id))"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white"
+                                        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#B8CAC7] bg-white px-4 py-2 text-xs font-bold text-[#0E1F22] transition-colors hover:border-[#0E1F22] hover:bg-white dark:border-white/15 dark:bg-[#131E24] dark:text-[#F4F4F1] dark:hover:border-[#2DD4BF]"
                                     >
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-[#0E8A80] dark:text-[#2DD4BF]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
                                             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
                                             <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z" />
                                         </svg>
-                                        <span>Bantuan</span>
+                                        <span x-text="$store.prefs.pick('Bantuan', 'Help')">Bantuan</span>
                                     </a>
 
                                     <button
@@ -381,10 +395,10 @@
                                         x-show="isUnpaid(selectedOrder)"
                                         @click="cancelOrder(selectedOrder)"
                                         :disabled="cancellingId === orderKey(selectedOrder)"
-                                        class="inline-flex cursor-pointer items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                                        class="inline-flex cursor-pointer items-center rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
                                     >
-                                        <span x-show="cancellingId !== orderKey(selectedOrder)">Batalkan Pesanan</span>
-                                        <span x-cloak x-show="cancellingId === orderKey(selectedOrder)">Membatalkan...</span>
+                                        <span x-show="cancellingId !== orderKey(selectedOrder)" x-text="$store.prefs.pick('Batalkan Pesanan', 'Cancel Order')">Batalkan Pesanan</span>
+                                        <span x-cloak x-show="cancellingId === orderKey(selectedOrder)" x-text="$store.prefs.pick('Membatalkan...', 'Cancelling...')">Membatalkan...</span>
                                     </button>
                                 </div>
 
@@ -393,9 +407,9 @@
                                     <template x-if="isUnpaid(selectedOrder) && selectedOrder.midtrans_order_id">
                                         <a
                                             :href="paymentPageUrl(selectedOrder)"
-                                            class="inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0B1E22]"
+                                            class="inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
                                         >
-                                            <span>Bayar Sekarang</span>
+                                            <span x-text="$store.prefs.pick('Bayar Sekarang', 'Pay Now')">Bayar Sekarang</span>
                                             <span aria-hidden="true">→</span>
                                         </a>
                                     </template>
@@ -403,9 +417,9 @@
                                     <template x-if="!isUnpaid(selectedOrder)">
                                         <a
                                             href="{{ route('shop.index') }}"
-                                            class="inline-flex items-center gap-2 rounded-full bg-[#0B1E22] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80]"
+                                            class="inline-flex items-center gap-2 rounded-full bg-[#0B1E22] px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0E8A80] dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6]"
                                         >
-                                            <span>Beli Lagi</span>
+                                            <span x-text="$store.prefs.pick('Beli Lagi', 'Buy Again')">Beli Lagi</span>
                                             <span aria-hidden="true">→</span>
                                         </a>
                                     </template>
@@ -417,22 +431,22 @@
                     {{-- Right Empty State --}}
                     <template x-if="!selectedOrder">
                         <div class="flex min-h-[360px] flex-col items-center justify-center text-center">
-                            <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F8F7] text-[#0E8A80]">
+                            <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F8F7] text-[#0E8A80] dark:bg-[#131E24] dark:text-[#2DD4BF]">
                                 <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                                     <path d="M3 6h18" />
                                     <path d="M16 10a4 4 0 0 1-8 0" />
                                 </svg>
                             </span>
-                            <p class="mt-4 text-sm font-extrabold text-[#0E1F22]">Pilih pesanan untuk melihat detail</p>
-                            <p class="mt-1 max-w-xs text-xs text-[#64787B]">
+                            <p class="mt-4 text-sm font-extrabold text-[#0E1F22] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Pilih pesanan untuk melihat detail', 'Select an order to view details')">Pilih pesanan untuk melihat detail</p>
+                            <p class="mt-1 max-w-xs text-xs text-[#64787B] dark:text-slate-400" x-text="$store.prefs.pick('Klik salah satu pesanan di sebelah kiri untuk melihat progres, rincian produk, dan struk transaksi.', 'Click any order on the left to inspect its progress, items, and transaction receipt.')">
                                 Klik salah satu pesanan di sebelah kiri untuk melihat progres, rincian produk, dan struk transaksi.
                             </p>
                             <a
                                 href="{{ route('shop.index') }}"
-                                class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22]"
+                                class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0E8A80] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0B1E22] dark:hover:bg-[#14B8A6]"
                             >
-                                <span>Mulai Belanja</span>
+                                <span x-text="$store.prefs.pick('Mulai Belanja', 'Start Shopping')">Mulai Belanja</span>
                                 <span aria-hidden="true">→</span>
                             </a>
                         </div>
@@ -482,11 +496,11 @@
             feedback: '',
             errorMsg: '',
             tabs: [
-                { key: 'all', label: 'Semua' },
-                { key: 'unpaid', label: 'Belum Dibayar' },
-                { key: 'paid', label: 'Sudah Dibayar' },
-                { key: 'completed', label: 'Selesai' },
-                { key: 'cancelled', label: 'Dibatalkan' },
+                { key: 'all', label: 'Semua', label_en: 'All' },
+                { key: 'unpaid', label: 'Belum Dibayar', label_en: 'Unpaid' },
+                { key: 'paid', label: 'Sudah Dibayar', label_en: 'Paid' },
+                { key: 'completed', label: 'Selesai', label_en: 'Completed' },
+                { key: 'cancelled', label: 'Dibatalkan', label_en: 'Cancelled' },
             ],
 
             init() {
@@ -550,6 +564,12 @@
                 return this.classify(order) === 'unpaid';
             },
 
+            isPaid(order) {
+                const bucket = this.classify(order);
+
+                return bucket === 'paid' || bucket === 'completed';
+            },
+
             countByTab(tabKey) {
                 if (tabKey === 'all') {
                     return this.orders.length;
@@ -606,41 +626,53 @@
             },
 
             statusLabel(order) {
+                const isEn = Alpine.store('prefs')?.isEn;
                 const bucket = this.classify(order);
                 if (bucket === 'unpaid') {
-                    return 'Menunggu Pembayaran';
+                    return isEn ? 'Awaiting Payment' : 'Menunggu Pembayaran';
                 }
                 if (bucket === 'paid') {
-                    return order.status === 'Proses Instalasi' ? 'Proses Instalasi' : 'Sudah Dibayar';
+                    if (order.status === 'Proses Instalasi') {
+                        return isEn ? 'Installing' : 'Proses Instalasi';
+                    }
+                    return isEn ? 'Paid' : 'Sudah Dibayar';
                 }
                 if (bucket === 'completed') {
-                    return 'Selesai';
+                    return isEn ? 'Completed' : 'Selesai';
                 }
-                return 'Dibatalkan';
+                return isEn ? 'Cancelled' : 'Dibatalkan';
             },
 
             badgeClass(order) {
                 const bucket = this.classify(order);
                 if (bucket === 'unpaid') {
-                    return 'border-amber-200 bg-amber-50 text-amber-800';
+                    return 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300';
                 }
                 if (bucket === 'paid' || bucket === 'completed') {
-                    return 'border-[#0E8A80]/25 bg-[#E3F5F2] text-[#0B5F58]';
+                    return 'border-[#0E8A80]/25 bg-[#E3F5F2] text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]';
                 }
-                return 'border-rose-200 bg-rose-50 text-rose-700';
+                return 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300';
             },
 
             progressSteps(order) {
+                const isEn = Alpine.store('prefs')?.isEn;
                 const bucket = this.classify(order);
                 const activeCount = bucket === 'completed' ? 4 : (bucket === 'paid' ? 3 : (bucket === 'unpaid' ? 2 : 1));
                 const isCancelled = bucket === 'cancelled';
 
-                const labels = [
-                    { num: '01', label: 'Pesanan Dibuat' },
-                    { num: '02', label: 'Pembayaran' },
-                    { num: '03', label: 'Diproses' },
-                    { num: '04', label: 'Selesai' },
-                ];
+                const labels = isEn
+                    ? [
+                        { num: '01', label: 'Order Placed' },
+                        { num: '02', label: 'Payment' },
+                        { num: '03', label: 'Processing' },
+                        { num: '04', label: 'Completed' },
+                    ]
+                    : [
+                        { num: '01', label: 'Pesanan Dibuat' },
+                        { num: '02', label: 'Pembayaran' },
+                        { num: '03', label: 'Diproses' },
+                        { num: '04', label: 'Selesai' },
+                    ];
 
                 return labels.map((item, index) => {
                     const reached = (index + 1) <= activeCount;
@@ -648,11 +680,11 @@
                         ...item,
                         barClass: isCancelled && index === 0
                             ? 'bg-rose-400'
-                            : (reached ? 'bg-[#0E8A80]' : 'bg-[#E6ECEB]'),
-                        textClass: reached ? 'font-bold text-[#0E1F22]' : 'font-medium text-[#92A3A6]',
+                            : (reached ? 'bg-[#0E8A80] dark:bg-[#2DD4BF]' : 'bg-[#E6ECEB] dark:bg-white/10'),
+                        textClass: reached ? 'font-bold text-[#0E1F22] dark:text-[#F4F4F1]' : 'font-medium text-[#92A3A6] dark:text-slate-500',
                         numClass: isCancelled && index === 0
-                            ? 'text-rose-500'
-                            : (reached ? 'text-[#0E8A80]' : 'text-[#92A3A6]'),
+                            ? 'text-rose-500 dark:text-rose-400'
+                            : (reached ? 'text-[#0E8A80] dark:text-[#2DD4BF]' : 'text-[#92A3A6] dark:text-slate-500'),
                     };
                 });
             },

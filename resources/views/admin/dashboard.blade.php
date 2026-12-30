@@ -1237,6 +1237,19 @@
                                             <option value="Terkirim" x-text="$store.prefs.pick('Terkirim', 'Delivered')">Terkirim</option>
                                         </select>
 
+                                        <a
+                                            :href="'{{ route('admin.orders.export') }}' + (orderStatusFilter && orderStatusFilter !== 'all' ? '?status=' + encodeURIComponent(orderStatusFilter) : '')"
+                                            class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-3 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                                            title="Unduh laporan pesanan (CSV)"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                <polyline points="7 10 12 15 17 10" />
+                                                <line x1="12" y1="15" x2="12" y2="3" />
+                                            </svg>
+                                            <span x-text="$store.prefs.pick('Export CSV', 'Export CSV')">Export CSV</span>
+                                        </a>
+
                                         <button
                                             type="button"
                                             @click="selectMenu('Pesanan')"
@@ -1615,9 +1628,22 @@
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Pesanan & Jadwal Teknisi', 'Orders & Technician Schedule')">Pesanan &amp; Jadwal Teknisi</h1>
                             <p class="mt-1 text-xs text-[#64748B]">Kelola seluruh pesanan masuk, persetujuan WhatsApp, dan status pengiriman Denpasar.</p>
                         </div>
-                        <button type="button" @click="openOrderModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
-                            + Tambah Pesanan Manual
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a
+                                href="{{ route('admin.orders.export') }}"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-semibold text-[#112428] transition-colors hover:border-[#0E8A80] hover:text-[#0E8A80]"
+                            >
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                <span x-text="$store.prefs.pick('Export CSV', 'Export CSV')">Export CSV</span>
+                            </a>
+                            <button type="button" @click="openOrderModal()" class="rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer">
+                                + Tambah Pesanan Manual
+                            </button>
+                        </div>
                     </div>
 
                     <div class="mt-5 rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">

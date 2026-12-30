@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -962,5 +963,94 @@ class DashboardController extends Controller
             'categories' => $categories,
             'brands' => $brands,
         ];
+    }
+
+    /**
+     * Stream a UTF-8 CSV report of recorded orders for admin bookkeeping.
+     */
+    public function exportOrders(Request $request): StreamedResponse
+    {
+        $statusFilter = trim((string) $request->query('status', 'all'));
+        $orders = $this->orderStore->all();
+
+        if ($statusFilter !== '' && strtolower($statusFilter) !== 'all') {
+            $orders = array_values(array_filter(
+                $orders,
+                static fn (array $order): bool => (string) ($order['status'] ?? '') === $statusFilter,
+            ));
+        }
+
+        $filename = 'yudindo-laporan-pesanan-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($orders): void {
+            $handle = fopen('php://output', 'wb');
+            if ($handle === false) {
+                return;
+            }
+
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'Kode Pesanan',
+                'Order ID Midtrans',
+                'Tanggal',
+                'Waktu',
+                'Pelanggan',
+                'Email',
+                'Telepon',
+                'Produk',
+                'Qty',
+                'Metode Pembayaran',
+                'Status Pembayaran',
+                'Status Pesanan',
+                'Kode Voucher',
+                'Diskon (Rp)',
+                'Ongkir (Rp)',
+                'Total (Rp)',
+                'Kurir',
+                'Nomor Resi',
+            ]);
+
+            foreach ($orders as $order) {
+                fputcsv($handle, [
+                    $this->sanitizeCsvCell((string) ($order['id'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['midtrans_order_id'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['date'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['time'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['customer'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['customer_email'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['customer_phone'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['product'] ?? '')),
+                    (int) ($order['qty'] ?? 1),
+                    $this->sanitizeCsvCell((string) ($order['payment_method'] ?? 'whatsapp')),
+                    $this->sanitizeCsvCell((string) ($order['payment_status'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['status'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['voucher_code'] ?? '')),
+                    (int) ($order['discount_amount'] ?? 0),
+                    (int) ($order['shipping_cost'] ?? 0),
+                    (int) ($order['total'] ?? 0),
+                    $this->sanitizeCsvCell((string) ($order['shipping_courier'] ?? '')),
+                    $this->sanitizeCsvCell((string) ($order['tracking_number'] ?? '')),
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
+    /**
+     * Prevent CSV formula injection when opening exported files in Excel or Sheets.
+     */
+    private function sanitizeCsvCell(string $value): string
+    {
+        $trimmed = ltrim($value);
+        if ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

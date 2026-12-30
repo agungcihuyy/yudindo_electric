@@ -156,7 +156,7 @@ const translations = {
             title3: 'Untuk',
             title4: 'Kenyamanan',
             title5: 'Ruang.',
-            description: 'Krisbow Industrial fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.',
+            description: 'Krisbow Industrial Fan 16 inch berbahan aluminium, Daya 90 watt, tegangan 220 volt.',
             bundleBadge: 'PAKET UNGGULAN • HEMAT RP 360.000',
             claimOffer: 'Klaim Penawaran Ini',
             shippingNote: '📍 Denpasar & Pengiriman Nasional',
@@ -1711,6 +1711,75 @@ Alpine.store('prefs', {
         togglePaletteWithTransition((next) => {
             this.palette = applyPalette(next);
         }, source);
+    },
+});
+
+Alpine.store('stocks', {
+    values: {},
+    loading: false,
+    pollTimer: null,
+    started: false,
+
+    init() {
+        if (this.started) {
+            return;
+        }
+        this.started = true;
+
+        window.setTimeout(() => this.refresh(), 900);
+
+        this.pollTimer = window.setInterval(() => {
+            if (! document.hidden) {
+                this.refresh();
+            }
+        }, 15000);
+
+        document.addEventListener('visibilitychange', () => {
+            if (! document.hidden) {
+                this.refresh();
+            }
+        });
+
+        window.addEventListener('yudindo:stocks-refresh', () => this.refresh());
+    },
+
+    async refresh() {
+        if (this.loading) {
+            return;
+        }
+        this.loading = true;
+        try {
+            const response = await fetch('/api/products/stocks', {
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+            });
+            if (! response.ok) {
+                return;
+            }
+            const data = await response.json();
+            if (data && typeof data.stocks === 'object' && data.stocks !== null) {
+                this.values = { ...this.values, ...data.stocks };
+            }
+        } catch {
+            // Keep existing stock values when offline or unavailable.
+        } finally {
+            this.loading = false;
+        }
+    },
+
+    for(product, fallback = 12) {
+        if (product && typeof product === 'object') {
+            if (product.sku && Object.prototype.hasOwnProperty.call(this.values, product.sku)) {
+                return Math.max(0, Number(this.values[product.sku]) || 0);
+            }
+            if (product.slug && Object.prototype.hasOwnProperty.call(this.values, product.slug)) {
+                return Math.max(0, Number(this.values[product.slug]) || 0);
+            }
+            if (product.stock !== undefined && product.stock !== null && product.stock !== '') {
+                return Math.max(0, Number(product.stock) || 0);
+            }
+        }
+        return Math.max(0, Number(fallback) || 0);
     },
 });
 
