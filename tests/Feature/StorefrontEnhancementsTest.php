@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\WhatsappOrder;
 use Database\Seeders\YudindoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class StorefrontEnhancementsTest extends TestCase
@@ -432,5 +433,51 @@ class StorefrontEnhancementsTest extends TestCase
         // Running a second time must not double-restore stock.
         $this->artisan('orders:expire-pending --hours=24')->assertSuccessful();
         $this->assertSame(13, (int) $product->fresh()->stock);
+    }
+
+    public function test_shipping_estimate_scales_by_weight_and_supports_live_rajaongkir_api(): void
+    {
+        config(['services.rajaongkir.key' => null]);
+
+        $oneKg = $this->getJson('/api/shipping/estimate?province=DKI+Jakarta&city=Jakarta+Selatan&weight=1000')
+            ->assertOk()
+            ->assertJsonPath('source', 'regional_weight')
+            ->assertJsonPath('weight_grams', 1000);
+
+        $fourKg = $this->getJson('/api/shipping/estimate?province=DKI+Jakarta&city=Jakarta+Selatan&weight=4000')
+            ->assertOk()
+            ->assertJsonPath('source', 'regional_weight')
+            ->assertJsonPath('weight_grams', 4000);
+
+        $this->assertGreaterThan(
+            (int) $oneKg->json('options.standard.cost'),
+            (int) $fourKg->json('options.standard.cost'),
+        );
+
+        // Live RajaOngkir / Komerce API mode when key is configured
+        config([
+            'services.rajaongkir.key' => 'test-rajaongkir-key',
+            'services.rajaongkir.base_url' => 'https://rajaongkir.komerce.id/api/v1',
+        ]);
+
+        Http::fake([
+            'rajaongkir.komerce.id/api/v1/destination/domestic-destination*' => Http::response([
+                'data' => [
+                    ['id' => 153, 'label' => 'JAKARTA SELATAN, DKI JAKARTA'],
+                ],
+            ], 200),
+            'rajaongkir.komerce.id/api/v1/calculate/domestic-cost*' => Http::response([
+                'data' => [
+                    ['code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 38000, 'etd' => '2-3 day'],
+                    ['code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 72000, 'etd' => '1-1 day'],
+                ],
+            ], 200),
+        ]);
+
+        $this->getJson('/api/shipping/estimate?province=DKI+Jakarta&city=Jakarta+Selatan&weight=2000')
+            ->assertOk()
+            ->assertJsonPath('source', 'rajaongkir')
+            ->assertJsonPath('options.standard.cost', 38000)
+            ->assertJsonPath('options.express.cost', 72000);
     }
 }

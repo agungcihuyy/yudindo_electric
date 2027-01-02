@@ -584,10 +584,16 @@
                     <section>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-base font-bold tracking-[-0.02em] text-[#1D1B1A] dark:text-[#F4F4F1]" x-text="$store.prefs.pick('Metode Pengiriman', 'Shipping Method')">Metode Pengiriman</h2>
-                            <span
-                                class="rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]"
-                                x-text="shippingQuote.zone_label"
-                            >Area Denpasar &amp; Badung</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span
+                                    class="rounded-full border border-[#1D1B1A]/12 bg-[#F5F4F1] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#4A4744] dark:border-white/15 dark:bg-white/8 dark:text-slate-300"
+                                    x-text="`${(estimatedWeightGrams / 1000).toFixed(1)} kg`"
+                                >1.0 kg</span>
+                                <span
+                                    class="rounded-full border border-[#0E8A80]/30 bg-[#E6F5F3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0B5F58] dark:border-[#2DD4BF]/30 dark:bg-[#0E8A80]/20 dark:text-[#2DD4BF]"
+                                    x-text="shippingQuote.zone_label"
+                                >Area Denpasar &amp; Badung</span>
+                            </div>
                         </div>
 
                         <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1360,6 +1366,23 @@
                 this.refreshShippingQuote();
             },
 
+            get estimatedWeightGrams() {
+                let total = 0;
+                for (const item of this.items || []) {
+                    const qty = Math.max(1, Number(item.qty || 1));
+                    const name = String(item.name || '').toLowerCase();
+                    let unit = 750;
+                    if (name.includes('industrial fan') || name.includes('kipas')) unit = 4200;
+                    else if (name.includes('kabel') || name.includes('cable') || name.includes('50m')) unit = 3200;
+                    else if (name.includes('rice cooker') || name.includes('magic com') || name.includes('blender') || name.includes('bor cordless')) unit = 2200;
+                    else if (name.includes('speaker') || name.includes('subwoofer') || name.includes('solar 200w')) unit = 1800;
+                    else if (name.includes('regulator') || name.includes('jet shower') || name.includes('set top box') || name.includes('antena')) unit = 900;
+                    else if (name.includes('seal tape') || name.includes('baterai') || name.includes('fitting') || name.includes('steker') || name.includes('mcb') || name.includes('kanebo')) unit = 300;
+                    total += unit * qty;
+                }
+                return Math.max(500, total);
+            },
+
             async refreshShippingQuote() {
                 if (! this.config.shippingEstimateUrl) {
                     return;
@@ -1368,6 +1391,8 @@
                     const params = new URLSearchParams({
                         province: this.form.province || 'Bali',
                         city: this.form.city || 'Kota Denpasar',
+                        weight: String(this.estimatedWeightGrams),
+                        postal_code: this.form.postal_code || '',
                     });
                     const response = await fetch(`${this.config.shippingEstimateUrl}?${params.toString()}`, {
                         headers: { 'Accept': 'application/json' },

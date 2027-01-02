@@ -28,14 +28,16 @@ class MidtransPaymentController extends Controller
     ) {}
 
     /**
-     * Return real-time regional shipping quotes based on province and city.
+     * Return real-time regional or RajaOngkir shipping quotes based on province, city, and package weight.
      */
     public function shippingEstimate(Request $request): JsonResponse
     {
         $province = (string) $request->query('province', 'Bali');
         $city = (string) $request->query('city', 'Kota Denpasar');
+        $weightGrams = max(500, (int) $request->query('weight', 1000));
+        $postalCode = $request->query('postal_code') ? (string) $request->query('postal_code') : null;
 
-        return response()->json($this->shippingCalculator->quote($province, $city));
+        return response()->json($this->shippingCalculator->quote($province, $city, $weightGrams, $postalCode));
     }
 
     /**
@@ -92,10 +94,13 @@ class MidtransPaymentController extends Controller
         $validated = $request->validated();
         $items = array_values($validated['items']);
         $deliveryMethod = (string) ($validated['delivery_method'] ?? 'standard');
+        $weightGrams = $this->shippingCalculator->estimateWeightGrams($items);
         $shippingOption = $this->shippingCalculator->resolveOption(
             $validated['province'] ?? null,
             $validated['city'] ?? null,
             $deliveryMethod,
+            $weightGrams,
+            $validated['postal_code'] ?? null,
         );
 
         $shippingCost = isset($validated['province']) && trim((string) $validated['province']) !== ''

@@ -277,7 +277,7 @@ class EcommerceCoreFeaturesTest extends TestCase
             ], 200),
         ]);
 
-        // Subtotal = 2 * 450,000 = 900,000; Jakarta Standard Shipping = 45,000; Voucher = -50,000 => Gross = 895,000
+        // Subtotal = 2 * 450,000 = 900,000; 2 fans (~8.4kg -> 9kg) Jakarta JNE Reg = 45,000 + 8*18,000 = 189,000; Voucher = -50,000 => Gross = 1,039,000
         $checkoutRes = $this->withSession($this->customerSession('pembeli@example.com', 'Made Pembeli'))
             ->postJson(route('checkout.midtrans.store'), [
                 'customer_name' => 'Made Pembeli',
@@ -300,10 +300,10 @@ class EcommerceCoreFeaturesTest extends TestCase
             ]);
 
         $checkoutRes->assertCreated()
-            ->assertJsonPath('order.total', 895000)
+            ->assertJsonPath('order.total', 1039000)
             ->assertJsonPath('order.voucher_code', 'HEMAT50K')
             ->assertJsonPath('order.discount_amount', 50000)
-            ->assertJsonPath('order.shipping_cost', 45000)
+            ->assertJsonPath('order.shipping_cost', 189000)
             ->assertJsonPath('order.shipping_courier', 'JNE Reguler');
 
         // Voucher usage incremented; stock not deducted yet while payment is still pending.
