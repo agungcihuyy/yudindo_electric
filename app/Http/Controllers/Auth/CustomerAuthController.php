@@ -155,6 +155,12 @@ class CustomerAuthController extends Controller
 
             Auth::login($user);
 
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (\Throwable) {
+                // Keep customer registration smooth even if mail transport is not configured yet.
+            }
+
             return $this->startCustomerSession($request, [
                 'id' => $user->id,
                 'name' => $user->name,

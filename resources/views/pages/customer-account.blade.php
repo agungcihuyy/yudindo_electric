@@ -239,6 +239,27 @@
                 </div>
             @endif
 
+            @if (isset($emailVerified) && ! $emailVerified)
+                <div class="mb-6 flex flex-col justify-between gap-3 rounded-2xl border-[1.5px] border-amber-400/70 bg-amber-50/90 px-4 py-3.5 text-xs text-amber-950 dark:border-amber-400/35 dark:bg-amber-950/35 dark:text-amber-100 sm:flex-row sm:items-center">
+                    <div class="flex items-start gap-2.5">
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-[11px] font-bold text-amber-700 dark:text-amber-300" aria-hidden="true">!</span>
+                        <div>
+                            <p class="font-bold">Email Anda belum diverifikasi</p>
+                            <p class="mt-0.5 text-[11.5px] opacity-85">Verifikasi email agar notifikasi pesanan, invoice, dan reset password selalu terkirim dengan aman.</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ route('verification.send') }}" class="shrink-0">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="w-full cursor-pointer rounded-full bg-amber-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-amber-700 sm:w-auto"
+                        >
+                            Kirim Ulang Link Verifikasi
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <div
                 x-cloak
                 x-show="feedback !== ''"

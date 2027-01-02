@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\CustomerPasswordResetController;
+use App\Http\Controllers\Auth\CustomerVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\CustomerCartController;
@@ -162,6 +163,16 @@ Route::get('/reset-password/{token}', [CustomerPasswordResetController::class, '
 Route::post('/reset-password', [CustomerPasswordResetController::class, 'resetPassword'])
     ->middleware('throttle:5,1')
     ->name('password.update');
+
+Route::get('/email/verify', [CustomerVerificationController::class, 'notice'])
+    ->middleware('customer.auth')
+    ->name('verification.notice');
+Route::get('/email/verify/{id}/{hash}', [CustomerVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+Route::post('/email/verification-notification', [CustomerVerificationController::class, 'resend'])
+    ->middleware(['customer.auth', 'throttle:6,1'])
+    ->name('verification.send');
 
 Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
     ->whereIn('provider', ['google'])

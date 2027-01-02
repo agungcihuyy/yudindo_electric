@@ -48,8 +48,19 @@ class CustomerOrderController extends Controller
      */
     public function editProfile(Request $request): View
     {
+        $customer = $this->resolveCustomer($request);
+        $emailVerified = true;
+
+        if (isset($customer['id']) && is_numeric($customer['id']) && Schema::hasTable('users')) {
+            $user = User::query()->find((int) $customer['id']);
+            if ($user !== null) {
+                $emailVerified = $user->hasVerifiedEmail();
+            }
+        }
+
         return view('pages.customer-account', [
-            'customer' => $this->resolveCustomer($request),
+            'customer' => $customer,
+            'emailVerified' => $emailVerified,
         ]);
     }
 

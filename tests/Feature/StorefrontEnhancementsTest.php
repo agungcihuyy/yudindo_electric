@@ -6,8 +6,11 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\WhatsappOrder;
 use Database\Seeders\YudindoSeeder;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class StorefrontEnhancementsTest extends TestCase
@@ -479,5 +482,55 @@ class StorefrontEnhancementsTest extends TestCase
             ->assertJsonPath('source', 'rajaongkir')
             ->assertJsonPath('options.standard.cost', 38000)
             ->assertJsonPath('options.express.cost', 72000);
+    }
+
+    public function test_customer_registration_sends_verification_email_and_signed_link_verifies_account(): void
+    {
+        Notification::fake();
+
+        $this->post('/daftar', [
+            'name' => 'Pelanggan Verifikasi',
+            'email' => 'verify.me@example.com',
+            'phone' => '081234567899',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertRedirect();
+
+        $user = User::query()->where('email', 'verify.me@example.com')->firstOrFail();
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $this->actingAs($user)
+            ->withSession(['yudindo.customer' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]])
+            ->get(route('customer.account.edit'))
+            ->assertOk()
+            ->assertSee('Email Anda belum diverifikasi');
+
+        $signedUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())],
+        );
+
+        $this->get($signedUrl)->assertRedirect();
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_pwa_manifest_icons_and_service_worker_are_configured(): void
+    {
+        $this->assertFileExists(public_path('manifest.webmanifest'));
+        $this->assertFileExists(public_path('sw.js'));
+        $this->assertFileExists(public_path('images/icons/icon-192.png'));
+        $this->assertFileExists(public_path('images/icons/icon-512.png'));
+
+        $manifest = json_decode((string) file_get_contents(public_path('manifest.webmanifest')), true);
+        $this->assertSame('Yudindo Elektrik', $manifest['name'] ?? null);
+        $this->assertSame('standalone', $manifest['display'] ?? null);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('manifest.webmanifest', false)
+            ->assertSee('name="theme-color"', false)
+            ->assertSee("serviceWorker.register('/sw.js')", false);
     }
 }
