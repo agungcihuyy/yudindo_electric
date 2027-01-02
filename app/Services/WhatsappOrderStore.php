@@ -630,6 +630,8 @@ class WhatsappOrderStore
 
             if (in_array($status, ['Diterima', 'Lunas (Midtrans)', 'Proses Instalasi', 'Terkirim'], true)) {
                 $this->deductStockForOrderModel($order);
+            } elseif (in_array($status, ['Dibatalkan', 'Ditolak'], true)) {
+                $this->restoreStockForOrderModel($order);
             }
 
             return $order->fresh(['items'])->toDashboardArray();
@@ -706,6 +708,55 @@ class WhatsappOrderStore
             }
 
             $lockedOrder->forceFill(['stock_deducted' => true])->save();
+        });
+    }
+
+    /**
+     * Atomically restore product stock once when an order is cancelled, rejected, or expired.
+     */
+    public function restoreStockForOrderModel(WhatsappOrder $order): bool
+    {
+        if (! $this->hasEcommerceColumns() || ! Schema::hasTable('products')) {
+            return false;
+        }
+
+        return (bool) DB::transaction(function () use ($order): bool {
+            /** @var WhatsappOrder|null $lockedOrder */
+            $lockedOrder = WhatsappOrder::query()
+                ->with('items')
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedOrder === null || ! $lockedOrder->stock_deducted) {
+                return false;
+            }
+
+            foreach ($lockedOrder->items as $item) {
+                $qty = max(1, (int) $item->qty);
+                $product = null;
+
+                if ($item->product_id !== null) {
+                    $product = Product::query()->whereKey($item->product_id)->lockForUpdate()->first();
+                } elseif (! empty($item->sku)) {
+                    $product = Product::query()->where('sku', $item->sku)->lockForUpdate()->first();
+                }
+
+                if ($product === null) {
+                    continue;
+                }
+
+                $newStock = max(0, (int) $product->stock) + $qty;
+                $product->forceFill([
+                    'stock' => $newStock,
+                    'stock_status' => $newStock <= 0 ? 'out_of_stock' : ($newStock <= 5 ? 'low_stock' : 'in_stock'),
+                    'ready_pedungan' => $newStock > 0,
+                ])->save();
+            }
+
+            $lockedOrder->forceFill(['stock_deducted' => false])->save();
+
+            return true;
         });
     }
 

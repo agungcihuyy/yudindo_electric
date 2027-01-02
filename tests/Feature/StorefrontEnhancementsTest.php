@@ -369,4 +369,68 @@ class StorefrontEnhancementsTest extends TestCase
 
         $this->assertFalse((bool) $staff->fresh()->is_active);
     }
+
+    public function test_expire_pending_orders_command_cancels_expired_orders_and_restores_stock_once(): void
+    {
+        $this->seed(YudindoSeeder::class);
+
+        $product = Product::query()->where('sku', 'YUD-ELK-020')->firstOrFail();
+        $product->forceFill(['stock' => 10])->save();
+
+        $expiredOrder = WhatsappOrder::query()->create([
+            'order_code' => '#MT-EXP01',
+            'midtrans_order_id' => 'YUD-EXP01',
+            'customer_name' => 'Pelanggan Expired',
+            'customer_phone' => '081111111111',
+            'product_summary' => 'VPR Seal Tape x3',
+            'total_qty' => 3,
+            'total_amount' => 6000,
+            'stock_deducted' => true,
+            'priority' => 'Normal',
+            'pic' => 'Midtrans Online',
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'source' => 'midtrans_checkout',
+            'deadline_label' => 'Hari Ini',
+        ]);
+        $expiredOrder->items()->create([
+            'product_id' => $product->id,
+            'sku' => $product->sku,
+            'product_name' => $product->name,
+            'price' => 2000,
+            'qty' => 3,
+        ]);
+        WhatsappOrder::query()->whereKey($expiredOrder->id)->update(['created_at' => now()->subHours(30)]);
+
+        $freshPending = WhatsappOrder::query()->create([
+            'order_code' => '#MT-NEW01',
+            'midtrans_order_id' => 'YUD-NEW01',
+            'customer_name' => 'Pelanggan Baru',
+            'customer_phone' => '082222222222',
+            'product_summary' => 'VPR Seal Tape x1',
+            'total_qty' => 1,
+            'total_amount' => 2000,
+            'stock_deducted' => false,
+            'priority' => 'Normal',
+            'pic' => 'Midtrans Online',
+            'status' => 'Menunggu Pembayaran',
+            'payment_method' => 'midtrans',
+            'payment_status' => 'pending',
+            'source' => 'midtrans_checkout',
+            'deadline_label' => 'Hari Ini',
+        ]);
+
+        $this->artisan('orders:expire-pending --hours=24')->assertSuccessful();
+
+        $this->assertSame('Dibatalkan', $expiredOrder->fresh()->status);
+        $this->assertSame('expire', $expiredOrder->fresh()->payment_status);
+        $this->assertFalse((bool) $expiredOrder->fresh()->stock_deducted);
+        $this->assertSame(13, (int) $product->fresh()->stock);
+        $this->assertSame('Menunggu Pembayaran', $freshPending->fresh()->status);
+
+        // Running a second time must not double-restore stock.
+        $this->artisan('orders:expire-pending --hours=24')->assertSuccessful();
+        $this->assertSame(13, (int) $product->fresh()->stock);
+    }
 }
