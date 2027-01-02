@@ -33,6 +33,16 @@ class ShopPageTest extends TestCase
         $response->assertSee('Lumment High-Quality Audio Cable Tipe 100Y');
         $response->assertSee('Philips Eridani Essential LED Downlight 7.5W');
         $response->assertSee('MEGAMAN LED Bulb E27 Daylight 6500K');
+        $response->assertSee('VPR P.T.F.E. Thread Seal Tape 10 Meter');
+        $response->assertSee('Baterai Philips AA R6 1.5V (Isi 4)');
+        $response->assertSee('Steker T Arde 3 Lubang Terminal Kuningan');
+        $response->assertSee('Lap Kanebo Chamois INDOCHAM (Dengan Tabung)');
+        $response->assertSee('FREED Jet Shower Bidet Spray Stainless Set');
+        $response->assertSee('Regulator Gas LPG SUPER SAFE dengan Meteran SNI');
+        $response->assertSee('Schneider Electric Domae MCB C16 (16A 1P SNI)');
+        $response->assertSee('Broco 216L Fitting Lampu Gantung E27 (SNI)');
+        $response->assertSee('Lampu LED Disko Putar Full Color Rotating E27');
+        $response->assertSee('vpr-seal-tape-10m.jpg', false);
         $response->assertSee('IMG_0407.jpg', false);
         $response->assertSee('IMG_0431.jpg', false);
         $response->assertSee('IMG_0461.jpg', false);

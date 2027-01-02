@@ -193,6 +193,12 @@ class YudindoSeeder extends Seeder
             'Himel' => 'Garansi Resmi Himel',
             'Sharp' => 'Garansi Resmi Sharp 1 Tahun',
             'SMC' => 'Garansi Resmi SMC',
+            'VPR' => 'Jaminan Produk Baru & Original',
+            'Indocham' => 'Jaminan Produk Baru & Original',
+            'Freed' => 'Garansi Toko Yudindo 30 Hari',
+            'Super Safe' => 'Garansi Resmi SNI & Cek di Gerai',
+            'Schneider Electric' => 'Garansi Resmi Schneider Electric 1 Tahun',
+            'Broco' => 'Jaminan Produk Asli Broco SNI',
         ];
 
         $logoMap = [
@@ -242,7 +248,7 @@ class YudindoSeeder extends Seeder
      */
     private function seedProducts(array $categories, array $brands, User $admin): void
     {
-        $stockPattern = [14, 9, 4, 12, 16, 3, 11, 18, 22, 5, 6, 8, 15, 7, 10, 4, 19, 25, 13, 8, 24, 17, 11, 9];
+        $stockPattern = [14, 9, 4, 12, 16, 3, 11, 18, 22, 5, 6, 8, 15, 7, 10, 4, 19, 25, 36, 24, 20, 15, 12, 10, 18, 30, 14, 13, 8, 24, 17, 11, 9];
         $index = 0;
 
         foreach (ShopController::staticCatalogItems() as $item) {

@@ -36,7 +36,7 @@
             x-bind:aria-pressed="$store.prefs.lang === 'id'"
             aria-label="Bahasa Indonesia"
             class="cursor-pointer rounded-full px-2 py-1 leading-none transition-colors duration-200"
-            x-bind:class="$store.prefs.lang === 'id' ? '{{ $activeClasses }}' : $inactiveClasses"
+            x-bind:class="$store.prefs.lang === 'id' ? '{{ $activeClasses }}' : '{{ $inactiveClasses }}'"
         >ID</button>
         <button
             type="button"
@@ -44,7 +44,7 @@
             x-bind:aria-pressed="$store.prefs.lang === 'en'"
             aria-label="English"
             class="cursor-pointer rounded-full px-2 py-1 leading-none transition-colors duration-200"
-            x-bind:class="$store.prefs.lang === 'en' ? '{{ $activeClasses }}' : $inactiveClasses"
+            x-bind:class="$store.prefs.lang === 'en' ? '{{ $activeClasses }}' : '{{ $inactiveClasses }}'"
         >EN</button>
     </div>
 

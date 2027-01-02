@@ -34,8 +34,10 @@ class DatabaseIntegrationTest extends TestCase
         $this->assertGreaterThan(20, Image::query()->count());
         $this->assertGreaterThanOrEqual(6, Category::query()->count());
         $this->assertGreaterThanOrEqual(10, Brand::query()->count());
-        $this->assertEquals(24, Product::query()->count());
-        $this->assertGreaterThan(24, ProductVariant::query()->count());
+        $this->assertEquals(34, Product::query()->count());
+        $this->assertDatabaseHas('products', ['sku' => 'YUD-ELK-020', 'price' => 2000, 'placement' => 'shop']);
+        $this->assertDatabaseHas('products', ['sku' => 'YUD-LMP-028', 'price' => 28000, 'placement' => 'shop']);
+        $this->assertGreaterThan(34, ProductVariant::query()->count());
         $this->assertGreaterThanOrEqual(3, StoreLocation::query()->count());
         $this->assertDatabaseHas('store_settings', ['key' => 'brand.name', 'value' => 'Yudindo Elektrik']);
     }

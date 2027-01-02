@@ -93,7 +93,7 @@
                 <div class="flex lg:col-span-5">
                     <div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F5F5F5] ring-1 ring-inset ring-black/[0.04] dark:bg-[#131E24] dark:ring-white/10 lg:aspect-auto lg:h-full lg:min-h-[460px]">
                         {{-- Studio Photo View --}}
-                        <div x-show="mediaTab === 'photo'" class="h-full w-full">
+                        <div x-show="mediaTab === 'photo'" class="h-full w-full lg:absolute lg:inset-0">
                             <img
                                 src="{{ $mainImage }}"
                                 @if (! empty($product['card_srcset']))
