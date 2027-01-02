@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Image;
@@ -85,6 +86,15 @@ class AdminProductController extends Controller
 
         $product->load(['category', 'brand', 'primaryImage']);
 
+        AuditLog::record(
+            $request,
+            'product.created',
+            "Menambahkan produk baru {$product->name} ({$product->sku}) dengan harga Rp ".number_format($product->price, 0, ',', '.')." dan stok {$product->stock} unit.",
+            'Produk',
+            "{$product->name} ({$product->sku})",
+            ['product_id' => $product->id, 'price' => $product->price, 'stock' => $product->stock],
+        );
+
         return response()->json([
             'product' => $this->formatDashboardProduct($product),
             'message' => 'Produk baru berhasil disimpan ke database.',
@@ -158,6 +168,15 @@ class AdminProductController extends Controller
         $product->forceFill($updates)->save();
         $product->load(['category', 'brand', 'primaryImage']);
 
+        AuditLog::record(
+            $request,
+            'product.updated',
+            "Memperbarui produk {$product->name} ({$product->sku}) — harga Rp ".number_format($product->price, 0, ',', '.').", stok {$product->stock} unit.",
+            'Produk',
+            "{$product->name} ({$product->sku})",
+            ['product_id' => $product->id, 'price' => $product->price, 'stock' => $product->stock],
+        );
+
         return response()->json([
             'product' => $this->formatDashboardProduct($product),
             'message' => 'Data produk berhasil diperbarui.',
@@ -193,8 +212,18 @@ class AdminProductController extends Controller
             $updates['negotiable'] = $request->boolean('negotiable');
         }
 
+        $previousStock = (int) $product->stock;
         $product->forceFill($updates)->save();
         $product->load(['category', 'brand', 'primaryImage']);
+
+        AuditLog::record(
+            $request,
+            'product.stock_adjusted',
+            "Mengubah stok {$product->name} ({$product->sku}) dari {$previousStock} menjadi {$newStock} unit.",
+            'Produk',
+            "{$product->name} ({$product->sku})",
+            ['product_id' => $product->id, 'from' => $previousStock, 'to' => $newStock],
+        );
 
         return response()->json([
             'product' => $this->formatDashboardProduct($product),
@@ -208,7 +237,16 @@ class AdminProductController extends Controller
     public function destroy(Product $product): JsonResponse
     {
         $name = $product->name;
+        $sku = $product->sku;
         $product->delete();
+
+        AuditLog::record(
+            request(),
+            'product.deleted',
+            "Menghapus produk {$name} ({$sku}) dari katalog database.",
+            'Produk',
+            "{$name} ({$sku})",
+        );
 
         return response()->json([
             'message' => 'Produk "'.$name.'" berhasil dihapus dari database.',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Image;
@@ -99,6 +100,16 @@ class DashboardController extends Controller
                 ->all()
             : [];
 
+        $dbAuditLogs = ($role === 'admin' && Schema::hasTable('audit_logs'))
+            ? AuditLog::query()
+                ->latest('created_at')
+                ->latest('id')
+                ->limit(150)
+                ->get()
+                ->map(fn (AuditLog $log): array => $log->toDashboardArray())
+                ->all()
+            : [];
+
         $whatsappOrders = $this->orderStore->all();
         $serverReviews = $this->reviewStore->all();
         $dashboardAnalytics = $this->buildDashboardAnalytics($catalogData, $whatsappOrders);
@@ -141,6 +152,7 @@ class DashboardController extends Controller
             'dbImages' => $dbImages,
             'dbInquiries' => $dbInquiries,
             'dbVouchers' => $dbVouchers,
+            'dbAuditLogs' => $dbAuditLogs,
             'dashboardAnalytics' => $dashboardAnalytics,
             'mailStatus' => [
                 'mailer' => (string) config('mail.default', 'log'),
@@ -157,6 +169,26 @@ class DashboardController extends Controller
                 'is_admin' => $role === 'admin',
             ],
         ]);
+    }
+
+    /**
+     * Return latest admin & staff activity audit logs as JSON.
+     */
+    public function auditLogs(Request $request): JsonResponse
+    {
+        if (! Schema::hasTable('audit_logs')) {
+            return response()->json(['logs' => []]);
+        }
+
+        $logs = AuditLog::query()
+            ->latest('created_at')
+            ->latest('id')
+            ->limit(150)
+            ->get()
+            ->map(fn (AuditLog $log): array => $log->toDashboardArray())
+            ->all();
+
+        return response()->json(['logs' => $logs]);
     }
 
     /**

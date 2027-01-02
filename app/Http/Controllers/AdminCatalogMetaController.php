@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\StoreSetting;
@@ -35,6 +36,8 @@ class AdminCatalogMetaController extends Controller
             'sort_order' => $nextOrder,
         ]);
 
+        AuditLog::record($request, 'category.created', "Menambahkan kategori baru \"{$category->name}\".", 'Kategori', $category->name);
+
         return response()->json([
             'message' => 'Kategori berhasil disimpan ke database.',
             'category' => [
@@ -58,6 +61,8 @@ class AdminCatalogMetaController extends Controller
             'description' => trim((string) ($validated['description'] ?? '')),
         ]);
 
+        AuditLog::record($request, 'category.updated', "Memperbarui kategori \"{$category->name}\".", 'Kategori', $category->name);
+
         return response()->json([
             'message' => 'Kategori diperbarui di database.',
             'category' => [
@@ -78,7 +83,9 @@ class AdminCatalogMetaController extends Controller
             ], 422);
         }
 
+        $deletedName = $category->name;
         $category->delete();
+        AuditLog::record(request(), 'category.deleted', "Menghapus kategori \"{$deletedName}\".", 'Kategori', $deletedName);
 
         return response()->json([
             'message' => 'Kategori dihapus permanen dari database.',
@@ -110,6 +117,8 @@ class AdminCatalogMetaController extends Controller
             'sort_order' => $nextOrder,
         ]);
 
+        AuditLog::record($request, 'brand.created', "Menambahkan brand baru \"{$brand->name}\".", 'Brand', $brand->name);
+
         return response()->json([
             'message' => 'Brand berhasil disimpan ke database.',
             'brand' => [
@@ -133,6 +142,8 @@ class AdminCatalogMetaController extends Controller
             'warranty_info' => trim((string) ($validated['warranty'] ?? '')),
         ]);
 
+        AuditLog::record($request, 'brand.updated', "Memperbarui brand \"{$brand->name}\".", 'Brand', $brand->name);
+
         return response()->json([
             'message' => 'Brand diperbarui di database.',
             'brand' => [
@@ -153,7 +164,9 @@ class AdminCatalogMetaController extends Controller
             ], 422);
         }
 
+        $deletedName = $brand->name;
         $brand->delete();
+        AuditLog::record(request(), 'brand.deleted', "Menghapus brand \"{$deletedName}\".", 'Brand', $deletedName);
 
         return response()->json([
             'message' => 'Brand dihapus permanen dari database.',
@@ -181,6 +194,8 @@ class AdminCatalogMetaController extends Controller
         foreach ($map as $key => $value) {
             StoreSetting::setValue($key, $value, 'store');
         }
+
+        AuditLog::record($request, 'settings.updated', "Memperbarui pengaturan toko ({$map['store.name']}).", 'Pengaturan', $map['store.name']);
 
         return response()->json([
             'message' => 'Pengaturan toko berhasil disimpan permanen ke database.',

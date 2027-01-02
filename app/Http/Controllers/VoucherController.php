@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Voucher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -93,6 +94,15 @@ class VoucherController extends Controller
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
         ]);
 
+        AuditLog::record(
+            $request,
+            'voucher.created',
+            "Membuat voucher promo {$voucher->code} ({$voucher->name}).",
+            'Voucher',
+            $voucher->code,
+            ['type' => $voucher->type, 'value' => $voucher->value],
+        );
+
         return response()->json([
             'voucher' => $voucher->toSummaryArray(),
             'message' => 'Voucher '.$voucher->code.' berhasil dibuat.',
@@ -118,6 +128,15 @@ class VoucherController extends Controller
 
         $voucher->forceFill($validated)->save();
 
+        AuditLog::record(
+            $request,
+            'voucher.updated',
+            "Memperbarui voucher {$voucher->code} — status: ".($voucher->is_active ? 'Aktif' : 'Nonaktif').'.',
+            'Voucher',
+            $voucher->code,
+            ['is_active' => $voucher->is_active],
+        );
+
         return response()->json([
             'voucher' => $voucher->fresh()->toSummaryArray(),
             'message' => 'Voucher '.$voucher->code.' berhasil diperbarui.',
@@ -131,6 +150,14 @@ class VoucherController extends Controller
     {
         $code = $voucher->code;
         $voucher->delete();
+
+        AuditLog::record(
+            request(),
+            'voucher.deleted',
+            "Menghapus voucher promo {$code}.",
+            'Voucher',
+            $code,
+        );
 
         return response()->json([
             'message' => 'Voucher '.$code.' berhasil dihapus.',

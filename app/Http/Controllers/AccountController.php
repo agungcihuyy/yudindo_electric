@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAccountRequest;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,15 @@ class AccountController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        AuditLog::record(
+            $request,
+            'account.created',
+            "Membuat akun {$user->role} baru: {$user->name} ({$user->email}).",
+            'Akun',
+            "{$user->name} ({$user->role})",
+            ['target_user_id' => $user->id, 'role' => $user->role],
+        );
+
         return response()->json([
             'account' => [
                 'id' => $user->id,
@@ -95,6 +105,15 @@ class AccountController extends Controller
 
         $user->update($validated);
         $user->refresh();
+
+        AuditLog::record(
+            $request,
+            'account.updated',
+            "Memperbarui akun {$user->name} ({$user->email}) — peran: {$user->role}, status: ".($user->is_active ? 'Aktif' : 'Nonaktif').'.',
+            'Akun',
+            "{$user->name} ({$user->role})",
+            ['target_user_id' => $user->id, 'role' => $user->role, 'is_active' => $user->is_active],
+        );
 
         return response()->json([
             'account' => [
@@ -138,7 +157,18 @@ class AccountController extends Controller
             }
         }
 
+        $deletedName = $user->name;
+        $deletedEmail = $user->email;
+        $deletedRole = $user->role;
         $user->delete();
+
+        AuditLog::record(
+            $request,
+            'account.deleted',
+            "Menghapus akun {$deletedRole} {$deletedName} ({$deletedEmail}).",
+            'Akun',
+            "{$deletedName} ({$deletedRole})",
+        );
 
         return response()->json([
             'message' => 'Akun berhasil dihapus.',

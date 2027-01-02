@@ -748,6 +748,22 @@
                                     <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Pengaturan Toko')">Pengaturan Toko</span>
                                 </button>
                             </li>
+                            {{-- 12. Audit Log Aktivitas --}}
+                            <li x-show="menuMatches('Audit Log')">
+                                <button
+                                    type="button"
+                                    @click="selectMenu('Audit Log'); refreshAuditLogs()"
+                                    :class="activeMenu === 'Audit Log'
+                                        ? 'bg-white border border-[#E4E4E7] shadow-2xs text-[#112428] font-semibold'
+                                        : 'border border-transparent text-[#64748B] hover:bg-white/70 hover:text-[#112428]'"
+                                    class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs transition-all cursor-pointer"
+                                >
+                                    <svg class="h-4 w-4 shrink-0" :class="activeMenu === 'Audit Log' ? 'text-[#0E8A80]' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                                    </svg>
+                                    <span x-show="!sidebarCollapsed" class="truncate" x-text="menuLabel('Audit Log')">Audit Log</span>
+                                </button>
+                            </li>
                         </ul>
                     </div>
                     @endif
@@ -2363,6 +2379,119 @@
                         </div>
                     </div>
                 </main>
+
+                {{-- ====================================================== --}}
+                {{-- MODULE 12: AUDIT LOG AKTIVITAS ADMIN & PEGAWAI         --}}
+                {{-- ====================================================== --}}
+                <main x-show="activeMenu === 'Audit Log'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex-1 p-6">
+                    <div class="space-y-5">
+                        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                            <div>
+                                <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Audit Log Aktivitas', 'Activity Audit Log')">Audit Log Aktivitas</h1>
+                                <p class="mt-1 text-xs text-[#64748B]">Rekam jejak otomatis siapa dan kapan mengubah stok, status pesanan, produk, voucher, akun, atau pengaturan toko.</p>
+                            </div>
+                            <button
+                                type="button"
+                                :disabled="loadingAuditLogs"
+                                @click="refreshAuditLogs(true)"
+                                class="dash-add-btn inline-flex items-center gap-2 rounded-xl bg-[#112428] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] disabled:opacity-50 dark:bg-[#0E8A80] dark:hover:bg-[#14B8A6] cursor-pointer"
+                            >
+                                <span x-text="loadingAuditLogs ? 'Memuat...' : 'Segarkan Log'">Segarkan Log</span>
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-[0_1px_3px_rgba(17,36,40,0.03)]">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                <p class="text-xs font-medium text-[#64748B]">
+                                    Menampilkan <span class="font-bold tabular-nums text-[#112428]" x-text="filteredAuditLogs().length"></span>
+                                    dari <span class="font-bold tabular-nums text-[#112428]" x-text="auditLogs.length"></span> catatan aktivitas terbaru
+                                </p>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input
+                                        x-model="auditSearch"
+                                        type="text"
+                                        placeholder="Cari pelaku, aksi, objek..."
+                                        class="w-48 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1.5 text-xs text-[#112428] placeholder-[#64748B] focus:border-[#0E8A80] focus:outline-none"
+                                    >
+                                    <select
+                                        x-model="auditRoleFilter"
+                                        class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                                    >
+                                        <option value="all">Semua Peran</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="pegawai">Pegawai</option>
+                                    </select>
+                                    <select
+                                        x-model="auditTargetFilter"
+                                        class="rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#112428] focus:border-[#0E8A80] focus:outline-none cursor-pointer"
+                                    >
+                                        <option value="all">Semua Modul</option>
+                                        <option value="Produk">Produk</option>
+                                        <option value="Pesanan">Pesanan</option>
+                                        <option value="Akun">Akun</option>
+                                        <option value="Voucher">Voucher</option>
+                                        <option value="Kategori">Kategori</option>
+                                        <option value="Brand">Brand</option>
+                                        <option value="Pengaturan">Pengaturan</option>
+                                        <option value="Ulasan">Ulasan</option>
+                                        <option value="Login">Login</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 overflow-x-auto">
+                                <table class="w-full min-w-[780px] text-left text-xs">
+                                    <thead>
+                                        <tr class="border-y border-[#E4E4E7] bg-[#FAFAFA] text-[11px] font-semibold text-[#64748B]">
+                                            <th class="px-3 py-3">Waktu (WITA)</th>
+                                            <th class="px-3 py-3">Pelaku &amp; Peran</th>
+                                            <th class="px-3 py-3">Modul / Aksi</th>
+                                            <th class="px-3 py-3">Objek</th>
+                                            <th class="px-3 py-3">Detail Perubahan</th>
+                                            <th class="px-3 py-3 text-right">IP</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#E4E4E7]">
+                                        <template x-for="(log, idx) in filteredAuditLogs()" :key="`${auditFilterTick}-${log.id}`">
+                                            <tr class="dash-filter-item hover:bg-[#FAFAFA]" :style="`animation-delay: ${Math.min(idx, 12) * 24}ms`">
+                                                <td class="whitespace-nowrap px-3 py-3 font-mono text-[11px] tabular-nums text-[#64748B]" x-text="log.created_label"></td>
+                                                <td class="px-3 py-3">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="font-semibold text-[#112428]" x-text="log.actor_name"></span>
+                                                        <span
+                                                            :class="log.actor_role === 'admin'
+                                                                ? 'bg-[#0E8A80]/15 text-[#0B5F58] dark:text-[#2DD4BF]'
+                                                                : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'"
+                                                            class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                                                            x-text="log.actor_role"
+                                                        ></span>
+                                                    </div>
+                                                    <p class="text-[10.5px] text-[#64748B]" x-text="log.actor_email || '-'"></p>
+                                                </td>
+                                                <td class="px-3 py-3">
+                                                    <span
+                                                        :class="auditActionBadge(log.action)"
+                                                        class="inline-flex rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold"
+                                                        x-text="log.action"
+                                                    ></span>
+                                                </td>
+                                                <td class="px-3 py-3 font-semibold text-[#112428]" x-text="log.target_label"></td>
+                                                <td class="px-3 py-3 text-[#64748B]" x-text="log.description"></td>
+                                                <td class="whitespace-nowrap px-3 py-3 text-right font-mono text-[10.5px] text-[#64748B]" x-text="log.ip_address"></td>
+                                            </tr>
+                                        </template>
+                                        <tr x-show="filteredAuditLogs().length === 0" class="dash-filter-item">
+                                            <td colspan="6" class="px-3 py-8 text-center text-xs text-[#64748B]">
+                                                Belum ada catatan aktivitas yang cocok dengan filter saat ini.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </main>
                 @endif
             </div>
 
@@ -2972,8 +3101,10 @@
                 const SERVER_DASHBOARD_ANALYTICS = @js($dashboardAnalytics ?? null);
                 const SERVER_MAIL_STATUS = @js($mailStatus ?? ['mailer' => 'log', 'host' => '127.0.0.1', 'port' => 587, 'from_address' => 'hello@yudindoelektrik.co.id', 'is_live_smtp' => false]);
                 const SERVER_STORE_SETTINGS = @js($storeSettings ?? null);
+                const SERVER_AUDIT_LOGS = @js($dbAuditLogs ?? []);
                 const ADMIN_TEST_MAIL_URL = @js(route('admin.settings.test-mail'));
                 const ADMIN_SETTINGS_URL = @js(route('admin.settings.update'));
+                const ADMIN_AUDIT_LOGS_URL = @js(route('admin.audit-logs.index'));
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function mapVoucherToPromoCard(v) {
@@ -3040,7 +3171,7 @@
                         isAdmin: @js($isAdmin),
                         userRole: @js($dashboardUser['role']),
                         allowedMenus: @js($isAdmin
-                            ? ['Dashboard', 'Manajemen Produk', 'Kategori Produk', 'Brand / Merek', 'Manajemen Stok', 'Pesanan', 'Pelanggan', 'Pegawai', 'Promo & Diskon', 'Ulasan Produk', 'Laporan', 'Pengaturan Toko']
+                            ? ['Dashboard', 'Manajemen Produk', 'Kategori Produk', 'Brand / Merek', 'Manajemen Stok', 'Pesanan', 'Pelanggan', 'Pegawai', 'Promo & Diskon', 'Ulasan Produk', 'Laporan', 'Pengaturan Toko', 'Audit Log']
                             : ['Dashboard', 'Manajemen Produk', 'Manajemen Stok', 'Pesanan', 'Pelanggan', 'Ulasan Produk']
                         ),
                         isDark: document.documentElement.classList.contains('dark'),
@@ -3074,6 +3205,12 @@
                         productFilterTick: 0,
                         activityFilterTick: 0,
                         reportFilterTick: 0,
+                        auditFilterTick: 0,
+                        auditLogs: SERVER_AUDIT_LOGS,
+                        auditSearch: '',
+                        auditRoleFilter: 'all',
+                        auditTargetFilter: 'all',
+                        loadingAuditLogs: false,
                         _filterTickTimers: {},
                         mailStatus: SERVER_MAIL_STATUS,
                         testMailEmail: @js($userEmail),
@@ -3150,6 +3287,9 @@
                             this.$watch('activitySearch', () => this.bumpFilterTick('activityFilterTick', 160));
                             this.$watch('reportStatusFilter', () => this.bumpFilterTick('reportFilterTick'));
                             this.$watch('reportSearch', () => this.bumpFilterTick('reportFilterTick', 160));
+                            this.$watch('auditRoleFilter', () => this.bumpFilterTick('auditFilterTick'));
+                            this.$watch('auditTargetFilter', () => this.bumpFilterTick('auditFilterTick'));
+                            this.$watch('auditSearch', () => this.bumpFilterTick('auditFilterTick', 160));
                             this.$watch('mobileSidebarOpen', (open) => {
                                 if (open && window.innerWidth < 1024) {
                                     if (this.sidebarCollapsed) {
@@ -3877,6 +4017,7 @@
                                 'Ulasan Produk': 'Product Reviews',
                                 'Laporan': 'Reports',
                                 'Pengaturan Toko': 'Store Settings',
+                                'Audit Log': 'Audit Log',
                             };
 
                             return map[name] ?? name;
@@ -4713,6 +4854,55 @@
                             } catch {
                                 this.showToast('Gagal menghubungi server');
                             }
+                        },
+
+                        async refreshAuditLogs(showFeedback = false) {
+                            if (! this.isAdmin || this.loadingAuditLogs) return;
+                            this.loadingAuditLogs = true;
+                            try {
+                                const res = await fetch(ADMIN_AUDIT_LOGS_URL, {
+                                    headers: { 'Accept': 'application/json' },
+                                });
+                                if (res.ok) {
+                                    const data = await res.json();
+                                    if (Array.isArray(data.logs)) {
+                                        this.auditLogs = data.logs;
+                                        this.bumpFilterTick('auditFilterTick');
+                                        if (showFeedback) {
+                                            this.showToast('Audit log berhasil disegarkan');
+                                        }
+                                    }
+                                }
+                            } catch {
+                                if (showFeedback) this.showToast('Gagal memuat audit log');
+                            } finally {
+                                this.loadingAuditLogs = false;
+                            }
+                        },
+
+                        filteredAuditLogs() {
+                            const q = (this.auditSearch || '').trim().toLowerCase();
+                            return (this.auditLogs || []).filter((log) => {
+                                if (this.auditRoleFilter !== 'all' && log.actor_role !== this.auditRoleFilter) {
+                                    return false;
+                                }
+                                if (this.auditTargetFilter !== 'all' && log.target_type !== this.auditTargetFilter) {
+                                    return false;
+                                }
+                                if (q !== '') {
+                                    const haystack = `${log.actor_name} ${log.actor_email || ''} ${log.action} ${log.target_type} ${log.target_label} ${log.description}`.toLowerCase();
+                                    return haystack.includes(q);
+                                }
+                                return true;
+                            });
+                        },
+
+                        auditActionBadge(action) {
+                            const a = String(action || '');
+                            if (a.includes('deleted')) return 'bg-rose-500/15 text-rose-700 dark:text-rose-300';
+                            if (a.includes('created')) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                            if (a.includes('login')) return 'bg-sky-500/15 text-sky-700 dark:text-sky-300';
+                            return 'bg-[#0E8A80]/15 text-[#0B5F58] dark:text-[#2DD4BF]';
                         },
 
                         async sendTestMail() {

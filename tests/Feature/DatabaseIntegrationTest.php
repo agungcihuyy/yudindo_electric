@@ -323,4 +323,68 @@ class DatabaseIntegrationTest extends TestCase
         $this->assertDatabaseHas('store_settings', ['key' => 'store.name', 'value' => 'Yudindo Elektrik Pedungan Utama']);
         $this->assertDatabaseHas('store_settings', ['key' => 'store.email', 'value' => 'cs@yudindoelektrik.co.id']);
     }
+
+    public function test_audit_log_records_admin_and_staff_mutations_and_restricts_viewer_to_admin(): void
+    {
+        $this->seed(YudindoSeeder::class);
+
+        $adminSession = [
+            'yudindo.admin' => [
+                'name' => 'Admin Yudindo',
+                'email' => 'admin@yudindo.id',
+                'role' => User::ROLE_ADMIN,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+        $staffSession = [
+            'yudindo.admin' => [
+                'name' => 'Pegawai Yudindo',
+                'email' => 'pegawai@yudindo.id',
+                'role' => User::ROLE_STAFF,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+
+        $product = Product::query()->firstOrFail();
+
+        // Staff adjusts product stock -> recorded in audit_logs with actor_role = pegawai.
+        $this->withSession($staffSession)
+            ->patchJson(route('admin.products.stock', ['product' => $product->id]), ['delta' => 2])
+            ->assertOk();
+
+        // Admin creates a category -> recorded in audit_logs with actor_role = admin.
+        $this->withSession($adminSession)
+            ->postJson(route('admin.categories.store'), ['name' => 'Audit Test Cat', 'description' => 'Desc'])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_name' => 'Pegawai Yudindo',
+            'actor_role' => 'pegawai',
+            'action' => 'product.stock_adjusted',
+            'target_type' => 'Produk',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_name' => 'Admin Yudindo',
+            'actor_role' => 'admin',
+            'action' => 'category.created',
+            'target_type' => 'Kategori',
+        ]);
+
+        // Staff is forbidden from viewing audit logs endpoint.
+        $this->withSession($staffSession)
+            ->getJson(route('admin.audit-logs.index'))
+            ->assertForbidden();
+
+        // Admin can view audit logs JSON and dashboard menu.
+        $this->withSession($adminSession)
+            ->getJson(route('admin.audit-logs.index'))
+            ->assertOk()
+            ->assertJsonFragment(['action' => 'product.stock_adjusted'])
+            ->assertJsonFragment(['action' => 'category.created']);
+
+        $this->withSession($adminSession)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Audit Log Aktivitas');
+    }
 }

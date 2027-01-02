@@ -6,6 +6,7 @@ use App\Http\Requests\StoreWhatsappOrderRequest;
 use App\Http\Requests\UpdateWhatsappOrderStatusRequest;
 use App\Mail\OrderConfirmationMail;
 use App\Mail\OrderStatusUpdatedMail;
+use App\Models\AuditLog;
 use App\Models\Voucher;
 use App\Services\ShippingCalculator;
 use App\Services\WhatsappOrderStore;
@@ -133,6 +134,15 @@ class WhatsappOrderController extends Controller
             }
         }
 
+        AuditLog::record(
+            $request,
+            'order.status_updated',
+            "Mengubah status pesanan {$orderId} menjadi \"{$validated['status']}\"".(isset($validated['tracking_number']) && trim((string) $validated['tracking_number']) !== '' ? ' (Resi: '.trim((string) $validated['tracking_number']).')' : '.'),
+            'Pesanan',
+            $orderId,
+            ['status' => $validated['status']],
+        );
+
         return response()->json([
             'order' => $updated,
             'message' => 'Status pesanan berhasil diperbarui.',
@@ -151,6 +161,14 @@ class WhatsappOrderController extends Controller
                 'message' => 'Pesanan WhatsApp tidak ditemukan.',
             ], 404);
         }
+
+        AuditLog::record(
+            request(),
+            'order.deleted',
+            "Menghapus data pesanan {$orderId} dari sistem.",
+            'Pesanan',
+            $orderId,
+        );
 
         return response()->json([
             'message' => 'Pesanan WhatsApp berhasil dihapus.',

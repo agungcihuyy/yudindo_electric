@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductReviewRequest;
+use App\Models\AuditLog;
 use App\Services\ProductReviewStore;
 use Illuminate\Http\JsonResponse;
 
@@ -36,6 +37,14 @@ class ProductReviewController extends Controller
             ], 404);
         }
 
+        AuditLog::record(
+            request(),
+            'review.toggled',
+            'Mengubah status tampil ulasan #'.$reviewId.' menjadi '.(! empty($updated['approved']) ? 'Tampil' : 'Disembunyikan').'.',
+            'Ulasan',
+            'Ulasan #'.$reviewId,
+        );
+
         return response()->json([
             'review' => $updated,
             'message' => 'Status ulasan berhasil diperbarui.',
@@ -54,6 +63,14 @@ class ProductReviewController extends Controller
                 'message' => 'Ulasan produk tidak ditemukan.',
             ], 404);
         }
+
+        AuditLog::record(
+            request(),
+            'review.deleted',
+            'Menghapus ulasan produk #'.$reviewId.'.',
+            'Ulasan',
+            'Ulasan #'.$reviewId,
+        );
 
         return response()->json([
             'message' => 'Ulasan produk berhasil dihapus.',

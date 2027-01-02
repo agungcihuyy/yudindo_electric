@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -141,6 +142,14 @@ class LoginController extends Controller
             'role' => $role,
             'logged_in_at' => now()->toIso8601String(),
         ]);
+
+        AuditLog::record(
+            $request,
+            'auth.login',
+            "{$name} ({$role}) masuk ke Dashboard Yudindo Elektrik.",
+            'Login',
+            $email,
+        );
 
         return redirect()->intended(route('admin.dashboard'));
     }
