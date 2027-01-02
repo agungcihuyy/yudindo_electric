@@ -58,6 +58,29 @@ class AdminDashboardTest extends TestCase
             ->assertSessionHas('yudindo.admin');
     }
 
+    public function test_demo_login_is_blocked_outside_local_and_testing_environments(): void
+    {
+        $previousEnv = app()->environment();
+
+        try {
+            app()->detectEnvironment(static fn (): string => 'production');
+
+            $this->withoutMiddleware()
+                ->post('/login/demo')
+                ->assertNotFound()
+                ->assertSessionMissing('yudindo.admin');
+
+            app()->detectEnvironment(static fn (): string => 'staging');
+
+            $this->withoutMiddleware()
+                ->post('/login/demo')
+                ->assertNotFound()
+                ->assertSessionMissing('yudindo.admin');
+        } finally {
+            app()->detectEnvironment(static fn (): string => $previousEnv);
+        }
+    }
+
     public function test_admin_login_rejects_invalid_credentials(): void
     {
         $this->from('/login')

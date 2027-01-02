@@ -54,11 +54,15 @@ class LoginController extends Controller
                 return $this->authenticate($request, $user->name, $user->email, $user->role, $user->id);
             }
 
-            if (User::query()->whereIn('role', [User::ROLE_ADMIN, User::ROLE_STAFF])->exists()) {
+            if (User::query()->whereIn('role', [User::ROLE_ADMIN, User::ROLE_STAFF])->exists() || app()->isProduction()) {
                 throw ValidationException::withMessages([
                     'email' => 'Email atau password tidak sesuai.',
                 ]);
             }
+        } elseif (app()->isProduction()) {
+            throw ValidationException::withMessages([
+                'email' => 'Email atau password tidak sesuai.',
+            ]);
         }
 
         $accounts = [
@@ -95,7 +99,7 @@ class LoginController extends Controller
      */
     public function storeDemo(Request $request): RedirectResponse
     {
-        abort_if(app()->isProduction(), 404);
+        abort_unless(app()->environment(['local', 'testing']), 404);
 
         if ($this->canQueryUsersTable()) {
             $admin = User::query()

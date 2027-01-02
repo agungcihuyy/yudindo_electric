@@ -35,9 +35,11 @@ Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('login.store');
-Route::post('/login/demo', [LoginController::class, 'storeDemo'])
-    ->middleware('throttle:6,1')
-    ->name('login.demo');
+if (app()->environment(['local', 'testing'])) {
+    Route::post('/login/demo', [LoginController::class, 'storeDemo'])
+        ->middleware('throttle:6,1')
+        ->name('login.demo');
+}
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('admin.auth')
     ->name('logout');
