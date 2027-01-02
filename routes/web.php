@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminCatalogMetaController;
 use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\CustomerAuthController;
@@ -115,6 +116,30 @@ Route::patch('/dashboard/vouchers/{voucher}', [VoucherController::class, 'update
 Route::delete('/dashboard/vouchers/{voucher}', [VoucherController::class, 'destroy'])
     ->middleware(['admin.auth', 'admin.only'])
     ->name('admin.vouchers.destroy');
+
+Route::post('/dashboard/categories', [AdminCatalogMetaController::class, 'storeCategory'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.categories.store');
+Route::patch('/dashboard/categories/{category}', [AdminCatalogMetaController::class, 'updateCategory'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.categories.update');
+Route::delete('/dashboard/categories/{category}', [AdminCatalogMetaController::class, 'destroyCategory'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.categories.destroy');
+
+Route::post('/dashboard/brands', [AdminCatalogMetaController::class, 'storeBrand'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.brands.store');
+Route::patch('/dashboard/brands/{brand}', [AdminCatalogMetaController::class, 'updateBrand'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.brands.update');
+Route::delete('/dashboard/brands/{brand}', [AdminCatalogMetaController::class, 'destroyBrand'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.brands.destroy');
+
+Route::patch('/dashboard/settings', [AdminCatalogMetaController::class, 'updateSettings'])
+    ->middleware(['admin.auth', 'admin.only'])
+    ->name('admin.settings.update');
 
 Route::get('/masuk', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
 Route::post('/masuk', [CustomerAuthController::class, 'login'])

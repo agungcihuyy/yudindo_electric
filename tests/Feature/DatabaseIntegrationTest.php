@@ -252,4 +252,75 @@ class DatabaseIntegrationTest extends TestCase
         $this->assertSame(1, ProductReview::query()->where('customer_name', 'Ni Luh Sari')->count());
         $this->assertSame(1, Inquiry::query()->where('email', 'ketut@baliindah.test')->count());
     }
+
+    public function test_admin_can_persist_categories_brands_and_store_settings_to_database(): void
+    {
+        $session = [
+            'yudindo.admin' => [
+                'name' => 'Admin Yudindo',
+                'email' => 'admin@yudindo.id',
+                'role' => User::ROLE_ADMIN,
+                'logged_in_at' => now()->toIso8601String(),
+            ],
+        ];
+
+        $catCreate = $this->withSession($session)
+            ->postJson('/dashboard/categories', [
+                'name' => 'Smart Home',
+                'description' => 'Perangkat otomasi rumah tangga.',
+            ])
+            ->assertCreated();
+
+        $catId = (int) $catCreate->json('category.id');
+        $this->assertDatabaseHas('categories', ['id' => $catId, 'name' => 'Smart Home']);
+
+        $this->withSession($session)
+            ->patchJson("/dashboard/categories/{$catId}", [
+                'name' => 'Smart Home IoT',
+                'description' => 'Perangkat pintar Wi-Fi.',
+            ])
+            ->assertOk();
+        $this->assertDatabaseHas('categories', ['id' => $catId, 'name' => 'Smart Home IoT']);
+
+        $this->withSession($session)
+            ->deleteJson("/dashboard/categories/{$catId}")
+            ->assertOk();
+        $this->assertDatabaseMissing('categories', ['id' => $catId]);
+
+        $brandCreate = $this->withSession($session)
+            ->postJson('/dashboard/brands', [
+                'name' => 'Panasonic',
+                'warranty' => 'Garansi Resmi Panasonic 2 Tahun',
+            ])
+            ->assertCreated();
+
+        $brandId = (int) $brandCreate->json('brand.id');
+        $this->assertDatabaseHas('brands', ['id' => $brandId, 'name' => 'Panasonic']);
+
+        $this->withSession($session)
+            ->patchJson("/dashboard/brands/{$brandId}", [
+                'name' => 'Panasonic ID',
+                'warranty' => 'Garansi 3 Tahun',
+            ])
+            ->assertOk();
+        $this->assertDatabaseHas('brands', ['id' => $brandId, 'name' => 'Panasonic ID']);
+
+        $this->withSession($session)
+            ->deleteJson("/dashboard/brands/{$brandId}")
+            ->assertOk();
+        $this->assertDatabaseMissing('brands', ['id' => $brandId]);
+
+        $this->withSession($session)
+            ->patchJson('/dashboard/settings', [
+                'storeName' => 'Yudindo Elektrik Pedungan Utama',
+                'hours' => '15.00–22.00 WITA',
+                'address' => 'Jl. Pulau Belitung No.10X, Denpasar',
+                'whatsapp' => '082115668611',
+                'email' => 'cs@yudindoelektrik.co.id',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('store_settings', ['key' => 'store.name', 'value' => 'Yudindo Elektrik Pedungan Utama']);
+        $this->assertDatabaseHas('store_settings', ['key' => 'store.email', 'value' => 'cs@yudindoelektrik.co.id']);
+    }
 }

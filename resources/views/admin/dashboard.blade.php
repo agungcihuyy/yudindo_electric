@@ -2263,7 +2263,7 @@
                     <div class="max-w-3xl space-y-5">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-[#112428]" x-text="$store.prefs.pick('Pengaturan Toko', 'Store Settings')">Pengaturan Toko</h1>
-                            <p class="mt-1 text-xs text-[#64748B]">Informasi operasional gerai Yudindo Elektrik yang tersimpan di browser Anda.</p>
+                            <p class="mt-1 text-xs text-[#64748B]">Informasi operasional gerai Yudindo Elektrik yang tersimpan permanen di database.</p>
                         </div>
 
                         <div class="rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-[0_1px_3px_rgba(17,36,40,0.03)] space-y-4">
@@ -2971,7 +2971,9 @@
                 const SERVER_REAL_ACTIVITIES = @js($realActivities ?? []);
                 const SERVER_DASHBOARD_ANALYTICS = @js($dashboardAnalytics ?? null);
                 const SERVER_MAIL_STATUS = @js($mailStatus ?? ['mailer' => 'log', 'host' => '127.0.0.1', 'port' => 587, 'from_address' => 'hello@yudindoelektrik.co.id', 'is_live_smtp' => false]);
+                const SERVER_STORE_SETTINGS = @js($storeSettings ?? null);
                 const ADMIN_TEST_MAIL_URL = @js(route('admin.settings.test-mail'));
+                const ADMIN_SETTINGS_URL = @js(route('admin.settings.update'));
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function mapVoucherToPromoCard(v) {
@@ -3010,7 +3012,7 @@
 
                 function getDefaultState() {
                     return {
-                        settings: {
+                        settings: SERVER_STORE_SETTINGS ? { ...SERVER_STORE_SETTINGS } : {
                             storeName: 'Yudindo Elektrik — Gerai Pedungan',
                             hours: '16.00–23.00 WITA, Kamis Tutup',
                             address: 'Jl. Pulau Belitung No.10X, Pedungan, Denpasar Selatan',
@@ -4193,31 +4195,75 @@
                             this.categoryModalOpen = true;
                         },
 
-                        saveCategory() {
-                            if (!this.categoryForm.name.trim()) return;
-                            if (this.categoryForm.id) {
-                                const idx = this.categories.findIndex((c) => c.id === this.categoryForm.id);
-                                if (idx !== -1) this.categories[idx] = { ...this.categoryForm };
-                                this.showToast('Kategori diperbarui');
-                            } else {
-                                this.categories.push({ ...this.categoryForm, id: Date.now() });
-                                this.showToast('Kategori ditambahkan');
+                        async saveCategory() {
+                            const name = (this.categoryForm.name || '').trim();
+                            if (! name) {
+                                this.showToast('Nama kategori wajib diisi');
+                                return;
                             }
-                            this.categoryModalOpen = false;
+                            const isEdit = Boolean(this.categoryForm.id);
+                            const url = isEdit
+                                ? `/dashboard/categories/${encodeURIComponent(this.categoryForm.id)}`
+                                : '/dashboard/categories';
+                            try {
+                                const res = await fetch(url, {
+                                    method: isEdit ? 'PATCH' : 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({
+                                        name,
+                                        description: (this.categoryForm.description || '').trim(),
+                                    }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (! res.ok || ! data.category) {
+                                    this.showToast(data.message || 'Gagal menyimpan kategori');
+                                    return;
+                                }
+                                if (isEdit) {
+                                    const idx = this.categories.findIndex((c) => Number(c.id) === Number(data.category.id));
+                                    if (idx !== -1) this.categories[idx] = data.category;
+                                } else {
+                                    this.categories.push(data.category);
+                                }
+                                this.categoryModalOpen = false;
+                                this.showToast(data.message || 'Kategori tersimpan di database');
+                            } catch {
+                                this.showToast('Gagal menghubungi server');
+                            }
                         },
 
                         deleteCategory(id) {
-                            const target = this.categories.find((c) => c.id === id);
+                            const target = this.categories.find((c) => Number(c.id) === Number(id));
                             const linkedCount = target ? this.countProductsByCategory(target.name) : 0;
                             this.openConfirmDialog({
                                 title: 'Hapus Kategori Produk?',
                                 message: linkedCount > 0
                                     ? `Kategori "${target.name}" masih digunakan oleh ${linkedCount} produk. Yakin ingin menghapus kategori ini?`
-                                    : `Kategori "${target?.name ?? 'ini'}" akan dihapus secara permanen.`,
+                                    : `Kategori "${target?.name ?? 'ini'}" akan dihapus secara permanen dari database.`,
                                 confirmLabel: 'Hapus Kategori',
-                                onConfirm: () => {
-                                    this.categories = this.categories.filter((c) => c.id !== id);
-                                    this.showToast('Kategori dihapus');
+                                onConfirm: async () => {
+                                    try {
+                                        const res = await fetch(`/dashboard/categories/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        });
+                                        const data = await res.json().catch(() => ({}));
+                                        if (! res.ok) {
+                                            this.showToast(data.message || 'Gagal menghapus kategori');
+                                            return;
+                                        }
+                                        this.categories = this.categories.filter((c) => Number(c.id) !== Number(id));
+                                        this.showToast(data.message || 'Kategori dihapus dari database');
+                                    } catch {
+                                        this.showToast('Gagal menghubungi server');
+                                    }
                                 },
                             });
                         },
@@ -4231,31 +4277,75 @@
                             this.brandModalOpen = true;
                         },
 
-                        saveBrand() {
-                            if (!this.brandForm.name.trim()) return;
-                            if (this.brandForm.id) {
-                                const idx = this.brands.findIndex((b) => b.id === this.brandForm.id);
-                                if (idx !== -1) this.brands[idx] = { ...this.brandForm };
-                                this.showToast('Brand diperbarui');
-                            } else {
-                                this.brands.push({ ...this.brandForm, id: Date.now() });
-                                this.showToast('Brand ditambahkan');
+                        async saveBrand() {
+                            const name = (this.brandForm.name || '').trim();
+                            if (! name) {
+                                this.showToast('Nama brand wajib diisi');
+                                return;
                             }
-                            this.brandModalOpen = false;
+                            const isEdit = Boolean(this.brandForm.id);
+                            const url = isEdit
+                                ? `/dashboard/brands/${encodeURIComponent(this.brandForm.id)}`
+                                : '/dashboard/brands';
+                            try {
+                                const res = await fetch(url, {
+                                    method: isEdit ? 'PATCH' : 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({
+                                        name,
+                                        warranty: (this.brandForm.warranty || '').trim(),
+                                    }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (! res.ok || ! data.brand) {
+                                    this.showToast(data.message || 'Gagal menyimpan brand');
+                                    return;
+                                }
+                                if (isEdit) {
+                                    const idx = this.brands.findIndex((b) => Number(b.id) === Number(data.brand.id));
+                                    if (idx !== -1) this.brands[idx] = data.brand;
+                                } else {
+                                    this.brands.push(data.brand);
+                                }
+                                this.brandModalOpen = false;
+                                this.showToast(data.message || 'Brand tersimpan di database');
+                            } catch {
+                                this.showToast('Gagal menghubungi server');
+                            }
                         },
 
                         deleteBrand(id) {
-                            const target = this.brands.find((b) => b.id === id);
+                            const target = this.brands.find((b) => Number(b.id) === Number(id));
                             const linkedCount = target ? this.countProductsByBrand(target.name) : 0;
                             this.openConfirmDialog({
                                 title: 'Hapus Brand / Merek?',
                                 message: linkedCount > 0
                                     ? `Brand "${target.name}" masih terhubung dengan ${linkedCount} produk. Yakin ingin menghapus brand ini?`
-                                    : `Brand "${target?.name ?? 'ini'}" akan dihapus dari daftar merek.`,
+                                    : `Brand "${target?.name ?? 'ini'}" akan dihapus permanen dari database.`,
                                 confirmLabel: 'Hapus Brand',
-                                onConfirm: () => {
-                                    this.brands = this.brands.filter((b) => b.id !== id);
-                                    this.showToast('Brand dihapus');
+                                onConfirm: async () => {
+                                    try {
+                                        const res = await fetch(`/dashboard/brands/${encodeURIComponent(id)}`, {
+                                            method: 'DELETE',
+                                            headers: {
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                            },
+                                        });
+                                        const data = await res.json().catch(() => ({}));
+                                        if (! res.ok) {
+                                            this.showToast(data.message || 'Gagal menghapus brand');
+                                            return;
+                                        }
+                                        this.brands = this.brands.filter((b) => Number(b.id) !== Number(id));
+                                        this.showToast(data.message || 'Brand dihapus dari database');
+                                    } catch {
+                                        this.showToast('Gagal menghubungi server');
+                                    }
                                 },
                             });
                         },
@@ -4592,9 +4682,37 @@
                             this.showToast('Mengunduh laporan CSV dari database...');
                         },
 
-                        saveSettings(message) {
+                        async saveSettings(message) {
                             this.persist();
-                            this.showToast(message || 'Pengaturan disimpan');
+                            try {
+                                const res = await fetch(ADMIN_SETTINGS_URL, {
+                                    method: 'PATCH',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({
+                                        storeName: this.settings.storeName,
+                                        hours: this.settings.hours,
+                                        address: this.settings.address,
+                                        whatsapp: this.settings.whatsapp,
+                                        email: this.settings.email,
+                                    }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (! res.ok) {
+                                    this.showToast(data.message || 'Gagal menyimpan pengaturan ke database');
+                                    return;
+                                }
+                                if (data.settings) {
+                                    this.settings = { ...this.settings, ...data.settings };
+                                    this.persist();
+                                }
+                                this.showToast(data.message || message || 'Pengaturan disimpan ke database');
+                            } catch {
+                                this.showToast('Gagal menghubungi server');
+                            }
                         },
 
                         async sendTestMail() {

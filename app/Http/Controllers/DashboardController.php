@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Image;
 use App\Models\Inquiry;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Models\WhatsappOrder;
@@ -105,12 +106,34 @@ class DashboardController extends Controller
         $realEmployees = $this->buildRealEmployees($dbAccounts);
         $realActivities = $this->buildRealActivities($whatsappOrders, $serverReviews, $catalogData['products'], $dbInquiries);
 
+        $storeSettings = [
+            'storeName' => 'Yudindo Elektrik — Gerai Pedungan',
+            'hours' => '16.00–23.00 WITA, Kamis Tutup',
+            'address' => 'Jl. Pulau Belitung No.10X, Pedungan, Denpasar Selatan',
+            'whatsapp' => (string) config('yudindo.brand.whatsapp_display', '082115668611'),
+            'email' => (string) config('yudindo.brand.email', 'hello@yudindoelektrik.co.id'),
+            'maxNego' => 20,
+        ];
+
+        if (Schema::hasTable('store_settings')) {
+            $savedSettings = StoreSetting::query()
+                ->where('group', 'store')
+                ->pluck('value', 'key');
+
+            $storeSettings['storeName'] = (string) ($savedSettings->get('store.name') ?: $storeSettings['storeName']);
+            $storeSettings['hours'] = (string) ($savedSettings->get('store.hours') ?: $storeSettings['hours']);
+            $storeSettings['address'] = (string) ($savedSettings->get('store.address') ?: $storeSettings['address']);
+            $storeSettings['whatsapp'] = (string) ($savedSettings->get('store.whatsapp') ?: $storeSettings['whatsapp']);
+            $storeSettings['email'] = (string) ($savedSettings->get('store.email') ?: $storeSettings['email']);
+        }
+
         return view('admin.dashboard', [
             'whatsappOrders' => $whatsappOrders,
             'serverReviews' => $serverReviews,
             'catalogProducts' => $catalogData['products'],
             'catalogCategories' => $catalogData['categories'],
             'catalogBrands' => $catalogData['brands'],
+            'storeSettings' => $storeSettings,
             'dbAccounts' => $dbAccounts,
             'realCustomers' => $realCustomers,
             'realEmployees' => $realEmployees,
