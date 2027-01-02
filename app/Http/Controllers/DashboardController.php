@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -118,12 +119,59 @@ class DashboardController extends Controller
             'dbInquiries' => $dbInquiries,
             'dbVouchers' => $dbVouchers,
             'dashboardAnalytics' => $dashboardAnalytics,
+            'mailStatus' => [
+                'mailer' => (string) config('mail.default', 'log'),
+                'host' => (string) config('mail.mailers.smtp.host', '127.0.0.1'),
+                'port' => (int) config('mail.mailers.smtp.port', 587),
+                'from_address' => (string) config('mail.from.address', 'hello@yudindoelektrik.co.id'),
+                'is_live_smtp' => in_array((string) config('mail.default', 'log'), ['smtp', 'resend', 'postmark', 'ses', 'failover'], true)
+                    && ! in_array((string) config('mail.mailers.smtp.host', ''), ['', '127.0.0.1', 'localhost'], true),
+            ],
             'dashboardUser' => [
                 'name' => (string) ($sessionUser['name'] ?? config('yudindo.admin.name')),
                 'email' => (string) ($sessionUser['email'] ?? config('yudindo.admin.email')),
                 'role' => $role,
                 'is_admin' => $role === 'admin',
             ],
+        ]);
+    }
+
+    /**
+     * Send a verification test email to confirm SMTP delivery configuration.
+     */
+    public function sendTestMail(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:160'],
+        ]);
+
+        $mailer = (string) config('mail.default', 'log');
+        $recipient = (string) $validated['email'];
+
+        try {
+            Mail::raw(
+                "Halo,\n\nIni adalah email uji coba dari Dashboard Admin Yudindo Elektrik.\nMailer aktif: {$mailer}\nWaktu kirim: ".now('Asia/Makassar')->format('d M Y H:i:s')." WITA\n\nJika Anda menerima pesan ini, konfigurasi email (konfirmasi pesanan, update status, & reset password) sudah berjalan dengan baik.",
+                static function ($message) use ($recipient): void {
+                    $message->to($recipient)
+                        ->subject('Uji Koneksi Email — Yudindo Elektrik');
+                },
+            );
+        } catch (\Throwable $exception) {
+            return response()->json([
+                'ok' => false,
+                'mailer' => $mailer,
+                'message' => 'Gagal mengirim email uji: '.$exception->getMessage(),
+            ], 422);
+        }
+
+        $modeNote = $mailer === 'log'
+            ? 'Mailer masih mode "log" (tersimpan di storage/logs/laravel.log). Ubah MAIL_MAILER=smtp di .env untuk kirim ke inbox nyata.'
+            : "Email uji berhasil dikirim ke {$recipient} via mailer \"{$mailer}\".";
+
+        return response()->json([
+            'ok' => true,
+            'mailer' => $mailer,
+            'message' => $modeNote,
         ]);
     }
 

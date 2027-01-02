@@ -53,6 +53,9 @@ Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])
 Route::get('/dashboard/orders/export', [DashboardController::class, 'exportOrders'])
     ->middleware('admin.auth')
     ->name('admin.orders.export');
+Route::post('/dashboard/settings/test-mail', [DashboardController::class, 'sendTestMail'])
+    ->middleware(['admin.auth', 'admin.only', 'throttle:6,1'])
+    ->name('admin.settings.test-mail');
 
 Route::patch('/dashboard/orders/{orderId}/status', [WhatsappOrderController::class, 'updateStatus'])
     ->middleware('admin.auth')

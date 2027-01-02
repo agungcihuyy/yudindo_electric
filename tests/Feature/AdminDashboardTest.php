@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -268,6 +269,20 @@ class AdminDashboardTest extends TestCase
         ])
             ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('yudindo.admin.role', 'pegawai');
+    }
+
+    public function test_admin_can_send_smtp_test_email_and_staff_is_forbidden(): void
+    {
+        Mail::fake();
+
+        $this->withSession($this->staffSession())
+            ->postJson('/dashboard/settings/test-mail', ['email' => 'cek@yudindo.id'])
+            ->assertForbidden();
+
+        $this->withSession($this->adminSession())
+            ->postJson('/dashboard/settings/test-mail', ['email' => 'cek@yudindo.id'])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
     }
 
     public function test_staff_sees_only_operational_dashboard_menus_and_not_admin_only_modules(): void

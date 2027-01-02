@@ -2305,10 +2305,59 @@
 
                                 <button
                                     type="button"
-                                    @click="saveSettings('Pengaturan toko disimpan ke localStorage')"
+                                    @click="saveSettings('Pengaturan toko disimpan')"
                                     class="rounded-xl bg-[#112428] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0E8A80] cursor-pointer"
                                 >
                                     Simpan Pengaturan
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Card Status & Uji Pengiriman Email (SMTP) --}}
+                        <div class="rounded-2xl border border-[#E4E4E7] bg-white p-6 shadow-[0_1px_3px_rgba(17,36,40,0.03)] space-y-4">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <h2 class="text-sm font-bold text-[#112428]">Konfigurasi &amp; Uji Pengiriman Email (SMTP)</h2>
+                                    <p class="mt-0.5 text-xs text-[#64748B]">
+                                        Digunakan untuk email konfirmasi pesanan, update status pengiriman, verifikasi akun, dan reset password pelanggan.
+                                    </p>
+                                </div>
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold"
+                                    :class="mailStatus.is_live_smtp
+                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'"
+                                >
+                                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                    <span x-text="mailStatus.is_live_smtp ? ('SMTP Aktif (' + mailStatus.mailer + ')') : ('Mode ' + mailStatus.mailer.toUpperCase() + ' (Lokal)')"></span>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 text-xs sm:grid-cols-3">
+                                <div>
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">Mailer / Host</span>
+                                    <span class="mt-0.5 block font-mono font-semibold text-[#112428]" x-text="mailStatus.mailer + ' • ' + mailStatus.host + ':' + mailStatus.port"></span>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">Alamat Pengirim (MAIL_FROM_ADDRESS)</span>
+                                    <span class="mt-0.5 block font-mono font-semibold text-[#112428]" x-text="mailStatus.from_address"></span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                                <input
+                                    x-model="testMailEmail"
+                                    type="email"
+                                    placeholder="Masukkan email tujuan uji coba..."
+                                    class="flex-1 rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs focus:border-[#0E8A80] focus:outline-none"
+                                >
+                                <button
+                                    type="button"
+                                    :disabled="sendingTestMail"
+                                    @click="sendTestMail()"
+                                    class="dash-add-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E8A80] px-4 py-2 text-xs font-semibold text-white hover:bg-[#112428] disabled:opacity-50 cursor-pointer"
+                                >
+                                    <span x-text="sendingTestMail ? 'Mengirim...' : 'Kirim Email Uji'">Kirim Email Uji</span>
                                 </button>
                             </div>
                         </div>
@@ -2921,6 +2970,8 @@
                 const SERVER_REAL_EMPLOYEES = @js($realEmployees ?? []);
                 const SERVER_REAL_ACTIVITIES = @js($realActivities ?? []);
                 const SERVER_DASHBOARD_ANALYTICS = @js($dashboardAnalytics ?? null);
+                const SERVER_MAIL_STATUS = @js($mailStatus ?? ['mailer' => 'log', 'host' => '127.0.0.1', 'port' => 587, 'from_address' => 'hello@yudindoelektrik.co.id', 'is_live_smtp' => false]);
+                const ADMIN_TEST_MAIL_URL = @js(route('admin.settings.test-mail'));
                 const DASHBOARD_CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
                 function mapVoucherToPromoCard(v) {
@@ -3022,6 +3073,9 @@
                         activityFilterTick: 0,
                         reportFilterTick: 0,
                         _filterTickTimers: {},
+                        mailStatus: SERVER_MAIL_STATUS,
+                        testMailEmail: @js($userEmail),
+                        sendingTestMail: false,
                         toastMessage: '',
                         toastTimer: null,
 
@@ -4541,6 +4595,32 @@
                         saveSettings(message) {
                             this.persist();
                             this.showToast(message || 'Pengaturan disimpan');
+                        },
+
+                        async sendTestMail() {
+                            const email = (this.testMailEmail || '').trim();
+                            if (! email) {
+                                this.showToast('Masukkan alamat email tujuan terlebih dahulu');
+                                return;
+                            }
+                            this.sendingTestMail = true;
+                            try {
+                                const res = await fetch(ADMIN_TEST_MAIL_URL, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': DASHBOARD_CSRF,
+                                    },
+                                    body: JSON.stringify({ email }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                this.showToast(data.message || (res.ok ? 'Email uji terkirim' : 'Gagal mengirim email uji'));
+                            } catch (e) {
+                                this.showToast('Koneksi gagal saat mengirim email uji');
+                            } finally {
+                                this.sendingTestMail = false;
+                            }
                         },
                     };
                 };
